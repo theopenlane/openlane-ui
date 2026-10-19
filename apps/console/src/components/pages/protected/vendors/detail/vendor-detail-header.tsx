@@ -63,7 +63,7 @@ const VendorDetailHeader: React.FC<VendorDetailHeaderProps> = ({ vendor, isEditi
     [hasIntegration, vendor.name, vendor.displayName, providersData?.providers],
   )
 
-  const logoUrl = getVendorLogoUrl(vendor.logoFile)
+  const logoUrl = getVendorLogoUrl(vendor.logoFile) || vendor.logoRemoteURL || undefined
 
   const handleLogoSelect = async (file: File) => {
     try {
@@ -150,6 +150,11 @@ const VendorDetailHeader: React.FC<VendorDetailHeaderProps> = ({ vendor, isEditi
                 {vendor.approvedForUse && (
                   <Badge variant="green" className="shrink-0">
                     Approved
+                  </Badge>
+                )}
+                {vendor.catalogEntity && (
+                  <Badge variant="blue" className="shrink-0" title="Added from the Openlane vendor catalog">
+                    From Catalog
                   </Badge>
                 )}
                 {hasIntegration && (

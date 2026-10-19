@@ -3064,6 +3064,7 @@ export interface EntitiesWithFilterQuery {
         environmentName: string | null
         hasSoc2: boolean | null
         id: string
+        logoRemoteURL: string | null
         internalOwner: string | null
         lastReviewedAt: string | null
         mfaEnforced: boolean | null
@@ -3145,6 +3146,8 @@ export interface EntityQuery {
     linkedAssetIds: Array<string> | null
     links: Array<string> | null
     logoFileID: string | null
+    logoRemoteURL: string | null
+    catalogEntityID: string | null
     mfaEnforced: boolean | null
     mfaSupported: boolean | null
     name: string | null
@@ -3174,6 +3177,7 @@ export interface EntityQuery {
     internalOwnerGroup: { id: string; displayName: string } | null
     internalOwnerUser: { id: string; displayName: string } | null
     logoFile: { base64: string | null } | null
+    catalogEntity: { id: string; name: string | null; displayName: string | null } | null
     reviewedByIdentityHolder: { id: string; fullName: string; email: string } | null
     reviewedByGroup: { id: string; displayName: string } | null
     reviewedByUser: { id: string; displayName: string } | null
@@ -3334,6 +3338,53 @@ export interface GetEntityAssociationsQuery {
     reviews: { totalCount: number; edges: Array<{ node: { id: string; title: string } | null } | null> | null }
     remediations: { totalCount: number; edges: Array<{ node: { id: string; title: string | null; displayID: string } | null } | null> | null }
   }
+}
+
+export type EntitiesCatalogQueryVariables = Exact<{
+  where?: Types.EntityWhereInput | null | undefined
+  orderBy?: Array<Types.EntityOrder> | Types.EntityOrder | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
+
+export interface EntitiesCatalogQuery {
+  entitiesCatalog: {
+    totalCount: number
+    edges: Array<{
+      node: {
+        id: string
+        name: string | null
+        displayName: string | null
+        description: string | null
+        domains: Array<string> | null
+        aliases: Array<string> | null
+        statusPageURL: string | null
+        providedServices: Array<string> | null
+        links: Array<string> | null
+        logoRemoteURL: string | null
+        entityType: { id: string; name: string } | null
+      } | null
+    } | null> | null
+    pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
+  }
+}
+
+export type GetAdoptedEntitiesQueryVariables = Exact<{
+  catalogIds: Array<string> | string
+  first?: number | null | undefined
+}>
+
+export interface GetAdoptedEntitiesQuery {
+  entities: { edges: Array<{ node: { id: string; catalogEntityID: string | null } | null } | null> | null }
+}
+
+export type AdoptEntityMutationVariables = Exact<{
+  catalogId: string
+  input?: Types.CreateEntityInput | null | undefined
+}>
+
+export interface AdoptEntityMutation {
+  adoptEntity: { entity: { id: string; name: string | null; displayName: string | null; catalogEntityID: string | null; entityType: { id: string; name: string } | null } }
 }
 
 export type CreateEvidenceMutationVariables = Exact<{

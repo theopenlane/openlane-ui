@@ -113,7 +113,7 @@ export function StepDialog<TFormData extends FieldValues, TCreateInput, TCreateD
             <SaveButton onClick={handleNext} disabled={createMutation.isPending} isSaving={createMutation.isPending} title="Create" savingTitle="Creating..." />
           ) : (
             <Button type="button" onClick={handleNext}>
-              Next
+              {currentStepConfig?.nextLabel ?? 'Next'}
             </Button>
           )}
         </DialogFooter>

@@ -13,6 +13,7 @@ export interface StepConfig {
   label: string
   schema: ZodObject<ZodRawShape>
   render: () => React.ReactNode
+  nextLabel?: string
 }
 
 export type ViewEditMode<TData, TUpdateInput> = { type: 'slideout' } | { type: 'tabbed'; tabs: TabConfig<TData, TUpdateInput>[] } | { type: 'full-page'; route: string }

@@ -32,6 +32,7 @@ export const GET_ALL_ENTITIES = gql`
           logoFile {
             base64
           }
+          logoRemoteURL
           internalOwner
           internalOwnerIdentityHolder {
             id
@@ -167,6 +168,13 @@ export const ENTITY = gql`
       logoFileID
       logoFile {
         base64
+      }
+      logoRemoteURL
+      catalogEntityID
+      catalogEntity {
+        id
+        name
+        displayName
       }
       mfaEnforced
       mfaSupported
@@ -474,6 +482,68 @@ export const GET_ENTITY_ASSOCIATIONS = gql`
           }
         }
         totalCount
+      }
+    }
+  }
+`
+
+export const GET_ENTITIES_CATALOG = gql`
+  query EntitiesCatalog($where: EntityWhereInput, $orderBy: [EntityOrder!], $first: Int, $after: Cursor) {
+    entitiesCatalog(where: $where, orderBy: $orderBy, first: $first, after: $after) {
+      totalCount
+      edges {
+        node {
+          id
+          name
+          displayName
+          description
+          domains
+          aliases
+          statusPageURL
+          providedServices
+          links
+          logoRemoteURL
+          entityType {
+            id
+            name
+          }
+        }
+      }
+      pageInfo {
+        endCursor
+        startCursor
+        hasPreviousPage
+        hasNextPage
+      }
+    }
+  }
+`
+
+export const GET_ADOPTED_ENTITIES = gql`
+  query GetAdoptedEntities($catalogIds: [ID!]!, $first: Int) {
+    entities(where: { catalogEntityIDIn: $catalogIds }, first: $first) {
+      edges {
+        node {
+          id
+          catalogEntityID
+        }
+      }
+    }
+  }
+`
+
+export const ADOPT_ENTITY = gql`
+  mutation AdoptEntity($catalogId: ID!, $input: CreateEntityInput) {
+    adoptEntity(catalogID: $catalogId, input: $input) {
+      entity {
+        id
+        name
+        displayName
+        catalogEntityID
+        entityType {
+          id
+          name
+        }
       }
     }
   }

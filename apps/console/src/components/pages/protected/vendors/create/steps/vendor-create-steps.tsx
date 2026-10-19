@@ -4,6 +4,7 @@ import React from 'react'
 import { z } from 'zod'
 import { responsibilityFieldSchema } from '@/components/shared/crud-base/form-fields/responsibility-field-utils'
 import type { StepConfig } from '@/components/shared/crud-base/types'
+import StepVendorCatalog from './step-vendor-catalog'
 import StepVendorInfo from './step-vendor-info'
 import StepVendorLogo from './step-vendor-logo'
 import StepOwnership from './step-ownership'
@@ -11,6 +12,13 @@ import StepSecurity from './step-security'
 import StepUploadImport from './step-upload-import'
 
 export const createVendorSteps = (onStagedFilesChange: (files: File[]) => void, onExistingFileIdsChange: (fileIds: string[]) => void, onLogoFileChange: (file: File | null) => void): StepConfig[] => [
+  {
+    id: 'catalog',
+    label: 'Find Vendor',
+    schema: z.object({}),
+    nextLabel: 'Create Manually',
+    render: () => <StepVendorCatalog />,
+  },
   {
     id: 'vendor-info',
     label: 'Vendor Info',

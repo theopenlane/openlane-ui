@@ -503,6 +503,7 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'environmentID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'environmentName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'externalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'externallyVisible', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
     { name: 'hasSoc2', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
     { name: 'internalNotes', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'internalOwner', kind: 'string', list: false, nonNull: false, listItemNonNull: false },

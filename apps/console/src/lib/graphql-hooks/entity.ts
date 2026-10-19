@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient, useInfiniteQuery, type InfiniteData } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import {
@@ -27,6 +27,12 @@ import {
   type GetEntityFilesPaginatedQuery,
   type UpdateEntityWithFilesMutationVariables,
   type CreateEntityWithFilesMutationVariables,
+  type EntitiesCatalogQuery,
+  type EntitiesCatalogQueryVariables,
+  type GetAdoptedEntitiesQuery,
+  type GetAdoptedEntitiesQueryVariables,
+  type AdoptEntityMutation,
+  type AdoptEntityMutationVariables,
   type FileOrder,
   type FileWhereInput,
   type InputMaybe,
@@ -49,6 +55,9 @@ import {
   GET_ENTITY_FILES_PAGINATED,
   UPDATE_ENTITY_WITH_FILES,
   CREATE_ENTITY_WITH_FILES,
+  GET_ENTITIES_CATALOG,
+  GET_ADOPTED_ENTITIES,
+  ADOPT_ENTITY,
 } from '@repo/codegen/query/entity'
 
 type GetAllEntitiesArgs = {
@@ -294,6 +303,58 @@ export const useUpdateEntityLogo = () => {
 
   return useMutation<UpdateEntityMutation, unknown, UpdateEntityWithFilesMutationVariables>({
     mutationFn: async (variables) => fetchGraphQLWithUpload({ query: UPDATE_ENTITY_WITH_FILES, variables }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['entities'] })
+    },
+  })
+}
+
+export type EntitiesCatalogNode = NonNullable<NonNullable<NonNullable<EntitiesCatalogQuery['entitiesCatalog']>['edges']>[number]>['node']
+
+export type EntitiesCatalogNodeNonNull = NonNullable<EntitiesCatalogNode>
+
+export const ENTITIES_CATALOG_PAGE_SIZE = 20
+
+type EntitiesCatalogArgs = {
+  where?: EntitiesCatalogQueryVariables['where']
+  orderBy?: EntitiesCatalogQueryVariables['orderBy']
+  enabled?: boolean
+}
+
+type EntitiesCatalogKey = ['entitiesCatalog', EntitiesCatalogArgs['where'], EntitiesCatalogArgs['orderBy']]
+
+export const useEntitiesCatalogInfinite = ({ where, orderBy, enabled = true }: EntitiesCatalogArgs = {}) => {
+  const { client } = useGraphQLClient()
+
+  const queryResult = useInfiniteQuery<EntitiesCatalogQuery, Error, InfiniteData<EntitiesCatalogQuery>, EntitiesCatalogKey, string | undefined>({
+    queryKey: ['entitiesCatalog', where, orderBy],
+    queryFn: ({ pageParam }) => client.request<EntitiesCatalogQuery, EntitiesCatalogQueryVariables>(GET_ENTITIES_CATALOG, { where, orderBy, first: ENTITIES_CATALOG_PAGE_SIZE, after: pageParam }),
+    initialPageParam: undefined,
+    getNextPageParam: (last) => (last.entitiesCatalog.pageInfo.hasNextPage ? (last.entitiesCatalog.pageInfo.endCursor ?? undefined) : undefined),
+    enabled,
+  })
+
+  const pages = queryResult.data?.pages
+  const catalogNodes = useMemo<EntitiesCatalogNodeNonNull[]>(() => (pages ?? []).flatMap((page) => page.entitiesCatalog.edges?.flatMap((edge) => (edge?.node ? [edge.node] : [])) ?? []), [pages])
+  const totalCount = pages?.[0]?.entitiesCatalog.totalCount ?? 0
+
+  return { ...queryResult, catalogNodes, totalCount }
+}
+
+export const useAdoptedEntities = (catalogIds: string[]) => {
+  const { client } = useGraphQLClient()
+  return useQuery<GetAdoptedEntitiesQuery, unknown>({
+    queryKey: ['entities', 'adopted', catalogIds],
+    queryFn: () => client.request<GetAdoptedEntitiesQuery, GetAdoptedEntitiesQueryVariables>(GET_ADOPTED_ENTITIES, { catalogIds, first: catalogIds.length }),
+    enabled: catalogIds.length > 0,
+  })
+}
+
+export const useAdoptEntity = () => {
+  const { client, queryClient } = useGraphQLClient()
+
+  return useMutation<AdoptEntityMutation, unknown, AdoptEntityMutationVariables>({
+    mutationFn: async (variables) => client.request(ADOPT_ENTITY, variables),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['entities'] })
     },

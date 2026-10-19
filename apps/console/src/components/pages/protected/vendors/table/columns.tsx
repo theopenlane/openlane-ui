@@ -16,7 +16,7 @@ import { toHumanLabel } from '@/utils/strings'
 import { ExternalLinkValue } from '@/components/shared/external-link/external-link-value'
 
 const renderVendorIdentityCell = (row: EntitiesNodeNonNull, label: string) => {
-  const logo = getVendorLogoUrl(row.logoFile)
+  const logo = getVendorLogoUrl(row.logoFile) || row.logoRemoteURL || undefined
 
   return (
     <div className="flex items-center gap-2">
