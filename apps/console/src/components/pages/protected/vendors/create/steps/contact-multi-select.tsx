@@ -8,7 +8,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Badge } from '@theopenlane/ui/badge'
 import { Check, X, Users } from 'lucide-react'
 import { useContacts } from '@/lib/graphql-hooks/contact'
-import { useAsyncCommandSearch } from '@/hooks/useAsyncCommandSearch'
+import { useAsyncCommandSearch } from '@theopenlane/ui/use-async-command-search'
 import { cn } from '@theopenlane/ui/lib/utils'
 import type { EditVendorFormData } from '../../hooks/use-form-schema'
 
