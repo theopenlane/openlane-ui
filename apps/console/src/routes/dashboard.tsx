@@ -1,4 +1,4 @@
-import { BookmarkCheckIcon, PlugZapIcon, Settings2, UserRoundPen } from 'lucide-react'
+import { BadgeCheck, BookmarkCheckIcon, PlugZapIcon, Settings2, UserRoundPen } from 'lucide-react'
 import { CONTROL_IMPLEMENTATIONS_HREF } from '@/utils/control-implementation'
 import { EMAIL_TEMPLATES_HREF } from '@/constants/email-template-routes'
 import {
@@ -474,6 +474,13 @@ export const bottomNavigationItems = (session: Session | null, orgPermission?: T
           href: '/organization-settings/custom-data',
           hidden: billingExpired,
           icon: BookmarkIcon,
+        },
+        {
+          title: 'Badges',
+          anchor: 'badges',
+          href: '/organization-settings/badges',
+          hidden: billingExpired,
+          icon: BadgeCheck,
         },
         {
           title: 'Subscribers',

@@ -1250,3 +1250,11 @@ export const LINKED_CONTROL_FIELDS = gql`
     referenceFramework
   }
 `
+
+export const GET_CONTROL_COUNT = gql`
+  query GetControlCount($where: ControlWhereInput!) {
+    controls(where: $where, first: 1) {
+      totalCount
+    }
+  }
+`
