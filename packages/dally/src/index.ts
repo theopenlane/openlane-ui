@@ -40,3 +40,7 @@ export const paymentMethodBypassEmailDomains = (process.env.NEXT_PUBLIC_PAYMENT_
   .filter(Boolean)
 
 export const stripeSecretKey = process.env.STRIPE_SECRET_KEY
+
+export const soc1BadgeImageUrl = process.env.NEXT_PUBLIC_SOC_1_BADGE_IMAGE_URL
+export const soc2BadgeImageUrl = process.env.NEXT_PUBLIC_SOC_2_BADGE_IMAGE_URL
+export const soc3BadgeImageUrl = process.env.NEXT_PUBLIC_SOC_3_BADGE_IMAGE_URL
