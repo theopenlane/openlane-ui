@@ -225,7 +225,7 @@ const AssetDetail: React.FC<TAssetDetailProps> = ({ asset, title }) => {
           slideOpen={isEditing}
           open={isRailOpen}
           onOpenChange={setIsRailOpen}
-          minWidth={430}
+
           collapsedContentClassName="pr-6"
         >
           <div className="space-y-6 px-2">
