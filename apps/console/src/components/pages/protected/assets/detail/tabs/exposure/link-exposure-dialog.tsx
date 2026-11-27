@@ -24,6 +24,7 @@ const EXPOSURE_OBJECT_TYPES = [
 const MAX_LINKED_RISKS = 1
 
 const LINK_EXPOSURE_CONFIG: SetAssociationDialogConfig<'asset', 'vulnerabilities' | 'findings' | 'risks', TExposureFieldKey> = {
+  sourceType: ObjectTypeObjects.ASSET,
   dataRootField: 'asset',
   invalidateQueryKey: 'assets',
   successMessage: 'Exposure updated',

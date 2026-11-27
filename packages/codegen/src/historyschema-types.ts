@@ -9045,14 +9045,27 @@ export interface ControlHistoryWhereInput {
 export interface ControlImplementation extends Node {
   __typename?: 'ControlImplementation'
   blockedGroups: GroupConnection
+  comments: NoteConnection
   controls: ControlConnection
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
+  delegateGroup?: Maybe<Group>
+  /** the delegate group id for the control implementation */
+  delegateGroupID?: Maybe<Scalars['ID']['output']>
+  delegateIdentityHolder?: Maybe<IdentityHolder>
+  /** the delegate identity holder id for the control implementation */
+  delegateIdentityHolderID?: Maybe<Scalars['ID']['output']>
+  /** the delegate for the control implementation when no user, group, or identity holder is linked */
+  delegateName?: Maybe<Scalars['String']['output']>
+  delegateUser?: Maybe<User>
+  /** the delegate user id for the control implementation */
+  delegateUserID?: Maybe<Scalars['ID']['output']>
   /** details of the control implementation */
   details?: Maybe<Scalars['String']['output']>
   /** structured details of the control implementation in JSON format */
   detailsJSON?: Maybe<Array<Scalars['Any']['output']>>
   editors: GroupConnection
+  evidence: EvidenceConnection
   /** identifier of the record in an external system */
   externalID?: Maybe<Scalars['String']['output']>
   id: Scalars['ID']['output']
@@ -9063,11 +9076,23 @@ export interface ControlImplementation extends Node {
   integrationRuns: IntegrationRunConnection
   /** internal notes about the object creation, this field is only available to system admins */
   internalNotes?: Maybe<Scalars['String']['output']>
+  /** the internal owner for the control implementation when no user, group, or identity holder is linked */
+  internalOwner?: Maybe<Scalars['String']['output']>
+  internalOwnerGroup?: Maybe<Group>
+  /** the internal owner group id for the control implementation */
+  internalOwnerGroupID?: Maybe<Scalars['ID']['output']>
+  internalOwnerIdentityHolder?: Maybe<IdentityHolder>
+  /** the internal owner identity holder id for the control implementation */
+  internalOwnerIdentityHolderID?: Maybe<Scalars['ID']['output']>
+  internalOwnerUser?: Maybe<User>
+  /** the internal owner user id for the control implementation */
+  internalOwnerUserID?: Maybe<Scalars['ID']['output']>
   /** id of the integration installation managing the record, empty when the record is unclaimed */
   managedBy?: Maybe<Scalars['String']['output']>
   owner?: Maybe<Organization>
   /** the ID of the organization owner of the object */
   ownerID?: Maybe<Scalars['ID']['output']>
+  platforms: PlatformConnection
   /** canonical id of the integration definition that created or last enriched the record */
   sourceDefinitionID?: Maybe<Scalars['String']['output']>
   /** integration definition version recorded when the record was created or last enriched */
@@ -9079,6 +9104,7 @@ export interface ControlImplementation extends Node {
   /** status of the %s, e.g. draft, published, archived, etc. */
   status?: Maybe<ControlImplementationDocumentStatus>
   subcontrols: SubcontrolConnection
+  systemDetails: SystemDetailConnection
   /** an internal identifier for the mapping, this field is only available to system admins */
   systemInternalID?: Maybe<Scalars['String']['output']>
   /** indicates if the record is owned by the the openlane system and not by an organization */
@@ -9086,6 +9112,8 @@ export interface ControlImplementation extends Node {
   /** tags associated with the object */
   tags?: Maybe<Array<Scalars['String']['output']>>
   tasks: TaskConnection
+  /** the title of the implementation */
+  title?: Maybe<Scalars['String']['output']>
   updatedAt?: Maybe<Scalars['Time']['output']>
   updatedBy?: Maybe<Scalars['String']['output']>
   /** the real user acting through an impersonation session when the record was last mutated, if any */
@@ -9106,6 +9134,15 @@ export interface ControlImplementationBlockedGroupsArgs {
   where?: InputMaybe<GroupWhereInput>
 }
 
+export interface ControlImplementationCommentsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<NoteOrder>>
+  where?: InputMaybe<NoteWhereInput>
+}
+
 export interface ControlImplementationControlsArgs {
   after?: InputMaybe<Scalars['Cursor']['input']>
   before?: InputMaybe<Scalars['Cursor']['input']>
@@ -9124,6 +9161,15 @@ export interface ControlImplementationEditorsArgs {
   where?: InputMaybe<GroupWhereInput>
 }
 
+export interface ControlImplementationEvidenceArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<EvidenceOrder>>
+  where?: InputMaybe<EvidenceWhereInput>
+}
+
 export interface ControlImplementationIntegrationRunsArgs {
   after?: InputMaybe<Scalars['Cursor']['input']>
   before?: InputMaybe<Scalars['Cursor']['input']>
@@ -9133,6 +9179,15 @@ export interface ControlImplementationIntegrationRunsArgs {
   where?: InputMaybe<IntegrationRunWhereInput>
 }
 
+export interface ControlImplementationPlatformsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<PlatformOrder>>
+  where?: InputMaybe<PlatformWhereInput>
+}
+
 export interface ControlImplementationSubcontrolsArgs {
   after?: InputMaybe<Scalars['Cursor']['input']>
   before?: InputMaybe<Scalars['Cursor']['input']>
@@ -9140,6 +9195,15 @@ export interface ControlImplementationSubcontrolsArgs {
   last?: InputMaybe<Scalars['Int']['input']>
   orderBy?: InputMaybe<Array<SubcontrolOrder>>
   where?: InputMaybe<SubcontrolWhereInput>
+}
+
+export interface ControlImplementationSystemDetailsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<SystemDetailOrder>>
+  where?: InputMaybe<SystemDetailWhereInput>
 }
 
 export interface ControlImplementationTasksArgs {
@@ -9239,6 +9303,14 @@ export interface ControlImplementationHistory extends Node {
   __typename?: 'ControlImplementationHistory'
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
+  /** the delegate group id for the control implementation */
+  delegateGroupID?: Maybe<Scalars['String']['output']>
+  /** the delegate identity holder id for the control implementation */
+  delegateIdentityHolderID?: Maybe<Scalars['String']['output']>
+  /** the delegate for the control implementation when no user, group, or identity holder is linked */
+  delegateName?: Maybe<Scalars['String']['output']>
+  /** the delegate user id for the control implementation */
+  delegateUserID?: Maybe<Scalars['String']['output']>
   /** details of the control implementation */
   details?: Maybe<Scalars['String']['output']>
   /** structured details of the control implementation in JSON format */
@@ -9253,6 +9325,14 @@ export interface ControlImplementationHistory extends Node {
   integrationRunID?: Maybe<Scalars['String']['output']>
   /** internal notes about the object creation, this field is only available to system admins */
   internalNotes?: Maybe<Scalars['String']['output']>
+  /** the internal owner for the control implementation when no user, group, or identity holder is linked */
+  internalOwner?: Maybe<Scalars['String']['output']>
+  /** the internal owner group id for the control implementation */
+  internalOwnerGroupID?: Maybe<Scalars['String']['output']>
+  /** the internal owner identity holder id for the control implementation */
+  internalOwnerIdentityHolderID?: Maybe<Scalars['String']['output']>
+  /** the internal owner user id for the control implementation */
+  internalOwnerUserID?: Maybe<Scalars['String']['output']>
   /** id of the integration installation managing the record, empty when the record is unclaimed */
   managedBy?: Maybe<Scalars['String']['output']>
   operation: ControlImplementationHistoryOpType
@@ -9275,6 +9355,8 @@ export interface ControlImplementationHistory extends Node {
   systemOwned?: Maybe<Scalars['Boolean']['output']>
   /** tags associated with the object */
   tags?: Maybe<Array<Scalars['String']['output']>>
+  /** the title of the implementation */
+  title?: Maybe<Scalars['String']['output']>
   updatedAt?: Maybe<Scalars['Time']['output']>
   updatedBy?: Maybe<Scalars['String']['output']>
   /** the real user acting through an impersonation session when the record was last mutated, if any */
@@ -9334,9 +9416,12 @@ export interface ControlImplementationHistoryOrder {
 export enum ControlImplementationHistoryOrderField {
   STATUS = 'STATUS',
   created_at = 'created_at',
+  delegate_name = 'delegate_name',
   external_id = 'external_id',
   history_time = 'history_time',
   implementation_date = 'implementation_date',
+  internal_owner = 'internal_owner',
+  title = 'title',
   updated_at = 'updated_at',
   verification_date = 'verification_date',
   verified = 'verified',
@@ -9458,8 +9543,11 @@ export interface ControlImplementationOrder {
 export enum ControlImplementationOrderField {
   STATUS = 'STATUS',
   created_at = 'created_at',
+  delegate_name = 'delegate_name',
   external_id = 'external_id',
   implementation_date = 'implementation_date',
+  internal_owner = 'internal_owner',
+  title = 'title',
   updated_at = 'updated_at',
   verification_date = 'verification_date',
   verified = 'verified',
@@ -9498,6 +9586,54 @@ export interface ControlImplementationWhereInput {
   createdByNEQ?: InputMaybe<Scalars['String']['input']>
   createdByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   createdByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** delegate_group_id field predicates */
+  delegateGroupID?: InputMaybe<Scalars['ID']['input']>
+  delegateGroupIDContains?: InputMaybe<Scalars['ID']['input']>
+  delegateGroupIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  delegateGroupIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  delegateGroupIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  delegateGroupIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  delegateGroupIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  delegateGroupIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  delegateGroupIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  delegateGroupIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  delegateGroupIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** delegate_identity_holder_id field predicates */
+  delegateIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderIDContains?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  delegateIdentityHolderIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  delegateIdentityHolderIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  delegateIdentityHolderIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** delegate_name field predicates */
+  delegateName?: InputMaybe<Scalars['String']['input']>
+  delegateNameContains?: InputMaybe<Scalars['String']['input']>
+  delegateNameContainsFold?: InputMaybe<Scalars['String']['input']>
+  delegateNameEqualFold?: InputMaybe<Scalars['String']['input']>
+  delegateNameHasPrefix?: InputMaybe<Scalars['String']['input']>
+  delegateNameHasSuffix?: InputMaybe<Scalars['String']['input']>
+  delegateNameIn?: InputMaybe<Array<Scalars['String']['input']>>
+  delegateNameIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  delegateNameNEQ?: InputMaybe<Scalars['String']['input']>
+  delegateNameNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  delegateNameNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** delegate_user_id field predicates */
+  delegateUserID?: InputMaybe<Scalars['ID']['input']>
+  delegateUserIDContains?: InputMaybe<Scalars['ID']['input']>
+  delegateUserIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  delegateUserIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  delegateUserIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  delegateUserIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  delegateUserIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  delegateUserIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  delegateUserIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  delegateUserIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  delegateUserIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** details field predicates */
   details?: InputMaybe<Scalars['String']['input']>
   detailsContains?: InputMaybe<Scalars['String']['input']>
@@ -9525,21 +9661,51 @@ export interface ControlImplementationWhereInput {
   /** blocked_groups edge predicates */
   hasBlockedGroups?: InputMaybe<Scalars['Boolean']['input']>
   hasBlockedGroupsWith?: InputMaybe<Array<GroupWhereInput>>
+  /** comments edge predicates */
+  hasComments?: InputMaybe<Scalars['Boolean']['input']>
+  hasCommentsWith?: InputMaybe<Array<NoteWhereInput>>
   /** controls edge predicates */
   hasControls?: InputMaybe<Scalars['Boolean']['input']>
   hasControlsWith?: InputMaybe<Array<ControlWhereInput>>
+  /** delegate_group edge predicates */
+  hasDelegateGroup?: InputMaybe<Scalars['Boolean']['input']>
+  hasDelegateGroupWith?: InputMaybe<Array<GroupWhereInput>>
+  /** delegate_identity_holder edge predicates */
+  hasDelegateIdentityHolder?: InputMaybe<Scalars['Boolean']['input']>
+  hasDelegateIdentityHolderWith?: InputMaybe<Array<IdentityHolderWhereInput>>
+  /** delegate_user edge predicates */
+  hasDelegateUser?: InputMaybe<Scalars['Boolean']['input']>
+  hasDelegateUserWith?: InputMaybe<Array<UserWhereInput>>
   /** editors edge predicates */
   hasEditors?: InputMaybe<Scalars['Boolean']['input']>
   hasEditorsWith?: InputMaybe<Array<GroupWhereInput>>
+  /** evidence edge predicates */
+  hasEvidence?: InputMaybe<Scalars['Boolean']['input']>
+  hasEvidenceWith?: InputMaybe<Array<EvidenceWhereInput>>
   /** integration_runs edge predicates */
   hasIntegrationRuns?: InputMaybe<Scalars['Boolean']['input']>
   hasIntegrationRunsWith?: InputMaybe<Array<IntegrationRunWhereInput>>
+  /** internal_owner_group edge predicates */
+  hasInternalOwnerGroup?: InputMaybe<Scalars['Boolean']['input']>
+  hasInternalOwnerGroupWith?: InputMaybe<Array<GroupWhereInput>>
+  /** internal_owner_identity_holder edge predicates */
+  hasInternalOwnerIdentityHolder?: InputMaybe<Scalars['Boolean']['input']>
+  hasInternalOwnerIdentityHolderWith?: InputMaybe<Array<IdentityHolderWhereInput>>
+  /** internal_owner_user edge predicates */
+  hasInternalOwnerUser?: InputMaybe<Scalars['Boolean']['input']>
+  hasInternalOwnerUserWith?: InputMaybe<Array<UserWhereInput>>
   /** owner edge predicates */
   hasOwner?: InputMaybe<Scalars['Boolean']['input']>
   hasOwnerWith?: InputMaybe<Array<OrganizationWhereInput>>
+  /** platforms edge predicates */
+  hasPlatforms?: InputMaybe<Scalars['Boolean']['input']>
+  hasPlatformsWith?: InputMaybe<Array<PlatformWhereInput>>
   /** subcontrols edge predicates */
   hasSubcontrols?: InputMaybe<Scalars['Boolean']['input']>
   hasSubcontrolsWith?: InputMaybe<Array<SubcontrolWhereInput>>
+  /** system_details edge predicates */
+  hasSystemDetails?: InputMaybe<Scalars['Boolean']['input']>
+  hasSystemDetailsWith?: InputMaybe<Array<SystemDetailWhereInput>>
   /** tasks edge predicates */
   hasTasks?: InputMaybe<Scalars['Boolean']['input']>
   hasTasksWith?: InputMaybe<Array<TaskWhereInput>>
@@ -9585,6 +9751,54 @@ export interface ControlImplementationWhereInput {
   internalNotesNEQ?: InputMaybe<Scalars['String']['input']>
   internalNotesNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   internalNotesNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** internal_owner field predicates */
+  internalOwner?: InputMaybe<Scalars['String']['input']>
+  internalOwnerContains?: InputMaybe<Scalars['String']['input']>
+  internalOwnerContainsFold?: InputMaybe<Scalars['String']['input']>
+  internalOwnerEqualFold?: InputMaybe<Scalars['String']['input']>
+  /** internal_owner_group_id field predicates */
+  internalOwnerGroupID?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerGroupIDContains?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerGroupIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerGroupIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerGroupIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerGroupIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerGroupIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  internalOwnerGroupIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  internalOwnerGroupIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerGroupIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  internalOwnerGroupIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  internalOwnerHasPrefix?: InputMaybe<Scalars['String']['input']>
+  internalOwnerHasSuffix?: InputMaybe<Scalars['String']['input']>
+  /** internal_owner_identity_holder_id field predicates */
+  internalOwnerIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderIDContains?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  internalOwnerIdentityHolderIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  internalOwnerIdentityHolderIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  internalOwnerIdentityHolderIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  internalOwnerIn?: InputMaybe<Array<Scalars['String']['input']>>
+  internalOwnerIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  internalOwnerNEQ?: InputMaybe<Scalars['String']['input']>
+  internalOwnerNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  internalOwnerNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** internal_owner_user_id field predicates */
+  internalOwnerUserID?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserIDContains?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  internalOwnerUserIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  internalOwnerUserIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  internalOwnerUserIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** managed_by field predicates */
   managedBy?: InputMaybe<Scalars['String']['input']>
   managedByContains?: InputMaybe<Scalars['String']['input']>
@@ -9685,6 +9899,18 @@ export interface ControlImplementationWhereInput {
   systemOwnedNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** Filter for tagsHas to contain a specific value */
   tagsHas?: InputMaybe<Scalars['String']['input']>
+  /** title field predicates */
+  title?: InputMaybe<Scalars['String']['input']>
+  titleContains?: InputMaybe<Scalars['String']['input']>
+  titleContainsFold?: InputMaybe<Scalars['String']['input']>
+  titleEqualFold?: InputMaybe<Scalars['String']['input']>
+  titleHasPrefix?: InputMaybe<Scalars['String']['input']>
+  titleHasSuffix?: InputMaybe<Scalars['String']['input']>
+  titleIn?: InputMaybe<Array<Scalars['String']['input']>>
+  titleIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  titleNEQ?: InputMaybe<Scalars['String']['input']>
+  titleNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  titleNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** updated_at field predicates */
   updatedAt?: InputMaybe<Scalars['Time']['input']>
   updatedAtGT?: InputMaybe<Scalars['Time']['input']>
@@ -11959,12 +12185,19 @@ export interface CreateContactInput {
  */
 export interface CreateControlImplementationInput {
   blockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  commentIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   controlIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  delegateGroupID?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  /** the delegate for the control implementation when no user, group, or identity holder is linked */
+  delegateName?: InputMaybe<Scalars['String']['input']>
+  delegateUserID?: InputMaybe<Scalars['ID']['input']>
   /** details of the control implementation */
   details?: InputMaybe<Scalars['String']['input']>
   /** structured details of the control implementation in JSON format */
   detailsJSON?: InputMaybe<Array<Scalars['Any']['input']>>
   editorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  evidenceIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** identifier of the record in an external system */
   externalID?: InputMaybe<Scalars['String']['input']>
   /** date the control was implemented */
@@ -11972,15 +12205,24 @@ export interface CreateControlImplementationInput {
   integrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** internal notes about the object creation, this field is only available to system admins */
   internalNotes?: InputMaybe<Scalars['String']['input']>
+  /** the internal owner for the control implementation when no user, group, or identity holder is linked */
+  internalOwner?: InputMaybe<Scalars['String']['input']>
+  internalOwnerGroupID?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserID?: InputMaybe<Scalars['ID']['input']>
   ownerID?: InputMaybe<Scalars['ID']['input']>
+  platformIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** status of the %s, e.g. draft, published, archived, etc. */
   status?: InputMaybe<ControlImplementationDocumentStatus>
   subcontrolIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  systemDetailIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** an internal identifier for the mapping, this field is only available to system admins */
   systemInternalID?: InputMaybe<Scalars['String']['input']>
   /** tags associated with the object */
   tags?: InputMaybe<Array<Scalars['String']['input']>>
   taskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** the title of the implementation */
+  title?: InputMaybe<Scalars['String']['input']>
   /** date the control implementation was verified */
   verificationDate?: InputMaybe<Scalars['Time']['input']>
   /** set to true if the control implementation has been verified */
@@ -12509,6 +12751,8 @@ export interface CreateEmailTemplateInput {
  * Input was generated by ent.
  */
 export interface CreateEntityInput {
+  /** address of the entity */
+  address?: InputMaybe<Scalars['Address']['input']>
   /** common matching names that should match with the entity */
   aliases?: InputMaybe<Array<Scalars['String']['input']>>
   /** annual spend associated with the entity */
@@ -12541,6 +12785,9 @@ export interface CreateEntityInput {
   domains?: InputMaybe<Array<Scalars['String']['input']>>
   editorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   employerIdentityHolderIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  entityCategoryID?: InputMaybe<Scalars['ID']['input']>
+  /** the category of the entity */
+  entityCategoryName?: InputMaybe<Scalars['String']['input']>
   entityRelationshipStateID?: InputMaybe<Scalars['ID']['input']>
   /** the relationship_state of the entity */
   entityRelationshipStateName?: InputMaybe<Scalars['String']['input']>
@@ -12643,6 +12890,8 @@ export interface CreateEntityInput {
   terminationNoticeDays?: InputMaybe<Scalars['Int']['input']>
   /** the vendor risk tier classification, used to determine the depth of TPRM assessment required */
   tier?: InputMaybe<EntityVendorTier>
+  /** VAT registration number for the entity */
+  vatNumber?: InputMaybe<Scalars['String']['input']>
   /** vendor metadata such as additional enrichment info, company size, public, etc. */
   vendorMetadata?: InputMaybe<Scalars['Map']['input']>
   vendorRiskScoreIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -13443,6 +13692,7 @@ export interface CreateNarrativeInput {
  */
 export interface CreateNoteInput {
   controlID?: InputMaybe<Scalars['ID']['input']>
+  controlImplementationID?: InputMaybe<Scalars['ID']['input']>
   discussionID?: InputMaybe<Scalars['ID']['input']>
   evidenceID?: InputMaybe<Scalars['ID']['input']>
   fileIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -13881,6 +14131,7 @@ export interface CreatePlatformInput {
   /** whether the platform stores or processes PII */
   containsPii?: InputMaybe<Scalars['Boolean']['input']>
   controlIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  controlImplementationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** cost center associated with the platform */
   costCenter?: InputMaybe<Scalars['String']['input']>
   criticalityID?: InputMaybe<Scalars['ID']['input']>
@@ -13940,6 +14191,7 @@ export interface CreatePlatformInput {
   purchaseDate?: InputMaybe<Scalars['DateTime']['input']>
   /** the region where the platform operates or is hosted */
   region?: InputMaybe<Scalars['String']['input']>
+  reviewIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   riskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   scanIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   scopeID?: InputMaybe<Scalars['ID']['input']>
@@ -14290,6 +14542,11 @@ export interface CreateReviewInput {
   classification?: InputMaybe<Scalars['String']['input']>
   commentIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   controlIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  delegateGroupID?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  /** the delegate for the review when no user, group, or identity holder is linked */
+  delegateName?: InputMaybe<Scalars['String']['input']>
+  delegateUserID?: InputMaybe<Scalars['ID']['input']>
   /** detailed notes captured during the review */
   details?: InputMaybe<Scalars['String']['input']>
   editorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -14309,10 +14566,16 @@ export interface CreateReviewInput {
   integrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** internal notes about the object creation, this field is only available to system admins */
   internalNotes?: InputMaybe<Scalars['String']['input']>
+  /** the internal owner for the review when no user, group, or identity holder is linked */
+  internalOwner?: InputMaybe<Scalars['String']['input']>
+  internalOwnerGroupID?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserID?: InputMaybe<Scalars['ID']['input']>
   internalPolicyIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** raw metadata payload for the review from the source system */
   metadata?: InputMaybe<Scalars['Map']['input']>
   ownerID?: InputMaybe<Scalars['ID']['input']>
+  platformIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   programIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** raw payload received from the integration for auditing and troubleshooting */
   rawPayload?: InputMaybe<Scalars['Map']['input']>
@@ -14321,8 +14584,22 @@ export interface CreateReviewInput {
   reportedAt?: InputMaybe<Scalars['DateTime']['input']>
   /** person or system that created the review */
   reporter?: InputMaybe<Scalars['String']['input']>
+  reviewClassificationID?: InputMaybe<Scalars['ID']['input']>
+  /** the classification of the review */
+  reviewClassificationName?: InputMaybe<Scalars['String']['input']>
+  reviewKindID?: InputMaybe<Scalars['ID']['input']>
+  /** the kind of the review */
+  reviewKindName?: InputMaybe<Scalars['String']['input']>
+  reviewStateID?: InputMaybe<Scalars['ID']['input']>
+  /** the state of the review */
+  reviewStateName?: InputMaybe<Scalars['String']['input']>
   /** timestamp when the review was completed */
   reviewedAt?: InputMaybe<Scalars['DateTime']['input']>
+  /** who reviewed the review when no user, group, or identity holder is linked */
+  reviewedBy?: InputMaybe<Scalars['String']['input']>
+  reviewedByGroupID?: InputMaybe<Scalars['ID']['input']>
+  reviewedByIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  reviewedByUserID?: InputMaybe<Scalars['ID']['input']>
   reviewerID?: InputMaybe<Scalars['ID']['input']>
   riskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   scopeID?: InputMaybe<Scalars['ID']['input']>
@@ -14337,6 +14614,7 @@ export interface CreateReviewInput {
   subcontrolIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** summary text for the review */
   summary?: InputMaybe<Scalars['String']['input']>
+  systemDetailIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** an internal identifier for the mapping, this field is only available to system admins */
   systemInternalID?: InputMaybe<Scalars['String']['input']>
   /** tags associated with the object */
@@ -14760,6 +15038,7 @@ export interface CreateSystemDetailInput {
   assetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** authorization boundary narrative for OSCAL export */
   authorizationBoundary?: InputMaybe<Scalars['String']['input']>
+  controlImplementationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** system description used in OSCAL metadata */
   description?: InputMaybe<Scalars['String']['input']>
   entityIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -14773,6 +15052,7 @@ export interface CreateSystemDetailInput {
   ownerID?: InputMaybe<Scalars['ID']['input']>
   platformIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   programIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  reviewIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** structured revision history for OSCAL metadata */
   revisionHistory?: InputMaybe<Array<Scalars['Any']['input']>>
   /** security sensitivity level of the system */
@@ -20478,6 +20758,8 @@ export interface EmailTemplateWhereInput {
 
 export interface Entity extends Node {
   __typename?: 'Entity'
+  /** address of the entity */
+  address?: Maybe<Scalars['Address']['output']>
   adopted: EntityConnection
   /** common matching names that should match with the entity */
   aliases?: Maybe<Array<Scalars['String']['output']>>
@@ -20519,6 +20801,11 @@ export interface Entity extends Node {
   domains?: Maybe<Array<Scalars['String']['output']>>
   editors: GroupConnection
   employerIdentityHolders: IdentityHolderConnection
+  entityCategory?: Maybe<CustomTypeEnum>
+  /** the category of the entity */
+  entityCategoryID?: Maybe<Scalars['ID']['output']>
+  /** the category of the entity */
+  entityCategoryName?: Maybe<Scalars['String']['output']>
   entityRelationshipState?: Maybe<CustomTypeEnum>
   /** the relationship_state of the entity */
   entityRelationshipStateID?: Maybe<Scalars['ID']['output']>
@@ -20669,6 +20956,8 @@ export interface Entity extends Node {
   updatedBy?: Maybe<Scalars['String']['output']>
   /** the real user acting through an impersonation session when the record was last mutated, if any */
   updatedByImpersonator?: Maybe<Scalars['String']['output']>
+  /** VAT registration number for the entity */
+  vatNumber?: Maybe<Scalars['String']['output']>
   /** vendor metadata such as additional enrichment info, company size, public, etc. */
   vendorMetadata?: Maybe<Scalars['Map']['output']>
   vendorRiskScores: VendorRiskScoreConnection
@@ -21036,6 +21325,8 @@ export enum EntityFrequency {
 
 export interface EntityHistory extends Node {
   __typename?: 'EntityHistory'
+  /** address of the entity */
+  address?: Maybe<Scalars['Address']['output']>
   /** common matching names that should match with the entity */
   aliases?: Maybe<Array<Scalars['String']['output']>>
   /** annual spend associated with the entity */
@@ -21064,6 +21355,10 @@ export interface EntityHistory extends Node {
   displayName?: Maybe<Scalars['String']['output']>
   /** domains associated with the entity */
   domains?: Maybe<Array<Scalars['String']['output']>>
+  /** the category of the entity */
+  entityCategoryID?: Maybe<Scalars['String']['output']>
+  /** the category of the entity */
+  entityCategoryName?: Maybe<Scalars['String']['output']>
   /** the relationship_state of the entity */
   entityRelationshipStateID?: Maybe<Scalars['String']['output']>
   /** the relationship_state of the entity */
@@ -21186,6 +21481,8 @@ export interface EntityHistory extends Node {
   updatedBy?: Maybe<Scalars['String']['output']>
   /** the real user acting through an impersonation session when the record was last mutated, if any */
   updatedByImpersonator?: Maybe<Scalars['String']['output']>
+  /** VAT registration number for the entity */
+  vatNumber?: Maybe<Scalars['String']['output']>
   /** vendor metadata such as additional enrichment info, company size, public, etc. */
   vendorMetadata?: Maybe<Scalars['Map']['output']>
 }
@@ -21284,6 +21581,7 @@ export enum EntityHistoryOrderField {
   termination_notice_days = 'termination_notice_days',
   tier = 'tier',
   updated_at = 'updated_at',
+  vat_number = 'vat_number',
 }
 
 /** EntityHistoryVendorTier is enum for the field tier */
@@ -21440,6 +21738,7 @@ export enum EntityOrderField {
   termination_notice_days = 'termination_notice_days',
   tier = 'tier',
   updated_at = 'updated_at',
+  vat_number = 'vat_number',
 }
 
 export interface EntityType extends Node {
@@ -22014,6 +22313,30 @@ export interface EntityWhereInput {
   displayNameNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** Filter for domainsHas to contain a specific value */
   domainsHas?: InputMaybe<Scalars['String']['input']>
+  /** entity_category_id field predicates */
+  entityCategoryID?: InputMaybe<Scalars['ID']['input']>
+  entityCategoryIDContains?: InputMaybe<Scalars['ID']['input']>
+  entityCategoryIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  entityCategoryIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  entityCategoryIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  entityCategoryIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  entityCategoryIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  entityCategoryIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  entityCategoryIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  entityCategoryIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  entityCategoryIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** entity_category_name field predicates */
+  entityCategoryName?: InputMaybe<Scalars['String']['input']>
+  entityCategoryNameContains?: InputMaybe<Scalars['String']['input']>
+  entityCategoryNameContainsFold?: InputMaybe<Scalars['String']['input']>
+  entityCategoryNameEqualFold?: InputMaybe<Scalars['String']['input']>
+  entityCategoryNameHasPrefix?: InputMaybe<Scalars['String']['input']>
+  entityCategoryNameHasSuffix?: InputMaybe<Scalars['String']['input']>
+  entityCategoryNameIn?: InputMaybe<Array<Scalars['String']['input']>>
+  entityCategoryNameIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  entityCategoryNameNEQ?: InputMaybe<Scalars['String']['input']>
+  entityCategoryNameNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  entityCategoryNameNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** entity_relationship_state_id field predicates */
   entityRelationshipStateID?: InputMaybe<Scalars['ID']['input']>
   entityRelationshipStateIDContains?: InputMaybe<Scalars['ID']['input']>
@@ -22175,6 +22498,9 @@ export interface EntityWhereInput {
   /** employer_identity_holders edge predicates */
   hasEmployerIdentityHolders?: InputMaybe<Scalars['Boolean']['input']>
   hasEmployerIdentityHoldersWith?: InputMaybe<Array<IdentityHolderWhereInput>>
+  /** entity_category edge predicates */
+  hasEntityCategory?: InputMaybe<Scalars['Boolean']['input']>
+  hasEntityCategoryWith?: InputMaybe<Array<CustomTypeEnumWhereInput>>
   /** entity_relationship_state edge predicates */
   hasEntityRelationshipState?: InputMaybe<Scalars['Boolean']['input']>
   hasEntityRelationshipStateWith?: InputMaybe<Array<CustomTypeEnumWhereInput>>
@@ -22740,6 +23066,18 @@ export interface EntityWhereInput {
   updatedByNEQ?: InputMaybe<Scalars['String']['input']>
   updatedByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   updatedByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** vat_number field predicates */
+  vatNumber?: InputMaybe<Scalars['String']['input']>
+  vatNumberContains?: InputMaybe<Scalars['String']['input']>
+  vatNumberContainsFold?: InputMaybe<Scalars['String']['input']>
+  vatNumberEqualFold?: InputMaybe<Scalars['String']['input']>
+  vatNumberHasPrefix?: InputMaybe<Scalars['String']['input']>
+  vatNumberHasSuffix?: InputMaybe<Scalars['String']['input']>
+  vatNumberIn?: InputMaybe<Array<Scalars['String']['input']>>
+  vatNumberIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  vatNumberNEQ?: InputMaybe<Scalars['String']['input']>
+  vatNumberNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  vatNumberNotNil?: InputMaybe<Scalars['Boolean']['input']>
 }
 
 export interface Event extends Node {
@@ -36133,6 +36471,8 @@ export interface Mutation {
   updateControlComment: ControlUpdatePayload
   /** Update an existing controlImplementation */
   updateControlImplementation: ControlImplementationUpdatePayload
+  /** Update an existing control implementation comment */
+  updateControlImplementationComment: ControlImplementationUpdatePayload
   /** Update an existing controlObjective */
   updateControlObjective: ControlObjectiveUpdatePayload
   /** Update an existing customDomain */
@@ -38452,6 +38792,13 @@ export interface MutationUpdateControlImplementationArgs {
   input: UpdateControlImplementationInput
 }
 
+export interface MutationUpdateControlImplementationCommentArgs {
+  id: Scalars['ID']['input']
+  input: UpdateNoteInput
+  noteFiles?: InputMaybe<Array<Scalars['Upload']['input']>>
+  noteFilesMetadata?: InputMaybe<Array<FileMetadataInput>>
+}
+
 export interface MutationUpdateControlObjectiveArgs {
   id: Scalars['ID']['input']
   input: UpdateControlObjectiveInput
@@ -39655,6 +40002,7 @@ export interface Node {
 export interface Note extends Node {
   __typename?: 'Note'
   control?: Maybe<Control>
+  controlImplementation?: Maybe<ControlImplementation>
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
   discussion?: Maybe<Discussion>
@@ -39991,6 +40339,9 @@ export interface NoteWhereInput {
   displayIDNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   /** control edge predicates */
   hasControl?: InputMaybe<Scalars['Boolean']['input']>
+  /** control_implementation edge predicates */
+  hasControlImplementation?: InputMaybe<Scalars['Boolean']['input']>
+  hasControlImplementationWith?: InputMaybe<Array<ControlImplementationWhereInput>>
   hasControlWith?: InputMaybe<Array<ControlWhereInput>>
   /** discussion edge predicates */
   hasDiscussion?: InputMaybe<Scalars['Boolean']['input']>
@@ -45442,6 +45793,7 @@ export interface Platform extends Node {
   businessPurpose?: Maybe<Scalars['String']['output']>
   /** whether the platform stores or processes PII */
   containsPii?: Maybe<Scalars['Boolean']['output']>
+  controlImplementations: ControlImplementationConnection
   controls: ControlConnection
   /** cost center associated with the platform */
   costCenter?: Maybe<Scalars['String']['output']>
@@ -45536,6 +45888,7 @@ export interface Platform extends Node {
   purchaseDate?: Maybe<Scalars['DateTime']['output']>
   /** the region where the platform operates or is hosted */
   region?: Maybe<Scalars['String']['output']>
+  reviews: ReviewConnection
   risks: RiskConnection
   scans: ScanConnection
   scope?: Maybe<CustomTypeEnum>
@@ -45650,6 +46003,15 @@ export interface PlatformBlockedGroupsArgs {
   last?: InputMaybe<Scalars['Int']['input']>
   orderBy?: InputMaybe<Array<GroupOrder>>
   where?: InputMaybe<GroupWhereInput>
+}
+
+export interface PlatformControlImplementationsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<ControlImplementationOrder>>
+  where?: InputMaybe<ControlImplementationWhereInput>
 }
 
 export interface PlatformControlsArgs {
@@ -45785,6 +46147,15 @@ export interface PlatformOutOfScopeVendorsArgs {
   last?: InputMaybe<Scalars['Int']['input']>
   orderBy?: InputMaybe<Array<EntityOrder>>
   where?: InputMaybe<EntityWhereInput>
+}
+
+export interface PlatformReviewsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<ReviewOrder>>
+  where?: InputMaybe<ReviewWhereInput>
 }
 
 export interface PlatformRisksArgs {
@@ -46583,6 +46954,9 @@ export interface PlatformWhereInput {
   /** business_owner_user edge predicates */
   hasBusinessOwnerUser?: InputMaybe<Scalars['Boolean']['input']>
   hasBusinessOwnerUserWith?: InputMaybe<Array<UserWhereInput>>
+  /** control_implementations edge predicates */
+  hasControlImplementations?: InputMaybe<Scalars['Boolean']['input']>
+  hasControlImplementationsWith?: InputMaybe<Array<ControlImplementationWhereInput>>
   /** controls edge predicates */
   hasControls?: InputMaybe<Scalars['Boolean']['input']>
   hasControlsWith?: InputMaybe<Array<ControlWhereInput>>
@@ -46658,6 +47032,9 @@ export interface PlatformWhereInput {
   /** platform_owner edge predicates */
   hasPlatformOwner?: InputMaybe<Scalars['Boolean']['input']>
   hasPlatformOwnerWith?: InputMaybe<Array<UserWhereInput>>
+  /** reviews edge predicates */
+  hasReviews?: InputMaybe<Scalars['Boolean']['input']>
+  hasReviewsWith?: InputMaybe<Array<ReviewWhereInput>>
   /** risks edge predicates */
   hasRisks?: InputMaybe<Scalars['Boolean']['input']>
   hasRisksWith?: InputMaybe<Array<RiskWhereInput>>
@@ -49801,6 +50178,8 @@ export interface Query {
   /** Look up controlImplementation by ID */
   controlImplementation: ControlImplementation
   controlImplementationHistories: ControlImplementationHistoryConnection
+  /** Search across ControlImplementation objects */
+  controlImplementationSearch?: Maybe<ControlImplementationConnection>
   controlImplementations: ControlImplementationConnection
   /** Look up controlObjective by ID */
   controlObjective: ControlObjective
@@ -50513,6 +50892,14 @@ export interface QueryControlImplementationHistoriesArgs {
   last?: InputMaybe<Scalars['Int']['input']>
   orderBy?: InputMaybe<ControlImplementationHistoryOrder>
   where?: InputMaybe<ControlImplementationHistoryWhereInput>
+}
+
+export interface QueryControlImplementationSearchArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  query: Scalars['String']['input']
 }
 
 export interface QueryControlImplementationsArgs {
@@ -54597,14 +54984,31 @@ export interface Review extends Node {
   approvedAt?: Maybe<Scalars['DateTime']['output']>
   assets: AssetConnection
   blockedGroups: GroupConnection
-  /** category for the review record */
+  /**
+   * category for the review record
+   * @deprecated use review_kind_name instead
+   */
   category?: Maybe<Scalars['String']['output']>
-  /** classification or sensitivity of the review record */
+  /**
+   * classification or sensitivity of the review record
+   * @deprecated use review_classification_name instead
+   */
   classification?: Maybe<Scalars['String']['output']>
   comments: NoteConnection
   controls: ControlConnection
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
+  delegateGroup?: Maybe<Group>
+  /** the delegate group id for the review */
+  delegateGroupID?: Maybe<Scalars['ID']['output']>
+  delegateIdentityHolder?: Maybe<IdentityHolder>
+  /** the delegate identity holder id for the review */
+  delegateIdentityHolderID?: Maybe<Scalars['ID']['output']>
+  /** the delegate for the review when no user, group, or identity holder is linked */
+  delegateName?: Maybe<Scalars['String']['output']>
+  delegateUser?: Maybe<User>
+  /** the delegate user id for the review */
+  delegateUserID?: Maybe<Scalars['ID']['output']>
   /** detailed notes captured during the review */
   details?: Maybe<Scalars['String']['output']>
   editors: GroupConnection
@@ -54629,6 +55033,17 @@ export interface Review extends Node {
   integrations: IntegrationConnection
   /** internal notes about the object creation, this field is only available to system admins */
   internalNotes?: Maybe<Scalars['String']['output']>
+  /** the internal owner for the review when no user, group, or identity holder is linked */
+  internalOwner?: Maybe<Scalars['String']['output']>
+  internalOwnerGroup?: Maybe<Group>
+  /** the internal owner group id for the review */
+  internalOwnerGroupID?: Maybe<Scalars['ID']['output']>
+  internalOwnerIdentityHolder?: Maybe<IdentityHolder>
+  /** the internal owner identity holder id for the review */
+  internalOwnerIdentityHolderID?: Maybe<Scalars['ID']['output']>
+  internalOwnerUser?: Maybe<User>
+  /** the internal owner user id for the review */
+  internalOwnerUserID?: Maybe<Scalars['ID']['output']>
   internalPolicies: InternalPolicyConnection
   /** id of the integration installation managing the record, empty when the record is unclaimed */
   managedBy?: Maybe<Scalars['String']['output']>
@@ -54637,19 +55052,55 @@ export interface Review extends Node {
   owner?: Maybe<Organization>
   /** the ID of the organization owner of the object */
   ownerID?: Maybe<Scalars['ID']['output']>
+  platforms: PlatformConnection
   programs: ProgramConnection
   /** raw payload received from the integration for auditing and troubleshooting */
   rawPayload?: Maybe<Scalars['Map']['output']>
   remediations: RemediationConnection
   /** timestamp when the review was reported or opened */
   reportedAt?: Maybe<Scalars['DateTime']['output']>
-  /** person or system that created the review */
+  /**
+   * person or system that created the review
+   * @deprecated use created_by or responsibility fields instead
+   */
   reporter?: Maybe<Scalars['String']['output']>
+  reviewClassification?: Maybe<CustomTypeEnum>
+  /** the classification of the review */
+  reviewClassificationID?: Maybe<Scalars['ID']['output']>
+  /** the classification of the review */
+  reviewClassificationName?: Maybe<Scalars['String']['output']>
+  reviewKind?: Maybe<CustomTypeEnum>
+  /** the kind of the review */
+  reviewKindID?: Maybe<Scalars['ID']['output']>
+  /** the kind of the review */
+  reviewKindName?: Maybe<Scalars['String']['output']>
+  reviewState?: Maybe<CustomTypeEnum>
+  /** the state of the review */
+  reviewStateID?: Maybe<Scalars['ID']['output']>
+  /** the state of the review */
+  reviewStateName?: Maybe<Scalars['String']['output']>
   /** timestamp when the review was completed */
   reviewedAt?: Maybe<Scalars['DateTime']['output']>
-  /** primary reviewer responsible for the record */
+  /** who reviewed the review when no user, group, or identity holder is linked */
+  reviewedBy?: Maybe<Scalars['String']['output']>
+  reviewedByGroup?: Maybe<Group>
+  /** the group id that reviewed the review */
+  reviewedByGroupID?: Maybe<Scalars['ID']['output']>
+  reviewedByIdentityHolder?: Maybe<IdentityHolder>
+  /** the identity holder id that reviewed the review */
+  reviewedByIdentityHolderID?: Maybe<Scalars['ID']['output']>
+  reviewedByUser?: Maybe<User>
+  /** the user id that reviewed the review */
+  reviewedByUserID?: Maybe<Scalars['ID']['output']>
+  /**
+   * primary reviewer responsible for the record
+   * @deprecated use reviewed_by_user instead
+   */
   reviewer?: Maybe<User>
-  /** identifier for the user primarily responsible for the review */
+  /**
+   * identifier for the user primarily responsible for the review
+   * @deprecated use reviewed_by_user_id instead
+   */
   reviewerID?: Maybe<Scalars['ID']['output']>
   risks: RiskConnection
   scope?: Maybe<CustomTypeEnum>
@@ -54667,13 +55118,17 @@ export interface Review extends Node {
   sourceInstanceID?: Maybe<Scalars['String']['output']>
   /** key grouping the records runtime ingest wrote from one named source */
   sourceKey?: Maybe<Scalars['String']['output']>
-  /** state of the review */
+  /**
+   * state of the review
+   * @deprecated use review_state_name instead
+   */
   state?: Maybe<Scalars['String']['output']>
   /** status of the review */
   status?: Maybe<ReviewReviewStatus>
   subcontrols: SubcontrolConnection
   /** summary text for the review */
   summary?: Maybe<Scalars['String']['output']>
+  systemDetails: SystemDetailConnection
   /** an internal identifier for the mapping, this field is only available to system admins */
   systemInternalID?: Maybe<Scalars['String']['output']>
   /** indicates if the record is owned by the the openlane system and not by an organization */
@@ -54798,6 +55253,15 @@ export interface ReviewInternalPoliciesArgs {
   where?: InputMaybe<InternalPolicyWhereInput>
 }
 
+export interface ReviewPlatformsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<PlatformOrder>>
+  where?: InputMaybe<PlatformWhereInput>
+}
+
 export interface ReviewProgramsArgs {
   after?: InputMaybe<Scalars['Cursor']['input']>
   before?: InputMaybe<Scalars['Cursor']['input']>
@@ -54832,6 +55296,15 @@ export interface ReviewSubcontrolsArgs {
   last?: InputMaybe<Scalars['Int']['input']>
   orderBy?: InputMaybe<Array<SubcontrolOrder>>
   where?: InputMaybe<SubcontrolWhereInput>
+}
+
+export interface ReviewSystemDetailsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<SystemDetailOrder>>
+  where?: InputMaybe<SystemDetailWhereInput>
 }
 
 export interface ReviewTasksArgs {
@@ -54923,12 +55396,26 @@ export interface ReviewHistory extends Node {
   approved?: Maybe<Scalars['Boolean']['output']>
   /** timestamp when the review was approved */
   approvedAt?: Maybe<Scalars['DateTime']['output']>
-  /** category for the review record */
+  /**
+   * category for the review record
+   * @deprecated use review_kind_name instead
+   */
   category?: Maybe<Scalars['String']['output']>
-  /** classification or sensitivity of the review record */
+  /**
+   * classification or sensitivity of the review record
+   * @deprecated use review_classification_name instead
+   */
   classification?: Maybe<Scalars['String']['output']>
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
+  /** the delegate group id for the review */
+  delegateGroupID?: Maybe<Scalars['String']['output']>
+  /** the delegate identity holder id for the review */
+  delegateIdentityHolderID?: Maybe<Scalars['String']['output']>
+  /** the delegate for the review when no user, group, or identity holder is linked */
+  delegateName?: Maybe<Scalars['String']['output']>
+  /** the delegate user id for the review */
+  delegateUserID?: Maybe<Scalars['String']['output']>
   /** detailed notes captured during the review */
   details?: Maybe<Scalars['String']['output']>
   /** the environment of the review */
@@ -54947,6 +55434,14 @@ export interface ReviewHistory extends Node {
   integrationRunID?: Maybe<Scalars['String']['output']>
   /** internal notes about the object creation, this field is only available to system admins */
   internalNotes?: Maybe<Scalars['String']['output']>
+  /** the internal owner for the review when no user, group, or identity holder is linked */
+  internalOwner?: Maybe<Scalars['String']['output']>
+  /** the internal owner group id for the review */
+  internalOwnerGroupID?: Maybe<Scalars['String']['output']>
+  /** the internal owner identity holder id for the review */
+  internalOwnerIdentityHolderID?: Maybe<Scalars['String']['output']>
+  /** the internal owner user id for the review */
+  internalOwnerUserID?: Maybe<Scalars['String']['output']>
   /** id of the integration installation managing the record, empty when the record is unclaimed */
   managedBy?: Maybe<Scalars['String']['output']>
   /** raw metadata payload for the review from the source system */
@@ -54959,11 +55454,37 @@ export interface ReviewHistory extends Node {
   ref?: Maybe<Scalars['String']['output']>
   /** timestamp when the review was reported or opened */
   reportedAt?: Maybe<Scalars['DateTime']['output']>
-  /** person or system that created the review */
+  /**
+   * person or system that created the review
+   * @deprecated use created_by or responsibility fields instead
+   */
   reporter?: Maybe<Scalars['String']['output']>
+  /** the classification of the review */
+  reviewClassificationID?: Maybe<Scalars['String']['output']>
+  /** the classification of the review */
+  reviewClassificationName?: Maybe<Scalars['String']['output']>
+  /** the kind of the review */
+  reviewKindID?: Maybe<Scalars['String']['output']>
+  /** the kind of the review */
+  reviewKindName?: Maybe<Scalars['String']['output']>
+  /** the state of the review */
+  reviewStateID?: Maybe<Scalars['String']['output']>
+  /** the state of the review */
+  reviewStateName?: Maybe<Scalars['String']['output']>
   /** timestamp when the review was completed */
   reviewedAt?: Maybe<Scalars['DateTime']['output']>
-  /** identifier for the user primarily responsible for the review */
+  /** who reviewed the review when no user, group, or identity holder is linked */
+  reviewedBy?: Maybe<Scalars['String']['output']>
+  /** the group id that reviewed the review */
+  reviewedByGroupID?: Maybe<Scalars['String']['output']>
+  /** the identity holder id that reviewed the review */
+  reviewedByIdentityHolderID?: Maybe<Scalars['String']['output']>
+  /** the user id that reviewed the review */
+  reviewedByUserID?: Maybe<Scalars['String']['output']>
+  /**
+   * identifier for the user primarily responsible for the review
+   * @deprecated use reviewed_by_user_id instead
+   */
   reviewerID?: Maybe<Scalars['String']['output']>
   /** the scope of the review */
   scopeID?: Maybe<Scalars['String']['output']>
@@ -54979,7 +55500,10 @@ export interface ReviewHistory extends Node {
   sourceInstanceID?: Maybe<Scalars['String']['output']>
   /** key grouping the records runtime ingest wrote from one named source */
   sourceKey?: Maybe<Scalars['String']['output']>
-  /** state of the review */
+  /**
+   * state of the review
+   * @deprecated use review_state_name instead
+   */
   state?: Maybe<Scalars['String']['output']>
   /** status of the review */
   status?: Maybe<ReviewHistoryReviewStatus>
@@ -55037,9 +55561,11 @@ export interface ReviewHistoryOrder {
 /** Properties by which ReviewHistory connections can be ordered. */
 export enum ReviewHistoryOrderField {
   created_at = 'created_at',
+  delegate_name = 'delegate_name',
   external_id = 'external_id',
   external_owner_id = 'external_owner_id',
   history_time = 'history_time',
+  internal_owner = 'internal_owner',
   state = 'state',
   title = 'title',
   updated_at = 'updated_at',
@@ -55169,8 +55695,10 @@ export interface ReviewOrder {
 /** Properties by which Review connections can be ordered. */
 export enum ReviewOrderField {
   created_at = 'created_at',
+  delegate_name = 'delegate_name',
   external_id = 'external_id',
   external_owner_id = 'external_owner_id',
+  internal_owner = 'internal_owner',
   state = 'state',
   title = 'title',
   updated_at = 'updated_at',
@@ -55255,6 +55783,54 @@ export interface ReviewWhereInput {
   createdByNEQ?: InputMaybe<Scalars['String']['input']>
   createdByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   createdByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** delegate_group_id field predicates */
+  delegateGroupID?: InputMaybe<Scalars['ID']['input']>
+  delegateGroupIDContains?: InputMaybe<Scalars['ID']['input']>
+  delegateGroupIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  delegateGroupIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  delegateGroupIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  delegateGroupIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  delegateGroupIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  delegateGroupIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  delegateGroupIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  delegateGroupIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  delegateGroupIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** delegate_identity_holder_id field predicates */
+  delegateIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderIDContains?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  delegateIdentityHolderIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  delegateIdentityHolderIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  delegateIdentityHolderIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** delegate_name field predicates */
+  delegateName?: InputMaybe<Scalars['String']['input']>
+  delegateNameContains?: InputMaybe<Scalars['String']['input']>
+  delegateNameContainsFold?: InputMaybe<Scalars['String']['input']>
+  delegateNameEqualFold?: InputMaybe<Scalars['String']['input']>
+  delegateNameHasPrefix?: InputMaybe<Scalars['String']['input']>
+  delegateNameHasSuffix?: InputMaybe<Scalars['String']['input']>
+  delegateNameIn?: InputMaybe<Array<Scalars['String']['input']>>
+  delegateNameIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  delegateNameNEQ?: InputMaybe<Scalars['String']['input']>
+  delegateNameNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  delegateNameNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** delegate_user_id field predicates */
+  delegateUserID?: InputMaybe<Scalars['ID']['input']>
+  delegateUserIDContains?: InputMaybe<Scalars['ID']['input']>
+  delegateUserIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  delegateUserIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  delegateUserIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  delegateUserIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  delegateUserIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  delegateUserIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  delegateUserIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  delegateUserIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  delegateUserIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** details field predicates */
   details?: InputMaybe<Scalars['String']['input']>
   detailsContains?: InputMaybe<Scalars['String']['input']>
@@ -55342,6 +55918,15 @@ export interface ReviewWhereInput {
   /** controls edge predicates */
   hasControls?: InputMaybe<Scalars['Boolean']['input']>
   hasControlsWith?: InputMaybe<Array<ControlWhereInput>>
+  /** delegate_group edge predicates */
+  hasDelegateGroup?: InputMaybe<Scalars['Boolean']['input']>
+  hasDelegateGroupWith?: InputMaybe<Array<GroupWhereInput>>
+  /** delegate_identity_holder edge predicates */
+  hasDelegateIdentityHolder?: InputMaybe<Scalars['Boolean']['input']>
+  hasDelegateIdentityHolderWith?: InputMaybe<Array<IdentityHolderWhereInput>>
+  /** delegate_user edge predicates */
+  hasDelegateUser?: InputMaybe<Scalars['Boolean']['input']>
+  hasDelegateUserWith?: InputMaybe<Array<UserWhereInput>>
   /** editors edge predicates */
   hasEditors?: InputMaybe<Scalars['Boolean']['input']>
   hasEditorsWith?: InputMaybe<Array<GroupWhereInput>>
@@ -55363,18 +55948,48 @@ export interface ReviewWhereInput {
   /** integrations edge predicates */
   hasIntegrations?: InputMaybe<Scalars['Boolean']['input']>
   hasIntegrationsWith?: InputMaybe<Array<IntegrationWhereInput>>
+  /** internal_owner_group edge predicates */
+  hasInternalOwnerGroup?: InputMaybe<Scalars['Boolean']['input']>
+  hasInternalOwnerGroupWith?: InputMaybe<Array<GroupWhereInput>>
+  /** internal_owner_identity_holder edge predicates */
+  hasInternalOwnerIdentityHolder?: InputMaybe<Scalars['Boolean']['input']>
+  hasInternalOwnerIdentityHolderWith?: InputMaybe<Array<IdentityHolderWhereInput>>
+  /** internal_owner_user edge predicates */
+  hasInternalOwnerUser?: InputMaybe<Scalars['Boolean']['input']>
+  hasInternalOwnerUserWith?: InputMaybe<Array<UserWhereInput>>
   /** internal_policies edge predicates */
   hasInternalPolicies?: InputMaybe<Scalars['Boolean']['input']>
   hasInternalPoliciesWith?: InputMaybe<Array<InternalPolicyWhereInput>>
   /** owner edge predicates */
   hasOwner?: InputMaybe<Scalars['Boolean']['input']>
   hasOwnerWith?: InputMaybe<Array<OrganizationWhereInput>>
+  /** platforms edge predicates */
+  hasPlatforms?: InputMaybe<Scalars['Boolean']['input']>
+  hasPlatformsWith?: InputMaybe<Array<PlatformWhereInput>>
   /** programs edge predicates */
   hasPrograms?: InputMaybe<Scalars['Boolean']['input']>
   hasProgramsWith?: InputMaybe<Array<ProgramWhereInput>>
   /** remediations edge predicates */
   hasRemediations?: InputMaybe<Scalars['Boolean']['input']>
   hasRemediationsWith?: InputMaybe<Array<RemediationWhereInput>>
+  /** review_classification edge predicates */
+  hasReviewClassification?: InputMaybe<Scalars['Boolean']['input']>
+  hasReviewClassificationWith?: InputMaybe<Array<CustomTypeEnumWhereInput>>
+  /** review_kind edge predicates */
+  hasReviewKind?: InputMaybe<Scalars['Boolean']['input']>
+  hasReviewKindWith?: InputMaybe<Array<CustomTypeEnumWhereInput>>
+  /** review_state edge predicates */
+  hasReviewState?: InputMaybe<Scalars['Boolean']['input']>
+  hasReviewStateWith?: InputMaybe<Array<CustomTypeEnumWhereInput>>
+  /** reviewed_by_group edge predicates */
+  hasReviewedByGroup?: InputMaybe<Scalars['Boolean']['input']>
+  hasReviewedByGroupWith?: InputMaybe<Array<GroupWhereInput>>
+  /** reviewed_by_identity_holder edge predicates */
+  hasReviewedByIdentityHolder?: InputMaybe<Scalars['Boolean']['input']>
+  hasReviewedByIdentityHolderWith?: InputMaybe<Array<IdentityHolderWhereInput>>
+  /** reviewed_by_user edge predicates */
+  hasReviewedByUser?: InputMaybe<Scalars['Boolean']['input']>
+  hasReviewedByUserWith?: InputMaybe<Array<UserWhereInput>>
   /** reviewer edge predicates */
   hasReviewer?: InputMaybe<Scalars['Boolean']['input']>
   hasReviewerWith?: InputMaybe<Array<UserWhereInput>>
@@ -55387,6 +56002,9 @@ export interface ReviewWhereInput {
   /** subcontrols edge predicates */
   hasSubcontrols?: InputMaybe<Scalars['Boolean']['input']>
   hasSubcontrolsWith?: InputMaybe<Array<SubcontrolWhereInput>>
+  /** system_details edge predicates */
+  hasSystemDetails?: InputMaybe<Scalars['Boolean']['input']>
+  hasSystemDetailsWith?: InputMaybe<Array<SystemDetailWhereInput>>
   /** tasks edge predicates */
   hasTasks?: InputMaybe<Scalars['Boolean']['input']>
   hasTasksWith?: InputMaybe<Array<TaskWhereInput>>
@@ -55424,6 +56042,54 @@ export interface ReviewWhereInput {
   internalNotesNEQ?: InputMaybe<Scalars['String']['input']>
   internalNotesNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   internalNotesNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** internal_owner field predicates */
+  internalOwner?: InputMaybe<Scalars['String']['input']>
+  internalOwnerContains?: InputMaybe<Scalars['String']['input']>
+  internalOwnerContainsFold?: InputMaybe<Scalars['String']['input']>
+  internalOwnerEqualFold?: InputMaybe<Scalars['String']['input']>
+  /** internal_owner_group_id field predicates */
+  internalOwnerGroupID?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerGroupIDContains?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerGroupIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerGroupIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerGroupIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerGroupIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerGroupIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  internalOwnerGroupIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  internalOwnerGroupIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerGroupIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  internalOwnerGroupIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  internalOwnerHasPrefix?: InputMaybe<Scalars['String']['input']>
+  internalOwnerHasSuffix?: InputMaybe<Scalars['String']['input']>
+  /** internal_owner_identity_holder_id field predicates */
+  internalOwnerIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderIDContains?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  internalOwnerIdentityHolderIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  internalOwnerIdentityHolderIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  internalOwnerIdentityHolderIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  internalOwnerIn?: InputMaybe<Array<Scalars['String']['input']>>
+  internalOwnerIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  internalOwnerNEQ?: InputMaybe<Scalars['String']['input']>
+  internalOwnerNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  internalOwnerNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** internal_owner_user_id field predicates */
+  internalOwnerUserID?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserIDContains?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  internalOwnerUserIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  internalOwnerUserIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  internalOwnerUserIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** managed_by field predicates */
   managedBy?: InputMaybe<Scalars['String']['input']>
   managedByContains?: InputMaybe<Scalars['String']['input']>
@@ -55470,6 +56136,78 @@ export interface ReviewWhereInput {
   reporterNEQ?: InputMaybe<Scalars['String']['input']>
   reporterNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   reporterNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** review_classification_id field predicates */
+  reviewClassificationID?: InputMaybe<Scalars['ID']['input']>
+  reviewClassificationIDContains?: InputMaybe<Scalars['ID']['input']>
+  reviewClassificationIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  reviewClassificationIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  reviewClassificationIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  reviewClassificationIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  reviewClassificationIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  reviewClassificationIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  reviewClassificationIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  reviewClassificationIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  reviewClassificationIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** review_classification_name field predicates */
+  reviewClassificationName?: InputMaybe<Scalars['String']['input']>
+  reviewClassificationNameContains?: InputMaybe<Scalars['String']['input']>
+  reviewClassificationNameContainsFold?: InputMaybe<Scalars['String']['input']>
+  reviewClassificationNameEqualFold?: InputMaybe<Scalars['String']['input']>
+  reviewClassificationNameHasPrefix?: InputMaybe<Scalars['String']['input']>
+  reviewClassificationNameHasSuffix?: InputMaybe<Scalars['String']['input']>
+  reviewClassificationNameIn?: InputMaybe<Array<Scalars['String']['input']>>
+  reviewClassificationNameIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  reviewClassificationNameNEQ?: InputMaybe<Scalars['String']['input']>
+  reviewClassificationNameNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  reviewClassificationNameNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** review_kind_id field predicates */
+  reviewKindID?: InputMaybe<Scalars['ID']['input']>
+  reviewKindIDContains?: InputMaybe<Scalars['ID']['input']>
+  reviewKindIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  reviewKindIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  reviewKindIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  reviewKindIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  reviewKindIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  reviewKindIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  reviewKindIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  reviewKindIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  reviewKindIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** review_kind_name field predicates */
+  reviewKindName?: InputMaybe<Scalars['String']['input']>
+  reviewKindNameContains?: InputMaybe<Scalars['String']['input']>
+  reviewKindNameContainsFold?: InputMaybe<Scalars['String']['input']>
+  reviewKindNameEqualFold?: InputMaybe<Scalars['String']['input']>
+  reviewKindNameHasPrefix?: InputMaybe<Scalars['String']['input']>
+  reviewKindNameHasSuffix?: InputMaybe<Scalars['String']['input']>
+  reviewKindNameIn?: InputMaybe<Array<Scalars['String']['input']>>
+  reviewKindNameIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  reviewKindNameNEQ?: InputMaybe<Scalars['String']['input']>
+  reviewKindNameNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  reviewKindNameNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** review_state_id field predicates */
+  reviewStateID?: InputMaybe<Scalars['ID']['input']>
+  reviewStateIDContains?: InputMaybe<Scalars['ID']['input']>
+  reviewStateIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  reviewStateIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  reviewStateIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  reviewStateIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  reviewStateIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  reviewStateIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  reviewStateIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  reviewStateIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  reviewStateIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** review_state_name field predicates */
+  reviewStateName?: InputMaybe<Scalars['String']['input']>
+  reviewStateNameContains?: InputMaybe<Scalars['String']['input']>
+  reviewStateNameContainsFold?: InputMaybe<Scalars['String']['input']>
+  reviewStateNameEqualFold?: InputMaybe<Scalars['String']['input']>
+  reviewStateNameHasPrefix?: InputMaybe<Scalars['String']['input']>
+  reviewStateNameHasSuffix?: InputMaybe<Scalars['String']['input']>
+  reviewStateNameIn?: InputMaybe<Array<Scalars['String']['input']>>
+  reviewStateNameIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  reviewStateNameNEQ?: InputMaybe<Scalars['String']['input']>
+  reviewStateNameNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  reviewStateNameNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** reviewed_at field predicates */
   reviewedAt?: InputMaybe<Scalars['DateTime']['input']>
   reviewedAtGT?: InputMaybe<Scalars['DateTime']['input']>
@@ -55478,6 +56216,54 @@ export interface ReviewWhereInput {
   reviewedAtLT?: InputMaybe<Scalars['DateTime']['input']>
   reviewedAtLTE?: InputMaybe<Scalars['DateTime']['input']>
   reviewedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** reviewed_by field predicates */
+  reviewedBy?: InputMaybe<Scalars['String']['input']>
+  reviewedByContains?: InputMaybe<Scalars['String']['input']>
+  reviewedByContainsFold?: InputMaybe<Scalars['String']['input']>
+  reviewedByEqualFold?: InputMaybe<Scalars['String']['input']>
+  /** reviewed_by_group_id field predicates */
+  reviewedByGroupID?: InputMaybe<Scalars['ID']['input']>
+  reviewedByGroupIDContains?: InputMaybe<Scalars['ID']['input']>
+  reviewedByGroupIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  reviewedByGroupIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  reviewedByGroupIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  reviewedByGroupIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  reviewedByGroupIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  reviewedByGroupIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  reviewedByGroupIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  reviewedByGroupIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  reviewedByGroupIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  reviewedByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  reviewedByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  /** reviewed_by_identity_holder_id field predicates */
+  reviewedByIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  reviewedByIdentityHolderIDContains?: InputMaybe<Scalars['ID']['input']>
+  reviewedByIdentityHolderIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  reviewedByIdentityHolderIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  reviewedByIdentityHolderIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  reviewedByIdentityHolderIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  reviewedByIdentityHolderIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  reviewedByIdentityHolderIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  reviewedByIdentityHolderIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  reviewedByIdentityHolderIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  reviewedByIdentityHolderIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  reviewedByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  reviewedByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  reviewedByNEQ?: InputMaybe<Scalars['String']['input']>
+  reviewedByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  reviewedByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** reviewed_by_user_id field predicates */
+  reviewedByUserID?: InputMaybe<Scalars['ID']['input']>
+  reviewedByUserIDContains?: InputMaybe<Scalars['ID']['input']>
+  reviewedByUserIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  reviewedByUserIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  reviewedByUserIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  reviewedByUserIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  reviewedByUserIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  reviewedByUserIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  reviewedByUserIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  reviewedByUserIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  reviewedByUserIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** reviewer_id field predicates */
   reviewerID?: InputMaybe<Scalars['ID']['input']>
   reviewerIDContains?: InputMaybe<Scalars['ID']['input']>
@@ -58530,6 +59316,7 @@ export interface SearchResults {
   campaignTargets?: Maybe<CampaignTargetConnection>
   campaigns?: Maybe<CampaignConnection>
   contacts?: Maybe<ContactConnection>
+  controlImplementations?: Maybe<ControlImplementationConnection>
   controlObjectives?: Maybe<ControlObjectiveConnection>
   controls?: Maybe<ControlConnection>
   customTypeEnums?: Maybe<CustomTypeEnumConnection>
@@ -61898,6 +62685,7 @@ export interface SystemDetail extends Node {
   assets: AssetConnection
   /** authorization boundary narrative for OSCAL export */
   authorizationBoundary?: Maybe<Scalars['String']['output']>
+  controlImplementations: ControlImplementationConnection
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
   /** system description used in OSCAL metadata */
@@ -61922,6 +62710,7 @@ export interface SystemDetail extends Node {
   ownerID?: Maybe<Scalars['ID']['output']>
   platforms: PlatformConnection
   programs: ProgramConnection
+  reviews: ReviewConnection
   /** structured revision history for OSCAL metadata */
   revisionHistory?: Maybe<Array<Scalars['Any']['output']>>
   /** security sensitivity level of the system */
@@ -61953,6 +62742,15 @@ export interface SystemDetailAssetsArgs {
   last?: InputMaybe<Scalars['Int']['input']>
   orderBy?: InputMaybe<Array<AssetOrder>>
   where?: InputMaybe<AssetWhereInput>
+}
+
+export interface SystemDetailControlImplementationsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<ControlImplementationOrder>>
+  where?: InputMaybe<ControlImplementationWhereInput>
 }
 
 export interface SystemDetailEntitiesArgs {
@@ -61989,6 +62787,15 @@ export interface SystemDetailProgramsArgs {
   last?: InputMaybe<Scalars['Int']['input']>
   orderBy?: InputMaybe<Array<ProgramOrder>>
   where?: InputMaybe<ProgramWhereInput>
+}
+
+export interface SystemDetailReviewsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<ReviewOrder>>
+  where?: InputMaybe<ReviewWhereInput>
 }
 
 /** Return response for createBulkSystemDetail mutation */
@@ -62368,6 +63175,9 @@ export interface SystemDetailWhereInput {
   /** assets edge predicates */
   hasAssets?: InputMaybe<Scalars['Boolean']['input']>
   hasAssetsWith?: InputMaybe<Array<AssetWhereInput>>
+  /** control_implementations edge predicates */
+  hasControlImplementations?: InputMaybe<Scalars['Boolean']['input']>
+  hasControlImplementationsWith?: InputMaybe<Array<ControlImplementationWhereInput>>
   /** entities edge predicates */
   hasEntities?: InputMaybe<Scalars['Boolean']['input']>
   hasEntitiesWith?: InputMaybe<Array<EntityWhereInput>>
@@ -62383,6 +63193,9 @@ export interface SystemDetailWhereInput {
   /** programs edge predicates */
   hasPrograms?: InputMaybe<Scalars['Boolean']['input']>
   hasProgramsWith?: InputMaybe<Array<ProgramWhereInput>>
+  /** reviews edge predicates */
+  hasReviews?: InputMaybe<Scalars['Boolean']['input']>
+  hasReviewsWith?: InputMaybe<Array<ReviewWhereInput>>
   /** id field predicates */
   id?: InputMaybe<Scalars['ID']['input']>
   idContainsFold?: InputMaybe<Scalars['ID']['input']>
@@ -70531,31 +71344,55 @@ export interface UpdateContactInput {
  */
 export interface UpdateControlImplementationInput {
   addBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  addComment?: InputMaybe<CreateNoteInput>
+  addCommentIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addControlIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addEditorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  addEvidenceIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  addPlatformIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addSubcontrolIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  addSystemDetailIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addTaskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addViewerIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   appendDetailsJSON?: InputMaybe<Array<Scalars['Any']['input']>>
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
   clearBlockedGroups?: InputMaybe<Scalars['Boolean']['input']>
+  clearComments?: InputMaybe<Scalars['Boolean']['input']>
   clearControls?: InputMaybe<Scalars['Boolean']['input']>
+  clearDelegateGroup?: InputMaybe<Scalars['Boolean']['input']>
+  clearDelegateIdentityHolder?: InputMaybe<Scalars['Boolean']['input']>
+  clearDelegateName?: InputMaybe<Scalars['Boolean']['input']>
+  clearDelegateUser?: InputMaybe<Scalars['Boolean']['input']>
   clearDetails?: InputMaybe<Scalars['Boolean']['input']>
   clearDetailsJSON?: InputMaybe<Scalars['Boolean']['input']>
   clearEditors?: InputMaybe<Scalars['Boolean']['input']>
+  clearEvidence?: InputMaybe<Scalars['Boolean']['input']>
   clearExternalID?: InputMaybe<Scalars['Boolean']['input']>
   clearImplementationDate?: InputMaybe<Scalars['Boolean']['input']>
   clearIntegrationRuns?: InputMaybe<Scalars['Boolean']['input']>
   clearInternalNotes?: InputMaybe<Scalars['Boolean']['input']>
+  clearInternalOwner?: InputMaybe<Scalars['Boolean']['input']>
+  clearInternalOwnerGroup?: InputMaybe<Scalars['Boolean']['input']>
+  clearInternalOwnerIdentityHolder?: InputMaybe<Scalars['Boolean']['input']>
+  clearInternalOwnerUser?: InputMaybe<Scalars['Boolean']['input']>
+  clearPlatforms?: InputMaybe<Scalars['Boolean']['input']>
   clearStatus?: InputMaybe<Scalars['Boolean']['input']>
   clearSubcontrols?: InputMaybe<Scalars['Boolean']['input']>
+  clearSystemDetails?: InputMaybe<Scalars['Boolean']['input']>
   clearSystemInternalID?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
   clearTasks?: InputMaybe<Scalars['Boolean']['input']>
+  clearTitle?: InputMaybe<Scalars['Boolean']['input']>
   clearVerificationDate?: InputMaybe<Scalars['Boolean']['input']>
   clearVerified?: InputMaybe<Scalars['Boolean']['input']>
   clearViewers?: InputMaybe<Scalars['Boolean']['input']>
+  delegateGroupID?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  /** the delegate for the control implementation when no user, group, or identity holder is linked */
+  delegateName?: InputMaybe<Scalars['String']['input']>
+  delegateUserID?: InputMaybe<Scalars['ID']['input']>
+  deleteComment?: InputMaybe<Scalars['ID']['input']>
   /** details of the control implementation */
   details?: InputMaybe<Scalars['String']['input']>
   /** structured details of the control implementation in JSON format */
@@ -70566,11 +71403,20 @@ export interface UpdateControlImplementationInput {
   implementationDate?: InputMaybe<Scalars['Time']['input']>
   /** internal notes about the object creation, this field is only available to system admins */
   internalNotes?: InputMaybe<Scalars['String']['input']>
+  /** the internal owner for the control implementation when no user, group, or identity holder is linked */
+  internalOwner?: InputMaybe<Scalars['String']['input']>
+  internalOwnerGroupID?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserID?: InputMaybe<Scalars['ID']['input']>
   removeBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  removeCommentIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeControlIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeEditorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  removeEvidenceIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  removePlatformIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeSubcontrolIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  removeSystemDetailIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeTaskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeViewerIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** status of the %s, e.g. draft, published, archived, etc. */
@@ -70579,6 +71425,8 @@ export interface UpdateControlImplementationInput {
   systemInternalID?: InputMaybe<Scalars['String']['input']>
   /** tags associated with the object */
   tags?: InputMaybe<Array<Scalars['String']['input']>>
+  /** the title of the implementation */
+  title?: InputMaybe<Scalars['String']['input']>
   /** date the control implementation was verified */
   verificationDate?: InputMaybe<Scalars['Time']['input']>
   /** set to true if the control implementation has been verified */
@@ -71430,6 +72278,8 @@ export interface UpdateEntityInput {
   addSystemDetailIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addVendorRiskScoreIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addVulnerabilityIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** address of the entity */
+  address?: InputMaybe<Scalars['Address']['input']>
   /** common matching names that should match with the entity */
   aliases?: InputMaybe<Array<Scalars['String']['input']>>
   /** annual spend associated with the entity */
@@ -71446,6 +72296,7 @@ export interface UpdateEntityInput {
   autoRenews?: InputMaybe<Scalars['Boolean']['input']>
   /** billing model for the entity relationship */
   billingModel?: InputMaybe<Scalars['String']['input']>
+  clearAddress?: InputMaybe<Scalars['Boolean']['input']>
   clearAliases?: InputMaybe<Scalars['Boolean']['input']>
   clearAnnualSpend?: InputMaybe<Scalars['Boolean']['input']>
   clearApprovedForUse?: InputMaybe<Scalars['Boolean']['input']>
@@ -71467,6 +72318,8 @@ export interface UpdateEntityInput {
   clearDomains?: InputMaybe<Scalars['Boolean']['input']>
   clearEditors?: InputMaybe<Scalars['Boolean']['input']>
   clearEmployerIdentityHolders?: InputMaybe<Scalars['Boolean']['input']>
+  clearEntityCategory?: InputMaybe<Scalars['Boolean']['input']>
+  clearEntityCategoryName?: InputMaybe<Scalars['Boolean']['input']>
   clearEntityRelationshipState?: InputMaybe<Scalars['Boolean']['input']>
   clearEntityRelationshipStateName?: InputMaybe<Scalars['Boolean']['input']>
   clearEntitySecurityQuestionnaireStatus?: InputMaybe<Scalars['Boolean']['input']>
@@ -71532,6 +72385,7 @@ export interface UpdateEntityInput {
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
   clearTerminationNoticeDays?: InputMaybe<Scalars['Boolean']['input']>
   clearTier?: InputMaybe<Scalars['Boolean']['input']>
+  clearVatNumber?: InputMaybe<Scalars['Boolean']['input']>
   clearVendorMetadata?: InputMaybe<Scalars['Boolean']['input']>
   clearVendorRiskScores?: InputMaybe<Scalars['Boolean']['input']>
   clearVulnerabilities?: InputMaybe<Scalars['Boolean']['input']>
@@ -71547,6 +72401,9 @@ export interface UpdateEntityInput {
   displayName?: InputMaybe<Scalars['String']['input']>
   /** domains associated with the entity */
   domains?: InputMaybe<Array<Scalars['String']['input']>>
+  entityCategoryID?: InputMaybe<Scalars['ID']['input']>
+  /** the category of the entity */
+  entityCategoryName?: InputMaybe<Scalars['String']['input']>
   entityRelationshipStateID?: InputMaybe<Scalars['ID']['input']>
   /** the relationship_state of the entity */
   entityRelationshipStateName?: InputMaybe<Scalars['String']['input']>
@@ -71660,6 +72517,8 @@ export interface UpdateEntityInput {
   terminationNoticeDays?: InputMaybe<Scalars['Int']['input']>
   /** the vendor risk tier classification, used to determine the depth of TPRM assessment required */
   tier?: InputMaybe<EntityVendorTier>
+  /** VAT registration number for the entity */
+  vatNumber?: InputMaybe<Scalars['String']['input']>
   /** vendor metadata such as additional enrichment info, company size, public, etc. */
   vendorMetadata?: InputMaybe<Scalars['Map']['input']>
 }
@@ -73034,6 +73893,7 @@ export interface UpdateNoteInput {
   addTrustCenterFaqIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   appendTextJSON?: InputMaybe<Array<Scalars['Any']['input']>>
   clearControl?: InputMaybe<Scalars['Boolean']['input']>
+  clearControlImplementation?: InputMaybe<Scalars['Boolean']['input']>
   clearDiscussion?: InputMaybe<Scalars['Boolean']['input']>
   clearEvidence?: InputMaybe<Scalars['Boolean']['input']>
   clearFiles?: InputMaybe<Scalars['Boolean']['input']>
@@ -73051,6 +73911,7 @@ export interface UpdateNoteInput {
   clearTrustCenterFaqs?: InputMaybe<Scalars['Boolean']['input']>
   clearVulnerability?: InputMaybe<Scalars['Boolean']['input']>
   controlID?: InputMaybe<Scalars['ID']['input']>
+  controlImplementationID?: InputMaybe<Scalars['ID']['input']>
   discussionID?: InputMaybe<Scalars['ID']['input']>
   evidenceID?: InputMaybe<Scalars['ID']['input']>
   findingID?: InputMaybe<Scalars['ID']['input']>
@@ -73717,6 +74578,7 @@ export interface UpdatePlatformInput {
   addAssetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addControlIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  addControlImplementationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addDataFlowDiagramIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addDirectoryAccountIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addDirectoryGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -73730,6 +74592,7 @@ export interface UpdatePlatformInput {
   addIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addOutOfScopeAssetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addOutOfScopeVendorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  addReviewIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addRiskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addScanIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addSourceAssetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -73760,6 +74623,7 @@ export interface UpdatePlatformInput {
   clearBusinessOwnerUser?: InputMaybe<Scalars['Boolean']['input']>
   clearBusinessPurpose?: InputMaybe<Scalars['Boolean']['input']>
   clearContainsPii?: InputMaybe<Scalars['Boolean']['input']>
+  clearControlImplementations?: InputMaybe<Scalars['Boolean']['input']>
   clearControls?: InputMaybe<Scalars['Boolean']['input']>
   clearCostCenter?: InputMaybe<Scalars['Boolean']['input']>
   clearCriticality?: InputMaybe<Scalars['Boolean']['input']>
@@ -73800,6 +74664,7 @@ export interface UpdatePlatformInput {
   clearPlatformOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearPurchaseDate?: InputMaybe<Scalars['Boolean']['input']>
   clearRegion?: InputMaybe<Scalars['Boolean']['input']>
+  clearReviews?: InputMaybe<Scalars['Boolean']['input']>
   clearRisks?: InputMaybe<Scalars['Boolean']['input']>
   clearScans?: InputMaybe<Scalars['Boolean']['input']>
   clearScope?: InputMaybe<Scalars['Boolean']['input']>
@@ -73879,6 +74744,7 @@ export interface UpdatePlatformInput {
   removeAssetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeControlIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  removeControlImplementationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeDataFlowDiagramIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeDirectoryAccountIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeDirectoryGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -73892,6 +74758,7 @@ export interface UpdatePlatformInput {
   removeIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeOutOfScopeAssetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeOutOfScopeVendorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  removeReviewIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeRiskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeScanIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeSourceAssetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -74438,10 +75305,12 @@ export interface UpdateReviewInput {
   addIntegrationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addInternalPolicyIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  addPlatformIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addProgramIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addRemediationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addRiskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addSubcontrolIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  addSystemDetailIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addTaskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addVulnerabilityIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
@@ -74462,6 +75331,10 @@ export interface UpdateReviewInput {
   clearClassification?: InputMaybe<Scalars['Boolean']['input']>
   clearComments?: InputMaybe<Scalars['Boolean']['input']>
   clearControls?: InputMaybe<Scalars['Boolean']['input']>
+  clearDelegateGroup?: InputMaybe<Scalars['Boolean']['input']>
+  clearDelegateIdentityHolder?: InputMaybe<Scalars['Boolean']['input']>
+  clearDelegateName?: InputMaybe<Scalars['Boolean']['input']>
+  clearDelegateUser?: InputMaybe<Scalars['Boolean']['input']>
   clearDetails?: InputMaybe<Scalars['Boolean']['input']>
   clearEditors?: InputMaybe<Scalars['Boolean']['input']>
   clearEntities?: InputMaybe<Scalars['Boolean']['input']>
@@ -74475,14 +75348,29 @@ export interface UpdateReviewInput {
   clearIntegrationRuns?: InputMaybe<Scalars['Boolean']['input']>
   clearIntegrations?: InputMaybe<Scalars['Boolean']['input']>
   clearInternalNotes?: InputMaybe<Scalars['Boolean']['input']>
+  clearInternalOwner?: InputMaybe<Scalars['Boolean']['input']>
+  clearInternalOwnerGroup?: InputMaybe<Scalars['Boolean']['input']>
+  clearInternalOwnerIdentityHolder?: InputMaybe<Scalars['Boolean']['input']>
+  clearInternalOwnerUser?: InputMaybe<Scalars['Boolean']['input']>
   clearInternalPolicies?: InputMaybe<Scalars['Boolean']['input']>
   clearMetadata?: InputMaybe<Scalars['Boolean']['input']>
+  clearPlatforms?: InputMaybe<Scalars['Boolean']['input']>
   clearPrograms?: InputMaybe<Scalars['Boolean']['input']>
   clearRawPayload?: InputMaybe<Scalars['Boolean']['input']>
   clearRemediations?: InputMaybe<Scalars['Boolean']['input']>
   clearReportedAt?: InputMaybe<Scalars['Boolean']['input']>
   clearReporter?: InputMaybe<Scalars['Boolean']['input']>
+  clearReviewClassification?: InputMaybe<Scalars['Boolean']['input']>
+  clearReviewClassificationName?: InputMaybe<Scalars['Boolean']['input']>
+  clearReviewKind?: InputMaybe<Scalars['Boolean']['input']>
+  clearReviewKindName?: InputMaybe<Scalars['Boolean']['input']>
+  clearReviewState?: InputMaybe<Scalars['Boolean']['input']>
+  clearReviewStateName?: InputMaybe<Scalars['Boolean']['input']>
   clearReviewedAt?: InputMaybe<Scalars['Boolean']['input']>
+  clearReviewedBy?: InputMaybe<Scalars['Boolean']['input']>
+  clearReviewedByGroup?: InputMaybe<Scalars['Boolean']['input']>
+  clearReviewedByIdentityHolder?: InputMaybe<Scalars['Boolean']['input']>
+  clearReviewedByUser?: InputMaybe<Scalars['Boolean']['input']>
   clearReviewer?: InputMaybe<Scalars['Boolean']['input']>
   clearRisks?: InputMaybe<Scalars['Boolean']['input']>
   clearScope?: InputMaybe<Scalars['Boolean']['input']>
@@ -74492,10 +75380,16 @@ export interface UpdateReviewInput {
   clearStatus?: InputMaybe<Scalars['Boolean']['input']>
   clearSubcontrols?: InputMaybe<Scalars['Boolean']['input']>
   clearSummary?: InputMaybe<Scalars['Boolean']['input']>
+  clearSystemDetails?: InputMaybe<Scalars['Boolean']['input']>
   clearSystemInternalID?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
   clearTasks?: InputMaybe<Scalars['Boolean']['input']>
   clearVulnerabilities?: InputMaybe<Scalars['Boolean']['input']>
+  delegateGroupID?: InputMaybe<Scalars['ID']['input']>
+  delegateIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  /** the delegate for the review when no user, group, or identity holder is linked */
+  delegateName?: InputMaybe<Scalars['String']['input']>
+  delegateUserID?: InputMaybe<Scalars['ID']['input']>
   deleteComment?: InputMaybe<Scalars['ID']['input']>
   /** detailed notes captured during the review */
   details?: InputMaybe<Scalars['String']['input']>
@@ -74510,6 +75404,11 @@ export interface UpdateReviewInput {
   externalURI?: InputMaybe<Scalars['String']['input']>
   /** internal notes about the object creation, this field is only available to system admins */
   internalNotes?: InputMaybe<Scalars['String']['input']>
+  /** the internal owner for the review when no user, group, or identity holder is linked */
+  internalOwner?: InputMaybe<Scalars['String']['input']>
+  internalOwnerGroupID?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  internalOwnerUserID?: InputMaybe<Scalars['ID']['input']>
   /** raw metadata payload for the review from the source system */
   metadata?: InputMaybe<Scalars['Map']['input']>
   /** raw payload received from the integration for auditing and troubleshooting */
@@ -74526,18 +75425,34 @@ export interface UpdateReviewInput {
   removeIntegrationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeInternalPolicyIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  removePlatformIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeProgramIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeRemediationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeRiskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeSubcontrolIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  removeSystemDetailIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeTaskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeVulnerabilityIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** timestamp when the review was reported or opened */
   reportedAt?: InputMaybe<Scalars['DateTime']['input']>
   /** person or system that created the review */
   reporter?: InputMaybe<Scalars['String']['input']>
+  reviewClassificationID?: InputMaybe<Scalars['ID']['input']>
+  /** the classification of the review */
+  reviewClassificationName?: InputMaybe<Scalars['String']['input']>
+  reviewKindID?: InputMaybe<Scalars['ID']['input']>
+  /** the kind of the review */
+  reviewKindName?: InputMaybe<Scalars['String']['input']>
+  reviewStateID?: InputMaybe<Scalars['ID']['input']>
+  /** the state of the review */
+  reviewStateName?: InputMaybe<Scalars['String']['input']>
   /** timestamp when the review was completed */
   reviewedAt?: InputMaybe<Scalars['DateTime']['input']>
+  /** who reviewed the review when no user, group, or identity holder is linked */
+  reviewedBy?: InputMaybe<Scalars['String']['input']>
+  reviewedByGroupID?: InputMaybe<Scalars['ID']['input']>
+  reviewedByIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
+  reviewedByUserID?: InputMaybe<Scalars['ID']['input']>
   reviewerID?: InputMaybe<Scalars['ID']['input']>
   scopeID?: InputMaybe<Scalars['ID']['input']>
   /** the scope of the review */
@@ -75265,16 +76180,19 @@ export interface UpdateSubscriberInput {
  */
 export interface UpdateSystemDetailInput {
   addAssetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  addControlImplementationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addEntityIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addPlatformIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addProgramIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  addReviewIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   appendRevisionHistory?: InputMaybe<Array<Scalars['Any']['input']>>
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
   /** authorization boundary narrative for OSCAL export */
   authorizationBoundary?: InputMaybe<Scalars['String']['input']>
   clearAssets?: InputMaybe<Scalars['Boolean']['input']>
   clearAuthorizationBoundary?: InputMaybe<Scalars['Boolean']['input']>
+  clearControlImplementations?: InputMaybe<Scalars['Boolean']['input']>
   clearDescription?: InputMaybe<Scalars['Boolean']['input']>
   clearEntities?: InputMaybe<Scalars['Boolean']['input']>
   clearExternalID?: InputMaybe<Scalars['Boolean']['input']>
@@ -75283,6 +76201,7 @@ export interface UpdateSystemDetailInput {
   clearOscalMetadataJSON?: InputMaybe<Scalars['Boolean']['input']>
   clearPlatforms?: InputMaybe<Scalars['Boolean']['input']>
   clearPrograms?: InputMaybe<Scalars['Boolean']['input']>
+  clearReviews?: InputMaybe<Scalars['Boolean']['input']>
   clearRevisionHistory?: InputMaybe<Scalars['Boolean']['input']>
   clearSensitivityLevel?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
@@ -75296,10 +76215,12 @@ export interface UpdateSystemDetailInput {
   /** optional escape hatch for additional OSCAL metadata fields */
   oscalMetadataJSON?: InputMaybe<Scalars['Map']['input']>
   removeAssetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  removeControlImplementationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeEntityIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removePlatformIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeProgramIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  removeReviewIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** structured revision history for OSCAL metadata */
   revisionHistory?: InputMaybe<Array<Scalars['Any']['input']>>
   /** security sensitivity level of the system */
