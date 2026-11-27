@@ -5,7 +5,7 @@ import { TagsCell } from '@/components/shared/crud-base/columns/tags-cell'
 import { type ColumnOptions } from '@/components/shared/crud-base/page'
 import { DocumentStatusBadge } from '@/components/shared/enum-mapper/policy-enum'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
-import { type ColumnDef } from '@repo/ui/table-types'
+import { type ColumnDef } from '@theopenlane/ui/table-types'
 import { VerifiedLabel } from '../verified-label'
 import { type ControlImplementationRow } from './types'
 

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link2, Sparkles } from 'lucide-react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 
 type TLinkedControlsEmptyStateProps = {
   canEdit: boolean

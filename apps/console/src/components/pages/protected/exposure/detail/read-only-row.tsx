@@ -1,5 +1,5 @@
 import React from 'react'
-import { cn } from '@repo/ui/lib/utils'
+import { cn } from '@theopenlane/ui/lib/utils'
 
 export const ReadOnlyRow: React.FC<{ icon?: React.ReactNode; label: string; labelClassName?: string; children: React.ReactNode }> = ({ icon, label, labelClassName, children }) => (
   <div className="flex items-center justify-between gap-4">

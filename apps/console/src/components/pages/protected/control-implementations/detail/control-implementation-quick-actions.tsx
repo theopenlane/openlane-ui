@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react'
 import { CircleCheck, CircleX, ClipboardCheck, Link2, Upload } from 'lucide-react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import QuickActionsBar, { type QuickActionItem } from '@/components/shared/crud-base/quick-actions/quick-actions-bar'
 import MenuItem from '@/components/shared/menu/menu-item'

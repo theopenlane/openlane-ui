@@ -52,7 +52,7 @@ import { VENDOR_ENTITY_TYPE_WHERE } from '@/lib/graphql-hooks/entity'
 import { fetchAllConnectionNodes } from '@/lib/graphql-hooks/fetch-all-connection-nodes'
 import { useModuleGatedQuery } from '@/lib/graphql-hooks/use-module-gated-query'
 import { useObjectTypeAccess } from '@/lib/subscription-plan/hooks/use-module-access'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 
 const TOPOLOGY_PLATFORM_LIMIT = 10
 const TOPOLOGY_SYSTEM_LIMIT = 10

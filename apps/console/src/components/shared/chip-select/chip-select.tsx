@@ -1,7 +1,7 @@
 import React from 'react'
-import { type BadgeProps, badgeVariants } from '@repo/ui/badge'
-import { Select, SelectContent, SelectItem, SelectTrigger } from '@repo/ui/select'
-import { cn } from '@repo/ui/lib/utils'
+import { type BadgeProps, badgeVariants } from '@theopenlane/ui/badge'
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@theopenlane/ui/select'
+import { cn } from '@theopenlane/ui/lib/utils'
 
 type TChipSelectProps<TValue extends string> = {
   label: string

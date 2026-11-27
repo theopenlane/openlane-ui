@@ -1,5 +1,5 @@
 import React from 'react'
-import { Badge } from '@repo/ui/badge'
+import { Badge } from '@theopenlane/ui/badge'
 import Drag from '@/assets/Drag'
 import { Plus, XIcon } from 'lucide-react'
 import NextLink from 'next/link'

@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react'
 import { aiEnabled } from '@repo/dally/ai'
 import { List, Network } from 'lucide-react'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui/tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@theopenlane/ui/tabs'
 import Skeleton from '@/components/shared/skeleton/skeleton'
 import { LINKABLE_CONTROL_TYPES } from '@/components/shared/object-association/association-configs'
 import { ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'

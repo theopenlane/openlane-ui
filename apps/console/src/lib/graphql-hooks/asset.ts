@@ -31,7 +31,7 @@ import { invalidatePlatformPlacement } from '@/lib/graphql-hooks/platform'
 import { useModuleAccess } from '@/lib/subscription-plan/hooks/use-module-access'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
 import { getNodes } from '@/lib/graphql-hooks/connection'
 import {
