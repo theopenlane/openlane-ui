@@ -34,4 +34,6 @@ export const controlSuggestionsRequestSchema = z.object({
 
 export type TControlSuggestionCandidate = z.input<typeof controlSuggestionsRequestSchema>['candidates'][number]
 
-export const controlSuggestionsResponseSchema = z.object({ matches: z.array(z.number().int().nonnegative()) })
+export const controlSuggestionsResponseSchema = z.object({ matches: z.array(z.number().int().nonnegative()).max(MAX_SUGGESTED_CONTROLS) })
+
+export const controlSuggestionsResponseJsonSchema = z.toJSONSchema(controlSuggestionsResponseSchema)
