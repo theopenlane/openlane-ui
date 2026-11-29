@@ -19,3 +19,9 @@ export const SSO_PROVIDER_NAMES: Partial<Record<OrganizationSettingSsoProvider, 
   [OrganizationSettingSsoProvider.ONE_LOGIN]: 'OneLogin',
   [OrganizationSettingSsoProvider.GENERIC_OIDC]: 'Generic OIDC',
 }
+
+export const SSO_PROVIDER_DEFAULT_DISCOVERY_ENDPOINTS: Record<string, string> = {
+  [OrganizationSettingSsoProvider.GOOGLE_WORKSPACE]: 'https://accounts.google.com/.well-known/openid-configuration',
+  [OrganizationSettingSsoProvider.SLACK]: 'https://slack.com/.well-known/openid-configuration',
+  [OrganizationSettingSsoProvider.GITHUB]: 'https://github.com/login/oauth/.well-known/openid-configuration',
+}
