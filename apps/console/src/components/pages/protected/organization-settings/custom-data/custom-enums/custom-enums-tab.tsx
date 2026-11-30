@@ -150,48 +150,44 @@ const CustomEnumsTab: FC = () => {
 
   return (
     <>
-      <div className="flex flex-col gap-4 mb-4 w-full">
-        <div className="flex flex-wrap items-center justify-between gap-3 w-full">
-          <div className="flex flex-wrap items-center gap-3">
-            <SearchableSingleSelect
-              className="w-[300px]"
-              ariaLabel="Enum type"
-              triggerClassName="h-9 bg-card"
-              value={filter}
-              options={ENUM_GROUP_OPTIONS}
-              onChange={setFilter}
-              renderOption={renderEnumGroupOption}
-              substringSearch
-            />
+      <div className="flex flex-wrap items-center gap-3 mb-4 w-full">
+        <Input
+          icon={isLoading ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
+          placeholder="Search enums..."
+          value={searchValue}
+          onChange={(e) => setSearchValue(e.currentTarget.value)}
+          variant="searchTable"
+        />
 
-            <Tabs panelless value={ownership} onValueChange={(value) => isEnumOwnership(value) && setOwnership(value)} variant="solid">
-              <TabsList className="w-fit" aria-label="Enum ownership">
-                {ENUM_OWNERSHIPS.map((value) => (
-                  <TabsTrigger key={value} value={value}>
-                    {ENUM_OWNERSHIP_MAP[value].label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          </div>
+        <SearchableSingleSelect
+          className="w-[300px]"
+          ariaLabel="Enum type"
+          triggerClassName="h-8 bg-card"
+          value={filter}
+          options={ENUM_GROUP_OPTIONS}
+          onChange={setFilter}
+          renderOption={renderEnumGroupOption}
+          substringSearch
+        />
 
-          <div className="flex items-center gap-3">
-            <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.CUSTOM_ENUMS} />
+        <Tabs panelless value={ownership} onValueChange={(value) => isEnumOwnership(value) && setOwnership(value)} variant="solid">
+          <TabsList className="w-fit" aria-label="Enum ownership">
+            {ENUM_OWNERSHIPS.map((value) => (
+              <TabsTrigger key={value} value={value}>
+                {ENUM_OWNERSHIP_MAP[value].label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
 
-            <Input
-              icon={isLoading ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
-              placeholder="Search enums..."
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.currentTarget.value)}
-              variant="searchTable"
-            />
+        <div className="flex grow items-center justify-end gap-3">
+          <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.CUSTOM_ENUMS} />
 
-            {canCreateEnum && (
-              <Button className="gap-2" onClick={handleCreateOpen} icon={<SquarePlus />} iconPosition="left" {...tableActionAnchor(ObjectTypes.CUSTOM_TYPE_ENUM, 'create')}>
-                Create Enum
-              </Button>
-            )}
-          </div>
+          {canCreateEnum && (
+            <Button className="gap-2" onClick={handleCreateOpen} icon={<SquarePlus />} iconPosition="left" {...tableActionAnchor(ObjectTypes.CUSTOM_TYPE_ENUM, 'create')}>
+              Create Enum
+            </Button>
+          )}
         </div>
       </div>
 
