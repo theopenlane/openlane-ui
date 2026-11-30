@@ -10,12 +10,13 @@ import { type Option } from '@repo/ui/multiple-selector'
 import { DataTable } from '@repo/ui/data-table'
 import { TableKeyEnum } from '@repo/ui/table-key'
 import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
+import { Tabs, TabsList, TabsTrigger } from '@repo/ui/tabs'
 
 import { SearchableSingleSelect } from '@/components/shared/searchableSingleSelect/searchable-single-select'
 import { useSmartRouter } from '@/hooks/useSmartRouter'
 import { CUSTOM_ENUMS_SORT_FIELDS, useGetCustomEnumColumns } from './custom-enums-table-config'
 import { CreateEnumSheet } from './create-enum-sheet'
-import { DEFAULT_ENUM_GROUP, ENUM_GROUP_MAP, ENUM_GROUP_OPTIONS, getEnumFilter } from './custom-enums-config'
+import { DEFAULT_ENUM_GROUP, DEFAULT_ENUM_OWNERSHIP, ENUM_GROUP_MAP, ENUM_GROUP_OPTIONS, ENUM_OWNERSHIP_MAP, ENUM_OWNERSHIPS, getEnumFilter, type TEnumOwnership } from './custom-enums-config'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { useCustomTypeEnumsPaginated, useDeleteCustomTypeEnum, useShadowedSystemEnumIds } from '@/lib/graphql-hooks/custom-type-enum'
 import { useNotification } from '@/hooks/useNotification'
@@ -31,6 +32,9 @@ import { AccessEnum } from '@/lib/authz/enums/access-enum'
 import { useSession } from 'next-auth/react'
 import { tableActionAnchor } from '@/components/shared/element-anchor/element-anchor'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
+import { isOneOf } from '@/utils/type-guards'
+
+const isEnumOwnership = isOneOf(ENUM_OWNERSHIPS)
 
 const DEFAULT_ENUM_COLUMN_VISIBILITY: VisibilityState = {
   objectType: false,
@@ -68,6 +72,7 @@ const CustomEnumsTab: FC = () => {
   ])
 
   const [filter, setFilter] = useState<string>(DEFAULT_ENUM_GROUP)
+  const [ownership, setOwnership] = useState<TEnumOwnership>(DEFAULT_ENUM_OWNERSHIP)
   const [searchValue, setSearchValue] = useState('')
   const debouncedSearch = useDebounce(searchValue, 300)
 
@@ -78,9 +83,9 @@ const CustomEnumsTab: FC = () => {
   const { shadowedIds, isResolved: isShadowingResolved } = useShadowedSystemEnumIds()
 
   const whereFilter = useMemo(() => {
-    const where = getEnumFilter(filter, debouncedSearch)
+    const where = getEnumFilter(filter, debouncedSearch, ownership)
     return shadowedIds.length ? { ...where, idNotIn: shadowedIds } : where
-  }, [debouncedSearch, filter, shadowedIds])
+  }, [debouncedSearch, filter, ownership, shadowedIds])
 
   const shadowedIdsKey = shadowedIds.join(',')
 
@@ -106,7 +111,7 @@ const CustomEnumsTab: FC = () => {
 
   useEffect(() => {
     resetPagination()
-  }, [debouncedSearch, filter, shadowedIdsKey, resetPagination])
+  }, [debouncedSearch, filter, ownership, shadowedIdsKey, resetPagination])
 
   const handleDeleteConfirm = async () => {
     if (!enumToDelete) return
@@ -140,22 +145,35 @@ const CustomEnumsTab: FC = () => {
     userMap,
     tokenMap,
     canEditEnum,
+    showTypeColumn: ownership === 'all',
   })
 
   return (
     <>
       <div className="flex flex-col gap-4 mb-4 w-full">
-        <div className="flex items-center justify-between gap-3 w-full">
-          <SearchableSingleSelect
-            className="w-[300px]"
-            ariaLabel="Enum type"
-            triggerClassName="h-9 bg-card"
-            value={filter}
-            options={ENUM_GROUP_OPTIONS}
-            onChange={setFilter}
-            renderOption={renderEnumGroupOption}
-            substringSearch
-          />
+        <div className="flex flex-wrap items-center justify-between gap-3 w-full">
+          <div className="flex flex-wrap items-center gap-3">
+            <SearchableSingleSelect
+              className="w-[300px]"
+              ariaLabel="Enum type"
+              triggerClassName="h-9 bg-card"
+              value={filter}
+              options={ENUM_GROUP_OPTIONS}
+              onChange={setFilter}
+              renderOption={renderEnumGroupOption}
+              substringSearch
+            />
+
+            <Tabs panelless value={ownership} onValueChange={(value) => isEnumOwnership(value) && setOwnership(value)} variant="solid">
+              <TabsList className="w-fit" aria-label="Enum ownership">
+                {ENUM_OWNERSHIPS.map((value) => (
+                  <TabsTrigger key={value} value={value}>
+                    {ENUM_OWNERSHIP_MAP[value].label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </div>
 
           <div className="flex items-center gap-3">
             <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.CUSTOM_ENUMS} />

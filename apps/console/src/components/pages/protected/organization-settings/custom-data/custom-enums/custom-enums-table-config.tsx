@@ -5,7 +5,6 @@ import { useMemo } from 'react'
 import { type ColumnDef } from '@repo/ui/table-types'
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 
-import { Badge } from '@repo/ui/badge'
 import { Button } from '@repo/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@repo/ui/dropdown-menu'
 
@@ -17,6 +16,8 @@ import { type AuthorToken } from '@/lib/authors'
 import { type CustomTypeEnumNodeNonNull, useUpdateCustomTypeEnum } from '@/lib/graphql-hooks/custom-type-enum'
 import { SystemTooltip } from '@repo/ui/system-tooltip'
 import { TruncatedCell } from '@repo/ui/data-table'
+import { getMappedColumns } from '@/components/shared/crud-base/columns/get-mapped-columns'
+import { ENUM_OWNERSHIP_MAP } from './custom-enums-config'
 
 type ColumnsParams = {
   onEdit?: (id: string) => void
@@ -24,15 +25,10 @@ type ColumnsParams = {
   userMap?: Record<string, User>
   tokenMap?: Record<string, AuthorToken>
   canEditEnum?: boolean
+  showTypeColumn: boolean
 }
 
-const TypeBadge = ({ systemOwned }: { systemOwned?: boolean | null }) => (
-  <Badge variant={systemOwned ? 'secondary' : 'outline'} className="capitalize">
-    {systemOwned ? 'System' : 'Custom'}
-  </Badge>
-)
-
-export const useGetCustomEnumColumns = ({ onEdit, onDelete, userMap, tokenMap, canEditEnum = true }: ColumnsParams) => {
+export const useGetCustomEnumColumns = ({ onEdit, onDelete, userMap, tokenMap, canEditEnum = true, showTypeColumn }: ColumnsParams) => {
   const { mutateAsync: updateEnum } = useUpdateCustomTypeEnum()
 
   const colorCol = useMemo(
@@ -88,19 +84,20 @@ export const useGetCustomEnumColumns = ({ onEdit, onDelete, userMap, tokenMap, c
       size: 40,
     }
 
+    const typeCol: ColumnDef<CustomTypeEnumNodeNonNull> = {
+      accessorKey: 'systemOwned',
+      header: 'Type',
+      cell: ({ row }) => <span>{ENUM_OWNERSHIP_MAP[row.original.systemOwned ? 'system' : 'custom'].label}</span>,
+      size: 120,
+    }
+
     return [
       {
         accessorKey: 'name',
         header: 'Name',
         cell: ({ row }) => <div className="text-sm font-medium">{row.original.name}</div>,
       },
-      {
-        accessorKey: 'systemOwned',
-        id: 'type',
-        header: 'Type',
-        cell: ({ row }) => <TypeBadge systemOwned={row.original.systemOwned} />,
-        size: 120,
-      },
+      ...(showTypeColumn ? [typeCol] : []),
       {
         accessorKey: 'description',
         header: 'Description',
@@ -149,16 +146,9 @@ export const useGetCustomEnumColumns = ({ onEdit, onDelete, userMap, tokenMap, c
       },
       ...(canEditEnum ? [actionsCol] : []),
     ]
-  }, [onEdit, onDelete, userMap, tokenMap, colorCol, canEditEnum])
+  }, [onEdit, onDelete, userMap, tokenMap, colorCol, canEditEnum, showTypeColumn])
 
-  const mappedColumns = useMemo(() => {
-    return columns
-      .filter((col): col is { accessorKey: string; header: string } => 'accessorKey' in col && typeof col.accessorKey === 'string' && typeof col.header === 'string')
-      .map((col) => ({
-        accessorKey: col.accessorKey,
-        header: col.header,
-      }))
-  }, [columns])
+  const mappedColumns = useMemo(() => getMappedColumns(columns), [columns])
 
   return { columns, mappedColumns }
 }
