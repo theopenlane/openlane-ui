@@ -57,27 +57,27 @@ export type DateFilterKey<TWhereInput> = PairedBaseKey<TWhereInput, 'GTE', 'LT'>
 export type RangeFilterKey<TWhereInput> = PairedBaseKey<TWhereInput, 'GTE', 'LTE'>
 export type NullableFilterKey<TWhereInput> = PairedBaseKey<TWhereInput, 'IsNil', 'NotNil'>
 
-type FilterFieldShape<TWhereInput> = Omit<FilterField, 'key' | 'type' | 'nullableKey'> & {
-  nullableKey?: NullableFilterKey<TWhereInput>
+type FilterFieldShape<TWhereInput, TNullableSynthetic extends string> = Omit<FilterField, 'key' | 'type' | 'nullableKey'> & {
+  nullableKey?: NullableFilterKey<TWhereInput> | TNullableSynthetic
 }
 
-export type FilterFieldFor<TWhereInput, TSynthetic extends string = never> =
-  | (FilterFieldShape<TWhereInput> & {
+export type FilterFieldFor<TWhereInput, TSynthetic extends string = never, TNullableSynthetic extends TSynthetic = never> =
+  | (FilterFieldShape<TWhereInput, TNullableSynthetic> & {
       type: 'text' | 'select' | 'boolean' | 'radio' | 'multiselect' | 'sliderNumber' | 'dropdownUserSearch' | 'dropdownSearchMultiselect' | 'dropdownSearchSingleSelect'
       key: SchemaFilterKey<TWhereInput> | TSynthetic
     })
-  | (FilterFieldShape<TWhereInput> & {
+  | (FilterFieldShape<TWhereInput, TNullableSynthetic> & {
       type: 'date' | 'dateRange'
       key: DateFilterKey<TWhereInput> | TSynthetic
     })
-  | (FilterFieldShape<TWhereInput> & {
+  | (FilterFieldShape<TWhereInput, TNullableSynthetic> & {
       type: 'sliderRange'
       key: RangeFilterKey<TWhereInput> | TSynthetic
     })
 
 export const defineFilterFields =
-  <TWhereInput, TSynthetic extends string = never>() =>
-  <const TFields extends readonly FilterFieldFor<TWhereInput, TSynthetic>[]>(fields: TFields): TFields[number][] => [...fields]
+  <TWhereInput, TSynthetic extends string = never, TNullableSynthetic extends TSynthetic = never>() =>
+  <const TFields extends readonly FilterFieldFor<TWhereInput, TSynthetic, TNullableSynthetic>[]>(fields: TFields): TFields[number][] => [...fields]
 
 export type ConditionValue =
   | string

@@ -47,6 +47,7 @@ type AssetEnumKeys =
 
 export type EnumOptions = EnumOptionsGeneric<AssetEnumKeys> & {
   vendorIDsOptions?: CustomEnumOption[]
+  vendorFilterOptions?: CustomEnumOption[]
 }
 
 export type AssetTablePageConfig = GenericTablePageConfig<TData, TFormData, TUpdateInput, TUpdateData, TCreateInput, TCreateData, TWhereInput, TOrderField>

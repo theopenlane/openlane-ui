@@ -5,7 +5,7 @@ import { identityFilterKey, whereGenerator } from './where-generator'
 import { type TFilterState } from './filter-storage'
 import { type FilterField } from '@/types'
 
-import { getFilterFields as getAssetFilterFields } from '@/components/pages/protected/assets/table/table-config'
+import { getFilterFields as getAssetFilterFields, getAssetQuickFilters, mapAssetFilterKey } from '@/components/pages/protected/assets/table/table-config'
 import { getFilterFields as getContactFilterFields } from '@/components/pages/protected/contacts/table/table-config'
 import { getFilterFields as getFindingFilterFields } from '@/components/pages/protected/findings/table/table-config'
 import { getFilterFields as getPersonnelFilterFields } from '@/components/pages/protected/personnel/table/table-config'
@@ -109,7 +109,7 @@ type Suite = {
 const suites: Suite[] = [
   { page: 'action-plans', whereInput: 'ActionPlanWhereInput', fields: getActionPlanFilterFields([{ value: 'user:u1', label: 'User' }]), mapper: mapActionPlanFilterKey },
   { page: 'action-plans (group owner)', whereInput: 'ActionPlanWhereInput', fields: getActionPlanFilterFields([{ value: 'group:g1', label: 'Group' }]), mapper: mapActionPlanFilterKey },
-  { page: 'assets', whereInput: 'AssetWhereInput', fields: getAssetFilterFields(emptyEnumOptions()) },
+  { page: 'assets', whereInput: 'AssetWhereInput', fields: getAssetFilterFields(emptyEnumOptions()), mapper: mapAssetFilterKey },
   { page: 'auditor-dashboard', whereInput: 'ControlWhereInput', fields: getAuditorDashboardFilterFields(noOptions, noOptions), mapper: createAuditorControlsFilterMapper('program_1') },
   { page: 'campaigns', whereInput: 'CampaignWhereInput', fields: getCampaignFilterFields() },
   { page: 'contacts', whereInput: 'ContactWhereInput', fields: getContactFilterFields(emptyEnumOptions()) },
@@ -231,6 +231,7 @@ describe('a filter that is offered actually reaches the query', () => {
 
 const quickFilterSuites: { page: string; whereInput: string; quickFilters: TQuickFilter[]; mapper?: FilterKeyMapper }[] = [
   { page: 'tasks', whereInput: 'TaskWhereInput', quickFilters: getTaskQuickFilters('user_1', false) },
+  { page: 'assets', whereInput: 'AssetWhereInput', quickFilters: getAssetQuickFilters('user_1'), mapper: mapAssetFilterKey },
   {
     page: 'auditor-dashboard',
     whereInput: 'ControlWhereInput',
