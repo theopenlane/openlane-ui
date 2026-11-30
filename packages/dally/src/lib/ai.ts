@@ -40,6 +40,8 @@ export const controlSystemInstruction =
 
 export const policySystemInstruction = process.env.POLICY_SYSTEM_INSTRUCTION?.trimEnd() ?? ''
 
+export const controlSuggestionsInstruction = process.env.CONTROL_SUGGESTIONS_INSTRUCTION?.trimEnd() ?? ''
+
 const policyFrameworkInstruction = (frameworks: string[]) => {
   if (frameworks.length === 0) return ''
   const single = frameworks.length === 1
