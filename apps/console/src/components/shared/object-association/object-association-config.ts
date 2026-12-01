@@ -16,6 +16,7 @@ import { GET_ALL_REMEDIATIONS } from '@repo/codegen/query/remediation'
 import { GET_ALL_REVIEWS } from '@repo/codegen/query/review'
 import { GET_ALL_VULNERABILITIES } from '@repo/codegen/query/vulnerability'
 import { getObjectDisplayName } from '@/utils/object-display-name'
+import { getControlImplementationTitle } from '@/utils/control-implementation'
 import { formatList, toHumanLabel, toLowerLabel } from '@/utils/strings'
 import { GET_ALL_RISKS } from '@repo/codegen/query/risk'
 import { GET_ALL_SCANS } from '@repo/codegen/query/scan'
@@ -633,16 +634,6 @@ export type TableRow = {
   environmentName?: string | null
 }
 
-type TControlImplementationNameSource = {
-  details?: string | null
-  controls?: { edges?: Array<{ node?: { refCode?: string | null } | null } | null> | null } | null
-}
-
-const getControlImplementationName = (node: TControlImplementationNameSource | null | undefined): string => {
-  const refCode = node?.controls?.edges?.[0]?.node?.refCode
-  return refCode ? `Control Implementation for ${refCode}` : (node?.details?.slice(0, 50) ?? '')
-}
-
 export function extractTableRows(objectKey: QueryResponseMapKey | undefined, data: QueryResponse | undefined, inputName?: string): TableRow[] {
   if (!objectKey || !data) return []
 
@@ -675,7 +666,7 @@ export function extractTableRows(objectKey: QueryResponseMapKey | undefined, dat
       const items = (data as GetAllControlImplementationsQuery).controlImplementations?.edges ?? []
       return items.map((item) => ({
         id: item?.node?.id || '',
-        name: getControlImplementationName(item?.node),
+        name: getControlImplementationTitle(item?.node),
         inputName: selectedInputName,
         refCode: '',
         controls: item?.node?.controls,
