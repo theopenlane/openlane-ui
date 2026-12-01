@@ -206,8 +206,20 @@ const TYPED_ENUM_GROUPS = Object.keys(ENUM_GROUP_MAP)
 
 export const ENUM_GROUP_OPTIONS = [ALL_ENUMS_GROUP, ...TYPED_ENUM_GROUPS].map((value) => ({ value, label: ENUM_GROUP_MAP[value].label }))
 
-export const getEnumFilter = (view: string, search: string): CustomTypeEnumWhereInput => {
-  const filter: CustomTypeEnumWhereInput = { nameContainsFold: search }
+export const ENUM_OWNERSHIPS = ['all', 'system', 'custom'] as const
+
+export type TEnumOwnership = (typeof ENUM_OWNERSHIPS)[number]
+
+export const DEFAULT_ENUM_OWNERSHIP: TEnumOwnership = 'all'
+
+export const ENUM_OWNERSHIP_MAP: Record<TEnumOwnership, { label: string; where: CustomTypeEnumWhereInput }> = {
+  all: { label: 'All', where: {} },
+  system: { label: 'System', where: { systemOwned: true } },
+  custom: { label: 'Custom', where: { or: [{ systemOwned: false }, { systemOwnedIsNil: true }] } },
+}
+
+export const getEnumFilter = (view: string, search: string, ownership: TEnumOwnership): CustomTypeEnumWhereInput => {
+  const filter: CustomTypeEnumWhereInput = { nameContainsFold: search, ...ENUM_OWNERSHIP_MAP[ownership].where }
   const config = ENUM_GROUP_MAP[view]
 
   if (!config || view === ALL_ENUMS_GROUP) return filter
