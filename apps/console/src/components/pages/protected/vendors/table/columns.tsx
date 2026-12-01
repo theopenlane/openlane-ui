@@ -1,6 +1,7 @@
 import { type ColumnDef } from '@repo/ui/table-types'
 import { Building2 } from 'lucide-react'
 import { formatDate } from '@/utils/date'
+import { formatCurrencyWithSymbol } from '@/utils/currency'
 import { type EntitiesNodeNonNull } from '@/lib/graphql-hooks/entity'
 import { type ColumnOptions } from '@/components/shared/crud-base/page'
 import { type EntityEntityStatus } from '@repo/codegen/src/schema.ts'
@@ -73,7 +74,12 @@ export const getColumns = ({ userMap, tokenMap, convertToReadOnly, selectedItems
       },
     },
     { accessorKey: 'tags', header: 'Tags', size: 180, cell: ({ cell }) => (cell.getValue() as string[])?.join(', ') || '' },
-    { accessorKey: 'annualSpend', header: 'Annual Spend', size: 120 },
+    {
+      accessorKey: 'annualSpend',
+      header: 'Annual Spend',
+      size: 120,
+      cell: ({ row }) => (row.original.annualSpend == null ? '' : formatCurrencyWithSymbol(row.original.annualSpend, row.original.spendCurrency)),
+    },
     {
       accessorKey: 'approvedForUse',
       header: 'Approved For Use',

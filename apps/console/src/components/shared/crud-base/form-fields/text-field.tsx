@@ -5,7 +5,8 @@ import { Input } from '@repo/ui/input'
 import { Textarea } from '@repo/ui/textarea'
 import { type ControllerRenderProps, type FieldValues, useFormContext } from 'react-hook-form'
 import { type InternalEditingType } from '../generic-sheet'
-import { formatDate, formatCurrency } from '@/utils/date'
+import { formatDate } from '@/utils/date'
+import { findCurrency, formatCurrencyAmount, formatCurrencyWithSymbol, INVALID_CURRENCY_SYMBOL } from '@/utils/currency'
 import { SystemTooltip } from '@repo/ui/system-tooltip'
 import { InfoIcon } from 'lucide-react'
 import { ExternalLinkValue } from '@/components/shared/external-link/external-link-value'
@@ -25,6 +26,8 @@ interface TextFieldProps<TUpdateInput> {
   placeholder?: string
   type?: string | 'text' | 'date' | 'currency' | 'link' | 'number'
   prefix?: string
+  currency?: string | null
+  leadingAdornment?: React.ReactNode
   internalEditing: string | null
   setInternalEditing: InternalEditingType
   initialValue?: string
@@ -53,6 +56,8 @@ export const TextField = <TUpdateInput,>({
   placeholder,
   type = 'text',
   prefix,
+  currency,
+  leadingAdornment,
   internalEditing,
   setInternalEditing,
   initialValue,
@@ -124,7 +129,7 @@ export const TextField = <TUpdateInput,>({
     }
   }
 
-  const resolvedPrefix = type === 'currency' ? '$' : prefix
+  const resolvedPrefix = type === 'currency' ? (findCurrency(currency)?.symbol ?? INVALID_CURRENCY_SYMBOL) : prefix
   const resolvedPlaceholder = type === 'link' ? (placeholder ?? 'https://example.com') : placeholder
   const inputType = type === 'link' || type === 'currency' ? 'text' : type
 
@@ -145,7 +150,8 @@ export const TextField = <TUpdateInput,>({
     }
 
     if (type === 'currency') {
-      return value ? formatCurrency(value) : notSet
+      if (!value) return notSet
+      return leadingAdornment ? formatCurrencyAmount(value, currency) : formatCurrencyWithSymbol(value, currency)
     }
 
     if (type === 'link') {
@@ -163,6 +169,16 @@ export const TextField = <TUpdateInput,>({
     return value
   }
 
+  const withLeadingAdornment = (content: React.ReactNode) =>
+    leadingAdornment ? (
+      <div className="flex w-full min-w-0 items-center gap-1">
+        {leadingAdornment}
+        <div className="min-w-0 flex-1">{content}</div>
+      </div>
+    ) : (
+      content
+    )
+
   return (
     <FormField
       control={control}
@@ -176,69 +192,71 @@ export const TextField = <TUpdateInput,>({
             </FormLabel>
             {tooltipContent && <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={tooltipContent} />}
           </div>
-          {isFieldEditing ? (
-            <FormControl>
-              {renderEditor ? (
-                renderEditor({ field, onBlur: handleBlur, autoFocus: internalEditing === name })
-              ) : type === 'number' ? (
-                <div ref={popoverRef} className="w-full flex items-center gap-4 p-2">
-                  <input
-                    type="range"
-                    min={0}
-                    max={20}
-                    value={typeof field.value === 'number' ? field.value : 0}
-                    onChange={(e) => field.onChange(Number(e.target.value))}
-                    aria-label={label}
+          {withLeadingAdornment(
+            isFieldEditing ? (
+              <FormControl>
+                {renderEditor ? (
+                  renderEditor({ field, onBlur: handleBlur, autoFocus: internalEditing === name })
+                ) : type === 'number' ? (
+                  <div ref={popoverRef} className="w-full flex items-center gap-4 p-2">
+                    <input
+                      type="range"
+                      min={0}
+                      max={20}
+                      value={typeof field.value === 'number' ? field.value : 0}
+                      onChange={(e) => field.onChange(Number(e.target.value))}
+                      aria-label={label}
+                      onBlur={handleBlur}
+                      className="w-full h-6 py-2 bg-clip-content bg-input-slider rounded-lg appearance-none cursor-pointer"
+                    />
+                    <span className="text-sm w-8 text-right gap-4">{typeof field.value === 'number' ? field.value : 0}</span>
+                  </div>
+                ) : multiline ? (
+                  <Textarea {...field} value={field.value ?? ''} placeholder={placeholder} onBlur={handleTextareaBlur} autoFocus={internalEditing === name} rows={4} />
+                ) : (
+                  <Input
+                    className="w-full"
+                    {...field}
+                    value={field.value ?? ''}
+                    type={inputType}
+                    prefix={leadingAdornment ? undefined : resolvedPrefix}
+                    placeholder={resolvedPlaceholder}
                     onBlur={handleBlur}
-                    className="w-full h-6 py-2 bg-clip-content bg-input-slider rounded-lg appearance-none cursor-pointer"
+                    onKeyDown={handleKeyDown}
+                    autoFocus={internalEditing === name}
+                    aria-required={required || undefined}
                   />
-                  <span className="text-sm w-8 text-right gap-4">{typeof field.value === 'number' ? field.value : 0}</span>
-                </div>
-              ) : multiline ? (
-                <Textarea {...field} value={field.value ?? ''} placeholder={placeholder} onBlur={handleTextareaBlur} autoFocus={internalEditing === name} rows={4} />
-              ) : (
-                <Input
-                  className="w-full"
-                  {...field}
-                  value={field.value ?? ''}
-                  type={inputType}
-                  prefix={resolvedPrefix}
-                  placeholder={resolvedPlaceholder}
-                  onBlur={handleBlur}
-                  onKeyDown={handleKeyDown}
-                  autoFocus={internalEditing === name}
-                  aria-required={required || undefined}
-                />
-              )}
-            </FormControl>
-          ) : type !== 'number' && displaySuffix ? (
-            <InlineEditDisplayWithActions
-              className={cn(displayClassName, displaySuffixAlign === 'start' && 'justify-start')}
-              valueClassName={cn(layout === 'horizontal' && 'text-right narrow-rail:text-left')}
-              onActivate={isEditAllowed ? handleClick : undefined}
-              actions={displaySuffix}
-            >
-              {renderDisplayValue()}
-            </InlineEditDisplayWithActions>
-          ) : (
-            <InlineEditDisplay className={displayClassName} onActivate={isEditAllowed ? handleClick : undefined}>
-              {type === 'number' ? (
-                <div ref={popoverRef} className="w-full flex items-center gap-4">
-                  <input
-                    type="range"
-                    min={0}
-                    max={20}
-                    value={typeof field.value === 'number' ? field.value : Number(field.value) || 0}
-                    readOnly
-                    inert
-                    className="w-full h-6 py-2 bg-clip-content bg-input-slider rounded-lg appearance-none cursor-pointer"
-                  />
-                  <span className="text-sm w-8 text-right gap-4">{typeof field.value === 'number' ? field.value : 0}</span>
-                </div>
-              ) : (
-                renderDisplayValue()
-              )}
-            </InlineEditDisplay>
+                )}
+              </FormControl>
+            ) : type !== 'number' && displaySuffix ? (
+              <InlineEditDisplayWithActions
+                className={cn(displayClassName, displaySuffixAlign === 'start' && 'justify-start')}
+                valueClassName={cn(layout === 'horizontal' && 'text-right narrow-rail:text-left')}
+                onActivate={isEditAllowed ? handleClick : undefined}
+                actions={displaySuffix}
+              >
+                {renderDisplayValue()}
+              </InlineEditDisplayWithActions>
+            ) : (
+              <InlineEditDisplay className={displayClassName} onActivate={isEditAllowed ? handleClick : undefined}>
+                {type === 'number' ? (
+                  <div ref={popoverRef} className="w-full flex items-center gap-4">
+                    <input
+                      type="range"
+                      min={0}
+                      max={20}
+                      value={typeof field.value === 'number' ? field.value : Number(field.value) || 0}
+                      readOnly
+                      inert
+                      className="w-full h-6 py-2 bg-clip-content bg-input-slider rounded-lg appearance-none cursor-pointer"
+                    />
+                    <span className="text-sm w-8 text-right gap-4">{typeof field.value === 'number' ? field.value : 0}</span>
+                  </div>
+                ) : (
+                  renderDisplayValue()
+                )}
+              </InlineEditDisplay>
+            ),
           )}
           <FormMessage className={fieldMessageLayoutClassName(layout)}>{error}</FormMessage>
         </FormItem>

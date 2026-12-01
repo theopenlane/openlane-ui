@@ -5,7 +5,8 @@ import { ObjectAssociationNodeEnum } from '@/components/shared/object-associatio
 import { type TimelineNode } from '@/lib/graphql-hooks/associations-timeline'
 import { type AssetVendorNode } from '@/lib/graphql-hooks/asset-detail'
 import { vendorDisplayName } from '@/lib/graphql-hooks/entity'
-import { formatCurrency, formatDate } from '@/utils/date'
+import { formatDate } from '@/utils/date'
+import { formatCurrencyWithSymbol } from '@/utils/currency'
 import { toHumanLabel } from '@/utils/strings'
 import { type TOwnershipChange } from '@/components/pages/protected/exposure/detail/history/history-events'
 import { byLine, type TResolveAuthor } from '@/components/pages/protected/exposure/detail/history/timeline-model'
@@ -45,7 +46,7 @@ const TRACKED_FIELDS: TTrackedField[] = [
   { key: 'containsPii', label: 'Contains PII', format: (node) => (node.containsPii ? 'Yes' : 'No') },
   { key: 'physicalLocation', label: 'Physical location' },
   { key: 'region', label: 'Region' },
-  { key: 'estimatedMonthlyCost', label: 'Estimated monthly cost', format: (node) => (node.estimatedMonthlyCost ? (formatCurrency(node.estimatedMonthlyCost) ?? null) : null) },
+  { key: 'estimatedMonthlyCost', label: 'Estimated monthly cost', format: (node) => (node.estimatedMonthlyCost ? formatCurrencyWithSymbol(node.estimatedMonthlyCost) : null) },
   { key: 'costCenter', label: 'Cost center' },
   { key: 'purchaseDate', label: 'Purchase date', format: (node) => (node.purchaseDate ? formatDate(node.purchaseDate) : null) },
   { key: 'cpe', label: 'CPE' },
