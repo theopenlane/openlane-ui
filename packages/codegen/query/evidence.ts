@@ -117,11 +117,21 @@ const EVIDENCE_FIELDS = gql`
       edges {
         node {
           id
+          title
           details
           controls {
             edges {
               node {
                 refCode
+                referenceFramework
+              }
+            }
+          }
+          subcontrols {
+            edges {
+              node {
+                refCode
+                referenceFramework
               }
             }
           }

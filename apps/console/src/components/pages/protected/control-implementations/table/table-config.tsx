@@ -64,6 +64,7 @@ export const bulkEditFieldSchema = z.object({
 export const CONTROL_IMPLEMENTATION_SORT_FIELDS = enumToSortFields(ControlImplementationOrderField)
 
 export const visibilityFields = {
+  delegateName: false,
   implementationDate: false,
   verificationDate: false,
   tags: false,
@@ -100,8 +101,3 @@ export const transformFilters = (filters: ControlImplementationWhereInput): Cont
 
 export const mapFilterKey = (key: string, value: unknown): ControlImplementationWhereInput =>
   key === 'verified' && value === false ? { or: [{ verified: false }, { verifiedIsNil: true }] } : identityFilterKey<ControlImplementationWhereInput>(key, value)
-
-export const buildSearchWhere = (term: string): ControlImplementationWhereInput[] => {
-  const matches = [{ refCodeContainsFold: term }, { referenceFrameworkContainsFold: term }]
-  return matches.flatMap((match) => [{ hasControlsWith: [match] }, { hasSubcontrolsWith: [match] }])
-}

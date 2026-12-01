@@ -1688,6 +1688,7 @@ export interface UpdateBulkContactMutation {
 
 export type ControlImplementationFieldsFragment = {
   id: string
+  title: string | null
   details: string | null
   status: Types.ControlImplementationDocumentStatus | null
   implementationDate: any
@@ -1715,6 +1716,7 @@ export interface GetAllControlImplementationsQuery {
     edges: Array<{
       node: {
         id: string
+        title: string | null
         details: string | null
         status: Types.ControlImplementationDocumentStatus | null
         implementationDate: any
@@ -1759,6 +1761,9 @@ export interface DeleteControlImplementationMutation {
 
 export type ControlImplementationSummaryFieldsFragment = {
   id: string
+  title: string | null
+  internalOwner: string | null
+  delegateName: string | null
   status: Types.ControlImplementationDocumentStatus | null
   implementationDate: any
   verified: boolean | null
@@ -1768,6 +1773,12 @@ export type ControlImplementationSummaryFieldsFragment = {
   createdBy: string | null
   updatedAt: any
   updatedBy: string | null
+  internalOwnerUser: { id: string; displayName: string } | null
+  internalOwnerGroup: { id: string; displayName: string } | null
+  internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
+  delegateUser: { id: string; displayName: string } | null
+  delegateGroup: { id: string; displayName: string } | null
+  delegateIdentityHolder: { id: string; fullName: string; email: string } | null
   controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
   subcontrols: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
 }
@@ -1788,6 +1799,9 @@ export interface ControlImplementationsWithFilterQuery {
     edges: Array<{
       node: {
         id: string
+        title: string | null
+        internalOwner: string | null
+        delegateName: string | null
         status: Types.ControlImplementationDocumentStatus | null
         implementationDate: any
         verified: boolean | null
@@ -1797,6 +1811,12 @@ export interface ControlImplementationsWithFilterQuery {
         createdBy: string | null
         updatedAt: any
         updatedBy: string | null
+        internalOwnerUser: { id: string; displayName: string } | null
+        internalOwnerGroup: { id: string; displayName: string } | null
+        internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
+        delegateUser: { id: string; displayName: string } | null
+        delegateGroup: { id: string; displayName: string } | null
+        delegateIdentityHolder: { id: string; fullName: string; email: string } | null
         controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
         subcontrols: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
       } | null
@@ -1812,6 +1832,9 @@ export interface ControlImplementationQuery {
   controlImplementation: {
     details: string | null
     id: string
+    title: string | null
+    internalOwner: string | null
+    delegateName: string | null
     status: Types.ControlImplementationDocumentStatus | null
     implementationDate: any
     verified: boolean | null
@@ -1821,6 +1844,12 @@ export interface ControlImplementationQuery {
     createdBy: string | null
     updatedAt: any
     updatedBy: string | null
+    internalOwnerUser: { id: string; displayName: string } | null
+    internalOwnerGroup: { id: string; displayName: string } | null
+    internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
+    delegateUser: { id: string; displayName: string } | null
+    delegateGroup: { id: string; displayName: string } | null
+    delegateIdentityHolder: { id: string; fullName: string; email: string } | null
     controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
     subcontrols: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
   }
@@ -1844,11 +1873,15 @@ export interface GetControlImplementationAssociationsQuery {
       } | null> | null
     }
     tasks: { totalCount: number; edges: Array<{ node: { __typename: 'Task'; id: string; title: string; displayID: string; details: string | null } | null } | null> | null }
+    evidences: { totalCount: number; edges: Array<{ node: { __typename: 'Evidence'; id: string; name: string; displayID: string; description: string | null } | null } | null> | null }
+    platforms: { totalCount: number; edges: Array<{ node: { __typename: 'Platform'; id: string; name: string; displayID: string; description: string | null } | null } | null> | null }
+    systemDetails: { totalCount: number; edges: Array<{ node: { __typename: 'SystemDetail'; id: string; systemName: string; displayID: string } | null } | null> | null }
   }
 }
 
 export type ControlImplementationReferenceFieldsFragment = {
   id: string
+  title: string | null
   controls: { edges: Array<{ node: { refCode: string; referenceFramework: string | null } | null } | null> | null }
   subcontrols: { edges: Array<{ node: { refCode: string; referenceFramework: string | null } | null } | null> | null }
 }
@@ -1874,6 +1907,7 @@ export interface GetControlImplementationLinkedControlsQuery {
             edges: Array<{
               node: {
                 id: string
+                title: string | null
                 controls: { edges: Array<{ node: { refCode: string; referenceFramework: string | null } | null } | null> | null }
                 subcontrols: { edges: Array<{ node: { refCode: string; referenceFramework: string | null } | null } | null> | null }
               } | null
@@ -1897,6 +1931,7 @@ export interface GetControlImplementationLinkedControlsQuery {
             edges: Array<{
               node: {
                 id: string
+                title: string | null
                 controls: { edges: Array<{ node: { refCode: string; referenceFramework: string | null } | null } | null> | null }
                 subcontrols: { edges: Array<{ node: { refCode: string; referenceFramework: string | null } | null } | null> | null }
               } | null
@@ -1923,6 +1958,80 @@ export type DeleteBulkControlImplementationMutationVariables = Exact<{
 
 export interface DeleteBulkControlImplementationMutation {
   deleteBulkControlImplementation: { deletedIDs: Array<string>; notDeletedIDs: Array<string>; error: string | null }
+}
+
+export type GetControlImplementationCommentsQueryVariables = Exact<{
+  controlImplementationId: string
+}>
+
+export interface GetControlImplementationCommentsQuery {
+  controlImplementation: { id: string; comments: { totalCount: number; edges: Array<{ node: { id: string; createdAt: any; createdBy: string | null; text: string } | null } | null> | null } }
+}
+
+export type UpdateControlImplementationCommentMutationVariables = Exact<{
+  updateControlImplementationCommentId: string
+  input: Types.UpdateNoteInput
+}>
+
+export interface UpdateControlImplementationCommentMutation {
+  updateControlImplementationComment: { controlImplementation: { id: string } }
+}
+
+export type LinkedControlImplementationFieldsFragment = {
+  totalCount: number
+  edges: Array<{
+    node: {
+      id: string
+      title: string | null
+      status: Types.ControlImplementationDocumentStatus | null
+      controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
+      subcontrols: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
+    } | null
+  } | null> | null
+}
+
+export type PlatformControlImplementationsQueryVariables = Exact<{
+  platformId: string
+}>
+
+export interface PlatformControlImplementationsQuery {
+  platform: {
+    id: string
+    controlImplementations: {
+      totalCount: number
+      edges: Array<{
+        node: {
+          id: string
+          title: string | null
+          status: Types.ControlImplementationDocumentStatus | null
+          controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
+          subcontrols: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
+        } | null
+      } | null> | null
+    }
+  }
+}
+
+export type SystemDetailControlImplementationsQueryVariables = Exact<{
+  systemDetailId: string
+}>
+
+export interface SystemDetailControlImplementationsQuery {
+  systemDetail: {
+    id: string
+    controlImplementations: {
+      totalCount: number
+      edges: Array<{
+        node: {
+          id: string
+          title: string | null
+          status: Types.ControlImplementationDocumentStatus | null
+          controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
+          subcontrols: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
+        } | null
+      } | null> | null
+    }
+  }
 }
 
 export type ControlObjectiveFieldsFragment = {
@@ -4064,7 +4173,15 @@ export type EvidenceFieldsFragment = {
   controls: { totalCount: number; edges: Array<{ node: { id: string; referenceFramework: string | null; refCode: string } | null } | null> | null }
   controlImplementations: {
     totalCount: number
-    edges: Array<{ node: { id: string; details: string | null; controls: { edges: Array<{ node: { refCode: string } | null } | null> | null } } | null } | null> | null
+    edges: Array<{
+      node: {
+        id: string
+        title: string | null
+        details: string | null
+        controls: { edges: Array<{ node: { refCode: string; referenceFramework: string | null } | null } | null> | null }
+        subcontrols: { edges: Array<{ node: { refCode: string; referenceFramework: string | null } | null } | null> | null }
+      } | null
+    } | null> | null
   }
   scans: { totalCount: number; edges: Array<{ node: { id: string; target: string } | null } | null> | null }
 }
@@ -4107,7 +4224,15 @@ export interface GetEvidenceQuery {
     controls: { totalCount: number; edges: Array<{ node: { id: string; referenceFramework: string | null; refCode: string } | null } | null> | null }
     controlImplementations: {
       totalCount: number
-      edges: Array<{ node: { id: string; details: string | null; controls: { edges: Array<{ node: { refCode: string } | null } | null> | null } } | null } | null> | null
+      edges: Array<{
+        node: {
+          id: string
+          title: string | null
+          details: string | null
+          controls: { edges: Array<{ node: { refCode: string; referenceFramework: string | null } | null } | null> | null }
+          subcontrols: { edges: Array<{ node: { refCode: string; referenceFramework: string | null } | null } | null> | null }
+        } | null
+      } | null> | null
     }
     scans: { totalCount: number; edges: Array<{ node: { id: string; target: string } | null } | null> | null }
   }
@@ -7593,6 +7718,23 @@ export interface GetPlatformOptionsQuery {
   platforms: { edges: Array<{ node: { id: string; name: string } | null } | null> | null }
 }
 
+export type PlatformAssociationOptionsQueryVariables = Exact<{
+  where?: Types.PlatformWhereInput | null | undefined
+  orderBy?: Array<Types.PlatformOrder> | Types.PlatformOrder | null | undefined
+  first?: number | null | undefined
+  after?: any
+  last?: number | null | undefined
+  before?: any
+}>
+
+export interface PlatformAssociationOptionsQuery {
+  platforms: {
+    totalCount: number
+    pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
+    edges: Array<{ node: { id: string; name: string; displayID: string } | null } | null> | null
+  }
+}
+
 export type CreateProcedureMutationVariables = Exact<{
   input: Types.CreateProcedureInput
 }>
@@ -10440,6 +10582,23 @@ export type GetSystemDetailOptionsQueryVariables = Exact<{
 
 export interface GetSystemDetailOptionsQuery {
   systemDetails: { edges: Array<{ node: { id: string; systemName: string } | null } | null> | null }
+}
+
+export type SystemDetailAssociationOptionsQueryVariables = Exact<{
+  where?: Types.SystemDetailWhereInput | null | undefined
+  orderBy?: Array<Types.SystemDetailOrder> | Types.SystemDetailOrder | null | undefined
+  first?: number | null | undefined
+  after?: any
+  last?: number | null | undefined
+  before?: any
+}>
+
+export interface SystemDetailAssociationOptionsQuery {
+  systemDetails: {
+    totalCount: number
+    pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
+    edges: Array<{ node: { id: string; systemName: string; displayID: string } | null } | null> | null
+  }
 }
 
 export type GetTagsQueryVariables = Exact<{ [key: string]: never }>

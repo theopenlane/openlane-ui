@@ -10,7 +10,7 @@ import { SystemTooltip } from '@repo/ui/system-tooltip'
 import { InfoIcon } from 'lucide-react'
 import { ExternalLinkValue } from '@/components/shared/external-link/external-link-value'
 import { cn } from '@repo/ui/lib/utils'
-import { fieldItemLayoutClassName, fieldMessageLayoutClassName, type TFieldLayout } from './field-layout'
+import { fieldItemLayoutClassName, fieldMessageLayoutClassName, type TFieldLayout, fieldLabelLayoutClassName, fieldDisplayLayoutClassName } from './field-layout'
 import { useRef } from 'react'
 import { usePersistFormField, type TPersistOptions } from '../persist-form-field'
 import { InlineEditDisplay, InlineEditDisplayWithActions } from './inline-edit-display'
@@ -134,6 +134,7 @@ export const TextField = <TUpdateInput,>({
     'text-sm py-2 rounded-md px-1 w-full min-w-0 wrap-break-word',
     isEditAllowed ? 'cursor-pointer hover:bg-accent' : 'cursor-not-allowed',
     layout === 'horizontal' && 'text-right narrow-rail:text-left',
+    fieldDisplayLayoutClassName(layout),
     multiline && 'whitespace-pre-wrap',
   )
 
@@ -171,7 +172,7 @@ export const TextField = <TUpdateInput,>({
         <FormItem className={cn(className, fieldItemLayoutClassName(layout))}>
           <div className="flex items-center gap-2 shrink-0">
             {icon}
-            <FormLabel required={required && isEditAllowed} className={cn(layout === 'horizontal' && 'mb-0!', labelClassName)}>
+            <FormLabel required={required && isEditAllowed} className={cn(fieldLabelLayoutClassName(layout), labelClassName)}>
               {label}
             </FormLabel>
             {tooltipContent && <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={tooltipContent} />}

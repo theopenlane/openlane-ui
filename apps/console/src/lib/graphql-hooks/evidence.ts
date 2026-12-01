@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { invalidateEdgeUpdateTargets } from '@/components/shared/object-association/object-association-config'
 import { type InfiniteData, type QueryKey, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { EVIDENCE_REQUESTED_OR_MISSING_STATUSES } from '@/lib/enums/evidence'
@@ -184,8 +185,9 @@ export const useUpdateEvidence = () => {
 
   return useMutation<UpdateEvidenceMutation, unknown, UpdateEvidenceMutationVariables>({
     mutationFn: async (variables) => client.request(UPDATE_EVIDENCE, variables),
-    onSuccess: () => {
+    onSuccess: (_, { input }) => {
       invalidateEvidenceFileQueries(queryClient)
+      invalidateEdgeUpdateTargets(input, queryClient)
     },
   })
 }

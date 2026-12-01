@@ -324,3 +324,24 @@ export const GET_PLATFORM_OPTIONS = gql`
     }
   }
 `
+
+export const PLATFORM_ASSOCIATION_OPTIONS = gql`
+  query PlatformAssociationOptions($where: PlatformWhereInput, $orderBy: [PlatformOrder!], $first: Int, $after: Cursor, $last: Int, $before: Cursor) {
+    platforms(where: $where, orderBy: $orderBy, first: $first, after: $after, last: $last, before: $before) {
+      totalCount
+      pageInfo {
+        endCursor
+        startCursor
+        hasPreviousPage
+        hasNextPage
+      }
+      edges {
+        node {
+          id
+          name
+          displayID
+        }
+      }
+    }
+  }
+`

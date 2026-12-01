@@ -27,7 +27,7 @@ import {
 import { PersonnelOptionItem } from './personnel-option-item'
 import { ResponsibilitySelectionLabel } from './responsibility-type-icon'
 import { cn } from '@repo/ui/lib/utils'
-import { fieldItemLayoutClassName, type TFieldLayout } from './field-layout'
+import { fieldItemLayoutClassName, type TFieldLayout, fieldLabelLayoutClassName, fieldDisplayLayoutClassName } from './field-layout'
 import { InlineEditDisplay } from './inline-edit-display'
 
 interface ResponsibilityFieldProps {
@@ -170,7 +170,7 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
           <FormItem className={fieldItemLayoutClassName(layout)}>
             <div className="flex items-center gap-2 shrink-0">
               {icon}
-              <FormLabel className={cn(layout === 'horizontal' && 'mb-0!', labelClassName)}>{label}</FormLabel>
+              <FormLabel className={cn(fieldLabelLayoutClassName(layout), labelClassName)}>{label}</FormLabel>
               {tooltipContent && <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={tooltipContent} />}
             </div>
             {isFieldEditing ? (
@@ -283,7 +283,11 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
               </FormControl>
             ) : (
               <InlineEditDisplay
-                className={cn('flex min-w-0 items-center gap-2 rounded-md px-1 py-2 text-sm cursor-pointer hover:bg-accent w-full', layout === 'horizontal' && 'justify-end narrow-rail:justify-start')}
+                className={cn(
+                  'flex min-w-0 items-center gap-2 rounded-md px-1 py-2 text-sm cursor-pointer hover:bg-accent w-full',
+                  layout === 'horizontal' && 'justify-end narrow-rail:justify-start',
+                  fieldDisplayLayoutClassName(layout),
+                )}
                 onActivate={isEditAllowed ? handleClick : undefined}
               >
                 {currentValue ? <ResponsibilitySelectionLabel selection={currentValue} /> : <span className="text-muted-foreground italic">Not set</span>}

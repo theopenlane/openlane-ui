@@ -10,7 +10,7 @@ import { InfoIcon } from 'lucide-react'
 import { type InternalEditingType } from '../generic-sheet'
 import { CreatableCustomTypeEnumSelect } from '@/components/shared/custom-type-enum-select/creatable-custom-type-enum-select'
 import { cn } from '@repo/ui/lib/utils'
-import { fieldItemLayoutClassName, fieldMessageLayoutClassName, type TFieldLayout } from './field-layout'
+import { fieldItemLayoutClassName, fieldMessageLayoutClassName, type TFieldLayout, fieldLabelLayoutClassName, fieldDisplayLayoutClassName } from './field-layout'
 import { InlineEditDisplay } from './inline-edit-display'
 import useClickOutsideWithPortal from '@/hooks/useClickOutsideWithPortal'
 import useEscapeKey from '@/hooks/useEscapeKey'
@@ -89,7 +89,7 @@ export const SelectField = <TUpdateInput,>({
         <FormItem className={fieldItemLayoutClassName(layout)}>
           <div className="flex items-center gap-2 shrink-0">
             {icon}
-            <FormLabel className={cn(layout === 'horizontal' && 'mb-0!', labelClassName)}>{label}</FormLabel>
+            <FormLabel className={cn(fieldLabelLayoutClassName(layout), labelClassName)}>{label}</FormLabel>
             {tooltipContent && <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={tooltipContent} />}
           </div>
           {shouldShowInput ? (
@@ -134,7 +134,11 @@ export const SelectField = <TUpdateInput,>({
             </div>
           ) : (
             <InlineEditDisplay
-              className={cn('text-sm py-2 rounded-md cursor-pointer hover:bg-accent px-1 w-full', layout === 'horizontal' && 'flex justify-end narrow-rail:justify-start')}
+              className={cn(
+                'text-sm py-2 rounded-md cursor-pointer hover:bg-accent px-1 w-full',
+                layout === 'horizontal' && 'flex justify-end narrow-rail:justify-start',
+                fieldDisplayLayoutClassName(layout),
+              )}
               onActivate={() => {
                 if (isEditAllowed) {
                   setInternalEditing(name)

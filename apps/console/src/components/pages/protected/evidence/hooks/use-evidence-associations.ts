@@ -3,6 +3,7 @@ import { type GetEvidenceQuery } from '@repo/codegen/src/schema'
 import { type CustomEvidenceControl } from '@/components/pages/protected/evidence/evidence-sheet-config'
 import type { Section } from '@/components/shared/object-association/types/object-association-types'
 import { getEdgeIds, getLinkedPrograms } from '@/components/shared/object-association/utils'
+import { getControlImplementationTitle } from '@/utils/control-implementation'
 
 type EvidenceNode = GetEvidenceQuery['evidence']
 
@@ -25,6 +26,7 @@ export const useEvidenceAssociations = (evidence?: EvidenceNode) => {
       subcontrolIDs: getEdgeIds(evidence?.subcontrols?.edges),
       controlIDs: getEdgeIds(evidence?.controls?.edges),
       taskIDs: getEdgeIds(evidence?.tasks?.edges),
+      controlImplementationIDs: getEdgeIds(evidence?.controlImplementations?.edges),
     }),
     [evidence, controlsAndPrograms],
   )
@@ -39,12 +41,11 @@ export const useEvidenceAssociations = (evidence?: EvidenceNode) => {
         totalCount: evidence.controlImplementations.totalCount,
         edges: evidence.controlImplementations.edges.map((edge) => {
           if (!edge?.node?.id) return edge
-          const refCode = edge.node.controls?.edges?.[0]?.node?.refCode
           return {
             node: {
               id: edge.node.id,
               details: edge.node.details,
-              name: refCode ? `Control ${refCode} - Control Implementation` : (edge.node.details?.slice(0, 50) ?? ''),
+              name: getControlImplementationTitle(edge.node),
             },
           }
         }),

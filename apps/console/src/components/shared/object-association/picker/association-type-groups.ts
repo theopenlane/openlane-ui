@@ -25,6 +25,8 @@ const NAV_ANCHOR_BY_TYPE: Record<ObjectTypeObjects, string> = {
   [ObjectTypeObjects.TASK]: 'tasks',
   [ObjectTypeObjects.CAMPAIGN]: 'campaigns',
   [ObjectTypeObjects.GROUP]: 'groups',
+  [ObjectTypeObjects.PLATFORM]: 'platforms',
+  [ObjectTypeObjects.SYSTEM_DETAIL]: 'system-details',
 }
 
 const DECLARATION_ORDER = Object.keys(NAV_ANCHOR_BY_TYPE)

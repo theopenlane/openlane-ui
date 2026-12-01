@@ -13,11 +13,10 @@ import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { Badge } from '@repo/ui/badge'
 import { Button } from '@repo/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/cardpanel'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui/tabs'
 import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
 import { Form } from '@repo/ui/form'
 import { Switch } from '@repo/ui/switch'
-import { NetworkIcon, Laptop, Building2, User, Users, Copy, Check, SquarePlus } from 'lucide-react'
+import { NetworkIcon, User, Users, Copy, Check, SquarePlus } from 'lucide-react'
 import { deleteMenuAction } from '@/components/shared/crud-base/slideout-header'
 import DetailHeaderActions from '@/components/shared/detail-header-actions/detail-header-actions'
 import { elementAnchor } from '@/components/shared/element-anchor/element-anchor'
@@ -25,8 +24,7 @@ import SlideBarLayout from '@/components/shared/slide-bar/slide-bar'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { associationsInput, orClear, richTextOrClear, useDirtyInput, type TFieldMappers, passthrough } from '@/hooks/useDirtyInput'
 import { PlatformPlatformStatus, type UpdatePlatformInput } from '@repo/codegen/src/schema'
-import PlatformAssetsTable from './platform-assets-table'
-import PlatformVendorsTable from './platform-vendors-table'
+import PlatformLinkedTabs from './platform-linked-tabs'
 import PlatformGraph from './platform-graph'
 import { CollapsibleHtml } from './collapsible-html'
 import { PlatformDiagramsSection } from './platform-diagrams-section'
@@ -456,32 +454,16 @@ const PlatformDetailPage: React.FC<PlatformDetailPageProps> = ({ platformId, onC
 
       <PlatformDiagramsSection platformId={platformId} platformName={platform.name} canEdit={canEditPlatform} diagrams={diagrams} isLoading={isDiagramsPending} />
 
-      <Tabs defaultValue="assets">
-        <TabsList>
-          <TabsTrigger value="assets" className="flex items-center gap-1.5 pl-2">
-            <Laptop size={14} />
-            Assets
-            <Badge variant="secondary" className="ml-1 text-xs">
-              {isAssetsPending ? '–' : inScopeAssets.length + outOfScopeAssets.length}
-            </Badge>
-          </TabsTrigger>
-          <TabsTrigger value="vendors" className="flex items-center gap-1.5 pl-2">
-            <Building2 size={14} />
-            Vendors
-            <Badge variant="secondary" className="ml-1 text-xs">
-              {isVendorsPending ? '–' : inScopeVendors.length + outOfScopeVendors.length}
-            </Badge>
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="assets" className="mt-4">
-          {isAssetsPending ? <Skeleton width="100%" height="8rem" /> : <PlatformAssetsTable inScopeAssets={inScopeAssets} outOfScopeAssets={outOfScopeAssets} />}
-        </TabsContent>
-
-        <TabsContent value="vendors" className="mt-4">
-          {isVendorsPending ? <Skeleton width="100%" height="8rem" /> : <PlatformVendorsTable inScopeVendors={inScopeVendors} outOfScopeVendors={outOfScopeVendors} />}
-        </TabsContent>
-      </Tabs>
+      <PlatformLinkedTabs
+        platformId={platformId}
+        canEdit={canEditPlatform}
+        inScopeAssets={inScopeAssets}
+        outOfScopeAssets={outOfScopeAssets}
+        isAssetsPending={isAssetsPending}
+        inScopeVendors={inScopeVendors}
+        outOfScopeVendors={outOfScopeVendors}
+        isVendorsPending={isVendorsPending}
+      />
     </>
   )
 
