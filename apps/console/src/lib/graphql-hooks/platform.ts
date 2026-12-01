@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { invalidateEdgeUpdateTargets } from '@/components/shared/object-association/object-association-config'
 import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import {
@@ -124,7 +123,6 @@ export const useUpdatePlatform = () => {
     mutationFn: async (variables) => client.request(UPDATE_PLATFORM, variables),
     onSuccess: (_data, variables) =>
       Promise.all([
-        invalidateEdgeUpdateTargets(variables.input, queryClient),
         queryClient.invalidateQueries({ queryKey: ['platforms'] }),
         queryClient.invalidateQueries({ queryKey: platformKey(variables.updatePlatformId), exact: true }),
         queryClient.invalidateQueries({ queryKey: platformAssetsKey(variables.updatePlatformId) }),

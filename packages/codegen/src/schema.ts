@@ -1977,63 +1977,6 @@ export interface UpdateControlImplementationCommentMutation {
   updateControlImplementationComment: { controlImplementation: { id: string } }
 }
 
-export type LinkedControlImplementationFieldsFragment = {
-  totalCount: number
-  edges: Array<{
-    node: {
-      id: string
-      title: string | null
-      status: Types.ControlImplementationDocumentStatus | null
-      controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
-      subcontrols: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
-    } | null
-  } | null> | null
-}
-
-export type PlatformControlImplementationsQueryVariables = Exact<{
-  platformId: string
-}>
-
-export interface PlatformControlImplementationsQuery {
-  platform: {
-    id: string
-    controlImplementations: {
-      totalCount: number
-      edges: Array<{
-        node: {
-          id: string
-          title: string | null
-          status: Types.ControlImplementationDocumentStatus | null
-          controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
-          subcontrols: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
-        } | null
-      } | null> | null
-    }
-  }
-}
-
-export type SystemDetailControlImplementationsQueryVariables = Exact<{
-  systemDetailId: string
-}>
-
-export interface SystemDetailControlImplementationsQuery {
-  systemDetail: {
-    id: string
-    controlImplementations: {
-      totalCount: number
-      edges: Array<{
-        node: {
-          id: string
-          title: string | null
-          status: Types.ControlImplementationDocumentStatus | null
-          controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
-          subcontrols: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
-        } | null
-      } | null> | null
-    }
-  }
-}
-
 export type ControlObjectiveFieldsFragment = {
   id: string
   name: string

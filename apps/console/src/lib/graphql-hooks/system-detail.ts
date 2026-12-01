@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { invalidateEdgeUpdateTargets } from '@/components/shared/object-association/object-association-config'
 import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { invalidatePlatformPlacement } from '@/lib/graphql-hooks/platform'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
@@ -91,7 +90,6 @@ export const useUpdateSystemDetail = () => {
     mutationFn: async (variables) => client.request(UPDATE_SYSTEM_DETAIL, variables),
     onSuccess: (_, { input }) => {
       invalidateSystemDetails(queryClient)
-      invalidateEdgeUpdateTargets(input, queryClient)
       const platformIds = [...(input.addPlatformIDs ?? []), ...(input.removePlatformIDs ?? [])]
       if (platformIds.length > 0) invalidatePlatformPlacement(platformIds, queryClient)
     },
@@ -137,7 +135,6 @@ export const useBulkEditSystemDetail = () => {
     mutationFn: async (variables) => client.request(BULK_EDIT_SYSTEM_DETAIL, variables),
     onSuccess: (_, { input }) => {
       invalidateSystemDetails(queryClient)
-      invalidateEdgeUpdateTargets(input, queryClient)
       const platformIds = [...(input.addPlatformIDs ?? []), ...(input.removePlatformIDs ?? [])]
       if (platformIds.length > 0) invalidatePlatformPlacement(platformIds, queryClient)
     },

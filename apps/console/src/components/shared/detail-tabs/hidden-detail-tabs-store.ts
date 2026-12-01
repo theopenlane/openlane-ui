@@ -1,6 +1,6 @@
 import { createOrgPersistedStore, parseStringArray, type OrgPersistedStore } from '@/lib/storage/org-persisted-store'
 
-export type TDetailTabsPage = 'control' | 'risk' | 'personnel' | 'vendor' | 'policy' | 'vulnerability' | 'finding' | 'asset' | 'control-implementation' | 'platform'
+export type TDetailTabsPage = 'control' | 'risk' | 'personnel' | 'vendor' | 'policy' | 'vulnerability' | 'finding' | 'asset' | 'control-implementation'
 
 const EMPTY_HIDDEN_TABS: string[] = []
 
@@ -16,5 +16,4 @@ export const HIDDEN_DETAIL_TABS_STORES: Record<TDetailTabsPage, OrgPersistedStor
   finding: createHiddenTabsStore('finding'),
   asset: createHiddenTabsStore('asset'),
   'control-implementation': createHiddenTabsStore('control-implementation'),
-  platform: createHiddenTabsStore('platform'),
 }
