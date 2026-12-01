@@ -14,7 +14,7 @@ import { ReviewDocumentsSection } from '../create/form/fields/documents-section'
 import { ReviewCommentsSection } from '../create/form/fields/comments-section'
 import { getEnvironmentFilterField, getScopeFilterField } from '@/components/shared/table-filter/scope-environment-filter-fields'
 import { isStringArray } from '@/components/shared/table-filter/filter-storage'
-import { VENDOR_ENTITY_TYPE_WHERE } from '@/lib/graphql-hooks/entity'
+import { HAS_VENDOR_WHERE } from '@/lib/graphql-hooks/entity'
 import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
 
 export const formId = 'edit' + ObjectNames.REVIEW
@@ -34,7 +34,7 @@ type ReviewType = (typeof ReviewType)[keyof typeof ReviewType]
 
 const REVIEW_TYPE_WHERE: Record<ReviewType, ReviewWhereInput[]> = {
   CONTROL: [{ hasControls: true }, { hasSubcontrols: true }],
-  VENDOR: [{ hasEntitiesWith: [VENDOR_ENTITY_TYPE_WHERE] }],
+  VENDOR: [HAS_VENDOR_WHERE],
 }
 
 const REVIEW_TYPE_OPTIONS = enumToOptions(ReviewType)

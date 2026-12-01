@@ -93,6 +93,8 @@ export const useEntitiesWithFilter = ({ where, orderBy, pagination, enabled = tr
 
 export const VENDOR_ENTITY_TYPE_WHERE = { hasEntityTypeWith: [{ name: 'vendor' }] }
 
+export const HAS_VENDOR_WHERE = { hasEntitiesWith: [VENDOR_ENTITY_TYPE_WHERE] }
+
 export const vendorSearchWhere = (term: string) => (term ? { or: [{ displayNameContainsFold: term }, { nameContainsFold: term }] } : undefined)
 
 export const vendorDisplayName = (vendor: { id: string; name?: string | null; displayName?: string | null }) => vendor.displayName || vendor.name || vendor.id

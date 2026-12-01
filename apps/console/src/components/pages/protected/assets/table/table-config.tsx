@@ -12,6 +12,11 @@ import { type AssetFieldProps, type EnumOptions, type EnumCreateHandlers } from 
 import { enumToSortFields } from '@/components/shared/crud-base/utils'
 import { AssetAssociationSection } from '../create/form/fields/association-section'
 import { getEnvironmentFilterField, getScopeFilterField } from '@/components/shared/table-filter/scope-environment-filter-fields'
+import { type TQuickFilter } from '@/components/shared/table-filter/table-filter-helper'
+import { type TNullState } from '@/components/shared/table-filter/null-filter'
+import { identityFilterKey } from '@/components/shared/table-filter/where-generator'
+import { HAS_VENDOR_WHERE } from '@/lib/graphql-hooks/entity'
+import { isStringArray } from '@/utils/type-guards'
 
 export const formId = 'edit' + ObjectNames.ASSET
 
@@ -21,8 +26,53 @@ export const breadcrumbs = [
   { label: 'Assets', href: '/registry/assets' },
 ]
 
+const VENDOR_FILTER_KEY = 'vendor'
+
+const VENDOR_NULL_STATE_WHERE: Record<`${typeof VENDOR_FILTER_KEY}${TNullState}`, AssetWhereInput> = {
+  vendorIsNil: { not: HAS_VENDOR_WHERE },
+  vendorNotNil: HAS_VENDOR_WHERE,
+}
+
+const isVendorNullStateKey = (key: string): key is keyof typeof VENDOR_NULL_STATE_WHERE => Object.hasOwn(VENDOR_NULL_STATE_WHERE, key)
+
+export const mapAssetFilterKey = (key: string, value: unknown): AssetWhereInput => {
+  if (key === VENDOR_FILTER_KEY) return isStringArray(value) ? { hasEntitiesWith: [{ idIn: value }] } : {}
+  if (isVendorNullStateKey(key)) return VENDOR_NULL_STATE_WHERE[key]
+  return identityFilterKey<AssetWhereInput>(key, value)
+}
+
+const assetOwnedByWhere = (userId: string) => {
+  const ownedByUser = { internalOwnerUserID: userId } satisfies AssetWhereInput
+  const ownedByUsersGroup = { hasInternalOwnerGroupWith: [{ hasMembersWith: [{ userID: userId }] }] } satisfies AssetWhereInput
+  const ownedByUsersPersonnel = { hasInternalOwnerIdentityHolderWith: [{ userID: userId }] } satisfies AssetWhereInput
+  return { or: [ownedByUser, ownedByUsersGroup, ownedByUsersPersonnel] }
+}
+
+export const getAssetQuickFilters = (userId: string | undefined): TQuickFilter[] => [
+  { label: 'Contains PII', key: 'containsPii', type: 'boolean', isActive: false },
+  ...(userId
+    ? [
+        {
+          label: 'Owned by Me',
+          key: 'ownedByMe',
+          type: 'custom' as const,
+          isActive: false,
+          getCondition: () => assetOwnedByWhere(userId),
+        },
+      ]
+    : []),
+]
+
 export const getFilterFields = (enumOptions: EnumOptions) =>
-  defineFilterFields<AssetWhereInput>()([
+  defineFilterFields<AssetWhereInput, typeof VENDOR_FILTER_KEY, typeof VENDOR_FILTER_KEY>()([
+    {
+      key: VENDOR_FILTER_KEY,
+      label: 'Vendor',
+      type: 'dropdownSearchMultiselect',
+      icon: FilterIcons.Vendor,
+      options: enumOptions.vendorFilterOptions ?? [],
+      nullableKey: VENDOR_FILTER_KEY,
+    },
     {
       key: 'assetTypeIn',
       label: 'Asset Type',

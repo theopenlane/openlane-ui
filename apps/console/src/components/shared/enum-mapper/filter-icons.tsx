@@ -34,6 +34,7 @@ import {
   KeyRound,
   BookMarked,
   Boxes,
+  BriefcaseBusiness,
 } from 'lucide-react'
 
 export enum FilterIconName {
@@ -75,6 +76,7 @@ export enum FilterIconName {
   Description = 'Description',
   IsAutomated = 'IsAutomated',
   Platform = 'Platform',
+  Vendor = 'Vendor',
 }
 
 export const FilterIcons: Record<FilterIconName, LucideIcon> = {
@@ -116,4 +118,5 @@ export const FilterIcons: Record<FilterIconName, LucideIcon> = {
   [FilterIconName.Description]: FileText,
   [FilterIconName.IsAutomated]: Bot,
   [FilterIconName.Platform]: Boxes,
+  [FilterIconName.Vendor]: BriefcaseBusiness,
 }

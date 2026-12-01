@@ -3,10 +3,11 @@
 import React, { useMemo } from 'react'
 import useFormSchema, { bulkEditFieldSchema } from '../hooks/use-form-schema'
 import { useCreateAsset, useBulkDeleteAsset, useBulkEditAsset } from '@/lib/graphql-hooks/asset'
-import { useVendorsWithFilter } from '@/lib/graphql-hooks/entity'
+import { useVendorOptions, vendorEntitiesWhere, VENDOR_ENTITY_TYPE_WHERE } from '@/lib/graphql-hooks/entity'
 import { useSearchParams } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 import { GenericTablePage } from '@/components/shared/crud-base/page'
-import { breadcrumbs, getFieldsToRender, getFilterFields, visibilityFields } from './table-config'
+import { breadcrumbs, getAssetQuickFilters, getFieldsToRender, getFilterFields, mapAssetFilterKey, visibilityFields } from './table-config'
 import { type AssetSheetConfig, type AssetTablePageConfig, type AssetFieldProps, objectType, objectName, tableKey, exportType, orderFieldEnum, defaultSorting } from './types'
 import { getColumns } from './columns'
 import TableComponent from './table'
@@ -21,6 +22,10 @@ import { ASSET_ASSOCIATION_CONFIG } from '@/components/shared/object-association
 
 const AssetPage: React.FC = () => {
   const { form } = useFormSchema()
+
+  const { data: session } = useSession()
+  const userId = session?.user?.userId
+  const quickFilters = useMemo(() => getAssetQuickFilters(userId), [userId])
 
   const searchParams = useSearchParams()
   const scanId = searchParams.get('scanId')
@@ -52,10 +57,10 @@ const AssetPage: React.FC = () => {
 
   const { enumOpts: assetEnumOpts, enumCreateHandlers } = useAssetEnumOptions()
 
-  const { vendorNodes } = useVendorsWithFilter({})
-  const vendorIDsOptions = useMemo(() => vendorNodes.map((v) => ({ value: v.id, label: v.displayName ?? v.name ?? v.id })), [vendorNodes])
+  const { vendorOptions: vendorIDsOptions } = useVendorOptions({ where: vendorEntitiesWhere() })
+  const { vendorOptions: vendorFilterOptions } = useVendorOptions({ where: VENDOR_ENTITY_TYPE_WHERE })
 
-  const enumOpts = { ...assetEnumOpts, vendorIDsOptions }
+  const enumOpts = { ...assetEnumOpts, vendorIDsOptions, vendorFilterOptions }
 
   const sheetConfig: AssetSheetConfig = {
     objectType: objectType,
@@ -88,6 +93,8 @@ const AssetPage: React.FC = () => {
     defaultSorting,
     defaultVisibility: visibilityFields,
     filterFields: getFilterFields(enumOpts),
+    mapFilterKey: mapAssetFilterKey,
+    quickFilters,
     searchFields: ['nameContainsFold', 'descriptionContainsFold'],
     additionalWhereFilter: scanId ? { hasScansWith: [{ id: scanId }] } : undefined,
     breadcrumbs,
