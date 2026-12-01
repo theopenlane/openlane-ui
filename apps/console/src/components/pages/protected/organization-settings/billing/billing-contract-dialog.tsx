@@ -10,7 +10,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { SaveButton } from '@/components/shared/save-button/save-button'
 import { type TAddress } from '@repo/codegen/src/address'
-import { EMPTY_ADDRESS } from '@/utils/address'
+import { ADDRESS_DETAIL_FIELDS, ADDRESS_LINE1_FIELD, EMPTY_ADDRESS } from '@/utils/address'
 import { AddressAutocompleteInput } from '@/components/shared/address-autocomplete-input/address-autocomplete-input'
 import { Button } from '@repo/ui/button'
 
@@ -25,11 +25,6 @@ const BillingContactDialog = () => {
   const [address, setAddress] = useState<TAddress>(EMPTY_ADDRESS)
   const storedAddress: TAddress = setting?.organization.setting?.billingAddress ?? EMPTY_ADDRESS
   const storedContact = setting?.organization.setting?.billingContact || ''
-
-  const handleAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { id, value } = e.target
-    setAddress((prev) => ({ ...prev, [id]: value }))
-  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -93,9 +88,9 @@ const BillingContactDialog = () => {
             <Input id="full-name" placeholder="Full name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
           </div>
           <div className="relative">
-            <Label htmlFor="line1">Address Line 1</Label>
+            <Label htmlFor={ADDRESS_LINE1_FIELD.part}>{ADDRESS_LINE1_FIELD.label}</Label>
             <AddressAutocompleteInput
-              id="line1"
+              id={ADDRESS_LINE1_FIELD.part}
               value={address.line1}
               onChange={(line1) => setAddress((prev) => ({ ...prev, line1 }))}
               onAddressResolved={setAddress}
@@ -108,30 +103,12 @@ const BillingContactDialog = () => {
             />
           </div>
 
-          <div>
-            <Label htmlFor="line2">Address Line 2</Label>
-            <Input id="line2" value={address.line2} onChange={handleAddressChange} placeholder="Apt., suite, unit number, etc." />
-          </div>
-
-          <div>
-            <Label htmlFor="country">Country</Label>
-            <Input id="country" value={address.country} onChange={handleAddressChange} placeholder="Country" />
-          </div>
-
-          <div>
-            <Label htmlFor="city">City</Label>
-            <Input id="city" value={address.city} onChange={handleAddressChange} placeholder="City" />
-          </div>
-
-          <div>
-            <Label htmlFor="state">State</Label>
-            <Input id="state" value={address.state} onChange={handleAddressChange} placeholder="State" />
-          </div>
-
-          <div>
-            <Label htmlFor="postalCode">Postal Code</Label>
-            <Input id="postalCode" value={address.postalCode} onChange={handleAddressChange} className="max-w-[150px]" />
-          </div>
+          {ADDRESS_DETAIL_FIELDS.map(({ part, label, placeholder }) => (
+            <div key={part}>
+              <Label htmlFor={part}>{label}</Label>
+              <Input id={part} value={address[part]} onChange={(e) => setAddress((prev) => ({ ...prev, [part]: e.target.value }))} placeholder={placeholder} />
+            </div>
+          ))}
 
           <DialogFooter>
             <SaveButton className="w-full" isSaving={isPending} disabled={isPending} />

@@ -36,6 +36,7 @@ import { type TPersistOptions } from '@/components/shared/crud-base/persist-form
 import { useSession } from 'next-auth/react'
 import { type TAddress } from '@repo/codegen/src/address'
 import { EMPTY_ADDRESS, isAddressEmpty } from '@/utils/address'
+import { toVendorMetadataEntries, vendorMetadataError, vendorMetadataInput } from './tabs/overview/vendor-metadata'
 
 const vendorResponsibilityTarget = responsibilityTargetFor<UpdateEntityInput>()
 const VENDOR_INTERNAL_OWNER = vendorResponsibilityTarget('internalOwner')
@@ -101,6 +102,7 @@ const VENDOR_UPDATE_FIELDS = {
   tier: orClear('clearTier'),
   vatNumber: orClear('clearVatNumber'),
   address: (address: TAddress | undefined) => (isAddressEmpty(address) ? { clearAddress: true } : { address }),
+  vendorMetadata: vendorMetadataInput,
   assetIDs: omit,
   internalPolicyIDs: omit,
   subcontrolIDs: omit,
@@ -192,6 +194,7 @@ const VendorDetailPage: React.FC<VendorDetailPageProps> = ({ vendorId }) => {
         entityCategoryName: data.entity.entityCategoryName ?? undefined,
         vatNumber: data.entity.vatNumber ?? undefined,
         address: { ...EMPTY_ADDRESS, ...data.entity.address },
+        vendorMetadata: toVendorMetadataEntries(data.entity.vendorMetadata),
         statusPageURL: data.entity.statusPageURL ?? undefined,
         internalOwner: normalized.internalOwner as ResponsibilitySelection,
         reviewedBy: normalized.reviewedBy as ResponsibilitySelection,
@@ -201,6 +204,12 @@ const VendorDetailPage: React.FC<VendorDetailPageProps> = ({ vendorId }) => {
   }, [data?.entity, form])
 
   const onSubmit = async (values: VendorFormValues) => {
+    const metadataError = vendorMetadataError(values.vendorMetadata)
+    if (metadataError) {
+      errorNotification({ title: 'Failed to update vendor', description: metadataError })
+      return
+    }
+
     try {
       const input = withRiskRating(await buildDirtyInput<UpdateEntityInput>(values, VENDOR_UPDATE_FIELDS), riskThresholds)
 

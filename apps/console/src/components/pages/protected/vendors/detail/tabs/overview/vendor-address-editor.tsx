@@ -4,20 +4,11 @@ import React from 'react'
 import { useFormContext } from 'react-hook-form'
 import { FormControl, FormField, FormItem, FormLabel } from '@repo/ui/form'
 import { Input } from '@repo/ui/input'
+import { cn } from '@repo/ui/lib/utils'
 import { AddressAutocompleteInput } from '@/components/shared/address-autocomplete-input/address-autocomplete-input'
 import { useNotification } from '@/hooks/useNotification'
-import { type TAddress } from '@repo/codegen/src/address'
+import { ADDRESS_DETAIL_FIELDS, ADDRESS_LINE1_FIELD } from '@/utils/address'
 import { type EditVendorFormData } from '../../../hooks/use-form-schema'
-
-type TAddressPart = Exclude<keyof TAddress, 'line1'>
-
-const ADDRESS_PARTS: { part: TAddressPart; label: string; placeholder: string; className?: string }[] = [
-  { part: 'line2', label: 'Address Line 2', placeholder: 'Apt., suite, unit number, etc.', className: 'sm:col-span-2' },
-  { part: 'city', label: 'City', placeholder: 'City' },
-  { part: 'state', label: 'State / Region', placeholder: 'State or region' },
-  { part: 'postalCode', label: 'Postal Code', placeholder: 'Postal code' },
-  { part: 'country', label: 'Country', placeholder: 'Country' },
-]
 
 export const VendorAddressEditor: React.FC = () => {
   const { control, getValues, setValue } = useFormContext<EditVendorFormData>()
@@ -30,7 +21,7 @@ export const VendorAddressEditor: React.FC = () => {
         name="address.line1"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Address Line 1</FormLabel>
+            <FormLabel>{ADDRESS_LINE1_FIELD.label}</FormLabel>
             <FormControl>
               <AddressAutocompleteInput
                 value={field.value ?? ''}
@@ -48,13 +39,13 @@ export const VendorAddressEditor: React.FC = () => {
         )}
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {ADDRESS_PARTS.map(({ part, label, placeholder, className }) => (
+        {ADDRESS_DETAIL_FIELDS.map(({ part, label, placeholder }) => (
           <FormField
             key={part}
             control={control}
             name={`address.${part}`}
             render={({ field }) => (
-              <FormItem className={className}>
+              <FormItem className={cn(part === 'line2' && 'sm:col-span-2')}>
                 <FormLabel>{label}</FormLabel>
                 <FormControl>
                   <Input {...field} value={field.value ?? ''} placeholder={placeholder} />

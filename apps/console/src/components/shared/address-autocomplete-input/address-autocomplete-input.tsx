@@ -7,6 +7,7 @@ import { activatable } from '@repo/ui/lib/a11y'
 import useClickOutside from '@/hooks/useClickOutside'
 import { type TAddress } from '@repo/codegen/src/address'
 import { usePlacesAutocomplete } from '@/hooks/usePlacesAutocomplete'
+import { ADDRESS_LINE1_FIELD } from '@/utils/address'
 
 interface AddressAutocompleteInputProps {
   value: string
@@ -19,7 +20,16 @@ interface AddressAutocompleteInputProps {
   autoFocus?: boolean
 }
 
-export const AddressAutocompleteInput = ({ value, onChange, onAddressResolved, onResolveError, onBlur, id, placeholder = 'Start typing an address...', autoFocus }: AddressAutocompleteInputProps) => {
+export const AddressAutocompleteInput = ({
+  value,
+  onChange,
+  onAddressResolved,
+  onResolveError,
+  onBlur,
+  id,
+  placeholder = ADDRESS_LINE1_FIELD.placeholder,
+  autoFocus,
+}: AddressAutocompleteInputProps) => {
   const [showPredictions, setShowPredictions] = useState(false)
   const { predictions, isSearching, isError, search, clearPredictions, resolveAddress } = usePlacesAutocomplete()
   const wrapperRef = useClickOutside(() => setShowPredictions(false))

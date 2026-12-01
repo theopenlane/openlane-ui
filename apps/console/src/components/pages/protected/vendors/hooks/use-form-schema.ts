@@ -16,6 +16,15 @@ const addressSchema = z.object({
   country: z.string(),
 }) satisfies z.ZodType<TAddress>
 
+const vendorMetadataEntrySchema = z.discriminatedUnion('kind', [
+  z.object({ key: z.string(), kind: z.literal('text'), value: z.string().nullable() }),
+  z.object({ key: z.string(), kind: z.literal('number'), value: z.number().nullable() }),
+  z.object({ key: z.string(), kind: z.literal('boolean'), value: z.boolean() }),
+  z.object({ key: z.string(), kind: z.literal('json'), value: z.union([z.array(z.unknown()), z.record(z.string(), z.unknown())]) }),
+])
+
+export type TVendorMetadataEntry = z.infer<typeof vendorMetadataEntrySchema>
+
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   displayName: z.string().optional(),
@@ -56,6 +65,7 @@ const formSchema = z.object({
   tier: z.enum(EntityVendorTier).optional(),
   vatNumber: z.string().optional(),
   address: addressSchema.optional(),
+  vendorMetadata: z.array(vendorMetadataEntrySchema).optional(),
   assetIDs: z.array(z.string()).optional(),
   internalPolicyIDs: z.array(z.string()).optional(),
   subcontrolIDs: z.array(z.string()).optional(),

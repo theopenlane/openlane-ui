@@ -9,7 +9,7 @@ import { isRecord } from '@/utils/type-guards'
 const URL_RE = /^(https?:\/\/|ghcr\.io\/|docker\.io\/|gcr\.io\/|registry\.)/i
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}T/
 
-const isEmptyJsonValue = (val: unknown): boolean => {
+export const isEmptyJsonValue = (val: unknown): boolean => {
   if (val === null || val === undefined) return true
   if (typeof val === 'string' && val.trim() === '') return true
   if (Array.isArray(val)) return val.length === 0 || val.every(isEmptyJsonValue)
