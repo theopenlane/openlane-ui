@@ -6,7 +6,7 @@ import { Textarea } from '@repo/ui/textarea'
 import { type ControllerRenderProps, type FieldValues, useFormContext } from 'react-hook-form'
 import { type InternalEditingType } from '../generic-sheet'
 import { formatDate } from '@/utils/date'
-import { findCurrency, formatCurrencyAmount, formatCurrencyWithSymbol, INVALID_CURRENCY_SYMBOL } from '@/utils/currency'
+import { findCurrency, formatCurrencyWithSymbol, INVALID_CURRENCY_SYMBOL, invalidCurrencyMessage, toCurrencyInputValue } from '@/utils/currency'
 import { SystemTooltip } from '@repo/ui/system-tooltip'
 import { InfoIcon } from 'lucide-react'
 import { ExternalLinkValue } from '@/components/shared/external-link/external-link-value'
@@ -151,7 +151,9 @@ export const TextField = <TUpdateInput,>({
 
     if (type === 'currency') {
       if (!value) return notSet
-      return leadingAdornment ? formatCurrencyAmount(value, currency) : formatCurrencyWithSymbol(value, currency)
+      const formatted = formatCurrencyWithSymbol(value, currency)
+      if (findCurrency(currency)) return formatted
+      return <SystemTooltip icon={<span className="text-warning-text">{formatted}</span>} content={invalidCurrencyMessage(currency)} portal />
     }
 
     if (type === 'link') {
@@ -169,9 +171,23 @@ export const TextField = <TUpdateInput,>({
     return value
   }
 
+  const showLeadingAdornment = !!leadingAdornment && isFieldEditing
+  const focusWithinGroupRef = useRef(false)
+
+  const handleGroupFocus = () => {
+    focusWithinGroupRef.current = true
+  }
+
+  const handleGroupBlur = () => {
+    focusWithinGroupRef.current = false
+    setTimeout(() => {
+      if (!focusWithinGroupRef.current) void handleBlur()
+    }, 0)
+  }
+
   const withLeadingAdornment = (content: React.ReactNode) =>
-    leadingAdornment ? (
-      <div className="flex w-full min-w-0 items-center gap-1">
+    showLeadingAdornment ? (
+      <div className="flex w-full min-w-0 items-center gap-1" onFocus={handleGroupFocus} onBlur={handleGroupBlur}>
         {leadingAdornment}
         <div className="min-w-0 flex-1">{content}</div>
       </div>
@@ -219,9 +235,10 @@ export const TextField = <TUpdateInput,>({
                     {...field}
                     value={field.value ?? ''}
                     type={inputType}
-                    prefix={leadingAdornment ? undefined : resolvedPrefix}
+                    {...(type === 'currency' && { inputMode: 'decimal' as const, onChange: (event: React.ChangeEvent<HTMLInputElement>) => field.onChange(toCurrencyInputValue(event.target.value)) })}
+                    prefix={showLeadingAdornment ? undefined : resolvedPrefix}
                     placeholder={resolvedPlaceholder}
-                    onBlur={handleBlur}
+                    onBlur={showLeadingAdornment ? field.onBlur : handleBlur}
                     onKeyDown={handleKeyDown}
                     autoFocus={internalEditing === name}
                     aria-required={required || undefined}

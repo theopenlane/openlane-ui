@@ -203,7 +203,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
               label="Annual Spend"
               tooltipContent="The annual spend for the vendor and its currency"
               currency={spendCurrency}
-              leadingAdornment={<CurrencySelect value={spendCurrency} onChange={(code) => setValue('spendCurrency', code, { shouldDirty: true })} disabled={!isEditAllowed} />}
+              leadingAdornment={<CurrencySelect value={spendCurrency} onChange={(code) => setValue('spendCurrency', code, { shouldDirty: true })} />}
               {...sharedFieldProps}
             />
             <br />

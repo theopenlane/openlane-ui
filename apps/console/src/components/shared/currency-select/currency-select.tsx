@@ -5,18 +5,16 @@ import { Check, ChevronDown } from 'lucide-react'
 import { Button } from '@repo/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/popover'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@repo/ui/command'
-import { SystemTooltip } from '@repo/ui/system-tooltip'
 import { cn } from '@repo/ui/lib/utils'
 import { findCurrency, getCurrencyOptions, INVALID_CURRENCY_SYMBOL, invalidCurrencyMessage } from '@/utils/currency'
 
 interface CurrencySelectProps {
   value: string | null | undefined
   onChange: (code: string) => void
-  disabled?: boolean
   className?: string
 }
 
-export const CurrencySelect: React.FC<CurrencySelectProps> = ({ value, onChange, disabled = false, className }) => {
+export const CurrencySelect: React.FC<CurrencySelectProps> = ({ value, onChange, className }) => {
   const [open, setOpen] = useState(false)
   const currency = findCurrency(value)
 
@@ -24,23 +22,9 @@ export const CurrencySelect: React.FC<CurrencySelectProps> = ({ value, onChange,
   const description = currency ? `${currency.name} (${currency.code})` : invalidCurrencyMessage(value)
   const symbolClassName = cn(!currency && 'text-warning-text')
 
-  if (disabled) {
-    return (
-      <SystemTooltip
-        icon={
-          <span role="img" aria-label={description} className={cn('px-1 text-sm', symbolClassName, className)}>
-            {symbol}
-          </span>
-        }
-        content={description}
-        portal
-      />
-    )
-  }
-
   return (
     <Popover modal open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+      <PopoverTrigger asChild onMouseDown={(event) => event.preventDefault()}>
         <Button type="button" variant="outline" className={cn('h-8 gap-1 px-2', className)} icon={<ChevronDown />} descriptiveTooltipText={currency ? `Currency: ${description}` : description}>
           <span className={symbolClassName}>{symbol}</span>
         </Button>

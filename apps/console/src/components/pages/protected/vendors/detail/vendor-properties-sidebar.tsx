@@ -241,7 +241,7 @@ const VendorPropertiesSidebar: React.FC<VendorPropertiesSidebarProps> = ({ data,
             label="Spend"
             type="currency"
             currency={spendCurrency}
-            leadingAdornment={<CurrencySelect value={spendCurrency} onChange={handleSpendCurrencyChange} disabled={!canEditVendor} />}
+            leadingAdornment={<CurrencySelect value={spendCurrency} onChange={handleSpendCurrencyChange} />}
             icon={<Banknote className={iconClass} />}
             {...sharedFieldProps}
           />

@@ -54,7 +54,7 @@ export const invalidCurrencyMessage = (code: string | null | undefined) => `The 
 
 const fallbackAmountFormatter = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
-export const formatCurrencyAmount = (amount: number | string, code?: string | null): string => {
+const formatCurrencyAmount = (amount: number | string, code?: string | null): string => {
   const value = Number(amount)
   if (!Number.isFinite(value)) return String(amount)
   return (findCurrency(code)?.amountFormatter ?? fallbackAmountFormatter).format(value)
@@ -67,4 +67,9 @@ export const formatCurrencyWithSymbol = (amount: number | string, code?: string 
     return `${currency?.symbol ?? INVALID_CURRENCY_SYMBOL} ${formatCurrencyAmount(amount, code)}`
   }
   return currency.symbolFormatter.format(value)
+}
+
+export const toCurrencyInputValue = (raw: string): string => {
+  const [whole, ...fraction] = raw.replace(/[^\d.]/g, '').split('.')
+  return fraction.length ? `${whole}.${fraction.join('')}` : whole
 }
