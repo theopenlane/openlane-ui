@@ -15,7 +15,7 @@ import { getEnvironmentFilterField, getScopeFilterField } from '@/components/sha
 import { type TQuickFilter } from '@/components/shared/table-filter/table-filter-helper'
 import { type TNullState } from '@/components/shared/table-filter/null-filter'
 import { identityFilterKey } from '@/components/shared/table-filter/where-generator'
-import { VENDOR_ENTITY_TYPE_WHERE } from '@/lib/graphql-hooks/entity'
+import { HAS_VENDOR_WHERE } from '@/lib/graphql-hooks/entity'
 import { isStringArray } from '@/utils/type-guards'
 
 export const formId = 'edit' + ObjectNames.ASSET
@@ -28,11 +28,9 @@ export const breadcrumbs = [
 
 const VENDOR_FILTER_KEY = 'vendor'
 
-const ASSET_HAS_VENDOR_WHERE: AssetWhereInput = { hasEntitiesWith: [VENDOR_ENTITY_TYPE_WHERE] }
-
 const VENDOR_NULL_STATE_WHERE: Record<`${typeof VENDOR_FILTER_KEY}${TNullState}`, AssetWhereInput> = {
-  vendorIsNil: { not: ASSET_HAS_VENDOR_WHERE },
-  vendorNotNil: ASSET_HAS_VENDOR_WHERE,
+  vendorIsNil: { not: HAS_VENDOR_WHERE },
+  vendorNotNil: HAS_VENDOR_WHERE,
 }
 
 const isVendorNullStateKey = (key: string): key is keyof typeof VENDOR_NULL_STATE_WHERE => Object.hasOwn(VENDOR_NULL_STATE_WHERE, key)
