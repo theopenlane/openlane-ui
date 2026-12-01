@@ -25,14 +25,17 @@ import {
   type UpdateAssetInput,
   type GetAssetOptionsQuery,
   type GetAssetOptionsQueryVariables,
+  type GetAssetIdsQuery,
+  type GetAssetIdsQueryVariables,
 } from '@repo/codegen/src/schema'
 import { invalidateEdgeUpdateTargets } from '@/components/shared/object-association/object-association-config'
 import { invalidatePlatformPlacement } from '@/lib/graphql-hooks/platform'
 import { useModuleAccess } from '@/lib/subscription-plan/hooks/use-module-access'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql'
-import { type TPagination } from '@repo/ui/pagination-types'
 import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
+import { fetchAllConnectionNodes } from './fetch-all-connection-nodes'
+import { type TPagination } from '@repo/ui/pagination-types'
 import { getNodes } from '@/lib/graphql-hooks/connection'
 import {
   GET_ALL_ASSETS,
@@ -46,6 +49,7 @@ import {
   BULK_DELETE_ASSET,
   GET_ASSET_ASSOCIATIONS,
   GET_ASSET_OPTIONS,
+  GET_ASSET_IDS,
 } from '@repo/codegen/query/asset'
 
 type GetAllAssetsArgs = {
@@ -82,6 +86,17 @@ const invalidateAssetUpdate = (input: UpdateAssetInput, queryClient: QueryClient
   const platformIds = [...(input.addPlatformIDs ?? []), ...(input.removePlatformIDs ?? [])]
   if (platformIds.length > 0) invalidatePlatformPlacement(platformIds, queryClient)
   if (input.addSystemDetailIDs?.length || input.removeSystemDetailIDs?.length) queryClient.invalidateQueries({ queryKey: ['systemDetails'] })
+}
+
+export const useFetchAssetIds = () => {
+  const { client } = useGraphQLClient()
+  return async (where: GetAssetIdsQueryVariables['where']): Promise<string[]> => {
+    const assets = await fetchAllConnectionNodes(async (after) => {
+      const data = await client.request<GetAssetIdsQuery, GetAssetIdsQueryVariables>(GET_ASSET_IDS, { where, first: MAX_CONNECTION_RESULTS, after })
+      return data.assets
+    })
+    return assets.map((asset) => asset.id)
+  }
 }
 
 export const useCreateAsset = () => {
