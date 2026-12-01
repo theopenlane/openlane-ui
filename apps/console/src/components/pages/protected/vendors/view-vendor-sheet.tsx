@@ -38,6 +38,7 @@ const ViewVendorSheet: React.FC<Props> = ({ entityId, onClose }) => {
   })
   const { enumOptions: environmentOptions, onCreateOption: createEnvironment } = useCreatableEnumOptions({ field: 'environment' })
   const { enumOptions: scopeOptions, onCreateOption: createScope } = useCreatableEnumOptions({ field: 'scope' })
+  const { enumOptions: categoryOptions, onCreateOption: createCategory } = useCreatableEnumOptions({ objectType: 'entity', field: 'category' })
   const reviewFrequencyOptions = enumToOptions(EntityFrequency)
   const entityStatusOptions = enumToOptions(EntityEntityStatus)
   const tierOptions = enumToOptions(EntityVendorTier)
@@ -54,8 +55,20 @@ const ViewVendorSheet: React.FC<Props> = ({ entityId, onClose }) => {
       entityStatusOptions,
       tierOptions,
       tagOptions,
+      categoryOptions,
     }),
-    [relationshipStateOptions, securityQuestionnaireStatusOptions, sourceTypeOptions, environmentOptions, scopeOptions, reviewFrequencyOptions, entityStatusOptions, tierOptions, tagOptions],
+    [
+      relationshipStateOptions,
+      securityQuestionnaireStatusOptions,
+      sourceTypeOptions,
+      environmentOptions,
+      scopeOptions,
+      reviewFrequencyOptions,
+      entityStatusOptions,
+      tierOptions,
+      tagOptions,
+      categoryOptions,
+    ],
   )
 
   const enumCreateHandlers = useMemo(
@@ -65,8 +78,9 @@ const ViewVendorSheet: React.FC<Props> = ({ entityId, onClose }) => {
       entitySecurityQuestionnaireStatusName: createSecurityQuestionnaireStatus,
       environmentName: createEnvironment,
       scopeName: createScope,
+      entityCategoryName: createCategory,
     }),
-    [createSourceType, createRelationshipState, createSecurityQuestionnaireStatus, createEnvironment, createScope],
+    [createSourceType, createRelationshipState, createSecurityQuestionnaireStatus, createEnvironment, createScope, createCategory],
   )
 
   const normalizeData = useCallback(

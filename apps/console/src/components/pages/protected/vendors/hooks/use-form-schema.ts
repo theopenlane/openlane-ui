@@ -4,7 +4,17 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { type Value } from 'platejs'
 import { EntityEntityStatus, EntityFrequency, EntityVendorTier } from '@repo/codegen/src/schema'
+import { type TAddress } from '@repo/codegen/src/address'
 import { responsibilityFieldSchema } from '@/components/shared/crud-base/form-fields/responsibility-field-utils'
+
+const addressSchema = z.object({
+  line1: z.string(),
+  line2: z.string(),
+  city: z.string(),
+  state: z.string(),
+  postalCode: z.string(),
+  country: z.string(),
+}) satisfies z.ZodType<TAddress>
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -23,6 +33,7 @@ const formSchema = z.object({
   entityRelationshipStateName: z.string().optional(),
   entitySecurityQuestionnaireStatusName: z.string().optional(),
   entitySourceTypeName: z.string().optional(),
+  entityCategoryName: z.string().optional(),
   environmentName: z.string().optional(),
   hasSoc2: z.boolean().optional(),
   internalOwner: responsibilityFieldSchema,
@@ -43,6 +54,8 @@ const formSchema = z.object({
   reviewFrequency: z.enum(EntityFrequency).optional(),
   terminationNoticeDays: z.number().optional(),
   tier: z.enum(EntityVendorTier).optional(),
+  vatNumber: z.string().optional(),
+  address: addressSchema.optional(),
   assetIDs: z.array(z.string()).optional(),
   internalPolicyIDs: z.array(z.string()).optional(),
   subcontrolIDs: z.array(z.string()).optional(),

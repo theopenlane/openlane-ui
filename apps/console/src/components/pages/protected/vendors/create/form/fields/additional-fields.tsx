@@ -56,6 +56,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
           <div className="mb-2 grid grid-cols-1 md:grid-cols-2 gap-2">
             <TextField name="displayName" label="Display Name" tooltipContent="User friendly name of the vendor, this does not need to be unique like the full name" {...sharedFieldProps} />
             <SelectField name="entitySourceTypeName" label="Source Type" options={enumOptions.sourceTypeOptions} onCreateOption={enumCreateHandlers?.entitySourceTypeName} {...sharedFieldProps} />
+            <SelectField name="entityCategoryName" label="Category" options={enumOptions.categoryOptions} onCreateOption={enumCreateHandlers?.entityCategoryName} {...sharedFieldProps} />
             <MultiStringField
               name="domains"
               label="Domains"

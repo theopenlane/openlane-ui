@@ -5,6 +5,7 @@ export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' |
 /* eslint-disable */
 import type * as Types from './schema-types'
 
+import type { TAddress } from './address'
 import type { TVendorRiskThresholdsConfig, TVendorScoringQuestionsConfig } from './vendor-scoring-defaults.generated'
 export * from './schema-types'
 export type ActionPlansWithFilterQueryVariables = Exact<{
@@ -3631,6 +3632,8 @@ export interface EntitiesWithFilterQuery {
         entitySecurityQuestionnaireStatusName: string | null
         entitySourceTypeID: string | null
         entitySourceTypeName: string | null
+        entityCategoryID: string | null
+        entityCategoryName: string | null
         entityTypeID: string | null
         environmentID: string | null
         environmentName: string | null
@@ -3661,6 +3664,8 @@ export interface EntitiesWithFilterQuery {
         updatedAt: any
         updatedBy: string | null
         vendorMetadata: any
+        vatNumber: string | null
+        address: TAddress | null
         logoFile: { base64: string | null } | null
         internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
         internalOwnerGroup: { id: string; displayName: string } | null
@@ -3707,6 +3712,8 @@ export interface EntityQuery {
     entitySecurityQuestionnaireStatusName: string | null
     entitySourceTypeID: string | null
     entitySourceTypeName: string | null
+    entityCategoryID: string | null
+    entityCategoryName: string | null
     entityTypeID: string | null
     environmentID: string | null
     environmentName: string | null
@@ -3741,6 +3748,8 @@ export interface EntityQuery {
     updatedAt: any
     updatedBy: string | null
     vendorMetadata: any
+    vatNumber: string | null
+    address: TAddress | null
     internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
     internalOwnerGroup: { id: string; displayName: string } | null
     internalOwnerUser: { id: string; displayName: string } | null
@@ -7165,7 +7174,7 @@ export interface GetOrganizationSettingQuery {
       billingContact: string | null
       billingEmail: string | null
       billingPhone: string | null
-      billingAddress: any
+      billingAddress: TAddress | null
       taxIdentifier: string | null
       tags: Array<string> | null
       geoLocation: Types.OrganizationSettingRegion | null

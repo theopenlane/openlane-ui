@@ -9,18 +9,10 @@ import { useNotification } from '@/hooks/useNotification'
 import { useQueryClient } from '@tanstack/react-query'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { SaveButton } from '@/components/shared/save-button/save-button'
-import { type PlaceAddress } from '@/hooks/usePlacesAutocomplete'
+import { type TAddress } from '@repo/codegen/src/address'
+import { EMPTY_ADDRESS } from '@/utils/address'
 import { AddressAutocompleteInput } from '@/components/shared/address-autocomplete-input/address-autocomplete-input'
 import { Button } from '@repo/ui/button'
-
-const emptyAddress: PlaceAddress = {
-  line1: '',
-  line2: '',
-  city: '',
-  state: '',
-  postalCode: '',
-  country: '',
-}
 
 const BillingContactDialog = () => {
   const queryClient = useQueryClient()
@@ -30,8 +22,8 @@ const BillingContactDialog = () => {
   const { successNotification, errorNotification } = useNotification()
   const [open, setOpen] = useState(false)
   const [fullName, setFullName] = useState('')
-  const [address, setAddress] = useState<PlaceAddress>(emptyAddress)
-  const storedAddress: Partial<PlaceAddress> = setting?.organization.setting?.billingAddress ?? {}
+  const [address, setAddress] = useState<TAddress>(EMPTY_ADDRESS)
+  const storedAddress: TAddress = setting?.organization.setting?.billingAddress ?? EMPTY_ADDRESS
   const storedContact = setting?.organization.setting?.billingContact || ''
 
   const handleAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -43,7 +35,7 @@ const BillingContactDialog = () => {
     e.preventDefault()
 
     const storedParts = new Map(Object.entries(storedAddress))
-    const addressChanged = Object.entries(address).some(([key, value]) => value !== (storedParts.get(key) ?? ''))
+    const addressChanged = Object.entries(address).some(([key, value]) => value !== storedParts.get(key))
     const contactChanged = fullName !== storedContact
 
     if (!addressChanged && !contactChanged) {
@@ -56,7 +48,7 @@ const BillingContactDialog = () => {
         updateOrganizationId: currentOrgId ?? '',
         input: {
           updateOrgSettings: {
-            ...(addressChanged && { billingAddress: Object.fromEntries(Object.entries(address).filter(([key, value]) => value !== '' || storedParts.has(key))) }),
+            ...(addressChanged && { billingAddress: address }),
             ...(contactChanged && { billingContact: fullName }),
           },
         },
@@ -77,7 +69,7 @@ const BillingContactDialog = () => {
 
   const handleOpenChange = (next: boolean) => {
     if (next) {
-      setAddress({ ...emptyAddress, ...storedAddress })
+      setAddress(storedAddress)
       setFullName(storedContact)
     }
     setOpen(next)

@@ -43,6 +43,7 @@ type EntityEnumKeys =
   | 'entityStatusOptions'
   | 'sourceTypeOptions'
   | 'tierOptions'
+  | 'categoryOptions'
 
 export type EnumOptions = EnumOptionsGeneric<EntityEnumKeys>
 

@@ -100,6 +100,11 @@ const VendorPage: React.FC = () => {
     field: 'relationshipState',
   })
 
+  const { enumOptions: categoryOptions, onCreateOption: createCategory } = useCreatableEnumOptions({
+    objectType: 'entity',
+    field: 'category',
+  })
+
   const { enumOptions: environmentOptions, onCreateOption: createEnvironment } = useCreatableEnumOptions({
     field: 'environment',
   })
@@ -124,12 +129,14 @@ const VendorPage: React.FC = () => {
     entityStatusOptions,
     tierOptions,
     tagOptions,
+    categoryOptions,
   }
 
   const enumCreateHandlers = {
     entitySourceTypeName: createSourceType,
     entityRelationshipStateName: createRelationshipState,
     entitySecurityQuestionnaireStatusName: createSecurityQuestionnaireStatus,
+    entityCategoryName: createCategory,
     environmentName: createEnvironment,
     scopeName: createScope,
   }
@@ -174,7 +181,7 @@ const VendorPage: React.FC = () => {
     defaultSorting,
     defaultVisibility: visibilityFields,
     filterFields: getFilterFields(enumOpts),
-    searchFields: ['displayNameContainsFold'],
+    searchFields: ['displayNameContainsFold', 'vatNumberContainsFold'],
     additionalWhereFilter: scanId ? { hasScansWith: [{ id: scanId }] } : undefined,
     breadcrumbs,
     form,

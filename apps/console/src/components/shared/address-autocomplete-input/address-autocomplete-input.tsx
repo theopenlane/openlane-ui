@@ -5,12 +5,13 @@ import { MapPin } from 'lucide-react'
 import { Input } from '@repo/ui/input'
 import { activatable } from '@repo/ui/lib/a11y'
 import useClickOutside from '@/hooks/useClickOutside'
-import { type PlaceAddress, usePlacesAutocomplete } from '@/hooks/usePlacesAutocomplete'
+import { type TAddress } from '@repo/codegen/src/address'
+import { usePlacesAutocomplete } from '@/hooks/usePlacesAutocomplete'
 
 interface AddressAutocompleteInputProps {
   value: string
   onChange: (value: string) => void
-  onAddressResolved: (address: PlaceAddress) => void
+  onAddressResolved: (address: TAddress) => void
   onResolveError?: () => void
   onBlur?: (event: React.FocusEvent<HTMLElement>) => void
   id?: string

@@ -2,23 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { type Libraries, useLoadScript } from '@react-google-maps/api'
+import { type TAddress } from '@repo/codegen/src/address'
 
 const libraries: Libraries = ['places']
 
 const PREDICTION_DEBOUNCE_MS = 250 // 250ms
 
-export type PlaceAddress = {
-  line1: string
-  line2: string
-  city: string
-  state: string
-  postalCode: string
-  country: string
-}
-
-export type PlaceResolution = { status: 'resolved'; address: PlaceAddress } | { status: 'failed' } | { status: 'superseded' }
-
-export const formatPlaceAddress = ({ line1, line2, city, state, postalCode, country }: PlaceAddress): string => [line1, line2, city, state, postalCode, country].filter(Boolean).join(', ')
+export type PlaceResolution = { status: 'resolved'; address: TAddress } | { status: 'failed' } | { status: 'superseded' }
 
 export const usePlacesAutocomplete = () => {
   const { isLoaded } = useLoadScript({

@@ -14,6 +14,7 @@ import { getVendorLogoUrl } from '@/lib/vendor-logo'
 import { TruncatedCell } from '@repo/ui/data-table'
 import { toHumanLabel } from '@/utils/strings'
 import { ExternalLinkValue } from '@/components/shared/external-link/external-link-value'
+import { formatAddress } from '@/utils/address'
 
 const renderVendorIdentityCell = (row: EntitiesNodeNonNull, label: string) => {
   const logo = getVendorLogoUrl(row.logoFile)
@@ -106,6 +107,19 @@ export const getColumns = ({ userMap, tokenMap, convertToReadOnly, selectedItems
       header: 'Source Type',
       size: 120,
       cell: ({ cell }) => <CustomEnumChipCell value={cell.getValue() as string} objectType="entity" field="entitySourceType" />,
+    },
+    {
+      accessorKey: 'entityCategoryName',
+      header: 'Category',
+      size: 150,
+      cell: ({ cell }) => <CustomEnumChipCell value={cell.getValue() as string} objectType="entity" field="category" />,
+    },
+    { accessorKey: 'vatNumber', header: 'VAT Number', size: 150 },
+    {
+      accessorKey: 'address',
+      header: 'Address',
+      size: 220,
+      cell: ({ row }) => (row.original.address ? <TruncatedCell>{formatAddress(row.original.address)}</TruncatedCell> : ''),
     },
     { accessorKey: 'environmentName', header: 'Environment', size: 120, cell: ({ cell }) => <CustomEnumChipCell value={cell.getValue() as string} field="environment" /> },
     {

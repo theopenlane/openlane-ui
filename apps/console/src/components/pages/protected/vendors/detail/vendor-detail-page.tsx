@@ -34,6 +34,8 @@ import { vendorRiskScoreInput, withRiskRating } from '@/lib/vendor-risk-rating'
 import { useVendorRiskThresholds } from '@/lib/graphql-hooks/vendor-scoring-config'
 import { type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 import { useSession } from 'next-auth/react'
+import { type TAddress } from '@repo/codegen/src/address'
+import { EMPTY_ADDRESS, isAddressEmpty } from '@/utils/address'
 
 const vendorResponsibilityTarget = responsibilityTargetFor<UpdateEntityInput>()
 const VENDOR_INTERNAL_OWNER = vendorResponsibilityTarget('internalOwner')
@@ -76,6 +78,7 @@ const VENDOR_UPDATE_FIELDS = {
   entityRelationshipStateName: orClear('clearEntityRelationshipStateName'),
   entitySecurityQuestionnaireStatusName: orClear('clearEntitySecurityQuestionnaireStatusName'),
   entitySourceTypeName: orClear('clearEntitySourceTypeName'),
+  entityCategoryName: orClear('clearEntityCategoryName'),
   environmentName: orClear('clearEnvironmentName'),
   hasSoc2: orClear('clearHasSoc2'),
   internalOwner: responsibilityInput(VENDOR_INTERNAL_OWNER),
@@ -96,6 +99,8 @@ const VENDOR_UPDATE_FIELDS = {
   terminationNoticeDays: (terminationNoticeDays: number | string | null | undefined) =>
     numericInput(terminationNoticeDays, (value) => ({ terminationNoticeDays: value }), { clearTerminationNoticeDays: true }, Number.isInteger),
   tier: orClear('clearTier'),
+  vatNumber: orClear('clearVatNumber'),
+  address: (address: TAddress | undefined) => (isAddressEmpty(address) ? { clearAddress: true } : { address }),
   assetIDs: omit,
   internalPolicyIDs: omit,
   subcontrolIDs: omit,
@@ -184,6 +189,9 @@ const VendorDetailPage: React.FC<VendorDetailPageProps> = ({ vendorId }) => {
         entitySourceTypeName: data.entity.entitySourceTypeName ?? undefined,
         entityRelationshipStateName: data.entity.entityRelationshipStateName ?? undefined,
         entitySecurityQuestionnaireStatusName: data.entity.entitySecurityQuestionnaireStatusName ?? undefined,
+        entityCategoryName: data.entity.entityCategoryName ?? undefined,
+        vatNumber: data.entity.vatNumber ?? undefined,
+        address: { ...EMPTY_ADDRESS, ...data.entity.address },
         statusPageURL: data.entity.statusPageURL ?? undefined,
         internalOwner: normalized.internalOwner as ResponsibilitySelection,
         reviewedBy: normalized.reviewedBy as ResponsibilitySelection,
@@ -211,8 +219,8 @@ const VendorDetailPage: React.FC<VendorDetailPageProps> = ({ vendorId }) => {
       })
 
       setIsEditing(false)
-    } catch {
-      errorNotification({ title: 'Failed to update vendor' })
+    } catch (error) {
+      errorNotification({ title: 'Failed to update vendor', description: parseErrorMessage(error) })
     }
   }
 
@@ -235,7 +243,7 @@ const VendorDetailPage: React.FC<VendorDetailPageProps> = ({ vendorId }) => {
         description: 'The vendor was successfully updated.',
       })
     } catch (error) {
-      errorNotification({ title: 'Failed to update vendor' })
+      errorNotification({ title: 'Failed to update vendor', description: parseErrorMessage(error) })
 
       if (options?.throwOnError) {
         throw error
