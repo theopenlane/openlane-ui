@@ -9,7 +9,7 @@ import { type InternalEditingType } from '@/components/shared/crud-base/generic-
 import { type EnumOptions } from '../../../table/types'
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@repo/ui/cardpanel'
 import { AddressAutocompleteInput } from '@/components/shared/address-autocomplete-input/address-autocomplete-input'
-import { formatPlaceAddress } from '@/hooks/usePlacesAutocomplete'
+import { formatAddress } from '@/utils/address'
 import { formatPhoneNumber } from '@/utils/strings'
 import { useNotification } from '@/hooks/useNotification'
 import { UserStatusBadge } from '@/components/shared/enum-mapper/user-status-enum'
@@ -125,7 +125,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({ isEditing, i
             <AddressAutocompleteInput
               value={field.value ?? ''}
               onChange={field.onChange}
-              onAddressResolved={(address) => field.onChange(formatPlaceAddress(address))}
+              onAddressResolved={(address) => field.onChange(formatAddress(address))}
               onResolveError={() => errorNotification({ title: 'Error', description: 'Could not load the details for the selected address, please fill it in manually.' })}
               onBlur={onBlur}
               autoFocus={autoFocus}

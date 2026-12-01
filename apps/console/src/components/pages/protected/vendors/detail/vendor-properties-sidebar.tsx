@@ -19,7 +19,7 @@ import { formatDate } from '@/utils/date'
 import TagChip from '@/components/shared/tag-chip.tsx/tag-chip'
 import useStringArrayInlineEdit from '@/hooks/useStringArrayInlineEdit'
 import { type EditVendorFormData } from '../hooks/use-form-schema'
-import { UserRound, UserRoundCheck, Binoculars, Maximize2, Radio, CalendarDays, RefreshCw, DollarSign, Tag, Globe, Handshake } from 'lucide-react'
+import { UserRound, UserRoundCheck, Binoculars, Maximize2, Radio, CalendarDays, RefreshCw, DollarSign, Tag, Globe, Handshake, Folder } from 'lucide-react'
 import { VendorStatusIconMapper } from '@/components/shared/enum-mapper/vendor-enum'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 
@@ -40,6 +40,7 @@ const VendorPropertiesSidebar: React.FC<VendorPropertiesSidebarProps> = ({ data,
   const { enumOptions: environmentOptions, onCreateOption: createEnvironment } = useCreatableEnumOptions({ field: 'environment' })
   const { enumOptions: scopeOptions, onCreateOption: createScope } = useCreatableEnumOptions({ field: 'scope' })
   const { enumOptions: relationshipStateOptions, onCreateOption: createRelationshipState } = useCreatableEnumOptions({ objectType: 'entity', field: 'relationshipState' })
+  const { enumOptions: categoryOptions, onCreateOption: createCategory } = useCreatableEnumOptions({ objectType: 'entity', field: 'category' })
   const { tagOptions } = useGetTags()
 
   const tags = watch('tags')
@@ -142,6 +143,8 @@ const VendorPropertiesSidebar: React.FC<VendorPropertiesSidebarProps> = ({ data,
           <SelectField name="environmentName" label="Environment" icon={<Maximize2 className={iconClass} />} options={environmentOptions} onCreateOption={createEnvironment} {...sharedFieldProps} />
 
           <SelectField name="scopeName" label="Scope" icon={<Radio className={iconClass} />} options={scopeOptions} onCreateOption={createScope} {...sharedFieldProps} />
+
+          <SelectField name="entityCategoryName" label="Category" icon={<Folder className={iconClass} />} options={categoryOptions} onCreateOption={createCategory} {...sharedFieldProps} />
 
           <SelectField name="reviewFrequency" label="Review Frequency" icon={<RefreshCw className={iconClass} />} options={reviewFrequencyOptions} {...sharedFieldProps} />
 

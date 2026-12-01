@@ -1,4 +1,6 @@
 /* eslint-disable */
+import type { TAddressInput } from './address'
+import type { TAddress } from './address'
 import type { TVendorRiskThresholdsConfig } from './vendor-scoring-defaults.generated'
 import type { TVendorScoringQuestionsConfig } from './vendor-scoring-defaults.generated'
 export type Maybe<T> = T | null
@@ -17,7 +19,7 @@ export interface Scalars {
    * This scalar can be used to store and validate address information in the GraphQL schema.
    * It contains `Line1`, `Line2`, `City`, `State`, `PostalCode`, and `Country`
    */
-  Address: { input: any; output: any }
+  Address: { input: TAddressInput; output: TAddress }
   /** Any is a generic fallback type */
   Any: { input: any; output: any }
   /** The `AssessmentMethod` scalar type represents methods that can be used during the audit to assess the control implementation */

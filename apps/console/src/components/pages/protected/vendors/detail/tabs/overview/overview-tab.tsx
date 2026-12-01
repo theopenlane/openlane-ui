@@ -8,6 +8,7 @@ import DomainsSection from './domains-section'
 import SecuritySection from './security-section'
 import DependenciesSection from './dependencies-section'
 import ProvidedServicesSection from './provided-services-section'
+import CompanyProfileSection from './company-profile-section'
 import { type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 
 interface OverviewTabProps {
@@ -26,6 +27,8 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ vendor, associations, isEditi
   return (
     <div className="space-y-6">
       <DescriptionField isEditing={isEditing} isCreate={false} initialValue={typeof vendor.description === 'string' ? vendor.description : null} />
+
+      <CompanyProfileSection vendor={vendor} isEditing={isEditing} />
 
       <ProvidedServicesSection vendor={vendor} isEditing={isEditing} canEdit={canEdit} handleUpdateField={handleUpdateField} />
 

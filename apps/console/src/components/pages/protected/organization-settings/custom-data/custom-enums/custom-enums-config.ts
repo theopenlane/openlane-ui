@@ -28,6 +28,7 @@ import {
   SearchCheck,
   Files,
   MapPin,
+  Shapes,
 } from 'lucide-react'
 
 export type EnumGroupConfig = {
@@ -197,6 +198,12 @@ export const ENUM_GROUP_MAP: Record<string, EnumGroupConfig> = {
     objectType: 'finding',
     field: 'status',
     icon: SearchCheck,
+  },
+  'Vendor Categories': {
+    label: 'Vendor Categories',
+    objectType: 'entity',
+    field: 'category',
+    icon: Shapes,
   },
 }
 
