@@ -1,19 +1,10 @@
-import { billingResourceNotFound, withBillingCustomer } from '@/lib/server/billing-customer'
-import { getStripe, priceIdOf, retrieveCustomerSchedule, stripeErrorDetails } from '@/lib/stripe'
+import { billingResourceNotFound, stripeFailureResponse, withBillingCustomer } from '@/lib/server/billing-customer'
+import { getStripe, priceIdOf, retrieveCustomerSchedule } from '@/lib/stripe'
 import { fetchCatalog } from '@/lib/server/fetch-catalog'
-import { toPhaseParams } from '@/lib/server/schedule-phase'
+import { editablePhases, toPhaseParams } from '@/lib/server/schedule-phase'
 import { FULL_CATALOG } from '@/lib/billing/product-catalog'
-import {
-  BILLING_INTERVALS,
-  intervalSwitchBlockedReason,
-  isCurrentOrFuturePhase,
-  planIntervalSwitch,
-  scheduleSwitchBlockedReason,
-  SWITCH_UNAVAILABLE_REASON,
-  switchingPriceIds,
-} from '@/lib/billing/interval-switch'
+import { BILLING_INTERVALS, intervalSwitchBlockedReason, planIntervalSwitch, scheduleSwitchBlockedReason } from '@/lib/billing/interval-switch'
 import { NextResponse } from 'next/server'
-import Stripe from 'stripe'
 import { z } from 'zod'
 
 const switchIntervalBody = z.object({
@@ -39,17 +30,14 @@ export const POST = withBillingCustomer(async (customerId, req) => {
     }
 
     const scheduleBlockedReason = scheduleSwitchBlockedReason(schedule)
-    const currentPhase = schedule.current_phase
-    if (scheduleBlockedReason || !currentPhase) {
-      return conflict(scheduleBlockedReason ?? SWITCH_UNAVAILABLE_REASON)
+    if (scheduleBlockedReason) {
+      return conflict(scheduleBlockedReason)
     }
 
+    const switchingPhases = editablePhases(schedule)
     const plan = planIntervalSwitch(
       catalog,
-      switchingPriceIds(
-        schedule.phases.map((phase) => ({ start_date: phase.start_date, items: phase.items.map((item) => ({ price: priceIdOf(item.price) })) })),
-        currentPhase,
-      ),
+      switchingPhases.flatMap((phase) => phase.items.map((item) => priceIdOf(item.price))),
       interval,
     )
 
@@ -61,18 +49,17 @@ export const POST = withBillingCustomer(async (customerId, req) => {
 
     const swapTargets = new Map(plan.swaps.map(({ from, to }) => [from, to]))
 
-    const phases = schedule.phases.map((phase) => (isCurrentOrFuturePhase(phase, currentPhase) ? toPhaseParams(phase, (priceId) => swapTargets.get(priceId) ?? priceId) : toPhaseParams(phase)))
+    const phases = switchingPhases.map((phase) => toPhaseParams(phase, (priceId) => swapTargets.get(priceId) ?? priceId))
 
     const updated = await getStripe().subscriptionSchedules.update(scheduleId, { phases })
 
     return NextResponse.json({ scheduleId, interval, swaps: plan.swaps, updated })
   } catch (err: unknown) {
-    console.error('[billing] Failed to switch billing interval', { scheduleId, interval, ...stripeErrorDetails(err) })
-
-    if (err instanceof Stripe.errors.StripeInvalidRequestError) {
-      return conflict("Your subscription couldn't be switched. Contact support to change your billing interval.")
-    }
-
-    return NextResponse.json({ error: 'Failed to switch billing interval. Please try again later.' }, { status: 500 })
+    return stripeFailureResponse(
+      'Switch billing interval',
+      err,
+      { rejected: "Your subscription couldn't be switched. Contact support to change your billing interval.", failed: 'Failed to switch billing interval. Please try again later.' },
+      { scheduleId, interval },
+    )
   }
 })

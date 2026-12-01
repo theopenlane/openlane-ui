@@ -16,6 +16,8 @@ import type {
 
 import type { GetOrganizationBillingQuery } from '@repo/codegen/src/schema'
 
+import { currentAndFuturePhases } from '@/lib/billing/schedule-phases'
+
 import { switchedPrice, type BillingCatalog, type BillingInterval } from './billing-catalog'
 
 const PERIOD_SECONDS = 14 * 24 * 60 * 60 // 14 days
@@ -54,8 +56,10 @@ export interface BillingScenario {
   priceIds: string[]
   interval?: BillingInterval
   status?: Subscription['status']
-  schedule?: Partial<Pick<SubscriptionSchedule, 'status' | 'end_behavior'>> | null
+  schedule?: Partial<Pick<SubscriptionSchedule, 'status' | 'end_behavior' | 'current_phase' | 'released_subscription'>> | null
   trial?: boolean
+  trialEnded?: boolean
+  nextPhasePriceIds?: string[]
   card?: FakeCard | null
   invoices?: Invoice[]
   upcoming?: UpcomingInvoiceResponse | null
@@ -86,7 +90,7 @@ export const fakeInvoice = (id: string, overrides: Partial<Invoice> = {}): Invoi
 const isBillingQuery = (route: Route): boolean => (route.request().postData() ?? '').includes('query GetOrganizationBilling(')
 
 export const installBillingFake = async (page: Page, scenario: BillingScenario): Promise<BillingFake> => {
-  const { priceIds, interval = 'month', status = 'active', trial = false, card = VISA, failures = {} } = scenario
+  const { priceIds, interval = 'month', status = 'active', trial = false, trialEnded = false, card = VISA, failures = {} } = scenario
   const now = Math.floor(Date.now() / 1000)
   const periodEnd = now + PERIOD_SECONDS
   const fake: BillingFake = { periodEnd: new Date(periodEnd * 1000), unexpectedRequests: [] }
@@ -104,7 +108,13 @@ export const installBillingFake = async (page: Page, scenario: BillingScenario):
     end_behavior: 'release',
     current_phase: { start_date: now, end_date: periodEnd },
     released_subscription: null,
-    phases: [{ start_date: now, end_date: periodEnd, trial, trial_end: trial ? periodEnd : null, items: priceIds.map((price) => ({ price, quantity: 1 })) }],
+    phases: [
+      ...(trialEnded ? [{ start_date: now - PERIOD_SECONDS, end_date: now, trial: true, trial_end: now, items: priceIds.map((price) => ({ price, quantity: 1 })) }] : []),
+      { start_date: now, end_date: periodEnd, trial, trial_end: trial ? periodEnd : null, items: priceIds.map((price) => ({ price, quantity: 1 })) },
+      ...(scenario.nextPhasePriceIds
+        ? [{ start_date: periodEnd, end_date: periodEnd + PERIOD_SECONDS, trial: false, trial_end: null, items: scenario.nextPhasePriceIds.map((price) => ({ price, quantity: 1 })) }]
+        : []),
+    ],
     subscription,
     ...scenario.schedule,
   }
@@ -116,15 +126,19 @@ export const installBillingFake = async (page: Page, scenario: BillingScenario):
     paymentMethods: paymentMethod ? [paymentMethod] : [],
   }
 
+  const dropEndedPhases = (): void => {
+    if (schedule.current_phase) schedule.phases = currentAndFuturePhases(schedule)
+  }
+
   const subscribe = (price: string): void => {
-    for (const phase of schedule.phases) {
+    for (const phase of currentAndFuturePhases(schedule)) {
       if (!phase.items.some((item) => item.price === price)) phase.items.push({ price, quantity: 1 })
     }
     if (!subscription.items.data.some((item) => item.price.id === price)) subscription.items.data.push(subscriptionItem(price, interval))
   }
 
   const unsubscribe = (price: string): void => {
-    const [current, next] = schedule.phases
+    const [current, next] = currentAndFuturePhases(schedule)
     const items = (next ?? current).items.filter((item) => item.price !== price)
     schedule.phases = [current, { start_date: periodEnd, end_date: periodEnd + PERIOD_SECONDS, items }]
   }
@@ -143,7 +157,7 @@ export const installBillingFake = async (page: Page, scenario: BillingScenario):
     },
     switch: (route) => {
       const { interval: target } = route.request().postDataJSON() as { interval: BillingInterval }
-      for (const phase of schedule.phases) {
+      for (const phase of currentAndFuturePhases(schedule)) {
         phase.items = phase.items.map((item) => ({ ...item, price: switchedPrice(scenario.catalog, item.price, target) }))
       }
       subscription.items.data = subscription.items.data.map(({ price }) => subscriptionItem(switchedPrice(scenario.catalog, price.id, target), target))
@@ -191,6 +205,7 @@ export const installBillingFake = async (page: Page, scenario: BillingScenario):
     await page.route(`**/api/stripe/schedules/${action}`, (route) =>
       respond(route, `schedules/${action}`, () => {
         actions[action](route)
+        dropEndedPhases()
         return schedule
       }),
     )

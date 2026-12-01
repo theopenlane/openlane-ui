@@ -1,6 +1,7 @@
 import { billingResourceNotFound, withBillingCustomer } from '@/lib/server/billing-customer'
 import { getStripe, priceIdOf, retrieveCustomerSchedule, retrieveCustomerSubscription } from '@/lib/stripe'
 import { NextResponse } from 'next/server'
+import { editablePhases } from '@/lib/server/schedule-phase'
 import Stripe from 'stripe'
 
 const asPriceUnitAmount = (price: string | Stripe.Price | Stripe.DeletedPrice): number | null => {
@@ -10,18 +11,8 @@ const asPriceUnitAmount = (price: string | Stripe.Price | Stripe.DeletedPrice): 
 }
 
 const pickTargetPhase = (schedule: Stripe.SubscriptionSchedule): Stripe.SubscriptionSchedule.Phase | null => {
-  const phases = schedule.phases ?? []
-  if (phases.length === 0) return null
-
-  if (!schedule.current_phase) return phases[0]
-
-  const currentIndex = phases.findIndex((phase) => phase.start_date === schedule.current_phase?.start_date && phase.end_date === schedule.current_phase?.end_date)
-
-  if (currentIndex >= 0) {
-    return phases[currentIndex + 1] ?? phases[currentIndex]
-  }
-
-  return phases[0]
+  const [currentPhase, nextPhase] = editablePhases(schedule)
+  return nextPhase ?? currentPhase ?? null
 }
 
 const resolveCoupon = async (couponRef: string | Stripe.Coupon | null): Promise<Stripe.Coupon | null> => {

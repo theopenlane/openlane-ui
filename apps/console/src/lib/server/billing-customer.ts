@@ -1,16 +1,29 @@
 import 'server-only'
 import { NextResponse } from 'next/server'
+import Stripe from 'stripe'
 import { GET_ORGANIZATION_BILLING_ACCESS } from '@repo/codegen/query/organization'
 import { type GetOrganizationBillingAccessQuery, type GetOrganizationBillingAccessQueryVariables } from '@repo/codegen/src/schema'
 import { canManageBilling } from '@/lib/authz/utils'
 import { queryGraphqlServer } from './fetch-graphql'
 import { getServerCredentials } from './server-credentials'
+import { stripeErrorDetails } from '@/lib/stripe'
 
 type TBillingHandler = (customerId: string, req: Request) => Promise<Response>
 
 const errorResponse = (error: string, status: number) => NextResponse.json({ error }, { status })
 
 export const billingResourceNotFound = () => errorResponse('Billing resource not found', 404)
+
+type TStripeFailureCopy = {
+  rejected: string
+  failed: string
+}
+
+export const stripeFailureResponse = (action: string, err: unknown, copy: TStripeFailureCopy, context: Record<string, string> = {}) => {
+  console.error(`[billing] ${action} failed`, { ...context, ...stripeErrorDetails(err) })
+  if (!(err instanceof Stripe.errors.StripeInvalidRequestError)) return errorResponse(copy.failed, 500)
+  return err.code === 'resource_missing' ? billingResourceNotFound() : errorResponse(copy.rejected, 409)
+}
 
 const resolveBillingCustomer = async (): Promise<string | NextResponse> => {
   const credentials = await getServerCredentials()

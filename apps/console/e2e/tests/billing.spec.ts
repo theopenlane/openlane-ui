@@ -360,6 +360,61 @@ test.describe('billing — subscription state', () => {
     })
   })
 
+  test.describe('after the trial ended', () => {
+    test('a module removed at period end is marked as ending', async ({ page }) => {
+      await open(page, { trialEnded: true, priceIds: [priceIdFor(primary, 'month'), priceIdFor(secondary, 'month')], nextPhasePriceIds: [priceIdFor(primary, 'month')] })
+      await expect(page.getByText(VISA.last4, { exact: true })).toBeVisible()
+
+      await expect(productAction(page, secondary, 'Renew')).toBeVisible()
+      await expect(productAction(page, primary, 'Unsubscribe')).toBeVisible()
+    })
+
+    test('a paid subscription cancelled after the trial can be renewed', async ({ page }) => {
+      await open(page, { trialEnded: true, schedule: { end_behavior: 'cancel' } })
+
+      await expect(page.getByRole('button', { name: 'Renew subscription', exact: true })).toBeVisible()
+      await expect(page.getByText('Your trial subscription was cancelled and cannot be renewed.')).toHaveCount(0)
+    })
+
+    for (const [status, label] of [
+      ['active', 'Active'],
+      ['past_due', 'Past due'],
+      ['unpaid', 'Unpaid'],
+    ] as const) {
+      test(`a subscription that is ${status} can switch interval and add or remove modules`, async ({ page }) => {
+        await open(page, { status, trialEnded: true })
+        await expect(page.getByText(label, { exact: true })).toBeVisible()
+        await expect(page.getByText(VISA.last4, { exact: true })).toBeVisible()
+
+        const switched = await bodyOfRequest(page, '/api/stripe/schedules/switch', async () => {
+          await intervalButton(page, 'Annual (15% off)').click()
+          await confirmDialog(page, 'Switch to annual billing?', 'Confirm')
+        })
+        expect(switched).toEqual({ scheduleId: FAKE_SCHEDULE_ID, interval: 'year' })
+        await expect(intervalButton(page, 'Annual (15% off)')).toHaveAttribute('aria-pressed', 'true')
+
+        const added = await bodyOfRequest(page, '/api/stripe/schedules/update', async () => {
+          await productAction(page, secondary, 'Subscribe').click()
+          await confirmDialog(page, `Add ${secondary.display_name}?`, 'Confirm')
+        })
+        expect(added).toEqual({ scheduleId: FAKE_SCHEDULE_ID, priceId: priceIdFor(secondary, 'year'), quantity: 1, action: 'subscribe' })
+
+        const removed = await bodyOfRequest(page, '/api/stripe/schedules/update', async () => {
+          await productAction(page, secondary, 'Unsubscribe').click()
+          await confirmDialog(page, `Remove ${secondary.display_name}?`, 'Confirm')
+        })
+        expect(removed).toEqual({ scheduleId: FAKE_SCHEDULE_ID, priceId: priceIdFor(secondary, 'year'), quantity: 1, action: 'unsubscribe' })
+        await expect(productAction(page, secondary, 'Renew')).toBeVisible()
+      })
+    }
+
+    test('a released schedule still keeps the last module', async ({ page }) => {
+      await open(page, { schedule: { status: 'released', current_phase: null, released_subscription: 'sub_e2e_fake' } })
+      await expect(page.getByText(VISA.last4, { exact: true })).toBeVisible()
+      await expect(productAction(page, primary, 'Unsubscribe')).toBeDisabled()
+    })
+  })
+
   test.describe('billing portal', () => {
     const portalUrl = `${BILLING_PATH}?paymentUpdate=success`
     const portalPath = '/api/stripe/create-portal-session'

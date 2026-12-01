@@ -42,7 +42,7 @@ const BillingIntervalSwitch = ({ catalog, schedules, currentInterval, isTrialing
     const scheduleReason = scheduleSwitchBlockedReason(schedule)
     if (scheduleReason || !schedule?.current_phase || !targetInterval) return scheduleReason ?? SWITCH_UNAVAILABLE_REASON
     if (!catalog) return CATALOG_UNAVAILABLE_REASON
-    return intervalSwitchBlockedReason(planIntervalSwitch(catalog, switchingPriceIds(schedule.phases, schedule.current_phase), targetInterval), targetInterval)
+    return intervalSwitchBlockedReason(planIntervalSwitch(catalog, switchingPriceIds(schedule), targetInterval), targetInterval)
   }, [schedule, catalog, targetInterval])
 
   const handleSwitch = async () => {
