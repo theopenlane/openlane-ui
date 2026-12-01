@@ -2,8 +2,8 @@
 
 import React, { useMemo, useState } from 'react'
 import { AssetHistoryOpType } from '@repo/codegen/src/historyschema'
-import { Button } from '@repo/ui/button'
-import { Tabs, TabsList, TabsTrigger } from '@repo/ui/tabs'
+import { Button } from '@theopenlane/ui/button'
+import { Tabs, TabsList, TabsTrigger } from '@theopenlane/ui/tabs'
 import AssociationTimeline from '@/components/pages/protected/exposure/overview/association-timeline'
 import { useOwnershipHistory } from '@/components/pages/protected/exposure/detail/history/use-ownership-history'
 import EmptyTabState from '@/components/shared/crud-base/tabs/empty-tab-state'

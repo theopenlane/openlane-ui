@@ -1,6 +1,6 @@
 'use client'
 
-import { Card } from '@repo/ui/cardpanel'
+import { Card } from '@theopenlane/ui/cardpanel'
 import { ControlImplementationDocumentStatus, type ControlImplementationFieldsFragment } from '@repo/codegen/src/schema'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { VerifiedLabel } from '@/components/pages/protected/control-implementations/verified-label'

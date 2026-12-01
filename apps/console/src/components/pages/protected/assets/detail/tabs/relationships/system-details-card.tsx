@@ -1,5 +1,5 @@
 import React from 'react'
-import { Card } from '@repo/ui/cardpanel'
+import { Card } from '@theopenlane/ui/cardpanel'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { HtmlOrText } from '@/components/shared/sanitized-html/sanitized-html'
 import { type AssetSystemNode } from '@/lib/graphql-hooks/asset-detail'

@@ -1,5 +1,5 @@
-import { cn } from '@repo/ui/lib/utils'
-import { TruncatedCell } from '@repo/ui/truncated-cell'
+import { cn } from '@theopenlane/ui/lib/utils'
+import { TruncatedCell } from '@theopenlane/ui/truncated-cell'
 import { StandardsColorSpan, StandardsHexagon } from '@/components/shared/standards-color-mapper/standards-color-mapper'
 
 type TStandardChipProps = {

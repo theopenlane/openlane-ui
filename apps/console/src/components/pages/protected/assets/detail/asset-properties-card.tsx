@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { Boxes, Tags, CalendarDays, Fingerprint, Globe, Layers, Monitor, Shapes } from 'lucide-react'
-import { Card } from '@repo/ui/cardpanel'
+import { Card } from '@theopenlane/ui/cardpanel'
 import { SelectField } from '@/components/shared/crud-base/form-fields/select-field'
 import { TextField } from '@/components/shared/crud-base/form-fields/text-field'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'

@@ -1,9 +1,9 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
-import { type ColumnDef } from '@repo/ui/table-types'
-import { DataTable } from '@repo/ui/data-table'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type ColumnDef } from '@theopenlane/ui/table-types'
+import { DataTable } from '@theopenlane/ui/data-table'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { CustomEnumChipCell } from '@/components/shared/crud-base/columns/custom-enum-chip-cell'
 import ObjectSheetLink from '@/components/shared/object-sheet-link/object-sheet-link'
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'

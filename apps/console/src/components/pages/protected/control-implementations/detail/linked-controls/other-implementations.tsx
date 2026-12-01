@@ -1,5 +1,5 @@
-import { SystemTooltip } from '@repo/ui/system-tooltip'
-import { Badge } from '@repo/ui/badge'
+import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
+import { Badge } from '@theopenlane/ui/badge'
 import ObjectSheetLink from '@/components/shared/object-sheet-link/object-sheet-link'
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
 import { useOpenObjectSheet } from '@/providers/sheet-navigation-provider'

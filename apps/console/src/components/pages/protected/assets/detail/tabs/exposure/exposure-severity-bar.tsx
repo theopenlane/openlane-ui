@@ -1,5 +1,5 @@
 import React from 'react'
-import { Card } from '@repo/ui/cardpanel'
+import { Card } from '@theopenlane/ui/cardpanel'
 import { SegmentedBar } from '@/components/shared/segmented-bar/segmented-bar'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { getSeverityColor, SEVERITY_LEVELS } from '@/utils/severity'

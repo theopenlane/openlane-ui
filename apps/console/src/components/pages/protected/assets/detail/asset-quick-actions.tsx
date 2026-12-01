@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { ClipboardCheck, Link2, Shield, Upload } from 'lucide-react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import QuickActionsBar, { type QuickActionItem } from '@/components/shared/crud-base/quick-actions/quick-actions-bar'
 import MenuItem from '@/components/shared/menu/menu-item'
 import { type TAssetFieldsDialog } from './set-asset-fields-dialog'

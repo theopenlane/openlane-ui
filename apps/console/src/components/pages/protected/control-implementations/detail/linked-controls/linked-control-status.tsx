@@ -1,4 +1,4 @@
-import { Badge } from '@repo/ui/badge'
+import { Badge } from '@theopenlane/ui/badge'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { getControlStatusStyle } from '@/components/shared/enum-mapper/control-enum'
 import { type TLinkedControlRow } from './linked-control-groups'

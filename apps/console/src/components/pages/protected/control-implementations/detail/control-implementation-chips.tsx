@@ -1,5 +1,5 @@
 import React from 'react'
-import { Badge } from '@repo/ui/badge'
+import { Badge } from '@theopenlane/ui/badge'
 import { type ControlImplementationDocumentStatus } from '@repo/codegen/src/schema'
 import { ChipSelect } from '@/components/shared/chip-select/chip-select'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'

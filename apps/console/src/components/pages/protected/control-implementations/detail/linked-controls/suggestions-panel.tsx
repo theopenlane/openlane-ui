@@ -1,6 +1,6 @@
 import React, { useRef } from 'react'
 import { Link2, RotateCw, Sparkles } from 'lucide-react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { DismissButton } from '@/components/shared/docs-help/suggestion-card'
 import { StatusLine } from '@/components/shared/status-line/status-line'
 import { MAX_SUGGESTION_CANDIDATES } from '@/lib/control-suggestions/schema'

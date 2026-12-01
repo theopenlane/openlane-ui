@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import NextLink from 'next/link'
 import { ExternalLink, FileText, Folder, FolderPlus, PencilLine, SlidersHorizontal } from 'lucide-react'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@repo/ui/tooltip'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@theopenlane/ui/tooltip'
 import StandardChip from '@/components/pages/protected/standards/shared/standard-chip'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { Link } from '@/components/shared/link/link'

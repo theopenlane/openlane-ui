@@ -3,7 +3,7 @@
 import React, { useId } from 'react'
 import { Controller, useFormContext, useWatch } from 'react-hook-form'
 import { Calendar, CopyPlus } from 'lucide-react'
-import { CalendarPopover } from '@repo/ui/calendar-popover'
+import { CalendarPopover } from '@theopenlane/ui/calendar-popover'
 import { type ControlImplementationDocumentStatus } from '@repo/codegen/src/schema'
 import DetailHeaderActions from '@/components/shared/detail-header-actions/detail-header-actions'
 import { deleteMenuAction } from '@/components/shared/crud-base/slideout-header'

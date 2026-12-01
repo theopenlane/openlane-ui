@@ -4,13 +4,13 @@ import React from 'react'
 import { Controller } from 'react-hook-form'
 import { type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 import { Tag } from 'lucide-react'
-import MultipleSelector from '@repo/ui/multiple-selector'
+import MultipleSelector from '@theopenlane/ui/multiple-selector'
 import { type AssetQuery, type UpdateAssetInput } from '@repo/codegen/src/schema'
 import { HoverPencilWrapper } from '@/components/shared/hover-pencil-wrapper/hover-pencil-wrapper'
 import { useInlineTags } from '../../../hooks/use-inline-tags'
 import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
 import TagChip from '@/components/shared/tag-chip.tsx/tag-chip'
-import { FormMessage } from '@repo/ui/form'
+import { FormMessage } from '@theopenlane/ui/form'
 
 type PropertiesProps = {
   isEditing: boolean

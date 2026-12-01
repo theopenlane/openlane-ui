@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { CalendarClock, Fingerprint, Layers, Plug, ScanLine } from 'lucide-react'
-import { Card } from '@repo/ui/cardpanel'
+import { Card } from '@theopenlane/ui/cardpanel'
 import CopyableText from '@/components/shared/copyable-text/copyable-text'
 import { SelectField } from '@/components/shared/crud-base/form-fields/select-field'
 import { TextField } from '@/components/shared/crud-base/form-fields/text-field'

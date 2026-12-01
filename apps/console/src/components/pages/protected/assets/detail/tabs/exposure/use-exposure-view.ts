@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { isOneOf } from '@/utils/type-guards'
 import { EXPOSURE_KINDS, type TExposureKind } from './exposure-items'
