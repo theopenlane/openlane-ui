@@ -243,7 +243,7 @@ const ControlImplementationDetailPage: React.FC<TControlImplementationDetailPage
     <>
       <title>{`${organizationName ?? 'Openlane'} | Implementations - ${title}`}</title>
       <FormProvider {...form}>
-        <SlideBarLayout sidebarTitle="Details" sidebarContent={sidebarContent} slideOpen={isEditing} minWidth={430} collapsedContentClassName="pr-6">
+        <SlideBarLayout sidebarTitle="Details" sidebarContent={sidebarContent} slideOpen={isEditing} collapsedContentClassName="pr-6">
           <div className="space-y-6 px-2">
             <form onSubmit={form.handleSubmit(onSubmit, handleInvalidSubmit)}>
               <ControlImplementationDetailHeader
