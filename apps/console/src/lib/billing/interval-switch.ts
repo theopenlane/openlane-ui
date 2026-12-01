@@ -2,6 +2,7 @@ import { type BillingInterval, type OpenlaneProductsResponse } from '@/types/str
 import { formatList } from '@/utils/strings'
 import { isOneOf } from '@/utils/type-guards'
 import { catalogProducts } from './product-catalog'
+import { currentAndFuturePhases, type TScheduleWithPhases } from './schedule-phases'
 
 type TIntervalSwap = { from: string; to: string }
 
@@ -27,10 +28,7 @@ export const oppositeInterval = (interval: BillingInterval): BillingInterval => 
 
 export const intervalAdjective = (interval: BillingInterval): string => INTERVAL_ADJECTIVE[interval]
 
-export const isCurrentOrFuturePhase = (phase: TPhaseWindow, currentPhase: TPhaseWindow): boolean => phase.start_date >= currentPhase.start_date
-
-export const switchingPriceIds = (phases: readonly TPhaseWithPrices[], currentPhase: TPhaseWindow): string[] =>
-  phases.filter((phase) => isCurrentOrFuturePhase(phase, currentPhase)).flatMap((phase) => phase.items.map((item) => item.price))
+export const switchingPriceIds = (schedule: TScheduleWithPhases<TPhaseWithPrices>): string[] => currentAndFuturePhases(schedule).flatMap((phase) => phase.items.map((item) => item.price))
 
 export const planIntervalSwitch = (catalog: OpenlaneProductsResponse, priceIds: Iterable<string>, target: BillingInterval): TIntervalSwitchPlan => {
   const products = catalogProducts(catalog)

@@ -8,6 +8,7 @@ import { type BillingInterval, type OpenlaneProductsResponse, type SchedulePhase
 import { Badge } from '@repo/ui/badge'
 import { formatDate } from '@/utils/date'
 import { isBaseModule, isProductActive } from '@/lib/billing/product-catalog'
+import { currentAndNextPhase } from '@/lib/billing/schedule-phases'
 import BillingIntervalSwitch from './billing-interval-switch'
 
 type Props = {
@@ -45,7 +46,7 @@ const BillingSummary = ({ catalog, stripeCustomerId, subscriptionId, activePrice
   )
   const activeAddons = useMemo(() => Object.values(catalog?.addons ?? {}).filter((a) => isProductActive(a, currentInterval, activePriceIds)), [catalog, currentInterval, activePriceIds])
 
-  const calcPhaseCost = (phase: SchedulePhase): number => {
+  const calcPhaseCost = (phase: SchedulePhase | undefined): number => {
     if (!phase?.items) return 0
     return (
       phase.items.reduce((sum: number, item: SchedulePhaseItem) => {
@@ -57,9 +58,9 @@ const BillingSummary = ({ catalog, stripeCustomerId, subscriptionId, activePrice
     )
   }
 
-  const nextPhase = schedule?.phases?.[1] ?? null
+  const { current: currentPhase, next: nextPhase } = currentAndNextPhase(schedule)
 
-  const fallbackFutureCost = calcPhaseCost(nextPhase)
+  const fallbackFutureCost = calcPhaseCost(nextPhase ?? currentPhase)
   const currency = upcomingInvoice?.currency?.toUpperCase() || 'USD'
 
   const futureCost = useMemo(() => {

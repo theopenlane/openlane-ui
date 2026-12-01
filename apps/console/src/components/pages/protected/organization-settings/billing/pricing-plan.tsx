@@ -6,6 +6,7 @@ import { useGetOrganizationBilling } from '@/lib/graphql-hooks/organization'
 import { useOpenlaneProductsQuery, usePaymentMethodsQuery, useSchedulesQuery, useSubscriptionQuery, useUpdateScheduleMutation, useUpcomingInvoiceQuery } from '@/lib/query-hooks/stripe'
 import { type Addon, type BillingInterval, type Module, type SubscriptionItem } from '@/types/stripe'
 import { isBillingInterval } from '@/lib/billing/interval-switch'
+import { currentAndNextPhase } from '@/lib/billing/schedule-phases'
 import { FULL_CATALOG, isBaseModule, isProductActive } from '@/lib/billing/product-catalog'
 import { ProductCard } from './product-card'
 import { useNotification } from '@/hooks/useNotification'
@@ -56,30 +57,25 @@ const PricingPlan = () => {
     return interval && isBillingInterval(interval) ? interval : null
   }, [subscription])
 
-  const nextOrCurrentPhase = schedules?.[0]?.phases?.[1] || schedules?.[0]?.phases?.[0] || null
+  const { current: currentPhase, next: nextPhase } = currentAndNextPhase(schedules[0])
+  const nextOrCurrentPhase = nextPhase ?? currentPhase ?? null
 
-  const nextPhaseActivePriceIds = useMemo(() => {
-    if (!nextOrCurrentPhase) return new Set<string>()
-    return new Set(nextOrCurrentPhase.items.map((i) => i.price))
-  }, [nextOrCurrentPhase])
+  const nextPhaseActivePriceIds = useMemo(() => (nextOrCurrentPhase ? new Set(nextOrCurrentPhase.items.map((i) => i.price)) : activePriceIds), [nextOrCurrentPhase, activePriceIds])
 
   const endingPriceIds = useMemo(() => {
-    if (!schedules?.length) return new Set<string>()
-    const phases = schedules[0]?.phases || []
-    if (phases.length < 2) return new Set<string>()
-    const currentIds = new Set(phases[0].items.map((i) => i.price))
-    const nextIds = new Set(phases[1].items.map((i) => i.price))
-    return new Set(Array.from(currentIds).filter((id) => !nextIds.has(id)))
-  }, [schedules])
+    if (!currentPhase || !nextPhase) return new Set<string>()
+    const nextIds = new Set(nextPhase.items.map((i) => i.price))
+    return new Set(currentPhase.items.map((i) => i.price).filter((id) => !nextIds.has(id)))
+  }, [currentPhase, nextPhase])
 
   const nextPhaseStart = useMemo(() => {
     // Prefer current period end from the subscription — it's always the actual next charge date
     const periodEnd = subscription?.items?.data?.[0]?.current_period_end
     if (periodEnd) return new Date(periodEnd * 1000)
     // Fall back to next phase start for cases where subscription isn't loaded yet
-    const phaseStart = schedules?.[0]?.phases?.[1]?.start_date
+    const phaseStart = nextPhase?.start_date
     return phaseStart ? new Date(phaseStart * 1000) : null
-  }, [subscription, schedules])
+  }, [subscription, nextPhase])
 
   const isSubscriptionCanceled = schedules[0]?.end_behavior === 'cancel'
 
@@ -88,10 +84,10 @@ const PricingPlan = () => {
   const modulesWithoutBase = useMemo(() => Object.values(openlaneProducts?.modules || {}).filter((m) => !isBaseModule(m)), [openlaneProducts])
 
   const nextPhaseModulesNumber = useMemo(() => {
-    if (!nextOrCurrentPhase || !currentInterval) return 0
+    if (!currentInterval) return 0
 
     return modulesWithoutBase.filter((m) => isProductActive(m, currentInterval, nextPhaseActivePriceIds)).length
-  }, [modulesWithoutBase, nextOrCurrentPhase, nextPhaseActivePriceIds, currentInterval])
+  }, [modulesWithoutBase, nextPhaseActivePriceIds, currentInterval])
 
   const addons = Object.values(openlaneProducts?.addons || {}).filter(isListed)
 

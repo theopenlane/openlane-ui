@@ -10,16 +10,11 @@ import { confirmDialog, intervalButton, openBilling, productAction } from '../ut
 import { PASSWORD } from '../utils/constants'
 import { loginViaForm } from '../utils/login'
 import { registerAndVerify } from '../utils/registerUser'
-import { STRIPE_SANDBOX_KEY_ENV, attachTestCard, createTrialCustomer, deleteCustomers, findActiveSchedule, phasePriceIds, stripeSandboxFromEnv } from '../utils/stripe-sandbox'
+import { STRIPE_SANDBOX_KEY_ENV, attachTestCard, createTrialCustomer, deleteCustomers, findActiveSchedule, phasePriceIds, stripeCustomerOf, stripeSandboxFromEnv } from '../utils/stripe-sandbox'
 import { uniqueRef } from '../utils/unique'
 
 const PROVISIONING_TIMEOUT = 60_000 // 1min
 const SETUP_TIMEOUT = 5 * 60 * 1000 // 5min
-
-const stripeCustomerOf = async (sess: ApiSession, id: string): Promise<string | null> => {
-  const { organization } = await gqlData<{ organization: { stripeCustomerID: string | null } }>(sess, 'stripeCustomerID', `query($id: ID!){ organization(id: $id){ stripeCustomerID } }`, { id })
-  return organization.stripeCustomerID
-}
 
 const personalOrgIds = async (sess: ApiSession): Promise<string[]> => {
   const { self } = await gqlData<{ self: { organizations: { edges: Array<{ node: { id: string; personalOrg: boolean } }> } } }>(
