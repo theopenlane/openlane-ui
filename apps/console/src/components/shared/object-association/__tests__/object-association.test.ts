@@ -197,7 +197,7 @@ describe('generateWhere', () => {
     expect(result).toEqual({
       systemOwned: false,
       isTrustCenterControl: false,
-      or: [{ refCodeContainsFold: 'test' }, { descriptionContainsFold: 'test' }],
+      or: [{ refCodeContainsFold: 'test' }, { titleContainsFold: 'test' }, { descriptionContainsFold: 'test' }],
     })
   })
 
@@ -326,7 +326,7 @@ describe('extractTableRows', () => {
       },
     }
     const rows = extractTableRows('controlImplementations', data as never)
-    expect(rows[0].name).toBe('Control Implementation for CTL-001')
+    expect(rows[0].name).toBe('CTL-001 Implementation')
   })
 
   it('returns empty array for empty edges', () => {
