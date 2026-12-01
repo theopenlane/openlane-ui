@@ -68,8 +68,3 @@ export const formatCurrencyWithSymbol = (amount: number | string, code?: string 
   }
   return currency.symbolFormatter.format(value)
 }
-
-export const toCurrencyInputValue = (raw: string): string => {
-  const [whole, ...fraction] = raw.replace(/[^\d.]/g, '').split('.')
-  return fraction.length ? `${whole}.${fraction.join('')}` : whole
-}

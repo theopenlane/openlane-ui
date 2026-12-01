@@ -235,7 +235,7 @@ const VendorPropertiesSidebar: React.FC<VendorPropertiesSidebarProps> = ({ data,
           <DateField name="contractStartDate" label="Start Date" {...sharedFieldProps} />
           <DateField name="contractEndDate" label="End Date" {...sharedFieldProps} />
           <DateField name="contractRenewalAt" label="Renewal Date" {...sharedFieldProps} />
-          <TextField name="terminationNoticeDays" label="Termination Notice Days" {...sharedFieldProps} />
+          <TextField name="terminationNoticeDays" label="Termination Notice Days" type="integer" {...sharedFieldProps} />
           <TextField
             name="annualSpend"
             label="Spend"

@@ -6,7 +6,8 @@ import { Textarea } from '@repo/ui/textarea'
 import { type ControllerRenderProps, type FieldValues, useFormContext } from 'react-hook-form'
 import { type InternalEditingType } from '../generic-sheet'
 import { formatDate } from '@/utils/date'
-import { findCurrency, formatCurrencyWithSymbol, INVALID_CURRENCY_SYMBOL, invalidCurrencyMessage, toCurrencyInputValue } from '@/utils/currency'
+import { findCurrency, formatCurrencyWithSymbol, INVALID_CURRENCY_SYMBOL, invalidCurrencyMessage } from '@/utils/currency'
+import { toDecimalInputValue, toIntegerInputValue } from '@/utils/numeric-input'
 import { SystemTooltip } from '@repo/ui/system-tooltip'
 import { InfoIcon } from 'lucide-react'
 import { ExternalLinkValue } from '@/components/shared/external-link/external-link-value'
@@ -16,6 +17,11 @@ import { useRef } from 'react'
 import { usePersistFormField, type TPersistOptions } from '../persist-form-field'
 import { InlineEditDisplay, InlineEditDisplayWithActions } from './inline-edit-display'
 
+const NUMERIC_INPUTS: Partial<Record<string, { inputMode: 'decimal' | 'numeric'; sanitize: (raw: string) => string }>> = {
+  currency: { inputMode: 'decimal', sanitize: toDecimalInputValue },
+  integer: { inputMode: 'numeric', sanitize: toIntegerInputValue },
+}
+
 interface TextFieldProps<TUpdateInput> {
   name: string
   label: string
@@ -24,7 +30,7 @@ interface TextFieldProps<TUpdateInput> {
   isCreate?: boolean
   data?: FieldValues | undefined
   placeholder?: string
-  type?: string | 'text' | 'date' | 'currency' | 'link' | 'number'
+  type?: string | 'text' | 'date' | 'currency' | 'link' | 'number' | 'integer'
   prefix?: string
   currency?: string | null
   leadingAdornment?: React.ReactNode
@@ -131,7 +137,8 @@ export const TextField = <TUpdateInput,>({
 
   const resolvedPrefix = type === 'currency' ? (findCurrency(currency)?.symbol ?? INVALID_CURRENCY_SYMBOL) : prefix
   const resolvedPlaceholder = type === 'link' ? (placeholder ?? 'https://example.com') : placeholder
-  const inputType = type === 'link' || type === 'currency' ? 'text' : type
+  const numericInput = NUMERIC_INPUTS[type]
+  const inputType = type === 'link' || numericInput ? 'text' : type
 
   const popoverRef = useRef<HTMLDivElement>(null)
 
@@ -235,7 +242,7 @@ export const TextField = <TUpdateInput,>({
                     {...field}
                     value={field.value ?? ''}
                     type={inputType}
-                    {...(type === 'currency' && { inputMode: 'decimal' as const, onChange: (event: React.ChangeEvent<HTMLInputElement>) => field.onChange(toCurrencyInputValue(event.target.value)) })}
+                    {...(numericInput && { inputMode: numericInput.inputMode, onChange: (event: React.ChangeEvent<HTMLInputElement>) => field.onChange(numericInput.sanitize(event.target.value)) })}
                     prefix={showLeadingAdornment ? undefined : resolvedPrefix}
                     placeholder={resolvedPlaceholder}
                     onBlur={showLeadingAdornment ? field.onBlur : handleBlur}
