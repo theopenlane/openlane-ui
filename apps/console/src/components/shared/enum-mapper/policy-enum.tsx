@@ -15,12 +15,12 @@ export const DocumentIconMapper: Record<TDocumentStatus, React.ReactNode> = {
 }
 
 const DocumentStatusColorMapper: Record<TDocumentStatus, string> = {
-  [InternalPolicyDocumentStatus.DRAFT]: 'text-document-draft bg-document-draft-muted border-document-draft-border',
-  [InternalPolicyDocumentStatus.APPROVED]: 'text-document-approved bg-document-approved-muted border-document-approved-border',
-  [InternalPolicyDocumentStatus.NEEDS_APPROVAL]: 'text-document-needs-approval bg-document-needs-approval-muted border-document-needs-approval-border',
-  [InternalPolicyDocumentStatus.PUBLISHED]: 'text-document-published bg-document-published-muted border-document-published-border',
-  [InternalPolicyDocumentStatus.ARCHIVED]: 'text-document-archived bg-document-archived-muted border-document-archived-border',
-  [InternalPolicyDocumentStatus.PENDING]: 'text-document-pending bg-document-pending-muted border-document-pending-border',
+  [InternalPolicyDocumentStatus.DRAFT]: 'text-document-draft-text bg-document-draft-muted border-document-draft-border',
+  [InternalPolicyDocumentStatus.APPROVED]: 'text-document-approved-text bg-document-approved-muted border-document-approved-border',
+  [InternalPolicyDocumentStatus.NEEDS_APPROVAL]: 'text-document-needs-approval-text bg-document-needs-approval-muted border-document-needs-approval-border',
+  [InternalPolicyDocumentStatus.PUBLISHED]: 'text-document-published-text bg-document-published-muted border-document-published-border',
+  [InternalPolicyDocumentStatus.ARCHIVED]: 'text-document-archived-text bg-document-archived-muted border-document-archived-border',
+  [InternalPolicyDocumentStatus.PENDING]: 'text-document-pending-text bg-document-pending-muted border-document-pending-border',
 }
 
 export const getDocumentStatusClassName = (status: TDocumentStatus) => DocumentStatusColorMapper[status] ?? ''

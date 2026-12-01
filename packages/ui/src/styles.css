@@ -643,23 +643,6 @@
   --color-task-completed: #21c55d;
   --task-wont-do: #ff3e2c;
 
-  /* Document Status */
-  --color-document-draft: #6392ff;
-  --color-document-draft-muted: #6392ff29;
-  --color-document-draft-border: #6392ff3d;
-  --color-document-approved: #21c55d;
-  --color-document-approved-muted: #21c55d29;
-  --color-document-approved-border: #21c55d3d;
-  --color-document-needs-approval: #ff842c;
-  --color-document-needs-approval-muted: #ff842c29;
-  --color-document-needs-approval-border: #ff842c;
-  --color-document-archived: #f45b50;
-  --color-document-archived-muted: #f45b5029;
-  --color-document-archived-border: #f45b503d;
-  --color-document-published: #21c55d;
-  --color-document-published-muted: #21c55d29;
-  --color-document-published-border: #21c55d3d;
-
   /* Toast */
   --color-toast-info: #ffffffbf;
   --color-toast-info-muted: #233440;
@@ -756,6 +739,15 @@
   --color-document-published: #22c55e;
   --color-document-published-muted: #21c55d29;
   --color-document-published-border: #21c55d3d;
+  --color-document-pending: var(--color-pending);
+  --color-document-pending-muted: color-mix(in srgb, var(--color-document-pending) 16%, transparent);
+  --color-document-pending-border: color-mix(in srgb, var(--color-document-pending) 24%, transparent);
+  --color-document-draft-text: color-mix(in srgb, var(--color-document-draft) 45%, var(--foreground));
+  --color-document-approved-text: color-mix(in srgb, var(--color-document-approved) 45%, var(--foreground));
+  --color-document-needs-approval-text: color-mix(in srgb, var(--color-document-needs-approval) 45%, var(--foreground));
+  --color-document-archived-text: color-mix(in srgb, var(--color-document-archived) 45%, var(--foreground));
+  --color-document-published-text: color-mix(in srgb, var(--color-document-published) 45%, var(--foreground));
+  --color-document-pending-text: color-mix(in srgb, var(--color-document-pending) 45%, var(--foreground));
 
   /* Vendor Status */
   --color-vendor-draft: #3b82f6;
