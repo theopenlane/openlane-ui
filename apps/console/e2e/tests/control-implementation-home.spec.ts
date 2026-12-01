@@ -78,7 +78,8 @@ const recordMutations = (page: Page, operationName: string): Array<Record<string
   return inputs
 }
 
-const createFromSheet = async (page: Page, sheet: Locator): Promise<string> => {
+const createFromSheet = async (page: Page, sheet: Locator, title?: string): Promise<string> => {
+  if (title) await sheet.getByRole('textbox', { name: 'Title' }).fill(title)
   const pending = waitForMutation(page, 'CreateControlImplementation')
   await sheet.getByRole('button', { name: /^Create$/ }).click()
   const response = await pending
@@ -119,11 +120,13 @@ test.describe('control implementations — table', () => {
     await expect(controlRow.getByRole('checkbox')).toBeChecked()
     expect(creates).toEqual([])
 
-    const id = await createFromSheet(page, sheet)
+    const title = uniqueName('E2E Implementation')
+    const id = await createFromSheet(page, sheet, title)
 
     expect(creates).toHaveLength(1)
     expect(creates[0].controlIDs).toEqual([controlId])
-    await expect(titleHeading(page, `${refCode} Implementation`)).toBeVisible({ timeout: 60_000 })
+    expect(creates[0].title).toBe(title)
+    await expect(titleHeading(page, title)).toBeVisible({ timeout: 60_000 })
     expect(linkedControlIds(await readImplementation(id))).toEqual([controlId])
   })
 

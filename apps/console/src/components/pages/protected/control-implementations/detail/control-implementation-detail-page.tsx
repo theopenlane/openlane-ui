@@ -39,14 +39,15 @@ import { ObjectWithDetailsSkeleton } from '@/components/shared/skeleton/object-w
 import DetailTabs from '@/components/shared/detail-tabs/detail-tabs'
 import { type TDetailTab, useDetailTabs } from '@/components/shared/detail-tabs/use-detail-tabs'
 import TaskDetailsSheet from '@/components/pages/protected/tasks/create-task/sidebar/task-details-sheet'
-import ActivityTasksSection from '@/components/pages/protected/controls/tabs/activity/activity-tasks-section'
 import { CONTROL_IMPLEMENTATIONS_HREF, controlImplementationHref, getControlImplementationTitle } from '@/utils/control-implementation'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
+import { normalizeResponsibilityField } from '@/components/shared/crud-base/form-fields/responsibility-field-utils'
 import CreateControlImplementationSheet from '../../controls/tabs/implementation/control-implementation-components/create-control-implementation-sheet'
 import { CONTROL_IMPLEMENTATION_UPDATE_FIELDS } from '../../controls/tabs/implementation/control-implementation-components/form/build-update-input'
 import useFormSchema, { type TFormData } from '../../controls/tabs/implementation/control-implementation-components/form/use-form-schema'
 import { breadcrumbs } from '../table/table-config'
 import { useControlImplementationVerification } from '../use-control-implementation-verification'
+import ControlImplementationActivity from './control-implementation-activity'
 import ControlImplementationAskAI from './control-implementation-ask-ai'
 import ControlImplementationDetailHeader from './control-implementation-detail-header'
 import ControlImplementationDetails from './control-implementation-details'
@@ -65,6 +66,19 @@ const TABS: readonly TDetailTab<TTabValue>[] = [
 const CACHE_TARGETS = [{ queryKey: ['controlImplementations'], dataRootField: 'controlImplementation', exact: false }]
 
 const toFormValues = (implementation: ControlImplementationDetailNode): TFormData => ({
+  title: implementation.title ?? '',
+  internalOwner: normalizeResponsibilityField({
+    user: implementation.internalOwnerUser,
+    group: implementation.internalOwnerGroup,
+    personnel: implementation.internalOwnerIdentityHolder,
+    stringValue: implementation.internalOwner,
+  }),
+  delegate: normalizeResponsibilityField({
+    user: implementation.delegateUser,
+    group: implementation.delegateGroup,
+    personnel: implementation.delegateIdentityHolder,
+    stringValue: implementation.delegateName,
+  }),
   details: implementation.details ?? '',
   status: implementation.status ?? undefined,
   implementationDate: implementation.implementationDate ? new Date(implementation.implementationDate) : null,
@@ -111,6 +125,9 @@ const ControlImplementationDetailPage: React.FC<TControlImplementationDetailPage
 
   const title = getControlImplementationTitle(implementation)
 
+  const [hasOpenedActivity, setHasOpenedActivity] = useState(false)
+  if (tabs.activeTab === 'activity' && !hasOpenedActivity) setHasOpenedActivity(true)
+
   const isEditingRef = useRef(isEditing)
   useEffect(() => {
     isEditingRef.current = isEditing
@@ -131,7 +148,6 @@ const ControlImplementationDetailPage: React.FC<TControlImplementationDetailPage
     () => ({ node: { id: controlImplementationId, name: title, details: implementation?.details }, type: ObjectAssociationNodeEnum.CONTROL_IMPLEMENTATION }),
     [controlImplementationId, title, implementation?.details],
   )
-  const taskFilter = useMemo(() => ({ hasControlImplementationsWith: [{ id: controlImplementationId }] }), [controlImplementationId])
 
   const handleUpdate = useCallback(
     async (input: UpdateControlImplementationInput, options?: { throwOnError?: boolean }) => {
@@ -192,6 +208,7 @@ const ControlImplementationDetailPage: React.FC<TControlImplementationDetailPage
     if (!implementation) return
     setCloneDefaults({
       ...toFormValues(implementation),
+      title,
       status: ControlImplementationDocumentStatus.DRAFT,
       verified: undefined,
       controlIDs: getNodes(implementation.controls).map(({ id }) => id),
@@ -235,7 +252,7 @@ const ControlImplementationDetailPage: React.FC<TControlImplementationDetailPage
   const sidebarContent = (
     <>
       <ObjectAssociationSwitch sections={sections} centerNode={centerNode} canEdit={canEditImplementation} onRemoveAssociation={handleRemoveAssociation} />
-      <ControlImplementationPropertiesCard implementation={implementation} isEditing={isEditing} />
+      <ControlImplementationPropertiesCard implementation={implementation} isEditing={isEditing} canEdit={canEditImplementation} handleUpdate={handleUpdate} />
     </>
   )
 
@@ -283,10 +300,7 @@ const ControlImplementationDetailPage: React.FC<TControlImplementationDetailPage
                 </div>
               </TabsContent>
               <TabsContent value="activity" forceMount hidden={tabs.activeTab !== 'activity'}>
-                <section className="space-y-4">
-                  <h2 className="text-lg font-semibold">Tasks</h2>
-                  <ActivityTasksSection associationFilter={taskFilter} emptyDescription="Use tasks to track work related to this implementation. Add a task to get started." />
-                </section>
+                {hasOpenedActivity && <ControlImplementationActivity controlImplementationId={controlImplementationId} />}
               </TabsContent>
             </DetailTabs>
           </div>

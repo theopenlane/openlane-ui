@@ -221,6 +221,8 @@ const ASSOCIATION_FILTERS: TAssociationFilterMap = {
   [ObjectTypeObjects.REMEDIATION]: [enumFilter('status', 'Status', RemediationRemediationStatus, (statusIn) => ({ statusIn }))],
   [ObjectTypeObjects.REVIEW]: [enumFilter('status', 'Status', ReviewReviewStatus, (statusIn) => ({ statusIn }))],
   [ObjectTypeObjects.VULNERABILITY]: [ENVIRONMENT_FILTER, SCOPE_FILTER],
+  [ObjectTypeObjects.PLATFORM]: [],
+  [ObjectTypeObjects.SYSTEM_DETAIL]: [],
 }
 
 export const getAssociationFilters = (objectType: ObjectTypeObjects): readonly TAssociationFilter[] => ASSOCIATION_FILTERS[objectType]

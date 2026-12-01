@@ -3,6 +3,8 @@
 import { Controller, type UseFormReturn } from 'react-hook-form'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/select'
 import { Label } from '@repo/ui/label'
+import { Input } from '@repo/ui/input'
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@repo/ui/form'
 import { CalendarPopover } from '@repo/ui/calendar-popover'
 import PlateEditor from '@/components/shared/plate/plate-editor'
 import { usePlateHydration } from '@/components/shared/plate/usePlateHydration'
@@ -12,6 +14,7 @@ import { type TFormData } from './use-form-schema'
 type ControlImplementationFieldsProps = {
   form: UseFormReturn<TFormData>
   detailsInitialValue?: TFormData['details']
+  titleRequired?: boolean
 }
 
 export const ControlImplementationDetailsField = ({ form, detailsInitialValue }: ControlImplementationFieldsProps) => {
@@ -25,11 +28,28 @@ export const ControlImplementationDetailsField = ({ form, detailsInitialValue }:
   )
 }
 
-export const ControlImplementationFields = ({ form, detailsInitialValue }: ControlImplementationFieldsProps) => {
+export const ControlImplementationTitleField = ({ form, required }: { form: UseFormReturn<TFormData>; required: boolean }) => (
+  <FormField
+    control={form.control}
+    name="title"
+    render={({ field }) => (
+      <FormItem>
+        <FormLabel required={required}>Title</FormLabel>
+        <FormControl>
+          <Input {...field} value={field.value ?? ''} placeholder="e.g. CC1.1 Implementation" />
+        </FormControl>
+        <FormMessage />
+      </FormItem>
+    )}
+  />
+)
+
+export const ControlImplementationFields = ({ form, detailsInitialValue, titleRequired = false }: ControlImplementationFieldsProps) => {
   const { control } = form
 
   return (
     <div className="@container p-4 border rounded-lg space-y-4">
+      <ControlImplementationTitleField form={form} required={titleRequired} />
       <ControlImplementationDetailsField form={form} detailsInitialValue={detailsInitialValue} />
 
       <div className="grid grid-cols-1 @md:grid-cols-2 gap-4 border-t pt-4">

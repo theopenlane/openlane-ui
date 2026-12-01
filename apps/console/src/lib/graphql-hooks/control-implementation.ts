@@ -12,8 +12,10 @@ import {
   DELETE_CONTROL_IMPLEMENTATION,
   GET_ALL_CONTROL_IMPLEMENTATIONS,
   GET_CONTROL_IMPLEMENTATION_ASSOCIATIONS,
+  GET_CONTROL_IMPLEMENTATION_COMMENTS,
   GET_CONTROL_IMPLEMENTATION_LINKED_CONTROLS,
   UPDATE_CONTROL_IMPLEMENTATION,
+  UPDATE_CONTROL_IMPLEMENTATION_COMMENT,
 } from '@repo/codegen/query/control-implementation'
 import {
   type ControlImplementationFieldsFragment,
@@ -29,6 +31,10 @@ import {
   type GetAllControlImplementationsQuery,
   type GetAllControlImplementationsQueryVariables,
   type GetControlImplementationAssociationsQuery,
+  type GetControlImplementationCommentsQuery,
+  type GetControlImplementationCommentsQueryVariables,
+  type UpdateControlImplementationCommentMutation,
+  type UpdateControlImplementationCommentMutationVariables,
   type GetControlImplementationLinkedControlsQuery,
   type UpdateBulkControlImplementationMutation,
   type UpdateBulkControlImplementationMutationVariables,
@@ -36,6 +42,7 @@ import {
   type UpdateControlImplementationMutation,
   type UpdateControlImplementationMutationVariables,
 } from '@repo/codegen/src/schema'
+import { useEntityComments } from '@/lib/graphql-hooks/entity-comments'
 
 const CONTROL_IMPLEMENTATIONS_KEY = 'controlImplementations'
 
@@ -111,7 +118,14 @@ export const useControlImplementation = (controlImplementationId: string) => {
   })
 }
 
-const RELATED_SECTIONS = { tasks: ['associations'], controls: ['linkedControls'], subcontrols: ['linkedControls'] }
+const RELATED_SECTIONS = {
+  tasks: ['associations'],
+  evidences: ['associations'],
+  platforms: ['associations'],
+  systemDetails: ['associations'],
+  controls: ['linkedControls'],
+  subcontrols: ['linkedControls'],
+}
 
 export const useControlImplementationAssociations = (controlImplementationId: string) => {
   const { client } = useGraphQLClient()
@@ -189,3 +203,25 @@ export const useBulkDeleteControlImplementation = () => {
     },
   })
 }
+
+const CONTROL_IMPLEMENTATION_COMMENTS_KEY = 'controlImplementationComments'
+
+export const useControlImplementationComments = (controlImplementationId: string | null | undefined) =>
+  useEntityComments({
+    queryKeyPrefix: CONTROL_IMPLEMENTATION_COMMENTS_KEY,
+    entityId: controlImplementationId,
+    fetchComments: async (client, id) =>
+      (await client.request<GetControlImplementationCommentsQuery, GetControlImplementationCommentsQueryVariables>(GET_CONTROL_IMPLEMENTATION_COMMENTS, { controlImplementationId: id }))
+        .controlImplementation.comments,
+    addComment: async (client, id, text) => {
+      await client.request<UpdateControlImplementationMutation, UpdateControlImplementationMutationVariables>(UPDATE_CONTROL_IMPLEMENTATION, {
+        updateControlImplementationId: id,
+        input: { addComment: { text } },
+      })
+    },
+    editComment: (client, commentId, text) =>
+      client.request<UpdateControlImplementationCommentMutation, UpdateControlImplementationCommentMutationVariables>(UPDATE_CONTROL_IMPLEMENTATION_COMMENT, {
+        updateControlImplementationCommentId: commentId,
+        input: { text },
+      }),
+  })

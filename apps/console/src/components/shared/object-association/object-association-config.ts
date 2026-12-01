@@ -23,6 +23,9 @@ import { GET_ALL_SCANS } from '@repo/codegen/query/scan'
 import { EXCLUDE_TEMPLATES_WHERE } from '@/lib/graphql-hooks/task-where'
 import { TASKS_WITH_FILTER } from '@repo/codegen/query/task'
 import { GET_ALL_ACTION_PLANS } from '@repo/codegen/query/action-plan'
+import { PLATFORM_ASSOCIATION_OPTIONS } from '@repo/codegen/query/platform'
+import { SYSTEM_DETAIL_ASSOCIATION_OPTIONS } from '@repo/codegen/query/system-detail'
+import { controlImplementationLinkedControlSearchWhere } from '@/utils/control-implementation'
 
 import {
   type Asset,
@@ -44,6 +47,8 @@ import {
   type Review,
   type Scan,
   type Vulnerability,
+  type Platform,
+  type SystemDetail,
   type PageInfo,
   type ActionPlanWhereInput,
   type ControlWhereInput,
@@ -122,6 +127,12 @@ import {
   type ScansWithFilterQuery,
   type TasksWithFilterQuery,
   type VulnerabilitiesWithFilterQuery,
+  type PlatformAssociationOptionsQuery,
+  type SystemDetailAssociationOptionsQuery,
+  type PlatformWhereInput,
+  type SystemDetailWhereInput,
+  PlatformOrderField,
+  SystemDetailOrderField,
 } from '@repo/codegen/src/schema'
 import type {
   ActionPlansWithFilterQuery,
@@ -162,6 +173,8 @@ export type QueryResponse =
   | RemediationsWithFilterQuery
   | ReviewsWithFilterQuery
   | VulnerabilitiesWithFilterQuery
+  | PlatformAssociationOptionsQuery
+  | SystemDetailAssociationOptionsQuery
 
 type QueryResponseMapKey =
   | 'actionPlans'
@@ -185,6 +198,8 @@ type QueryResponseMapKey =
   | 'remediations'
   | 'reviews'
   | 'vulnerabilities'
+  | 'platforms'
+  | 'systemDetails'
 
 export type AllObjectQueriesData = {
   actionPlans?: {
@@ -290,6 +305,16 @@ export type AllObjectQueriesData = {
     pageInfo?: PageInfo
     totalCount?: number
   }
+  platforms?: {
+    edges?: Array<{ node: Platform }>
+    pageInfo?: PageInfo
+    totalCount?: number
+  }
+  systemDetails?: {
+    edges?: Array<{ node: SystemDetail }>
+    pageInfo?: PageInfo
+    totalCount?: number
+  }
 }
 
 export type AllObjectQueriesDataKey = keyof AllObjectQueriesData
@@ -316,6 +341,8 @@ export enum ObjectTypeObjects {
   REMEDIATION = 'Remediation',
   REVIEW = 'Review',
   VULNERABILITY = 'Vulnerability',
+  PLATFORM = 'Platform',
+  SYSTEM_DETAIL = 'System Detail',
 }
 
 type ObjectQueryConfig = {
@@ -496,6 +523,22 @@ export const OBJECT_QUERY_CONFIG: Record<ObjectTypeObjects, ObjectQueryConfig> =
     queryDocument: GET_ALL_VULNERABILITIES,
     defaultOrderBy: [{ field: VulnerabilityOrderField.cve_id, direction: OrderDirection.ASC }],
   },
+  [ObjectTypeObjects.PLATFORM]: {
+    objectType: ObjectTypes.PLATFORM,
+    responseObjectKey: 'platforms',
+    inputName: 'platformIDs',
+    sectionKey: 'platforms',
+    queryDocument: PLATFORM_ASSOCIATION_OPTIONS,
+    defaultOrderBy: [{ field: PlatformOrderField.name, direction: OrderDirection.ASC }],
+  },
+  [ObjectTypeObjects.SYSTEM_DETAIL]: {
+    objectType: ObjectTypes.SYSTEM_DETAIL,
+    responseObjectKey: 'systemDetails',
+    inputName: 'systemDetailIDs',
+    sectionKey: 'systemDetails',
+    queryDocument: SYSTEM_DETAIL_ASSOCIATION_OPTIONS,
+    defaultOrderBy: [{ field: SystemDetailOrderField.system_name, direction: OrderDirection.ASC }],
+  },
 }
 
 export const invalidateCreateEdgeTargets = (
@@ -614,6 +657,14 @@ export function getPagination(objectKey: QueryResponseMapKey | undefined, data: 
     case 'vulnerabilities': {
       const typed = data as VulnerabilitiesWithFilterQuery
       return { pageInfo: typed.vulnerabilities.pageInfo, totalCount: typed.vulnerabilities.totalCount }
+    }
+    case 'platforms': {
+      const typed = data as PlatformAssociationOptionsQuery
+      return { pageInfo: typed.platforms.pageInfo, totalCount: typed.platforms.totalCount }
+    }
+    case 'systemDetails': {
+      const typed = data as SystemDetailAssociationOptionsQuery
+      return { pageInfo: typed.systemDetails.pageInfo, totalCount: typed.systemDetails.totalCount }
     }
     default:
       return {}
@@ -857,6 +908,24 @@ export function extractTableRows(objectKey: QueryResponseMapKey | undefined, dat
         refCode: item?.node?.displayID ?? '',
       }))
     }
+    case 'platforms': {
+      const items = (data as PlatformAssociationOptionsQuery).platforms?.edges ?? []
+      return items.map((item) => ({
+        id: item?.node?.id || '',
+        name: getObjectDisplayName(item?.node),
+        inputName: selectedInputName,
+        refCode: item?.node?.displayID ?? '',
+      }))
+    }
+    case 'systemDetails': {
+      const items = (data as SystemDetailAssociationOptionsQuery).systemDetails?.edges ?? []
+      return items.map((item) => ({
+        id: item?.node?.id || '',
+        name: item?.node?.systemName ?? '',
+        inputName: selectedInputName,
+        refCode: item?.node?.displayID ?? '',
+      }))
+    }
 
     default:
       return []
@@ -885,6 +954,8 @@ export type TObjectWhereInput = {
   [ObjectTypeObjects.REMEDIATION]: RemediationWhereInput
   [ObjectTypeObjects.REVIEW]: ReviewWhereInput
   [ObjectTypeObjects.VULNERABILITY]: VulnerabilityWhereInput
+  [ObjectTypeObjects.PLATFORM]: PlatformWhereInput
+  [ObjectTypeObjects.SYSTEM_DETAIL]: SystemDetailWhereInput
 }
 
 type TSearchPredicate<K extends ObjectTypeObjects> = Extract<keyof TObjectWhereInput[K], `${string}ContainsFold`>
@@ -892,7 +963,7 @@ type TSearchPredicate<K extends ObjectTypeObjects> = Extract<keyof TObjectWhereI
 const SEARCH_ATTRIBUTES: { [K in ObjectTypeObjects]: TSearchPredicate<K>[] } = {
   [ObjectTypeObjects.ACTION_PLAN]: ['nameContainsFold', 'titleContainsFold', 'descriptionContainsFold'],
   [ObjectTypeObjects.CONTROL]: ['refCodeContainsFold', 'titleContainsFold', 'descriptionContainsFold'],
-  [ObjectTypeObjects.CONTROL_IMPLEMENTATION]: ['detailsContainsFold'],
+  [ObjectTypeObjects.CONTROL_IMPLEMENTATION]: ['titleContainsFold', 'detailsContainsFold'],
   [ObjectTypeObjects.SUB_CONTROL]: ['refCodeContainsFold', 'titleContainsFold', 'descriptionContainsFold'],
   [ObjectTypeObjects.CONTROL_OBJECTIVE]: ['nameContainsFold', 'desiredOutcomeContainsFold'],
   [ObjectTypeObjects.PROGRAM]: ['nameContainsFold', 'descriptionContainsFold'],
@@ -911,6 +982,12 @@ const SEARCH_ATTRIBUTES: { [K in ObjectTypeObjects]: TSearchPredicate<K>[] } = {
   [ObjectTypeObjects.REMEDIATION]: ['titleContainsFold', 'summaryContainsFold'],
   [ObjectTypeObjects.REVIEW]: ['titleContainsFold', 'summaryContainsFold'],
   [ObjectTypeObjects.VULNERABILITY]: ['cveIDContainsFold', 'displayNameContainsFold', 'externalIDContainsFold', 'descriptionContainsFold'],
+  [ObjectTypeObjects.PLATFORM]: ['nameContainsFold', 'displayIDContainsFold', 'descriptionContainsFold'],
+  [ObjectTypeObjects.SYSTEM_DETAIL]: ['systemNameContainsFold', 'displayIDContainsFold', 'descriptionContainsFold'],
+}
+
+const EXTRA_SEARCH_WHERE: Partial<{ [K in ObjectTypeObjects]: (term: string) => TObjectWhereInput[K][] }> = {
+  [ObjectTypeObjects.CONTROL_IMPLEMENTATION]: controlImplementationLinkedControlSearchWhere,
 }
 
 const SEARCH_ATTRIBUTE_LABELS: Record<string, string> = {
@@ -952,6 +1029,8 @@ export const generateWhere = (selectedObject: ObjectTypeObjects | null, searchVa
     [ObjectTypeObjects.REMEDIATION]: {},
     [ObjectTypeObjects.REVIEW]: {},
     [ObjectTypeObjects.VULNERABILITY]: {},
+    [ObjectTypeObjects.PLATFORM]: { ownerID: ownerID },
+    [ObjectTypeObjects.SYSTEM_DETAIL]: { ownerID: ownerID },
   }
 
   const defaultWhereMap: Partial<Record<ObjectTypeObjects, Record<string, unknown>>> = {
@@ -966,10 +1045,12 @@ export const generateWhere = (selectedObject: ObjectTypeObjects | null, searchVa
     return { ...mandatoryWhere, ...defaultWhere }
   }
 
+  const extraPredicates: object[] = EXTRA_SEARCH_WHERE[selectedObject]?.(searchValue) ?? []
+
   return {
     ...mandatoryWhere,
     ...defaultWhere,
-    or: SEARCH_ATTRIBUTES[selectedObject].map((attribute) => ({ [attribute]: searchValue })),
+    or: [...SEARCH_ATTRIBUTES[selectedObject].map((attribute) => ({ [attribute]: searchValue })), ...extraPredicates],
   }
 }
 
@@ -1005,6 +1086,8 @@ export const ASSOCIATION_SECTION_CONFIG = {
   reviews: { dataField: 'reviews', inputName: 'reviewIDs' },
   vulnerabilities: { dataField: 'vulnerabilities', inputName: 'vulnerabilityIDs' },
   actionPlans: { dataField: 'actionPlans', inputName: 'actionPlanIDs' },
+  platforms: { dataField: 'platforms', inputName: 'platformIDs' },
+  systemDetails: { dataField: 'systemDetails', inputName: 'systemDetailIDs' },
 } as const satisfies Record<string, TAssociationSectionDefinition>
 
 export type AssociationSectionKey = keyof typeof ASSOCIATION_SECTION_CONFIG
@@ -1023,7 +1106,9 @@ const SECTION_DISPLAY_NAMES_OVERRIDES: Partial<Record<AssociationSectionKey, str
   controlImplementations: 'Control Implementations',
   controlObjectives: 'Control Objectives',
   entities: 'Vendors',
+  evidences: 'Evidence',
   identityHolders: 'Personnel',
+  systemDetails: 'System Details',
 }
 
 export const getSectionDisplayName = (key: string): string => {
@@ -1074,6 +1159,8 @@ export const ASSOCIATION_SECTION_QUERY_KEY = {
   reviews: ['reviews'],
   vulnerabilities: ['vulnerabilities'],
   actionPlans: ['actionPlans'],
+  platforms: ['platforms'],
+  systemDetails: ['systemDetails'],
 } as const satisfies Record<AssociationSectionKey, readonly [string]>
 
 const createAssociationRemovalConfig =
@@ -1139,7 +1226,7 @@ export const ENTITY_ASSOCIATION_SECTIONS = ['assets', 'scans', 'campaigns', 'ide
 export const IDENTITY_HOLDER_ASSOCIATION_SECTIONS = ['assets', 'controls', 'subcontrols', 'entities', 'campaigns', 'policies', 'tasks'] as const
 export const FINDING_ASSOCIATION_SECTIONS = ['controls', 'subcontrols', 'vulnerabilities', 'remediations', 'reviews', 'assets', 'tasks', 'programs', 'actionPlans', 'risks', 'scans'] as const
 const REVIEW_ASSOCIATION_SECTIONS = ['controls', 'subcontrols', 'remediations', 'entities', 'tasks', 'assets', 'programs', 'risks'] as const
-export const CONTROL_IMPLEMENTATION_ASSOCIATION_SECTIONS = ['controls', 'subcontrols', 'tasks'] as const
+export const CONTROL_IMPLEMENTATION_ASSOCIATION_SECTIONS = ['controls', 'subcontrols', 'tasks', 'evidences', 'platforms', 'systemDetails'] as const
 const REMEDIATION_ASSOCIATION_SECTIONS = ['controls', 'subcontrols', 'findings', 'vulnerabilities'] as const
 export const VULNERABILITY_ASSOCIATION_SECTIONS = ['controls', 'subcontrols', 'findings', 'remediations', 'reviews', 'assets', 'tasks', 'programs', 'actionPlans'] as const
 

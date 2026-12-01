@@ -4,6 +4,7 @@ import React, { useId } from 'react'
 import { Controller, useFormContext, useWatch } from 'react-hook-form'
 import { Calendar, CopyPlus } from 'lucide-react'
 import { CalendarPopover } from '@repo/ui/calendar-popover'
+import { Input } from '@repo/ui/input'
 import { type ControlImplementationDocumentStatus } from '@repo/codegen/src/schema'
 import DetailHeaderActions from '@/components/shared/detail-header-actions/detail-header-actions'
 import { deleteMenuAction } from '@/components/shared/crud-base/slideout-header'
@@ -57,7 +58,15 @@ const ControlImplementationDetailHeader: React.FC<TControlImplementationDetailHe
     <div className="space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-48 flex-1 flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold break-words">{title}</h1>
+          {isEditing ? (
+            <Controller
+              name="title"
+              control={control}
+              render={({ field }) => <Input {...field} value={field.value ?? ''} aria-label="Title" placeholder={title} className="h-11 max-w-xl min-w-60 flex-1 text-2xl font-semibold" />}
+            />
+          ) : (
+            <h1 className="text-2xl font-semibold break-words">{title}</h1>
+          )}
           <StatusChip status={isEditing ? draftStatus : implementation.status} canEdit={canEdit} disabled={isSaving} onChange={handleStatusChange} />
           <VerifiedChip verified={!!(isEditing ? draftVerified : implementation.verified)} canEdit={canEdit} disabled={isSaving} onChange={handleVerifiedChange} />
         </div>

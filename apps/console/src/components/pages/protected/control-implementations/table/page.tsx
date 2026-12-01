@@ -10,12 +10,12 @@ import { TableSkeleton } from '@/components/shared/skeleton/table-skeleton'
 import { useOrganization } from '@/hooks/useOrganization'
 import { useStandardsSelect } from '@/lib/graphql-hooks/standard'
 import { AccessEnum } from '@/lib/authz/enums/access-enum'
-import { CONTROL_IMPLEMENTATIONS_HREF, controlImplementationHref } from '@/utils/control-implementation'
+import { CONTROL_IMPLEMENTATIONS_HREF, controlImplementationHref, controlImplementationLinkedControlSearchWhere } from '@/utils/control-implementation'
 import CreateControlImplementationSheet from '../../controls/tabs/implementation/control-implementation-components/create-control-implementation-sheet'
 import useFormSchema from '../../controls/tabs/implementation/control-implementation-components/form/use-form-schema'
 import { getColumns } from './columns'
 import TableComponent from './table'
-import { breadcrumbs, buildSearchWhere, bulkEditFieldSchema, getFilterFields, mapFilterKey, statusOptions, transformFilters, visibilityFields } from './table-config'
+import { breadcrumbs, bulkEditFieldSchema, getFilterFields, mapFilterKey, statusOptions, transformFilters, visibilityFields } from './table-config'
 import { type ControlImplementationTablePageConfig, defaultSorting, displayName, displayNamePlural, objectName, objectType, orderFieldEnum, tableKey } from './types'
 
 const VIEW_EDIT_MODE = { type: 'full-page', route: CONTROL_IMPLEMENTATIONS_HREF } as const
@@ -44,8 +44,8 @@ const ControlImplementationsPage: React.FC = () => {
     filterFields,
     mapFilterKey,
     transformFilters,
-    searchFields: ['detailsContainsFold'],
-    buildSearchWhere,
+    searchFields: ['titleContainsFold', 'detailsContainsFold'],
+    buildSearchWhere: controlImplementationLinkedControlSearchWhere,
     breadcrumbs,
     form,
     getColumns,

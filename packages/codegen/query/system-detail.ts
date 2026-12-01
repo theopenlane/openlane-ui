@@ -157,3 +157,24 @@ export const GET_SYSTEM_DETAIL_OPTIONS = gql`
     }
   }
 `
+
+export const SYSTEM_DETAIL_ASSOCIATION_OPTIONS = gql`
+  query SystemDetailAssociationOptions($where: SystemDetailWhereInput, $orderBy: [SystemDetailOrder!], $first: Int, $after: Cursor, $last: Int, $before: Cursor) {
+    systemDetails(where: $where, orderBy: $orderBy, first: $first, after: $after, last: $last, before: $before) {
+      totalCount
+      pageInfo {
+        endCursor
+        startCursor
+        hasPreviousPage
+        hasNextPage
+      }
+      edges {
+        node {
+          id
+          systemName
+          displayID
+        }
+      }
+    }
+  }
+`

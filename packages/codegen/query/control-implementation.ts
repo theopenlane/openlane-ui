@@ -3,6 +3,7 @@ import { gql } from 'graphql-request'
 export const CONTROL_IMPLEMENTATION_FIELDS = gql`
   fragment ControlImplementationFields on ControlImplementation {
     id
+    title
     details
     status
     implementationDate
@@ -88,6 +89,35 @@ export const DELETE_CONTROL_IMPLEMENTATION = gql`
 export const CONTROL_IMPLEMENTATION_SUMMARY_FIELDS = gql`
   fragment ControlImplementationSummaryFields on ControlImplementation {
     id
+    title
+    internalOwner
+    internalOwnerUser {
+      id
+      displayName
+    }
+    internalOwnerGroup {
+      id
+      displayName
+    }
+    internalOwnerIdentityHolder {
+      id
+      fullName
+      email
+    }
+    delegateName
+    delegateUser {
+      id
+      displayName
+    }
+    delegateGroup {
+      id
+      displayName
+    }
+    delegateIdentityHolder {
+      id
+      fullName
+      email
+    }
     status
     implementationDate
     verified
@@ -196,6 +226,41 @@ export const GET_CONTROL_IMPLEMENTATION_ASSOCIATIONS = gql`
           }
         }
       }
+      evidences: evidence {
+        totalCount
+        edges {
+          node {
+            id
+            name
+            displayID
+            description
+            __typename
+          }
+        }
+      }
+      platforms {
+        totalCount
+        edges {
+          node {
+            id
+            name
+            displayID
+            description
+            __typename
+          }
+        }
+      }
+      systemDetails {
+        totalCount
+        edges {
+          node {
+            id
+            systemName
+            displayID
+            __typename
+          }
+        }
+      }
     }
   }
 `
@@ -203,6 +268,7 @@ export const GET_CONTROL_IMPLEMENTATION_ASSOCIATIONS = gql`
 export const CONTROL_IMPLEMENTATION_REFERENCE_FIELDS = gql`
   fragment ControlImplementationReferenceFields on ControlImplementation {
     id
+    title
     controls {
       edges {
         node {
@@ -294,6 +360,35 @@ export const BULK_DELETE_CONTROL_IMPLEMENTATION = gql`
       deletedIDs
       notDeletedIDs
       error
+    }
+  }
+`
+
+export const GET_CONTROL_IMPLEMENTATION_COMMENTS = gql`
+  query GetControlImplementationComments($controlImplementationId: ID!) {
+    controlImplementation(id: $controlImplementationId) {
+      id
+      comments(first: 100, orderBy: [{ field: created_at, direction: DESC }]) {
+        totalCount
+        edges {
+          node {
+            id
+            createdAt
+            createdBy
+            text
+          }
+        }
+      }
+    }
+  }
+`
+
+export const UPDATE_CONTROL_IMPLEMENTATION_COMMENT = gql`
+  mutation UpdateControlImplementationComment($updateControlImplementationCommentId: ID!, $input: UpdateNoteInput!) {
+    updateControlImplementationComment(id: $updateControlImplementationCommentId, input: $input) {
+      controlImplementation {
+        id
+      }
     }
   }
 `

@@ -17,15 +17,18 @@ const SECTION_MAPPINGS = {
     extraFields: (n: AssociationNode) => ({ description: n.description }),
   },
   entities: { key: 'entities' },
+  evidences: { key: 'evidences' },
   findings: { key: 'findings' },
   identityHolders: { key: 'identityHolders' },
   internalPolicies: { key: 'internalPolicies' },
   procedures: { key: 'procedures' },
+  platforms: { key: 'platforms' },
   programs: { key: 'programs' },
   remediations: { key: 'remediations' },
   reviews: { key: 'reviews' },
   risks: { key: 'risks' },
   scans: { key: 'scans' },
+  systemDetails: { key: 'systemDetails' },
   subcontrols: {
     key: 'subcontrols',
     extraFields: (n: AssociationNode) => ({ description: n.description }),
@@ -310,13 +313,23 @@ const remediationInitialDataKeys = {
 const remediationAssociationKeys = ['controlIDs', 'subcontrolIDs', 'findingIDs', 'vulnerabilityIDs'] as const satisfies readonly (keyof typeof remediationInitialDataKeys)[]
 
 export const LINKABLE_CONTROL_TYPES = [ObjectTypeObjects.CONTROL, ObjectTypeObjects.SUB_CONTROL]
-const controlImplementationAllowedObjectTypes = [...LINKABLE_CONTROL_TYPES, ObjectTypeObjects.TASK]
+const controlImplementationAllowedObjectTypes = [...LINKABLE_CONTROL_TYPES, ObjectTypeObjects.TASK, ObjectTypeObjects.EVIDENCE, ObjectTypeObjects.PLATFORM, ObjectTypeObjects.SYSTEM_DETAIL]
 const controlImplementationInitialDataKeys = {
   controlIDs: 'controls',
   subcontrolIDs: 'subcontrols',
   taskIDs: 'tasks',
+  evidenceIDs: 'evidences',
+  platformIDs: 'platforms',
+  systemDetailIDs: 'systemDetails',
 }
-const controlImplementationAssociationKeys = ['controlIDs', 'subcontrolIDs', 'taskIDs'] as const satisfies readonly (keyof typeof controlImplementationInitialDataKeys)[]
+const controlImplementationAssociationKeys = [
+  'controlIDs',
+  'subcontrolIDs',
+  'taskIDs',
+  'evidenceIDs',
+  'platformIDs',
+  'systemDetailIDs',
+] as const satisfies readonly (keyof typeof controlImplementationInitialDataKeys)[]
 
 export const CONTROL_IMPLEMENTATION_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
   entityType: 'controlImplementation',
@@ -325,7 +338,7 @@ export const CONTROL_IMPLEMENTATION_ASSOCIATION_CONFIG = buildAssociationEntityC
   allowedObjectTypes: controlImplementationAllowedObjectTypes,
   initialDataKeys: controlImplementationInitialDataKeys,
   associationKeys: controlImplementationAssociationKeys,
-  sectionMappings: [SECTION_MAPPINGS.controls, SECTION_MAPPINGS.subcontrols, SECTION_MAPPINGS.tasks],
+  sectionMappings: [SECTION_MAPPINGS.controls, SECTION_MAPPINGS.subcontrols, SECTION_MAPPINGS.tasks, SECTION_MAPPINGS.evidences, SECTION_MAPPINGS.platforms, SECTION_MAPPINGS.systemDetails],
   dialogConfig: {
     sourceType: ObjectTypeObjects.CONTROL_IMPLEMENTATION,
     dataRootField: 'controlImplementation',

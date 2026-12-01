@@ -1,3 +1,4 @@
+import { ResponsibilityCell } from '@/components/shared/crud-base/columns/responsibility-cell'
 import { DateCell } from '@/components/shared/crud-base/columns/date-cell'
 import { RelatedControlsCell } from '@/components/shared/crud-base/columns/related-controls-cell'
 import { createSelectColumn } from '@/components/shared/crud-base/columns/select-column'
@@ -24,6 +25,34 @@ export const getColumns = ({ userMap, tokenMap, selectedItems, setSelectedItems 
       ) : (
         '-'
       ),
+  },
+  {
+    accessorKey: 'internalOwner',
+    header: 'Owner',
+    size: 180,
+    cell: ({ row }) => (
+      <ResponsibilityCell
+        userMap={userMap}
+        user={row.original.internalOwnerUser}
+        group={row.original.internalOwnerGroup}
+        personnel={row.original.internalOwnerIdentityHolder}
+        stringValue={row.original.internalOwner}
+      />
+    ),
+  },
+  {
+    accessorKey: 'delegateName',
+    header: 'Delegate',
+    size: 180,
+    cell: ({ row }) => (
+      <ResponsibilityCell
+        userMap={userMap}
+        user={row.original.delegateUser}
+        group={row.original.delegateGroup}
+        personnel={row.original.delegateIdentityHolder}
+        stringValue={row.original.delegateName}
+      />
+    ),
   },
   { accessorKey: 'verified', header: 'Verified', size: 110, cell: ({ row }) => <VerifiedLabel verified={row.original.verified} /> },
   {

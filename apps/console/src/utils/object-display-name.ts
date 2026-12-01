@@ -4,6 +4,7 @@ export type TObjectNameSource = {
   fullName?: string | null
   displayName?: string | null
   name?: string | null
+  systemName?: string | null
   title?: string | null
   target?: string | null
   externalID?: string | null
@@ -12,6 +13,6 @@ export type TObjectNameSource = {
 
 export const getObjectDisplayName = (node: TObjectNameSource | null | undefined): string => {
   if (!node) return ''
-  const candidates = [node.refCode, node.cveID, node.fullName, node.displayName, node.name, node.title, node.target, node.externalID, node.displayID]
+  const candidates = [node.refCode, node.cveID, node.fullName, node.displayName, node.name, node.systemName, node.title, node.target, node.externalID, node.displayID]
   return candidates.find((value) => value?.trim())?.trim() ?? ''
 }
