@@ -1,6 +1,8 @@
 'use client'
 
+import { useFormContext, useWatch } from 'react-hook-form'
 import { TextField } from '@/components/shared/crud-base/form-fields/text-field'
+import { CurrencySelect } from '@/components/shared/currency-select/currency-select'
 import { SelectField } from '@/components/shared/crud-base/form-fields/select-field'
 import { CheckboxField } from '@/components/shared/crud-base/form-fields/checkbox-field'
 import { NumberField } from '@/components/shared/crud-base/form-fields/number-field'
@@ -10,6 +12,7 @@ import { type InternalEditingType } from '@/components/shared/crud-base/generic-
 import { type EnumOptions, type EnumCreateHandlers } from '../../../table/types'
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@repo/ui/cardpanel'
 import { MultiStringField } from '@/components/shared/crud-base/form-fields/multi-text-field'
+import { type EditVendorFormData } from '../../../hooks/use-form-schema'
 
 interface AdditionalFieldsProps {
   isEditing: boolean
@@ -34,6 +37,9 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
   enumOptions,
   enumCreateHandlers,
 }) => {
+  const { control, setValue } = useFormContext<EditVendorFormData>()
+  const spendCurrency = useWatch({ control, name: 'spendCurrency' })
+
   const sharedFieldProps = {
     isEditing,
     isEditAllowed,
@@ -191,8 +197,16 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
             <br />
             <TextField name="billingModel" placeholder="Monthly" label="Billing Model" tooltipContent="The billing model for the vendor, e.g. Monthly, Annual" {...sharedFieldProps} />
             <br />
-            <TextField type="currency" name="annualSpend" label="Annual Spend" tooltipContent="The annual spend for the vendor" {...sharedFieldProps} />
-            <TextField name="spendCurrency" placeholder="USD" label="Spend Currency" tooltipContent="The currency used for the vendor spend" {...sharedFieldProps} />
+            <TextField
+              type="currency"
+              name="annualSpend"
+              label="Annual Spend"
+              tooltipContent="The annual spend for the vendor and its currency"
+              currency={spendCurrency}
+              leadingAdornment={<CurrencySelect value={spendCurrency} onChange={(code) => setValue('spendCurrency', code, { shouldDirty: true })} />}
+              {...sharedFieldProps}
+            />
+            <br />
             <div className="col-span-2 h-4" />
             <TextField name="contractStartDate" label="Contract Start Date" type="date" tooltipContent="The start date of the vendor contract" {...sharedFieldProps} />
             <TextField name="contractEndDate" label="Contract End Date" type="date" tooltipContent="The end date of the vendor contract" {...sharedFieldProps} />
