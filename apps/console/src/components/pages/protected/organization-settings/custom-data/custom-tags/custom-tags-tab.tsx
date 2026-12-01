@@ -118,9 +118,7 @@ const CustomTagsTab: FC = () => {
 
   return (
     <>
-      <div className="flex items-center justify-end gap-3 mb-4">
-        <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.CUSTOM_TAGS} />
-
+      <div className="flex items-center gap-3 mb-4">
         <Input
           icon={isLoading ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
           placeholder="Search tags..."
@@ -132,11 +130,15 @@ const CustomTagsTab: FC = () => {
           variant="searchTable"
         />
 
-        {canEditTags && (
-          <Button className="gap-2" onClick={handleCreateOpen} icon={<SquarePlus />} iconPosition="left" {...tableActionAnchor(ObjectTypes.TAG_DEFINITION, 'create')}>
-            Create Tag
-          </Button>
-        )}
+        <div className="flex grow items-center justify-end gap-3">
+          <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.CUSTOM_TAGS} />
+
+          {canEditTags && (
+            <Button className="gap-2" onClick={handleCreateOpen} icon={<SquarePlus />} iconPosition="left" {...tableActionAnchor(ObjectTypes.TAG_DEFINITION, 'create')}>
+              Create Tag
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="rounded-xl border bg-card">
