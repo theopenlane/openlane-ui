@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useMemo, useRef } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
 import { Button } from '@repo/ui/button'
 import { Callout } from '@/components/shared/callout/callout'
@@ -21,6 +21,7 @@ export type InlineEmailTemplateDraft = { name: string; configData: Record<string
 interface InlineEmailTemplateCreatorProps {
   type: EmailTemplateType
   draft: InlineEmailTemplateDraft | null
+  defaultDraft?: InlineEmailTemplateDraft
   onDraftChange: (draft: InlineEmailTemplateDraft) => void
   onCreated: (emailTemplateID: string) => void
   onCancel: () => void
@@ -47,8 +48,9 @@ export const InlineEmailTemplateCreator: React.FC<InlineEmailTemplateCreatorProp
 
 type InlineEmailTemplateFormProps = InlineEmailTemplateCreatorProps & { entry: EmailTemplateCatalogEntryNode }
 
-const InlineEmailTemplateForm: React.FC<InlineEmailTemplateFormProps> = ({ type, entry, draft, onDraftChange, onCreated, onCancel }) => {
-  const { name, configData } = draft ?? { name: '', configData: entry.exampleValues ?? {} }
+const InlineEmailTemplateForm: React.FC<InlineEmailTemplateFormProps> = ({ type, entry, draft, defaultDraft, onDraftChange, onCreated, onCancel }) => {
+  const initialDraft = useMemo(() => ({ name: defaultDraft?.name ?? '', configData: { ...entry.exampleValues, ...defaultDraft?.configData } }), [defaultDraft, entry.exampleValues])
+  const { name, configData } = draft ?? initialDraft
   const setName = (nextName: string) => onDraftChange({ name: nextName, configData })
   const setConfigData = (nextConfigData: Record<string, unknown>) => onDraftChange({ name, configData: nextConfigData })
   const savingRef = useRef(false)

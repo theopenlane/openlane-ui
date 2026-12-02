@@ -10,12 +10,12 @@ import { reportActionAnchor } from '@/components/shared/element-anchor/element-a
 import { canEdit, hasPermission } from '@/lib/authz/utils'
 import { AccessEnum } from '@/lib/authz/enums/access-enum'
 import { useOrganizationRoles } from '@/lib/query-hooks/permissions'
-import { SendAcknowledgementRequestDialog } from './acknowledgement-request/send-acknowledgement-request-dialog'
+import { SendAcknowledgementRequestSheet } from './acknowledgement-request/send-acknowledgement-request-sheet'
 
 export const PoliciesReportActionsMenu = () => {
   const { data: permission } = useOrganizationRoles()
   const { data: session } = useSession()
-  const [isAcknowledgementDialogOpen, setIsAcknowledgementDialogOpen] = useState(false)
+  const [isAcknowledgementSheetOpen, setIsAcknowledgementSheetOpen] = useState(false)
 
   if (!canEdit(permission?.roles, session) || !hasPermission(permission?.roles, AccessEnum.CanCreateAssessment, session)) return null
 
@@ -30,14 +30,14 @@ export const PoliciesReportActionsMenu = () => {
             {...reportActionAnchor(ObjectTypes.INTERNAL_POLICY, 'send-acknowledgement-request')}
             onSelect={() => {
               close()
-              setIsAcknowledgementDialogOpen(true)
+              setIsAcknowledgementSheetOpen(true)
             }}
           >
             Send acknowledgment request
           </MenuItem>
         )}
       />
-      <SendAcknowledgementRequestDialog open={isAcknowledgementDialogOpen} onOpenChange={setIsAcknowledgementDialogOpen} />
+      <SendAcknowledgementRequestSheet open={isAcknowledgementSheetOpen} onOpenChange={setIsAcknowledgementSheetOpen} />
     </>
   )
 }
