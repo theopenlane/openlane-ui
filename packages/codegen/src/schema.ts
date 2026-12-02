@@ -1734,6 +1734,40 @@ export interface GetAllControlImplementationsQuery {
   }
 }
 
+export type ControlImplementationListFieldsFragment = {
+  id: string
+  title: string | null
+  details: string | null
+  status: Types.ControlImplementationDocumentStatus | null
+  implementationDate: any
+  verified: boolean | null
+  verificationDate: any
+  controls: { totalCount: number }
+  subcontrols: { totalCount: number }
+}
+
+export type GetControlImplementationsListQueryVariables = Exact<{
+  where?: Types.ControlImplementationWhereInput | null | undefined
+}>
+
+export interface GetControlImplementationsListQuery {
+  controlImplementations: {
+    edges: Array<{
+      node: {
+        id: string
+        title: string | null
+        details: string | null
+        status: Types.ControlImplementationDocumentStatus | null
+        implementationDate: any
+        verified: boolean | null
+        verificationDate: any
+        controls: { totalCount: number }
+        subcontrols: { totalCount: number }
+      } | null
+    } | null> | null
+  }
+}
+
 export type CreateControlImplementationMutationVariables = Exact<{
   input: Types.CreateControlImplementationInput
 }>
@@ -2041,6 +2075,44 @@ export interface GetAllControlObjectivesQuery {
   }
 }
 
+export type ControlObjectiveListFieldsFragment = {
+  id: string
+  name: string
+  status: Types.ControlObjectiveObjectiveStatus | null
+  controlObjectiveType: string | null
+  source: Types.ControlObjectiveControlSource | null
+  category: string | null
+  revision: string | null
+  subcategory: string | null
+  desiredOutcome: string | null
+  controls: { totalCount: number }
+  subcontrols: { totalCount: number }
+}
+
+export type GetControlObjectivesListQueryVariables = Exact<{
+  where?: Types.ControlObjectiveWhereInput | null | undefined
+}>
+
+export interface GetControlObjectivesListQuery {
+  controlObjectives: {
+    edges: Array<{
+      node: {
+        id: string
+        name: string
+        status: Types.ControlObjectiveObjectiveStatus | null
+        controlObjectiveType: string | null
+        source: Types.ControlObjectiveControlSource | null
+        category: string | null
+        revision: string | null
+        subcategory: string | null
+        desiredOutcome: string | null
+        controls: { totalCount: number }
+        subcontrols: { totalCount: number }
+      } | null
+    } | null> | null
+  }
+}
+
 export type CreateControlObjectiveMutationVariables = Exact<{
   input: Types.CreateControlObjectiveInput
 }>
@@ -2146,40 +2218,6 @@ export type ControlDetailsFieldsFragment = {
   title: string | null
   externalUUID: string | null
   aliases: Array<string> | null
-  controlObjectives: {
-    edges: Array<{ node: { id: string; status: Types.ControlObjectiveObjectiveStatus | null; desiredOutcome: string | null; name: string; displayID: string } | null } | null> | null
-  }
-  controlImplementations: { edges: Array<{ node: { details: string | null; status: Types.ControlImplementationDocumentStatus | null; verificationDate: any } | null } | null> | null }
-  evidence: {
-    edges: Array<{
-      node: {
-        id: string
-        displayID: string
-        name: string
-        creationDate: string
-        description: string | null
-        files: { edges: Array<{ node: { id: string; providedFileName: string; presignedURL: string | null } | null } | null> | null }
-      } | null
-    } | null> | null
-  }
-  subcontrols: {
-    totalCount: number
-    edges: Array<{
-      node: {
-        __typename: 'Subcontrol'
-        id: string
-        refCode: string
-        description: string | null
-        displayID: string
-        status: Types.SubcontrolControlStatus | null
-        subcontrolKindName: string | null
-        source: Types.SubcontrolControlSource | null
-        category: string | null
-        subcategory: string | null
-        evidence: { edges: Array<{ node: { id: string; name: string; status: Types.EvidenceEvidenceStatus | null } | null } | null> | null }
-      } | null
-    } | null> | null
-  }
   delegate: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
   controlOwner: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
   responsibleParty: { id: string; displayName: string | null; name: string | null; logoFile: { base64: string | null } | null } | null
@@ -2297,10 +2335,30 @@ export interface GetControlByIdQuery {
     title: string | null
     externalUUID: string | null
     aliases: Array<string> | null
-    controlObjectives: {
-      edges: Array<{ node: { id: string; status: Types.ControlObjectiveObjectiveStatus | null; desiredOutcome: string | null; name: string; displayID: string } | null } | null> | null
-    }
-    controlImplementations: { edges: Array<{ node: { details: string | null; status: Types.ControlImplementationDocumentStatus | null; verificationDate: any } | null } | null> | null }
+    delegate: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
+    controlOwner: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
+    responsibleParty: { id: string; displayName: string | null; name: string | null; logoFile: { base64: string | null } | null } | null
+  }
+}
+
+export type GetControlSubcontrolsQueryVariables = Exact<{
+  controlId: string
+}>
+
+export interface GetControlSubcontrolsQuery {
+  control: {
+    id: string
+    subcontrols: { totalCount: number; edges: Array<{ node: { __typename: 'Subcontrol'; id: string; refCode: string; displayID: string; description: string | null } | null } | null> | null }
+  }
+}
+
+export type GetControlUploadedEvidenceQueryVariables = Exact<{
+  controlId: string
+}>
+
+export interface GetControlUploadedEvidenceQuery {
+  control: {
+    id: string
     evidence: {
       edges: Array<{
         node: {
@@ -2313,27 +2371,6 @@ export interface GetControlByIdQuery {
         } | null
       } | null> | null
     }
-    subcontrols: {
-      totalCount: number
-      edges: Array<{
-        node: {
-          __typename: 'Subcontrol'
-          id: string
-          refCode: string
-          description: string | null
-          displayID: string
-          status: Types.SubcontrolControlStatus | null
-          subcontrolKindName: string | null
-          source: Types.SubcontrolControlSource | null
-          category: string | null
-          subcategory: string | null
-          evidence: { edges: Array<{ node: { id: string; name: string; status: Types.EvidenceEvidenceStatus | null } | null } | null> | null }
-        } | null
-      } | null> | null
-    }
-    delegate: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
-    controlOwner: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
-    responsibleParty: { id: string; displayName: string | null; name: string | null; logoFile: { base64: string | null } | null } | null
   }
 }
 

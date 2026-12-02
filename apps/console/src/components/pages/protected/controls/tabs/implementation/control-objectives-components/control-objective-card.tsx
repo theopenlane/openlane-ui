@@ -1,12 +1,14 @@
 'use client'
 
 import { Card } from '@repo/ui/cardpanel'
-import { ControlObjectiveControlSource, type ControlObjectiveFieldsFragment, ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
+import { ControlObjectiveControlSource, type ControlObjectiveListFieldsFragment, ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { Archive, FilePenLineIcon, ThumbsUp } from 'lucide-react'
 
+export type TControlObjectiveCardData = Omit<ControlObjectiveListFieldsFragment, 'controls' | 'subcontrols'>
+
 interface Props {
-  obj: ControlObjectiveFieldsFragment
+  obj: TControlObjectiveCardData
   actions?: React.ReactNode
 }
 

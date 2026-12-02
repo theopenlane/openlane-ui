@@ -2,7 +2,7 @@
 
 import { useSearchParams, useRouter } from 'next/navigation'
 import { Sheet, SheetContent } from '@repo/ui/sheet'
-import { useGetControlById } from '@/lib/graphql-hooks/control'
+import { useGetControlById, useGetControlSubcontrols } from '@/lib/graphql-hooks/control'
 import { useNotification } from '@/hooks/useNotification'
 import ControlChip from '../controls/map-controls/shared/control-chip'
 import { useGetAllMappedControlsGrouped } from '@/lib/graphql-hooks/mapped-control'
@@ -17,6 +17,7 @@ import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { objectToSnakeCase } from '@/utils/strings'
 import { copyLinkMenuAction, SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
 import { SanitizedHtml } from '@/components/shared/sanitized-html/sanitized-html'
+import { SkeletonRows } from '@/components/shared/skeleton/skeleton-rows'
 
 const ControlDetailsSheet = () => {
   const searchParams = useSearchParams()
@@ -27,6 +28,8 @@ const ControlDetailsSheet = () => {
   const open = Boolean(controlId)
 
   const { data } = useGetControlById(controlId)
+  const { data: subcontrolsData, isLoading: isSubcontrolsLoading } = useGetControlSubcontrols(controlId)
+  const subcontrolEdges = subcontrolsData?.control.subcontrols.edges
 
   const where: MappedControlWhereInput = {
     and: [{ source: MappedControlMappingSource.SUGGESTED }, { or: [{ hasFromControlsWith: [{ id: controlId }] }, { hasToControlsWith: [{ id: controlId }] }] }],
@@ -181,9 +184,11 @@ const ControlDetailsSheet = () => {
           </div>
           <div className="flex flex-col gap-1.5">
             <p className="mb-1.5 text-xl">Subcontrols</p>
-            {data?.control?.subcontrols?.edges?.length ? (
+            {isSubcontrolsLoading ? (
+              <SkeletonRows count={1} height={24} className="max-w-[220px]" />
+            ) : subcontrolEdges?.length ? (
               <div className="flex gap-2 flex-wrap">
-                {data.control.subcontrols.edges.map((edge) => {
+                {subcontrolEdges.map((edge) => {
                   if (!edge?.node) {
                     return null
                   }

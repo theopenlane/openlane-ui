@@ -5,9 +5,7 @@ import { useGetControlRelatedControls } from './control'
 
 export type EntityRef = { id: string; refCode: string; href: string }
 
-export const useMappedEntityRefs = (controlId?: string, subcontrolIds?: string[]) => {
-  const subcontrolIdSet = useMemo(() => new Set(subcontrolIds ?? []), [subcontrolIds])
-
+export const useMappedEntityRefs = (controlId?: string) => {
   const { data, isLoading } = useGetControlRelatedControls(controlId)
 
   const { mappedControlRefs, mappedSubcontrolRefs } = useMemo(() => {
@@ -21,9 +19,8 @@ export const useMappedEntityRefs = (controlId?: string, subcontrolIds?: string[]
       if (!node?.id || !node?.refCode) return
 
       if (node.isSubcontrol) {
-        if (subcontrolIdSet.has(node.id)) return
+        if (!node.parentControlID || node.parentControlID === controlId) return
         if (seenSubcontrols.has(node.id)) return
-        if (!node.parentControlID) return
         seenSubcontrols.add(node.id)
         subcontrolRefs.push({ id: node.id, refCode: node.refCode, href: `/controls/${node.parentControlID}/${node.id}` })
         return
@@ -36,7 +33,7 @@ export const useMappedEntityRefs = (controlId?: string, subcontrolIds?: string[]
     })
 
     return { mappedControlRefs: controlRefs, mappedSubcontrolRefs: subcontrolRefs }
-  }, [data, controlId, subcontrolIdSet])
+  }, [data, controlId])
 
   return { mappedControlRefs, mappedSubcontrolRefs, isLoading }
 }

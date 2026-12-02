@@ -2,10 +2,10 @@
 
 import React from 'react'
 import { useParams } from 'next/navigation'
-import { useGetAllControlImplementations } from '@/lib/graphql-hooks/control-implementation'
-import { useGetAllControlObjectives } from '@/lib/graphql-hooks/control-objective'
+import { useGetControlImplementationsList } from '@/lib/graphql-hooks/control-implementation'
+import { useGetControlObjectivesList } from '@/lib/graphql-hooks/control-objective'
 import { controlAssociationFilter } from '@/lib/graphql-hooks/control-association'
-import { type ControlImplementationFieldsFragment, type ControlObjectiveFieldsFragment, ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
+import { type ControlImplementationListFieldsFragment, type ControlObjectiveListFieldsFragment, ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
 import ControlImplementations from '@/components/pages/protected/controls/tabs/implementation/control-implementations'
 import ControlObjectives from '@/components/pages/protected/controls/tabs/implementation/control-objectives'
 import { TableSkeleton } from '@/components/shared/skeleton/table-skeleton'
@@ -24,18 +24,18 @@ type ImplementationTabProps = {
 const ImplementationTab: React.FC<ImplementationTabProps> = ({ isEditing, data, canEdit }) => {
   const { id, subcontrolId } = useParams<{ id: string; subcontrolId?: string }>()
 
-  const { data: implementationsData, isLoading: isImplementationsLoading } = useGetAllControlImplementations({
+  const { data: implementationsData, isLoading: isImplementationsLoading } = useGetControlImplementationsList({
     ...controlAssociationFilter(id, subcontrolId),
   })
 
-  const { data: objectivesData, isLoading: isObjectivesLoading } = useGetAllControlObjectives({
+  const { data: objectivesData, isLoading: isObjectivesLoading } = useGetControlObjectivesList({
     ...controlAssociationFilter(id, subcontrolId),
     statusNEQ: ControlObjectiveObjectiveStatus.ARCHIVED,
   })
 
-  const implementationEdges = implementationsData?.controlImplementations?.edges?.filter((edge): edge is { node: ControlImplementationFieldsFragment } => !!edge?.node)
+  const implementationEdges = implementationsData?.controlImplementations?.edges?.filter((edge): edge is { node: ControlImplementationListFieldsFragment } => !!edge?.node)
 
-  const objectiveEdges = objectivesData?.controlObjectives?.edges?.filter((edge): edge is { node: ControlObjectiveFieldsFragment } => !!edge?.node)
+  const objectiveEdges = objectivesData?.controlObjectives?.edges?.filter((edge): edge is { node: ControlObjectiveListFieldsFragment } => !!edge?.node)
 
   const hasObjectives = (objectiveEdges?.length ?? 0) > 0
 
@@ -61,11 +61,11 @@ export const useHasImplementationData = ({ publicRepresentation }: { publicRepre
   const { id, subcontrolId } = useParams<{ id: string; subcontrolId?: string }>()
   const association = controlAssociationFilter(id, subcontrolId)
 
-  const { data: implementationsData, isLoading: isImplementationsLoading } = useGetAllControlImplementations(association)
-  const { data: objectivesData, isLoading: isObjectivesLoading } = useGetAllControlObjectives({ ...association, statusNEQ: ControlObjectiveObjectiveStatus.ARCHIVED })
+  const { data: implementationsData, isLoading: isImplementationsLoading } = useGetControlImplementationsList(association)
+  const { data: objectivesData, isLoading: isObjectivesLoading } = useGetControlObjectivesList({ ...association, statusNEQ: ControlObjectiveObjectiveStatus.ARCHIVED })
 
   return {
-    hasData: Boolean(publicRepresentation || implementationsData?.controlImplementations?.edges?.length || objectivesData?.controlObjectives?.edges?.length),
+    hasData: Boolean(publicRepresentation || implementationsData?.controlImplementations.edges?.length || objectivesData?.controlObjectives.edges?.length),
     isLoading: isImplementationsLoading || isObjectivesLoading,
   }
 }

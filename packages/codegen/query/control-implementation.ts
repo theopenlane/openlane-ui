@@ -58,6 +58,38 @@ export const GET_ALL_CONTROL_IMPLEMENTATIONS = gql`
   }
 `
 
+export const CONTROL_IMPLEMENTATION_LIST_FIELDS = gql`
+  fragment ControlImplementationListFields on ControlImplementation {
+    id
+    title
+    details
+    status
+    implementationDate
+    verified
+    verificationDate
+    controls {
+      totalCount
+    }
+    subcontrols {
+      totalCount
+    }
+  }
+`
+
+export const GET_CONTROL_IMPLEMENTATIONS_LIST = gql`
+  ${CONTROL_IMPLEMENTATION_LIST_FIELDS}
+
+  query GetControlImplementationsList($where: ControlImplementationWhereInput) {
+    controlImplementations(where: $where) {
+      edges {
+        node {
+          ...ControlImplementationListFields
+        }
+      }
+    }
+  }
+`
+
 export const CREATE_CONTROL_IMPLEMENTATION = gql`
   mutation CreateControlImplementation($input: CreateControlImplementationInput!) {
     createControlImplementation(input: $input) {

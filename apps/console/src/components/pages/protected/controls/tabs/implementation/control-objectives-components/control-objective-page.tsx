@@ -2,8 +2,8 @@
 
 import React, { useCallback, useEffect, useState, use } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
-import { useDeleteControlObjective, useGetAllControlObjectives, useUpdateControlObjective } from '@/lib/graphql-hooks/control-objective'
-import { type ControlObjectiveFieldsFragment, ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
+import { useDeleteControlObjective, useGetControlObjectivesList, useUpdateControlObjective } from '@/lib/graphql-hooks/control-objective'
+import { type ControlObjectiveListFieldsFragment, ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
 import { ArrowRight, ChevronsDownUp, CirclePlus, List, Settings2 } from 'lucide-react'
 import { PageHeading } from '@repo/ui/page-heading'
 import { Button } from '@repo/ui/button'
@@ -21,7 +21,7 @@ import { useCanEditObjects } from '@/lib/authz/use-can-edit-objects'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { useOrganizationRoles } from '@/lib/query-hooks/permissions'
-import { controlAssociationFilter } from '@/lib/graphql-hooks/control-association'
+import { controlAssociationFilter, hasOtherParentLinks } from '@/lib/graphql-hooks/control-association'
 import CreateControlObjectiveSheet from './create-control-objective-sheet'
 import { useSession } from 'next-auth/react'
 
@@ -34,7 +34,7 @@ const ControlObjectivePage = () => {
   const [expandedItems, setExpandedItems] = useState<string[]>([])
   const [existingIds, setExistingIds] = useState<string[]>([])
   const [isInitialized, setIsInitialized] = useState(false)
-  const [editData, setEditData] = useState<ControlObjectiveFieldsFragment | null>(null)
+  const [editData, setEditData] = useState<ControlObjectiveListFieldsFragment | null>(null)
   const [archivedChecked, setArchivedChecked] = useState(false)
   const { successNotification, errorNotification } = useNotification()
   const { setCrumbs } = use(BreadcrumbContext)
@@ -48,12 +48,12 @@ const ControlObjectivePage = () => {
 
   const createAllowed = hasPermission(orgPermission?.roles, AccessEnum.CanCreateControlObjective, session)
 
-  const { data, isLoading } = useGetAllControlObjectives({
+  const { data, isLoading } = useGetControlObjectivesList({
     ...controlAssociationFilter(id, subcontrolId),
     ...(archivedChecked ? {} : { statusNEQ: ControlObjectiveObjectiveStatus.ARCHIVED }),
   })
 
-  const edges = data?.controlObjectives?.edges?.filter((edge): edge is { node: ControlObjectiveFieldsFragment } => !!edge?.node)
+  const edges = data?.controlObjectives?.edges?.filter((edge): edge is { node: ControlObjectiveListFieldsFragment } => !!edge?.node)
   const canEditObjective = useCanEditObjects(ObjectTypes.CONTROL_OBJECTIVE, edges?.map(({ node }) => node.id) ?? [])
 
   const { mutateAsync: updateObjective } = useUpdateControlObjective()
@@ -97,7 +97,7 @@ const ControlObjectivePage = () => {
     detectAndExpandNewObjectives(currentIds, existingIds)
   }, [edges, existingIds, isInitialized])
 
-  const handleUnarchinve = async (node: ControlObjectiveFieldsFragment) => {
+  const handleUnarchive = async (node: ControlObjectiveListFieldsFragment) => {
     try {
       await updateObjective({
         input: { status: ControlObjectiveObjectiveStatus.ACTIVE },
@@ -117,9 +117,8 @@ const ControlObjectivePage = () => {
     }
   }
 
-  const handleDelete = async (node: ControlObjectiveFieldsFragment) => {
-    const totalLinks = (node.controls?.edges?.length ?? 0) + (node.subcontrols?.edges?.length ?? 0)
-    const shouldUnlink = totalLinks > 1
+  const handleDelete = async (node: ControlObjectiveListFieldsFragment) => {
+    const shouldUnlink = hasOtherParentLinks(node)
 
     try {
       if (shouldUnlink) {
@@ -252,7 +251,7 @@ const ControlObjectivePage = () => {
                 setEditData(n)
                 setShowCreateSheet(true)
               }}
-              onUnarchive={handleUnarchinve}
+              onUnarchive={handleUnarchive}
               onDelete={handleDelete}
             />
           ))}

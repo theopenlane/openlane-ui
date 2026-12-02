@@ -2,8 +2,8 @@
 
 import React, { use, useEffect, useMemo, useState } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
-import { useDeleteControlImplementation, useGetAllControlImplementations, useUpdateControlImplementation } from '@/lib/graphql-hooks/control-implementation'
-import { type ControlImplementationFieldsFragment } from '@repo/codegen/src/schema'
+import { useDeleteControlImplementation, useGetControlImplementationsList, useUpdateControlImplementation } from '@/lib/graphql-hooks/control-implementation'
+import { type ControlImplementationListFieldsFragment } from '@repo/codegen/src/schema'
 import { ArrowRight, CirclePlus, Settings2 } from 'lucide-react'
 import { PageHeading } from '@repo/ui/page-heading'
 import { Button } from '@repo/ui/button'
@@ -22,7 +22,7 @@ import { useCanEditObjects } from '@/lib/authz/use-can-edit-objects'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { useOrganizationRoles } from '@/lib/query-hooks/permissions'
-import { controlAssociationFilter } from '@/lib/graphql-hooks/control-association'
+import { controlAssociationFilter, hasOtherParentLinks } from '@/lib/graphql-hooks/control-association'
 import { useSession } from 'next-auth/react'
 
 const ControlImplementationPage = () => {
@@ -32,10 +32,10 @@ const ControlImplementationPage = () => {
   const id = params?.id as string
   const subcontrolId = params?.subcontrolId as string | undefined
   const [showCreateSheet, setShowCreateSheet] = useState(false)
-  const [editData, setEditData] = useState<ControlImplementationFieldsFragment | null>(null)
+  const [editData, setEditData] = useState<ControlImplementationListFieldsFragment | null>(null)
 
   const { successNotification, errorNotification } = useNotification()
-  const { data, isLoading } = useGetAllControlImplementations({
+  const { data, isLoading } = useGetControlImplementationsList({
     ...controlAssociationFilter(id, subcontrolId),
   })
 
@@ -48,7 +48,7 @@ const ControlImplementationPage = () => {
   const { mutateAsync: updateImplementation, isPending } = useUpdateControlImplementation()
   const { setVerified, isPending: isVerifying } = useControlImplementationVerification()
   const { mutateAsync: deleteImplementation } = useDeleteControlImplementation()
-  const edges = data?.controlImplementations?.edges?.filter((edge): edge is { node: ControlImplementationFieldsFragment } => !!edge?.node)
+  const edges = data?.controlImplementations?.edges?.filter((edge): edge is { node: ControlImplementationListFieldsFragment } => !!edge?.node)
   const canEditImplementation = useCanEditObjects(ObjectTypes.CONTROL_IMPLEMENTATION, edges?.map(({ node }) => node.id) ?? [])
 
   const { data: orgPermission } = useOrganizationRoles()
@@ -57,9 +57,8 @@ const ControlImplementationPage = () => {
 
   const createDefaults = useMemo(() => toParentControlIDs(id, subcontrolId), [id, subcontrolId])
 
-  const handleDelete = async (node: ControlImplementationFieldsFragment) => {
-    const totalLinks = (node.controls?.edges?.length ?? 0) + (node.subcontrols?.edges?.length ?? 0)
-    const shouldUnlink = totalLinks > 1
+  const handleDelete = async (node: ControlImplementationListFieldsFragment) => {
+    const shouldUnlink = hasOtherParentLinks(node)
 
     try {
       if (shouldUnlink) {

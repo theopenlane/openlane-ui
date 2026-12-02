@@ -3,32 +3,32 @@
 import React, { useState } from 'react'
 import { useParams } from 'next/navigation'
 import { useDeleteControlObjective, useUpdateControlObjective } from '@/lib/graphql-hooks/control-objective'
-import { type ControlObjectiveFieldsFragment, ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
+import { type ControlObjectiveListFieldsFragment, ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import CreateControlObjectiveSheet from './control-objectives-components/create-control-objective-sheet'
 import { ObjectiveItem } from './control-objectives-components/objective-item'
 import { useCanEditObjects } from '@/lib/authz/use-can-edit-objects'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
+import { hasOtherParentLinks } from '@/lib/graphql-hooks/control-association'
 
 type ControlObjectivesProps = {
-  edges: { node: ControlObjectiveFieldsFragment }[] | undefined
+  edges: { node: ControlObjectiveListFieldsFragment }[] | undefined
   emptyState?: React.ReactNode
 }
 
 const ControlObjectives: React.FC<ControlObjectivesProps> = ({ edges, emptyState }) => {
   const { id, subcontrolId } = useParams<{ id: string; subcontrolId?: string }>()
   const [showCreateSheet, setShowCreateSheet] = useState(false)
-  const [editData, setEditData] = useState<ControlObjectiveFieldsFragment | null>(null)
+  const [editData, setEditData] = useState<ControlObjectiveListFieldsFragment | null>(null)
   const { successNotification, errorNotification } = useNotification()
 
   const { mutateAsync: updateObjective } = useUpdateControlObjective()
   const { mutateAsync: deleteObjective } = useDeleteControlObjective()
   const canEditObjective = useCanEditObjects(ObjectTypes.CONTROL_OBJECTIVE, edges?.map(({ node }) => node.id) ?? [])
 
-  const handleDelete = async (node: ControlObjectiveFieldsFragment) => {
-    const totalLinks = (node.controls?.edges?.length ?? 0) + (node.subcontrols?.edges?.length ?? 0)
-    const shouldUnlink = totalLinks > 1
+  const handleDelete = async (node: ControlObjectiveListFieldsFragment) => {
+    const shouldUnlink = hasOtherParentLinks(node)
 
     try {
       if (shouldUnlink) {
@@ -48,7 +48,7 @@ const ControlObjectives: React.FC<ControlObjectivesProps> = ({ edges, emptyState
     }
   }
 
-  const handleUnarchive = async (node: ControlObjectiveFieldsFragment) => {
+  const handleUnarchive = async (node: ControlObjectiveListFieldsFragment) => {
     try {
       await updateObjective({
         input: { status: ControlObjectiveObjectiveStatus.ACTIVE },

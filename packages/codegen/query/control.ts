@@ -184,73 +184,6 @@ export const CONTROL_DETAILS_FIELDS_FRAGMENT = gql`
     referenceFramework
     title
     __typename
-    controlObjectives {
-      edges {
-        node {
-          id
-          status
-          desiredOutcome
-          name
-          displayID
-        }
-      }
-    }
-    controlImplementations {
-      edges {
-        node {
-          details
-          status
-          verificationDate
-        }
-      }
-    }
-    evidence {
-      edges {
-        node {
-          id
-          displayID
-          name
-          creationDate
-          displayID
-          description
-          files {
-            edges {
-              node {
-                id
-                providedFileName
-                presignedURL
-              }
-            }
-          }
-        }
-      }
-    }
-    subcontrols {
-      totalCount
-      edges {
-        node {
-          __typename
-          id
-          refCode
-          description
-          displayID
-          status
-          subcontrolKindName
-          source
-          category
-          subcategory
-          evidence {
-            edges {
-              node {
-                id
-                name
-                status
-              }
-            }
-          }
-        }
-      }
-    }
     delegate {
       id
       displayName
@@ -342,6 +275,54 @@ export const GET_CONTROL_BY_ID = gql`
   query GetControlById($controlId: ID!) {
     control(id: $controlId) {
       ...ControlDetailsFields
+    }
+  }
+`
+
+export const GET_CONTROL_SUBCONTROLS = gql`
+  query GetControlSubcontrols($controlId: ID!) {
+    control(id: $controlId) {
+      id
+      subcontrols(orderBy: [{ field: ref_code, direction: ASC }]) {
+        totalCount
+        edges {
+          node {
+            __typename
+            id
+            refCode
+            displayID
+            description
+          }
+        }
+      }
+    }
+  }
+`
+
+export const GET_CONTROL_UPLOADED_EVIDENCE = gql`
+  query GetControlUploadedEvidence($controlId: ID!) {
+    control(id: $controlId) {
+      id
+      evidence {
+        edges {
+          node {
+            id
+            displayID
+            name
+            creationDate
+            description
+            files {
+              edges {
+                node {
+                  id
+                  providedFileName
+                  presignedURL
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 `

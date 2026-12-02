@@ -11,8 +11,8 @@ import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { isPlateValueEmpty, plainTextToPlateValue, stringToPlateValue } from '@/components/shared/plate/plate-utils'
 import { useGetControlById, useUpdateControl } from '@/lib/graphql-hooks/control'
 import { useGetSubcontrolById, useUpdateSubcontrol } from '@/lib/graphql-hooks/subcontrol'
-import { useGetAllControlImplementations } from '@/lib/graphql-hooks/control-implementation'
-import { useGetAllControlObjectives } from '@/lib/graphql-hooks/control-objective'
+import { useGetControlImplementationsList } from '@/lib/graphql-hooks/control-implementation'
+import { useGetControlObjectivesList } from '@/lib/graphql-hooks/control-objective'
 import { controlAssociationFilter } from '@/lib/graphql-hooks/control-association'
 import { ControlObjectiveObjectiveStatus, type UpdateControlInput, type UpdateSubcontrolInput } from '@repo/codegen/src/schema'
 import { useSuggestPublicRepresentation } from '@/hooks/useDocsHelp'
@@ -37,8 +37,8 @@ const PublicRepresentationDialog: React.FC<PublicRepresentationDialogProps> = ({
   const record = isSubcontrol ? subcontrolData?.subcontrol : controlData?.control
 
   const association = controlAssociationFilter(controlId, subcontrolId)
-  const { data: implementationsData } = useGetAllControlImplementations(association)
-  const { data: objectivesData } = useGetAllControlObjectives({ ...association, statusNEQ: ControlObjectiveObjectiveStatus.ARCHIVED })
+  const { data: implementationsData } = useGetControlImplementationsList(association)
+  const { data: objectivesData } = useGetControlObjectivesList({ ...association, statusNEQ: ControlObjectiveObjectiveStatus.ARCHIVED })
 
   const { mutateAsync: updateControl, isPending: isSavingControl } = useUpdateControl()
   const { mutateAsync: updateSubcontrol, isPending: isSavingSubcontrol } = useUpdateSubcontrol()

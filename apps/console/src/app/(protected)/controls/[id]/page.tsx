@@ -2,7 +2,18 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { useGetControlAssociationsById, useGetControlById, useGetControlDiscussionById, useUpdateControl, useDeleteControl, type ControlByIdNode } from '@/lib/graphql-hooks/control'
+import {
+  useGetControlAssociationsById,
+  useGetControlById,
+  useGetControlDiscussionById,
+  useGetControlSubcontrols,
+  useUpdateControl,
+  useDeleteControl,
+  type ControlByIdNode,
+} from '@/lib/graphql-hooks/control'
+import { useGetControlImplementationsList } from '@/lib/graphql-hooks/control-implementation'
+import { controlAssociationFilter } from '@/lib/graphql-hooks/control-association'
+import { getNodes } from '@/lib/graphql-hooks/connection'
 import { useQueryClient } from '@tanstack/react-query'
 import { FormProvider, useForm } from 'react-hook-form'
 import { type Value } from 'platejs'
@@ -105,6 +116,8 @@ const ControlDetailsPage: React.FC = () => {
   const { currentOrgId, getOrganizationByID } = useOrganization()
   const currentOrganization = getOrganizationByID(currentOrgId ?? '')
   const { data: associationsData } = useGetControlAssociationsById(id)
+  const { data: subcontrolsData } = useGetControlSubcontrols(id)
+  const { data: implementationsData } = useGetControlImplementationsList(controlAssociationFilter(id))
   const updateControlEntity = useCallback(async (input: UpdateControlInput) => updateControl({ updateControlId: id, input }), [updateControl, id])
   const applyControlUpdate = useUpdateControlWithFindingLinks({
     controlID: id,
@@ -124,16 +137,15 @@ const ControlDetailsPage: React.FC = () => {
       : null,
   )
 
-  // depending on the leaf fields instead of associationsData?.control/data would satisfy the react-compiler
-  // advisory rule but trips exhaustive-deps, which treats the parents as the real deps here
-  // eslint-disable-next-line react-hooks/preserve-manual-memoization
+  const associationsControl = associationsData?.control
+  const subcontrolsSection = subcontrolsData?.control.subcontrols
   const memoizedSections = useMemo(() => {
-    if (!associationsData?.control || !data) return {}
+    if (!associationsControl) return {}
     return {
-      ...buildAssociationSections(CONTROL_ASSOCIATION_SECTIONS, associationsData.control),
-      subcontrols: data.control.subcontrols,
+      ...buildAssociationSections(CONTROL_ASSOCIATION_SECTIONS, associationsControl),
+      subcontrols: subcontrolsSection,
     }
-  }, [associationsData?.control, data])
+  }, [associationsControl, subcontrolsSection])
 
   const memoizedCenterNode = useMemo(() => {
     if (!data?.control) return null
@@ -283,7 +295,7 @@ const ControlDetailsPage: React.FC = () => {
   if (isError || !data?.control) return <div className="p-4 text-red-500">Control not found</div>
   const control: ControlByIdNode = data?.control
   const storedDescriptionJSON = control.descriptionJSON ? (control.descriptionJSON as Value) : undefined
-  const isVerified = control.controlImplementations?.edges?.some((edge) => !!edge?.node?.verificationDate) ?? false
+  const isVerified = getNodes(implementationsData?.controlImplementations).some((implementation) => !!implementation.verificationDate)
 
   const mainContent = (
     <div className="space-y-6">
