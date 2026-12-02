@@ -18,6 +18,7 @@ import {
   INSERT_RISK_COMMENT,
   UPDATE_RISK_COMMENT,
   GET_RISK_ASSOCIATIONS,
+  GET_RISK_LINKED_CONTROLS,
   GET_RISK_COMMENTS,
   GET_RISK_ACTIVITY,
 } from '@repo/codegen/query/risk'
@@ -48,6 +49,8 @@ import {
   type UpdateRiskCommentMutation,
   type UpdateRiskCommentMutationVariables,
   type GetRiskAssociationsQuery,
+  type GetRiskLinkedControlsQuery,
+  type GetRiskLinkedControlsQueryVariables,
   type GetRiskCommentsQuery,
   type GetRiskCommentsQueryVariables,
   type RiskActivityQuery,
@@ -58,6 +61,9 @@ import { useMemo } from 'react'
 import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql.ts'
 import { useEntityComments } from '@/lib/graphql-hooks/entity-comments'
 import { invalidateCreateEdgeTargets, invalidateEdgeUpdateTargets } from '@/components/shared/object-association/object-association-config'
+import { LINKED_CONTROLS_RELATED_SECTIONS, LINKED_CONTROLS_SECTION, linkedControlsWhere } from '@/lib/graphql-hooks/linked-controls'
+import { useRefreshOnRelatedChange } from '@/lib/graphql-hooks/use-refresh-on-related-change'
+import { keepPreviousForSameEntity } from '@/lib/graphql-hooks/placeholder-data'
 
 const RISK_COMMENTS_KEY = 'riskComments'
 
@@ -264,6 +270,18 @@ export const useGetRiskAssociations = (riskId?: string) => {
     queryKey: ['risks', riskId, 'associations'],
     queryFn: async () => client.request<GetRiskAssociationsQuery>(GET_RISK_ASSOCIATIONS, { riskId: riskId as string }),
     enabled: !!riskId,
+  })
+}
+
+export const useRiskLinkedControls = (riskId: string, { includeArchived }: { includeArchived: boolean }) => {
+  const { client } = useGraphQLClient()
+  useRefreshOnRelatedChange('risks', riskId, LINKED_CONTROLS_RELATED_SECTIONS)
+  return useQuery<GetRiskLinkedControlsQuery>({
+    queryKey: ['risks', riskId, LINKED_CONTROLS_SECTION, { includeArchived }],
+    queryFn: () => client.request<GetRiskLinkedControlsQuery, GetRiskLinkedControlsQueryVariables>(GET_RISK_LINKED_CONTROLS, { riskId, ...linkedControlsWhere(includeArchived) }),
+    enabled: !!riskId,
+    placeholderData: keepPreviousForSameEntity(riskId),
+    staleTime: 0,
   })
 }
 

@@ -2,6 +2,8 @@ import { type QueryClient, useMutation, useQuery } from '@tanstack/react-query'
 import { type TPagination } from '@repo/ui/pagination-types'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { useRefreshOnRelatedChange } from '@/lib/graphql-hooks/use-refresh-on-related-change'
+import { keepPreviousForSameEntity } from '@/lib/graphql-hooks/placeholder-data'
+import { LINKED_CONTROLS_RELATED_SECTIONS, LINKED_CONTROLS_SECTION, linkedControlsWhere } from '@/lib/graphql-hooks/linked-controls'
 import { invalidateCreateEdgeTargets, invalidateEdgeUpdateTargets } from '@/components/shared/object-association/object-association-config'
 import {
   BULK_DELETE_CONTROL_IMPLEMENTATION,
@@ -36,6 +38,7 @@ import {
   type UpdateControlImplementationCommentMutation,
   type UpdateControlImplementationCommentMutationVariables,
   type GetControlImplementationLinkedControlsQuery,
+  type GetControlImplementationLinkedControlsQueryVariables,
   type UpdateBulkControlImplementationMutation,
   type UpdateBulkControlImplementationMutationVariables,
   type UpdateControlImplementationInput,
@@ -49,8 +52,6 @@ const CONTROL_IMPLEMENTATIONS_KEY = 'controlImplementations'
 export type ControlImplementationListNode = NonNullable<NonNullable<NonNullable<ControlImplementationsWithFilterQuery['controlImplementations']['edges']>[number]>['node']>
 
 export type ControlImplementationDetailNode = NonNullable<ControlImplementationQuery['controlImplementation']>
-
-export type ControlImplementationLinkedControls = NonNullable<GetControlImplementationLinkedControlsQuery['controlImplementation']>
 
 const invalidateControlImplementationQueries = (queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey: [CONTROL_IMPLEMENTATIONS_KEY] })
@@ -138,13 +139,19 @@ export const useControlImplementationAssociations = (controlImplementationId: st
   })
 }
 
-export const useControlImplementationLinkedControls = (controlImplementationId: string) => {
+export const useControlImplementationLinkedControls = (controlImplementationId: string, { includeArchived }: { includeArchived: boolean }) => {
   const { client } = useGraphQLClient()
+  useRefreshOnRelatedChange(CONTROL_IMPLEMENTATIONS_KEY, controlImplementationId, LINKED_CONTROLS_RELATED_SECTIONS)
   return useQuery<GetControlImplementationLinkedControlsQuery>({
-    queryKey: [CONTROL_IMPLEMENTATIONS_KEY, controlImplementationId, 'linkedControls'],
-    queryFn: () => client.request(GET_CONTROL_IMPLEMENTATION_LINKED_CONTROLS, { controlImplementationId }),
+    queryKey: [CONTROL_IMPLEMENTATIONS_KEY, controlImplementationId, LINKED_CONTROLS_SECTION, { includeArchived }],
+    queryFn: () =>
+      client.request<GetControlImplementationLinkedControlsQuery, GetControlImplementationLinkedControlsQueryVariables>(GET_CONTROL_IMPLEMENTATION_LINKED_CONTROLS, {
+        controlImplementationId,
+        ...linkedControlsWhere(includeArchived),
+      }),
     enabled: !!controlImplementationId,
-    placeholderData: undefined,
+    placeholderData: keepPreviousForSameEntity(controlImplementationId),
+    staleTime: 0,
   })
 }
 

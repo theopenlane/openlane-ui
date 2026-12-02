@@ -3,6 +3,10 @@ import { FilterIcons } from '@/components/shared/enum-mapper/risk-enum'
 import { defineFilterFields } from '@/types'
 import { RiskOrderField, RiskRiskImpact, RiskRiskLikelihood, RiskRiskStatus, type RiskWhereInput } from '@repo/codegen/src/schema.ts'
 import { getProgramFilterFields } from '@/components/shared/table-filter/program-filter-field'
+import { FilterIcons as SharedFilterIcons } from '@/components/shared/enum-mapper/filter-icons'
+import { identityFilterKey } from '@/components/shared/table-filter/where-generator'
+
+const LINKED_CONTROL_REF_CODE_KEY = 'linkedControlRefCode'
 
 export const getRisksFilterFields = (
   programOptions: { value: string; label: string }[],
@@ -11,7 +15,7 @@ export const getRisksFilterFields = (
   tagOptions: { value: string; label: string }[],
   hasProgramAccess: boolean,
 ) =>
-  defineFilterFields<RiskWhereInput>()([
+  defineFilterFields<RiskWhereInput, typeof LINKED_CONTROL_REF_CODE_KEY>()([
     {
       key: 'riskCategoryNameIn',
       label: 'Category',
@@ -54,6 +58,13 @@ export const getRisksFilterFields = (
       icon: FilterIcons.Status,
     },
 
+    {
+      key: LINKED_CONTROL_REF_CODE_KEY,
+      label: 'Control Ref Code',
+      type: 'text',
+      icon: SharedFilterIcons.RefCode,
+    },
+
     ...getProgramFilterFields(programOptions, hasProgramAccess),
     {
       key: 'tagsHas',
@@ -63,6 +74,17 @@ export const getRisksFilterFields = (
       options: tagOptions,
     },
   ])
+
+const linkedControlRefCodeWhere = (refCode: string) =>
+  ({
+    or: [{ hasControlsWith: [{ refCodeContainsFold: refCode }] }, { hasSubcontrolsWith: [{ refCodeContainsFold: refCode }] }],
+  }) satisfies RiskWhereInput
+
+export const mapRiskFilterKey = (key: string, value: unknown): RiskWhereInput => {
+  if (key !== LINKED_CONTROL_REF_CODE_KEY) return identityFilterKey<RiskWhereInput>(key, value)
+  const refCode = typeof value === 'string' ? value.trim() : ''
+  return refCode ? linkedControlRefCodeWhere(refCode) : {}
+}
 
 export const RISKS_SORT_FIELDS = [
   {

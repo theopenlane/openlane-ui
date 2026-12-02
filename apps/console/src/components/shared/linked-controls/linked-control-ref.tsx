@@ -2,8 +2,6 @@ import { ControlHoverCard } from '@/components/shared/control-tooltip/control-to
 import { Link } from '@/components/shared/link/link'
 import { type TLinkedControlRow } from './linked-control-groups'
 
-const NOT_LINKED_REASON = 'Not linked directly. Only its subcontrols are linked to this implementation.'
-
 type TLinkedControlRefProps = {
   row: TLinkedControlRow
 }
@@ -16,7 +14,7 @@ export const LinkedControlRef = ({ row }: TLinkedControlRefProps) =>
       </Link>
     </ControlHoverCard>
   ) : (
-    <ControlHoverCard id={row.id} isSubcontrol={row.isSubcontrol} header={NOT_LINKED_REASON}>
+    <ControlHoverCard id={row.id} isSubcontrol={row.isSubcontrol} header={row.unlinkedReason}>
       <span className="shrink-0 cursor-default whitespace-nowrap text-muted-foreground">{row.refCode}</span>
     </ControlHoverCard>
   )

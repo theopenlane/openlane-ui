@@ -56,7 +56,7 @@ const LinkedControlsGroup = ({ group: { framework, rows }, showOthers }: TLinked
             <TableCell className={CELL_CLASS}>
               <LinkedControlStatus status={row.status} />
             </TableCell>
-            {showOthers && <TableCell className={cn(CELL_CLASS, 'max-w-64')}>{row.others.items.length > 0 ? <OtherImplementations others={row.others} /> : '-'}</TableCell>}
+            {showOthers && <TableCell className={cn(CELL_CLASS, 'max-w-64')}>{row.others && row.others.items.length > 0 ? <OtherImplementations others={row.others} /> : '-'}</TableCell>}
           </TableRow>
         ))}
       </TableBody>

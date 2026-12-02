@@ -1249,3 +1249,13 @@ export const GET_CONTROL_SUGGESTION_CANDIDATES = gql`
     }
   }
 `
+
+export const LINKED_CONTROL_FIELDS = gql`
+  fragment LinkedControlFields on Control {
+    id
+    refCode
+    title
+    status
+    referenceFramework
+  }
+`

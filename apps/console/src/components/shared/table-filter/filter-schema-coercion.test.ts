@@ -28,7 +28,7 @@ import { getPoliciesFilterFields, mapPoliciesFilterKey } from '@/components/page
 import { getProceduresFilterFields, mapProceduresFilterKey } from '@/components/pages/protected/procedures/table/table-config'
 import { getQuestionnaireFilterFields, mapQuestionnaireFilterKey } from '@/components/pages/protected/questionnaire/table/table-config'
 import { getTemplateFilterFields } from '@/components/pages/protected/questionnaire/template/table/table-config'
-import { getRisksFilterFields } from '@/components/pages/protected/risks/table/table-config'
+import { getRisksFilterFields, mapRiskFilterKey } from '@/components/pages/protected/risks/table/table-config'
 import { getTasksFilterFields, getTaskQuickFilters } from '@/components/pages/protected/tasks/table/table-config'
 import { getTasksFilterFields as getStandardsFilterFields } from '@/components/pages/protected/standards/table/table-config'
 import { getSubprocessorsFilterFields } from '@/components/pages/protected/trust-center/subprocessors/table/table-config'
@@ -146,7 +146,7 @@ const suites: Suite[] = [
   { page: 'reviews', whereInput: 'ReviewWhereInput', fields: getReviewFilterFields(emptyEnumOptions(), [{ value: 'user:u1', label: 'User' }]), mapper: mapReviewFilterKey },
   { page: 'reviews (group owner)', whereInput: 'ReviewWhereInput', fields: getReviewFilterFields(emptyEnumOptions(), [{ value: 'group:g1', label: 'Group' }]), mapper: mapReviewFilterKey },
   { page: 'reviews/risk-review', whereInput: 'ReviewWhereInput', fields: REVIEW_FILTER_FIELDS },
-  { page: 'risks', whereInput: 'RiskWhereInput', fields: getRisksFilterFields(noOptions, noOptions, noOptions, noOptions, true) },
+  { page: 'risks', whereInput: 'RiskWhereInput', fields: getRisksFilterFields(noOptions, noOptions, noOptions, noOptions, true), mapper: mapRiskFilterKey },
   { page: 'scans', whereInput: 'ScanWhereInput', fields: getScanFilterFields(emptyEnumOptions()) },
   { page: 'standards', whereInput: 'StandardWhereInput', fields: getStandardsFilterFields() },
   { page: 'system-details', whereInput: 'SystemDetailWhereInput', fields: getSystemDetailFilterFields(emptyEnumOptions(), true) },

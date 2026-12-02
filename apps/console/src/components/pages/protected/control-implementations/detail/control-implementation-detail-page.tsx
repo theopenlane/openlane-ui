@@ -17,7 +17,6 @@ import {
   type ControlImplementationDetailNode,
   useControlImplementation,
   useControlImplementationAssociations,
-  useControlImplementationLinkedControls,
   useDeleteControlImplementation,
   useUpdateControlImplementation,
 } from '@/lib/graphql-hooks/control-implementation'
@@ -53,7 +52,7 @@ import ControlImplementationDetailHeader from './control-implementation-detail-h
 import ControlImplementationDetails from './control-implementation-details'
 import ControlImplementationPropertiesCard from './control-implementation-properties-card'
 import ControlImplementationQuickActions from './control-implementation-quick-actions'
-import { hasUnloadedLinkedControls } from './linked-controls/linked-control-groups'
+import { hasUnloadedLinkedControls } from '@/components/shared/linked-controls/linked-control-groups'
 import LinkedControlsSection from './linked-controls/linked-controls-section'
 
 type TTabValue = 'overview' | 'activity'
@@ -103,8 +102,6 @@ const ControlImplementationDetailPage: React.FC<TControlImplementationDetailPage
   const implementation = data?.controlImplementation
   useQueryErrorNotification({ error: implementation ? error : null, description: 'Failed to refresh control implementation' })
   const { data: associationsData } = useControlImplementationAssociations(controlImplementationId)
-  const { data: linkedControlsData } = useControlImplementationLinkedControls(controlImplementationId)
-  const linkedControls = linkedControlsData?.controlImplementation
   const { data: permission } = useAccountRoles(ObjectTypes.CONTROL_IMPLEMENTATION, controlImplementationId)
   const { data: orgPermission } = useOrganizationRoles()
   const { mutateAsync: updateImplementation, isPending: isUpdating } = useUpdateControlImplementation()
@@ -215,6 +212,7 @@ const ControlImplementationDetailPage: React.FC<TControlImplementationDetailPage
       subcontrolIDs: getNodes(implementation.subcontrols).map(({ id }) => id),
     })
     setIsCloneOpen(true)
+    const linkedControls = associationsData?.controlImplementation
     if (linkedControls && hasUnloadedLinkedControls(linkedControls)) {
       warningNotification({ title: 'Not every linked control is selected', description: 'Only the first 100 controls and subcontrols are preselected. Link the rest after creating the clone.' })
     }

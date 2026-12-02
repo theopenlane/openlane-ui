@@ -9,11 +9,13 @@ import RiskReviewTab from './risk-review/risk-review-tab'
 import type { GetRiskByIdQuery, GetRiskAssociationsQuery, UpdateRiskInput } from '@repo/codegen/src/schema'
 import MitigationTab from './mitigation/mitigation-tab'
 import ActivityTab from './activity/activity-tab'
+import ControlsTab from './controls/controls-tab'
 
-type RiskTabValue = 'overview' | 'mitigation' | 'risk-review' | 'activity'
+type RiskTabValue = 'overview' | 'controls' | 'mitigation' | 'risk-review' | 'activity'
 
 const RISK_TABS: TDetailTab<RiskTabValue>[] = [
   { value: 'overview', label: 'Overview' },
+  { value: 'controls', label: 'Controls' },
   { value: 'mitigation', label: 'Mitigation' },
   { value: 'risk-review', label: 'Risk Review' },
   { value: 'activity', label: 'Activity' },
@@ -34,6 +36,10 @@ const RiskDetailTabs: React.FC<RiskDetailTabsProps> = ({ risk, associations, isE
     <DetailTabs state={tabs}>
       <TabsContent value="overview" className="space-y-6">
         <OverviewTab risk={risk} isEditing={isEditing} canEdit={canEditRisk} />
+      </TabsContent>
+
+      <TabsContent value="controls" className="space-y-6">
+        <ControlsTab riskId={risk.id} canEdit={canEditRisk && !isEditing} />
       </TabsContent>
 
       <TabsContent value="mitigation" className="space-y-6">

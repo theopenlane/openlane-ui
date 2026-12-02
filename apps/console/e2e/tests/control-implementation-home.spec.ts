@@ -258,7 +258,7 @@ test.describe('control implementations — page', () => {
     await expect(parent).toBeVisible()
     await expect(section.getByRole('link', { name: controlRef, exact: true })).toHaveCount(0)
     await parent.hover()
-    await expect(page.getByRole('tooltip').getByText('Not linked directly. Only its subcontrols are linked to this implementation.')).toBeAttached({ timeout: 15_000 })
+    await expect(page.getByRole('tooltip').getByText('Not linked directly. Only its subcontrols are linked.')).toBeAttached({ timeout: 15_000 })
   })
 
   test('the List choice survives a reload', async ({ page }) => {
