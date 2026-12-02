@@ -535,3 +535,20 @@ export const GET_SUBCONTROL_SUGGESTION_CANDIDATES = gql`
     }
   }
 `
+
+export const LINKED_SUBCONTROL_FIELDS = gql`
+  fragment LinkedSubcontrolFields on Subcontrol {
+    id
+    refCode
+    title
+    status
+    referenceFramework
+    control {
+      id
+      refCode
+      title
+      status
+      referenceFramework
+    }
+  }
+`

@@ -51,7 +51,7 @@ const MapRow = ({ row, isLastSubcontrol, showOthers }: { row: TLinkedControlRow;
     </div>
     {showOthers && (
       <div className="flex w-64 shrink-0 items-center">
-        {row.others.items.length > 0 && (
+        {row.others && row.others.items.length > 0 && (
           <>
             <div className="w-10 shrink-0 border-t" aria-hidden />
             <div className="flex h-9 min-w-0 flex-1 items-center rounded-md border bg-background px-3 text-sm">

@@ -1,4 +1,6 @@
 import { gql } from 'graphql-request'
+import { LINKED_CONTROL_FIELDS } from './control'
+import { LINKED_SUBCONTROL_FIELDS } from './subcontrol'
 
 export const CONTROL_IMPLEMENTATION_FIELDS = gql`
   fragment ControlImplementationFields on ControlImplementation {
@@ -290,19 +292,17 @@ export const CONTROL_IMPLEMENTATION_REFERENCE_FIELDS = gql`
 
 export const GET_CONTROL_IMPLEMENTATION_LINKED_CONTROLS = gql`
   ${CONTROL_IMPLEMENTATION_REFERENCE_FIELDS}
+  ${LINKED_CONTROL_FIELDS}
+  ${LINKED_SUBCONTROL_FIELDS}
 
-  query GetControlImplementationLinkedControls($controlImplementationId: ID!) {
+  query GetControlImplementationLinkedControls($controlImplementationId: ID!, $controlWhere: ControlWhereInput, $subcontrolWhere: SubcontrolWhereInput) {
     controlImplementation(id: $controlImplementationId) {
       id
-      controls(orderBy: [{ field: ref_code, direction: ASC }]) {
+      controls(where: $controlWhere, orderBy: [{ field: ref_code, direction: ASC }]) {
         totalCount
         edges {
           node {
-            id
-            refCode
-            title
-            status
-            referenceFramework
+            ...LinkedControlFields
             controlImplementations(where: { idNEQ: $controlImplementationId }, orderBy: [{ field: updated_at, direction: DESC }]) {
               totalCount
               edges {
@@ -314,21 +314,11 @@ export const GET_CONTROL_IMPLEMENTATION_LINKED_CONTROLS = gql`
           }
         }
       }
-      subcontrols(orderBy: [{ field: ref_code, direction: ASC }]) {
+      subcontrols(where: $subcontrolWhere, orderBy: [{ field: ref_code, direction: ASC }]) {
         totalCount
         edges {
           node {
-            id
-            refCode
-            title
-            status
-            referenceFramework
-            control {
-              id
-              refCode
-              title
-              referenceFramework
-            }
+            ...LinkedSubcontrolFields
             controlImplementations(where: { idNEQ: $controlImplementationId }, orderBy: [{ field: updated_at, direction: DESC }]) {
               totalCount
               edges {
@@ -339,6 +329,17 @@ export const GET_CONTROL_IMPLEMENTATION_LINKED_CONTROLS = gql`
             }
           }
         }
+      }
+      archivedControls: controls(where: { status: ARCHIVED }) {
+        totalCount
+        edges {
+          node {
+            id
+          }
+        }
+      }
+      archivedSubcontrols: subcontrols(where: { status: ARCHIVED }) {
+        totalCount
       }
     }
   }

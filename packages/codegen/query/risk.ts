@@ -1,4 +1,6 @@
 import { gql } from 'graphql-request'
+import { LINKED_CONTROL_FIELDS } from './control'
+import { LINKED_SUBCONTROL_FIELDS } from './subcontrol'
 
 const RISK_FIELDS = gql`
   fragment RiskFields on Risk {
@@ -572,6 +574,44 @@ export const GET_RISK_ACTIVITY = gql`
           name
           createdAt
         }
+      }
+    }
+  }
+`
+
+export const GET_RISK_LINKED_CONTROLS = gql`
+  ${LINKED_CONTROL_FIELDS}
+  ${LINKED_SUBCONTROL_FIELDS}
+
+  query GetRiskLinkedControls($riskId: ID!, $controlWhere: ControlWhereInput, $subcontrolWhere: SubcontrolWhereInput) {
+    risk(id: $riskId) {
+      id
+      controls(where: $controlWhere, orderBy: [{ field: ref_code, direction: ASC }]) {
+        totalCount
+        edges {
+          node {
+            ...LinkedControlFields
+          }
+        }
+      }
+      subcontrols(where: $subcontrolWhere, orderBy: [{ field: ref_code, direction: ASC }]) {
+        totalCount
+        edges {
+          node {
+            ...LinkedSubcontrolFields
+          }
+        }
+      }
+      archivedControls: controls(where: { status: ARCHIVED }) {
+        totalCount
+        edges {
+          node {
+            id
+          }
+        }
+      }
+      archivedSubcontrols: subcontrols(where: { status: ARCHIVED }) {
+        totalCount
       }
     }
   }

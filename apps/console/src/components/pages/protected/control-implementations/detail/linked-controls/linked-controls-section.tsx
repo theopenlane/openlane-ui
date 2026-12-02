@@ -2,25 +2,18 @@
 
 import React, { useMemo, useState } from 'react'
 import { aiEnabled } from '@repo/dally/ai'
-import { List, Network } from 'lucide-react'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui/tabs'
-import Skeleton from '@/components/shared/skeleton/skeleton'
+import { Link2, Sparkles } from 'lucide-react'
+import { Button } from '@repo/ui/button'
 import { LINKABLE_CONTROL_TYPES } from '@/components/shared/object-association/association-configs'
 import { ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
-import EmptyTabState from '@/components/shared/crud-base/tabs/empty-tab-state'
-import { useOrganization } from '@/hooks/useOrganization'
+import { LinkedControlsPanel } from '@/components/shared/linked-controls/linked-controls-panel'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
+import { getNodes } from '@/lib/graphql-hooks/connection'
 import { useControlImplementationLinkedControls } from '@/lib/graphql-hooks/control-implementation'
 import { htmlToText } from '@/lib/html/html-to-text'
 import { useControlSuggestions } from '@/lib/query-hooks/use-suggest-controls'
-import { useOrgPersistedState } from '@/lib/storage/org-persisted-store'
 import { SetControlImplementationAssociationDialog } from '../../set-control-implementation-association-dialog'
-import { buildFrameworkGroups, getLinkedControlCounts, hasOtherImplementations } from './linked-control-groups'
-import { LinkedControlsEmptyState } from './linked-controls-empty-state'
-import { LinkedControlsList } from './linked-controls-list'
-import { LinkedControlsMap } from './linked-controls-map'
 import { SuggestionsPanel } from './suggestions-panel'
-import { isLinkedControlsView, linkedControlsViewStore } from './linked-controls-view-store'
 
 type TLinkedControlsSectionProps = {
   controlImplementationId: string
@@ -29,14 +22,12 @@ type TLinkedControlsSectionProps = {
 }
 
 const LinkedControlsSection: React.FC<TLinkedControlsSectionProps> = ({ controlImplementationId, details, canEdit }) => {
-  const { currentOrgId } = useOrganization()
-  const { value: view, setValue: setView } = useOrgPersistedState(linkedControlsViewStore, currentOrgId)
-  const { data, isPending, error } = useControlImplementationLinkedControls(controlImplementationId)
+  const [showArchived, setShowArchived] = useState(false)
+  const { data, isPending, isPlaceholderData, error } = useControlImplementationLinkedControls(controlImplementationId, { includeArchived: showArchived })
   useQueryErrorNotification({ error, description: 'Failed to load linked controls' })
 
   const implementation = data?.controlImplementation
-  const groups = useMemo(() => (implementation ? buildFrameworkGroups(implementation) : []), [implementation])
-  const linkedIds = useMemo(() => new Set(groups.flatMap(({ rows }) => rows.filter(({ href }) => href).map(({ id }) => id))), [groups])
+  const linkedIds = useMemo(() => new Set([...getNodes(implementation?.controls), ...getNodes(implementation?.subcontrols)].map(({ id }) => id)), [implementation])
   const detailsText = useMemo(() => htmlToText(details ?? '').trim(), [details])
   const canSuggest = canEdit && aiEnabled && !!detailsText
   const [requestedDetails, setRequestedDetails] = useState<string | null>(null)
@@ -49,70 +40,32 @@ const LinkedControlsSection: React.FC<TLinkedControlsSectionProps> = ({ controlI
   } = useControlSuggestions({ controlImplementationId, details: detailsText, enabled: showSuggestions })
 
   const [isLinkDialogOpen, setIsLinkDialogOpen] = useState(false)
-  const showOthers = hasOtherImplementations(groups)
 
-  if (isPending) {
-    return <Skeleton height={160} className="w-full rounded-lg" />
-  }
-
-  if (!implementation) {
-    return <EmptyTabState title="Controls unavailable" description="The linked controls could not be loaded. Please try again later." />
-  }
-
-  const { loaded, total } = getLinkedControlCounts(implementation)
+  const emptyActions = canEdit && (
+    <>
+      <Button type="button" icon={<Link2 size={16} />} iconPosition="left" onClick={() => setIsLinkDialogOpen(true)}>
+        Link Controls
+      </Button>
+      {canSuggest && (
+        <Button type="button" variant="secondary" icon={<Sparkles size={16} />} iconPosition="left" onClick={() => setRequestedDetails(detailsText)} loading={isSuggesting} disabled={isSuggesting}>
+          Suggest controls
+        </Button>
+      )}
+    </>
+  )
 
   return (
     <>
-      {groups.length === 0 ? (
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Controls</h2>
-          <LinkedControlsEmptyState
-            onLinkControls={() => setIsLinkDialogOpen(true)}
-            canEdit={canEdit}
-            onSuggest={canSuggest ? () => setRequestedDetails(detailsText) : undefined}
-            isSuggesting={isSuggesting}
-          />
-        </section>
-      ) : (
-        <Tabs
-          variant="solid"
-          value={view}
-          onValueChange={(next) => {
-            if (isLinkedControlsView(next)) setView(next)
-          }}
-        >
-          <section className="space-y-4">
-            <div className="flex flex-wrap items-center gap-4">
-              <h2 className="text-lg font-semibold">Controls</h2>
-              <TabsList className="w-fit">
-                <TabsTrigger value="map">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Network size={14} />
-                    Map
-                  </span>
-                </TabsTrigger>
-                <TabsTrigger value="list">
-                  <span className="inline-flex items-center gap-1.5">
-                    <List size={14} />
-                    List
-                  </span>
-                </TabsTrigger>
-              </TabsList>
-            </div>
-            <TabsContent value="map">
-              <LinkedControlsMap groups={groups} showOthers={showOthers} />
-            </TabsContent>
-            <TabsContent value="list">
-              <LinkedControlsList groups={groups} showOthers={showOthers} />
-            </TabsContent>
-            {loaded < total && (
-              <p className="text-sm text-muted-foreground">
-                Showing {loaded} of {total} linked controls.
-              </p>
-            )}
-          </section>
-        </Tabs>
-      )}
+      <LinkedControlsPanel
+        source={implementation}
+        isPending={isPending}
+        isRefreshing={isPlaceholderData}
+        title="Controls"
+        showArchived={showArchived}
+        onShowArchivedChange={setShowArchived}
+        emptyDescription="This implementation isn't counted toward any framework until it's linked to the controls it satisfies."
+        emptyActions={emptyActions}
+      />
       <div className="mt-4" aria-live="polite">
         {showSuggestions && (
           <SuggestionsPanel
