@@ -8816,8 +8816,6 @@ export interface ReviewsWithFilterQuery {
       node: {
         approved: boolean | null
         approvedAt: string | null
-        category: string | null
-        classification: string | null
         createdAt: any
         createdBy: string | null
         details: string | null
@@ -8830,9 +8828,11 @@ export interface ReviewsWithFilterQuery {
         metadata: any
         rawPayload: any
         reportedAt: string | null
-        reporter: string | null
         reviewedAt: string | null
-        reviewerID: string | null
+        reviewKindName: string | null
+        reviewClassificationName: string | null
+        internalOwner: string | null
+        reviewedBy: string | null
         scopeID: string | null
         scopeName: string | null
         source: string | null
@@ -8843,6 +8843,12 @@ export interface ReviewsWithFilterQuery {
         title: string
         updatedAt: any
         updatedBy: string | null
+        internalOwnerUser: { id: string; displayName: string } | null
+        internalOwnerGroup: { id: string; displayName: string } | null
+        internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
+        reviewedByUser: { id: string; displayName: string } | null
+        reviewedByGroup: { id: string; displayName: string } | null
+        reviewedByIdentityHolder: { id: string; fullName: string; email: string } | null
         controls: { edges: Array<{ node: { __typename: 'Control'; id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
         subcontrols: { edges: Array<{ node: { __typename: 'Subcontrol'; id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
       } | null
@@ -8859,8 +8865,6 @@ export interface ReviewQuery {
   review: {
     approved: boolean | null
     approvedAt: string | null
-    category: string | null
-    classification: string | null
     createdAt: any
     createdBy: string | null
     details: string | null
@@ -8873,9 +8877,12 @@ export interface ReviewQuery {
     metadata: any
     rawPayload: any
     reportedAt: string | null
-    reporter: string | null
     reviewedAt: string | null
-    reviewerID: string | null
+    reviewKindName: string | null
+    reviewClassificationName: string | null
+    internalOwner: string | null
+    reviewedBy: string | null
+    delegateName: string | null
     scopeID: string | null
     scopeName: string | null
     source: string | null
@@ -8886,6 +8893,15 @@ export interface ReviewQuery {
     title: string
     updatedAt: any
     updatedBy: string | null
+    internalOwnerUser: { id: string; displayName: string } | null
+    internalOwnerGroup: { id: string; displayName: string } | null
+    internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
+    reviewedByUser: { id: string; displayName: string } | null
+    reviewedByGroup: { id: string; displayName: string } | null
+    reviewedByIdentityHolder: { id: string; fullName: string; email: string } | null
+    delegateUser: { id: string; displayName: string } | null
+    delegateGroup: { id: string; displayName: string } | null
+    delegateIdentityHolder: { id: string; fullName: string; email: string } | null
     controls: { edges: Array<{ node: { __typename: 'Control'; id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
     subcontrols: { edges: Array<{ node: { __typename: 'Subcontrol'; id: string; controlID: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
     vendorEntities: { edges: Array<{ node: { id: string } | null } | null> | null }
@@ -8948,6 +8964,8 @@ export interface DeleteBulkReviewMutation {
 
 export type GetReviewAssociationsQueryVariables = Exact<{
   reviewId: string
+  withPlatforms: boolean
+  withSystemDetails: boolean
 }>
 
 export interface GetReviewAssociationsQuery {
@@ -8962,6 +8980,8 @@ export interface GetReviewAssociationsQuery {
     assets: { totalCount: number; edges: Array<{ node: { id: string; name: string; displayName: string | null } | null } | null> | null }
     programs: { totalCount: number; edges: Array<{ node: { id: string; name: string; displayID: string } | null } | null> | null }
     risks: { totalCount: number; edges: Array<{ node: { id: string; name: string; displayID: string } | null } | null> | null }
+    platforms?: { totalCount: number; edges: Array<{ node: { id: string; name: string; displayID: string } | null } | null> | null }
+    systemDetails?: { totalCount: number; edges: Array<{ node: { id: string; systemName: string; displayID: string } | null } | null> | null }
   }
 }
 

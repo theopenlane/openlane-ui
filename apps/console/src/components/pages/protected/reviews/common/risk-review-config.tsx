@@ -11,6 +11,7 @@ import { getMappedColumns } from '@/components/shared/crud-base/columns/get-mapp
 import { FilterIcons } from '@/components/shared/enum-mapper/filter-icons'
 import { enumToOptions, getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { ReviewStatusIconLabel } from '@/components/shared/enum-mapper/review-enum'
+import { getReviewedBySource } from '@/components/pages/protected/reviews/review-responsibility'
 import { TruncatedCell } from '@repo/ui/data-table'
 import { EntityVendorTier, type ReviewReviewStatus, type ReviewWhereInput, type User } from '@repo/codegen/src/schema'
 
@@ -37,7 +38,7 @@ export const isHighRiskTier = (tier?: string | null) => {
 }
 
 export const DEFAULT_VISIBILITY: VisibilityState = {
-  category: false,
+  reviewKindName: false,
   source: false,
   tags: false,
   createdAt: false,
@@ -45,12 +46,17 @@ export const DEFAULT_VISIBILITY: VisibilityState = {
 }
 
 export const REVIEW_FILTER_FIELDS = defineFilterFields<ReviewWhereInput>()([
-  { key: 'classificationContainsFold', label: 'Risk Tier', type: 'text', icon: FilterIcons.Tier },
-  { key: 'categoryContainsFold', label: 'Category', type: 'text', icon: FilterIcons.Category },
+  { key: 'reviewClassificationNameContainsFold', label: 'Risk Tier', type: 'text', icon: FilterIcons.Tier },
+  { key: 'reviewKindNameContainsFold', label: 'Category', type: 'text', icon: FilterIcons.Category },
   { key: 'sourceContainsFold', label: 'Source', type: 'text', icon: FilterIcons.Source },
 ])
 
-export const reviewerSearchWhere = (term: string): ReviewWhereInput[] => [{ reporterContainsFold: term }, { hasReviewerWith: [{ displayNameContainsFold: term }] }]
+export const reviewerSearchWhere = (term: string): ReviewWhereInput[] => [
+  { reviewedByContainsFold: term },
+  { hasReviewedByUserWith: [{ displayNameContainsFold: term }] },
+  { hasReviewedByGroupWith: [{ displayNameContainsFold: term }] },
+  { hasReviewedByIdentityHolderWith: [{ fullNameContainsFold: term }] },
+]
 
 export const getReviewHistoryColumns = (userMap: Record<string, User>): ColumnDef<ReviewsNodeNonNull>[] => [
   {
@@ -60,10 +66,10 @@ export const getReviewHistoryColumns = (userMap: Record<string, User>): ColumnDe
     cell: ({ row }) => <span className="block truncate">{row.original.title ?? '—'}</span>,
   },
   {
-    accessorKey: 'reporter',
+    accessorKey: 'reviewedBy',
     header: 'Reviewer',
     size: 200,
-    cell: ({ row: { original: review } }) => <ResponsibilityCell userMap={userMap} user={review.reviewerID ? userMap[review.reviewerID] : undefined} stringValue={review.reporter} />,
+    cell: ({ row: { original: review } }) => <ResponsibilityCell userMap={userMap} {...getReviewedBySource(review)} />,
   },
   {
     accessorKey: 'reviewedAt',
@@ -72,10 +78,10 @@ export const getReviewHistoryColumns = (userMap: Record<string, User>): ColumnDe
     cell: ({ row }) => (row.original.reviewedAt ? formatDate(row.original.reviewedAt) : <span className="text-sm">—</span>),
   },
   {
-    accessorKey: 'classification',
+    accessorKey: 'reviewClassificationName',
     header: 'Risk Tier',
     size: 150,
-    cell: ({ row }) => (row.original.classification ? <TierBadge tier={row.original.classification} /> : <span className="text-sm">—</span>),
+    cell: ({ row }) => (row.original.reviewClassificationName ? <TierBadge tier={row.original.reviewClassificationName} /> : <span className="text-sm">—</span>),
   },
   {
     accessorKey: 'summary',
@@ -84,10 +90,10 @@ export const getReviewHistoryColumns = (userMap: Record<string, User>): ColumnDe
     cell: ({ row }) => <TruncatedCell>{row.original.summary ?? '—'}</TruncatedCell>,
   },
   {
-    accessorKey: 'category',
+    accessorKey: 'reviewKindName',
     header: 'Category',
     size: 150,
-    cell: ({ row }) => <span className="block truncate">{row.original.category ?? '—'}</span>,
+    cell: ({ row }) => <span className="block truncate">{row.original.reviewKindName ?? '—'}</span>,
   },
   {
     accessorKey: 'source',

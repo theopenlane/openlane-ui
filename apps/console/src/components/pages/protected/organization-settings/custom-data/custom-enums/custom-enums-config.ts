@@ -1,6 +1,6 @@
 import { type CustomTypeEnumWhereInput } from '@repo/codegen/src/schema'
 import { compareNatural } from '@/lib/sort'
-import { FILE_CATEGORY_ENUM, GLOBAL_ENUM_FIELD, GLOBAL_ENUM_OBJECT_TYPE } from '@/lib/graphql-hooks/custom-type-enum'
+import { FILE_CATEGORY_ENUM, GLOBAL_ENUM_FIELD, GLOBAL_ENUM_OBJECT_TYPE, REVIEW_CLASSIFICATION_ENUM, REVIEW_KIND_ENUM } from '@/lib/graphql-hooks/custom-type-enum'
 import {
   Drill,
   type LucideIcon,
@@ -26,6 +26,8 @@ import {
   GitBranch,
   ShieldAlert,
   SearchCheck,
+  MessageSquareMore,
+  Tags,
   Files,
   MapPin,
   Shapes,
@@ -204,6 +206,18 @@ export const ENUM_GROUP_MAP: Record<string, EnumGroupConfig> = {
     objectType: 'entity',
     field: 'category',
     icon: Shapes,
+  },
+  'Review Categories': {
+    label: 'Review Categories',
+    objectType: REVIEW_KIND_ENUM.objectType,
+    field: REVIEW_KIND_ENUM.field,
+    icon: MessageSquareMore,
+  },
+  'Review Classifications': {
+    label: 'Review Classifications',
+    objectType: REVIEW_CLASSIFICATION_ENUM.objectType,
+    field: REVIEW_CLASSIFICATION_ENUM.field,
+    icon: Tags,
   },
 }
 

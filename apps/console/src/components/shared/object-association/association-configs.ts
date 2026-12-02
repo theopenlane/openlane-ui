@@ -438,6 +438,8 @@ const reviewAllowedObjectTypes = [
   ObjectTypeObjects.ASSET,
   ObjectTypeObjects.PROGRAM,
   ObjectTypeObjects.RISK,
+  ObjectTypeObjects.PLATFORM,
+  ObjectTypeObjects.SYSTEM_DETAIL,
 ]
 const reviewInitialDataKeys = {
   controlIDs: 'controls',
@@ -448,6 +450,8 @@ const reviewInitialDataKeys = {
   assetIDs: 'assets',
   programIDs: 'programs',
   riskIDs: 'risks',
+  platformIDs: 'platforms',
+  systemDetailIDs: 'systemDetails',
 }
 const reviewAssociationKeys = [
   'controlIDs',
@@ -458,6 +462,8 @@ const reviewAssociationKeys = [
   'assetIDs',
   'programIDs',
   'riskIDs',
+  'platformIDs',
+  'systemDetailIDs',
 ] as const satisfies readonly (keyof typeof reviewInitialDataKeys)[]
 
 export const REVIEW_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
@@ -476,6 +482,8 @@ export const REVIEW_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
     SECTION_MAPPINGS.assets,
     SECTION_MAPPINGS.programs,
     withExtras(SECTION_MAPPINGS.risks, (n) => ({ description: n.description })),
+    SECTION_MAPPINGS.platforms,
+    SECTION_MAPPINGS.systemDetails,
   ],
   dialogConfig: {
     dataRootField: 'review',

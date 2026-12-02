@@ -41,6 +41,10 @@ export const GLOBAL_ENUM_FIELD = {
 
 export const FILE_CATEGORY_ENUM = { objectType: GLOBAL_ENUM_OBJECT_TYPE, field: 'category' } as const
 
+export const REVIEW_KIND_ENUM = { objectType: 'review', field: 'kind' } as const
+
+export const REVIEW_CLASSIFICATION_ENUM = { objectType: 'review', field: 'classification' } as const
+
 const CUSTOM_TYPE_ENUMS_ALL_KEY = ['customTypeEnums', 'all'] as const
 
 const EMPTY_NODES: CustomTypeEnumNodeNonNull[] = []

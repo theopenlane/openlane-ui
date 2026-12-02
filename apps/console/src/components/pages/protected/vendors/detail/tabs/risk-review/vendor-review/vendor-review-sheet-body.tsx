@@ -28,6 +28,9 @@ import VendorReviewContextPanel from './vendor-review-context-panel'
 import VendorReviewFieldsPanel from './vendor-review-fields-panel'
 import VendorReviewFormActions, { type TVendorReviewAction } from './vendor-review-form-actions'
 import { buildVendorReviewDefaults, VENDOR_REVIEW_UPDATE_FIELDS, VENDOR_RISK_UPDATE_FIELDS } from './vendor-review-utils'
+import { reviewedByDisplayName, sessionReviewedByInput } from '@/components/pages/protected/reviews/review-responsibility'
+import { useWritableReviewEnumName } from '@/components/pages/protected/reviews/hooks/use-review-enum-options'
+import { REVIEW_CLASSIFICATION_ENUM } from '@/lib/graphql-hooks/custom-type-enum'
 
 const STATUS_BY_ACTION: Partial<Record<TVendorReviewAction, ReviewReviewStatus>> = {
   draft: ReviewReviewStatus.IN_PROGRESS,
@@ -72,6 +75,7 @@ const VendorReviewSheetBody: React.FC<TVendorReviewSheetBodyProps> = ({ vendor, 
   const deleteAllowed = canDelete(permissionRoles)
 
   const { mutateAsync: createReview } = useCreateReview()
+  const writableReviewClassification = useWritableReviewEnumName(REVIEW_CLASSIFICATION_ENUM)
   const { mutateAsync: updateReview } = useUpdateReview()
   const { mutateAsync: deleteReviews, isPending: isDeleting } = useBulkDeleteReview()
   const { mutateAsync: updateEntity } = useUpdateEntity()
@@ -130,12 +134,11 @@ const VendorReviewSheetBody: React.FC<TVendorReviewSheetBodyProps> = ({ vendor, 
           approved: approves,
           entityIDs: [vendor.id],
           reportedAt: now,
-          reporter: session?.user?.email ?? undefined,
-          reviewerID: session?.user?.userId ?? undefined,
+          ...sessionReviewedByInput(session),
           ...(approves ? { approvedAt: now } : {}),
           ...(completes ? { reviewedAt: now } : {}),
           ...(details ? { details } : {}),
-          ...(formData.tier ? { classification: formData.tier } : {}),
+          reviewClassificationName: writableReviewClassification(formData.tier),
           ...(vendor.environmentName ? { environmentName: vendor.environmentName } : {}),
           ...(vendor.scopeName ? { scopeName: vendor.scopeName } : {}),
           ...(existingFileIdsRef.current.length > 0 ? { fileIDs: existingFileIdsRef.current } : {}),
@@ -210,14 +213,16 @@ const VendorReviewSheetBody: React.FC<TVendorReviewSheetBodyProps> = ({ vendor, 
   const showViewActions = !isCreate && !isEditing
   const isCompleted = review?.status === ReviewReviewStatus.COMPLETED
 
+  const reviewedBy = review ? reviewedByDisplayName(review) : undefined
+
   const reviewMeta = review ? (
     <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
       {review.status ? <Badge variant="select">{getEnumLabel(review.status)}</Badge> : null}
       {review.approved ? <Badge variant="green">Approved</Badge> : null}
-      {review.reporter ? <span>Reported by {review.reporter}</span> : null}
+      {reviewedBy ? <span>Reviewed by {reviewedBy}</span> : null}
       {review.reportedAt ? (
         <span className="flex items-center gap-1">
-          on <DateCell value={review.reportedAt} />
+          Reported on <DateCell value={review.reportedAt} />
         </span>
       ) : null}
     </div>

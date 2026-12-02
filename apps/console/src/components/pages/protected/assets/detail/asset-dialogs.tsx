@@ -22,6 +22,11 @@ import { type TAssetDialog } from './asset-quick-actions'
 import { isAssetFieldsDialog, SetAssetFieldsDialog } from './set-asset-fields-dialog'
 import { type TExposureItem } from './tabs/exposure/exposure-items'
 import { LinkExposureDialog } from './tabs/exposure/link-exposure-dialog'
+import { sessionReviewedByInput } from '@/components/pages/protected/reviews/review-responsibility'
+import { useWritableReviewEnumName } from '@/components/pages/protected/reviews/hooks/use-review-enum-options'
+import { REVIEW_KIND_ENUM } from '@/lib/graphql-hooks/custom-type-enum'
+
+const ASSET_REVIEW_KIND = 'Asset Review'
 
 const CONTROL_OBJECT_TYPES = [ObjectTypeObjects.CONTROL, ObjectTypeObjects.SUB_CONTROL]
 const EVIDENCE_OBJECT_TYPES = [ObjectTypeObjects.CONTROL_IMPLEMENTATION, ObjectTypeObjects.CONTROL_OBJECTIVE, ObjectTypeObjects.SCAN, ObjectTypeObjects.TASK]
@@ -38,6 +43,7 @@ const AssetDialogs: React.FC<TAssetDialogsProps> = ({ asset, exposure, dialog, o
   const { data: userData } = useGetCurrentUser(session?.user?.userId)
   const { successNotification, errorNotification } = useNotification()
   const { mutateAsync: createReview, isPending: isCreatingReview } = useCreateReview()
+  const writableReviewKind = useWritableReviewEnumName(REVIEW_KIND_ENUM)
   const { data: associationsData } = useGetAssetAssociations(asset.id)
   const title = getAssetTitle(asset)
   const isMarkingReviewedRef = useRef(false)
@@ -71,17 +77,16 @@ const AssetDialogs: React.FC<TAssetDialogsProps> = ({ asset, exposure, dialog, o
     isMarkingReviewedRef.current = true
     const now = new Date().toISOString()
     const isSupport = isImpersonation(session)
-    const reviewerID = isSupport ? undefined : session?.user?.userId
     const reviewerName = isSupport ? SUPPORT_DISPLAY_NAME : userData?.user?.displayName || session?.user?.email || UNKNOWN_AUTHOR_LABEL
     try {
       await createReview({
         input: {
           title: `Asset review: ${title} [${formatMonthYear(now)}]`,
-          category: 'Asset Review',
+          reviewKindName: writableReviewKind(ASSET_REVIEW_KIND),
           summary: `Asset reviewed by ${reviewerName} on ${formatDate(now)}`,
           status: ReviewReviewStatus.COMPLETED,
           reviewedAt: now,
-          reviewerID,
+          ...sessionReviewedByInput(session),
           environmentName: asset.environmentName || undefined,
           scopeName: asset.scopeName || undefined,
           assetIDs: [asset.id],

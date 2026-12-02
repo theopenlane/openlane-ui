@@ -3,14 +3,13 @@
 import React from 'react'
 import useFormSchema from '@/components/pages/protected/reviews/hooks/use-form-schema'
 import { REVIEW_UPDATE_FIELDS } from '@/components/pages/protected/reviews/hooks/review-update-fields'
-import { type ReviewsNodeNonNull, useReview, useUpdateReview, useBulkDeleteReview } from '@/lib/graphql-hooks/review'
+import { type ReviewDetailNode, useReview, useUpdateReview, useBulkDeleteReview } from '@/lib/graphql-hooks/review'
 import { GenericDetailsSheet } from '@/components/shared/crud-base/generic-sheet'
 import { getFieldsToRender } from '@/components/pages/protected/reviews/table/table-config'
 import { type ReviewSheetConfig, type ReviewFieldProps, objectType } from '@/components/pages/protected/reviews/table/types'
 import { type UpdateReviewInput } from '@repo/codegen/src/schema'
-import { ReviewStatusOptions } from '@/components/shared/enum-mapper/review-enum'
-import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
-import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
+import { useReviewEnumOptions } from '@/components/pages/protected/reviews/hooks/use-review-enum-options'
+import { normalizeReviewData } from '@/components/pages/protected/reviews/review-responsibility'
 
 interface ReviewDetailSheetProps {
   reviewId: string
@@ -38,25 +37,22 @@ const ReviewDetailSheet: React.FC<ReviewDetailSheetProps> = ({ reviewId, onClose
     },
   }
 
-  const { enumOptions: environmentOptions } = useGetCustomTypeEnums({ where: { field: 'environment' } })
-  const { enumOptions: scopeOptions } = useGetCustomTypeEnums({ where: { field: 'scope' } })
-  const tagOptions = useGetTags()
+  const { enumOpts, enumCreateHandlers } = useReviewEnumOptions()
 
-  const enumOpts = { environmentOptions, scopeOptions, tagOptions: tagOptions.tagOptions, statusOptions: ReviewStatusOptions }
-
-  const getName = (d: ReviewsNodeNonNull) => d?.title
+  const getName = (d: ReviewDetailNode) => d?.title
 
   const sheetConfig: ReviewSheetConfig = {
     objectType,
     form,
     entityId: reviewId,
     isCreateMode: false,
-    data: data?.review as ReviewsNodeNonNull | undefined,
+    data: data?.review ?? undefined,
     isFetching,
     deleteMutation,
+    normalizeData: normalizeReviewData,
     update: { mutation: updateMutation, fields: REVIEW_UPDATE_FIELDS },
     getName,
-    renderFields: (props: ReviewFieldProps) => getFieldsToRender(props, enumOpts),
+    renderFields: (props: ReviewFieldProps) => getFieldsToRender(props, { enumOptions: enumOpts, enumCreateHandlers }),
   }
 
   return <GenericDetailsSheet onClose={onClose} {...sheetConfig} />

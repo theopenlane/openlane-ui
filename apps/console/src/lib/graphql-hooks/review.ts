@@ -16,6 +16,7 @@ import {
   type DeleteBulkReviewMutation,
   type DeleteBulkReviewMutationVariables,
   type ReviewQuery,
+  type GetReviewAssociationsQueryVariables,
   type ReviewQueryVariables,
   type GetReviewAssociationsQuery,
   type GetReviewFilesPaginatedQuery,
@@ -27,6 +28,7 @@ import {
 } from '@repo/codegen/src/schema'
 
 import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql'
+import { useModuleAccess } from '@/lib/subscription-plan/hooks/use-module-access'
 import { invalidateCreateEdgeTargets, invalidateEdgeUpdateTargets } from '@/components/shared/object-association/object-association-config'
 import { type TPagination } from '@repo/ui/pagination-types'
 import {
@@ -53,6 +55,8 @@ type GetAllReviewsArgs = {
 export type ReviewsNode = NonNullable<NonNullable<NonNullable<ReviewsWithFilterQuery['reviews']>['edges']>[number]>['node']
 
 export type ReviewsNodeNonNull = NonNullable<ReviewsNode>
+
+export type ReviewDetailNode = NonNullable<ReviewQuery['review']>
 
 export const useReviewsWithFilter = ({ where, orderBy, pagination, enabled = true }: GetAllReviewsArgs) => {
   const { client } = useGraphQLClient()
@@ -172,10 +176,16 @@ export const useCreateBulkCSVReview = () => {
 
 export const useGetReviewAssociations = (reviewId?: string) => {
   const { client } = useGraphQLClient()
+  const { hasObjectType, isLoading: isAccessLoading } = useModuleAccess()
+  const includes = {
+    withPlatforms: hasObjectType(ObjectTypes.PLATFORM),
+    withSystemDetails: hasObjectType(ObjectTypes.SYSTEM_DETAIL),
+  }
+
   return useQuery<GetReviewAssociationsQuery, unknown>({
-    queryKey: ['reviews', reviewId, 'associations'],
-    queryFn: async () => client.request<GetReviewAssociationsQuery>(GET_REVIEW_ASSOCIATIONS, { reviewId: reviewId as string }),
-    enabled: !!reviewId,
+    queryKey: ['reviews', reviewId, 'associations', includes],
+    queryFn: async () => client.request<GetReviewAssociationsQuery, GetReviewAssociationsQueryVariables>(GET_REVIEW_ASSOCIATIONS, { reviewId: reviewId as string, ...includes }),
+    enabled: !!reviewId && !isAccessLoading,
   })
 }
 
