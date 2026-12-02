@@ -123,7 +123,7 @@ export const LoginPage = () => {
 
       if (response.ok && data.success && data.redirect_uri) {
         recordLastLoginMethod(UserAuthProvider.OIDC)
-        startSsoRedirect(data.redirect_uri)
+        startSsoRedirect(data.redirect_uri, undefined, redirect)
         return true
       }
 
@@ -142,7 +142,7 @@ export const LoginPage = () => {
       setSignInErrorMessage('An error occurred during SSO login.')
       return false
     }
-  }, [ssoMethod, email, errorNotification])
+  }, [ssoMethod, email, errorNotification, redirect])
 
   const checkLoginMethods = useCallback(async (email: string) => {
     if (!isValidEmail(email)) {
