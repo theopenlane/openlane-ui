@@ -11,18 +11,16 @@ import { z } from 'zod'
 
 import { getChooseToolPrompt, getCommentPrompt, getEditPrompt, getGeneratePrompt } from './prompts'
 import { auth } from '@/lib/auth/auth'
-import { modelArmorOutcome } from '@/lib/model-armor/errors'
 import { modelArmorMiddleware } from '@/lib/model-armor/ai-sdk'
+import { AI_COMMAND_ERRORS } from '@/lib/ai-command/messages'
+import { aiCommandErrorMessage } from './errors'
+
+export const runtime = 'nodejs'
+export const maxDuration = 60
 
 const DEFAULT_MODEL = 'gemini-flash-latest'
-
-const streamErrorMessage = (error: unknown): string => {
-  const outcome = modelArmorOutcome(error)
-  if (outcome) return outcome.message
-
-  console.error('[ai/command] stream error:', error)
-  return error instanceof Error ? error.message : 'An error occurred.'
-}
+const REQUEST_DEADLINE_MS = (maxDuration - 10) * 1000 // 50s
+const MAX_RETRIES = 1
 
 const google = wrapProvider({
   provider: createGoogleGenerativeAI({ headers: { Referer: process.env.NEXT_PUBLIC_SITE_URL } }),
@@ -35,17 +33,17 @@ export async function POST(req: NextRequest) {
   const session = await auth()
 
   if (!session || !session.user?.accessToken) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({ error: AI_COMMAND_ERRORS.sessionExpired }, { status: 401 })
   }
 
   if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    return NextResponse.json({ error: 'AI service is not configured' }, { status: 503 })
+    return NextResponse.json({ error: AI_COMMAND_ERRORS.unavailable }, { status: 503 })
   }
 
   const { canComment, ctx, messages: messagesRaw = [] } = await req.json()
 
   if (!ctx) {
-    return NextResponse.json({ error: 'Missing ctx' }, { status: 400 })
+    return NextResponse.json({ error: AI_COMMAND_ERRORS.unknown }, { status: 400 })
   }
 
   const { children, selection, toolName: toolNameParam } = ctx
@@ -58,6 +56,9 @@ export async function POST(req: NextRequest) {
 
   const selectedModel = google(DEFAULT_MODEL)
   const isSelecting = editor.api.isExpanded()
+  const deadline = AbortSignal.timeout(REQUEST_DEADLINE_MS)
+  const abortSignal = AbortSignal.any([req.signal, deadline])
+  const errorMessage = (error: unknown) => aiCommandErrorMessage(error, { timedOut: deadline.aborted })
 
   try {
     const stream = createUIMessageStream<ChatMessage>({
@@ -70,6 +71,8 @@ export async function POST(req: NextRequest) {
             model: selectedModel,
             output: Output.choice({ options: toolOptions }),
             prompt: getChooseToolPrompt({ messages: messagesRaw }),
+            abortSignal,
+            maxRetries: MAX_RETRIES,
           })
 
           writer.write({
@@ -84,8 +87,15 @@ export async function POST(req: NextRequest) {
           experimental_transform: markdownJoinerTransform() as StreamTextTransform<ToolSet>,
           model: selectedModel,
           prompt: '',
+          abortSignal,
+          maxRetries: MAX_RETRIES,
+          onAbort: () => {
+            if (deadline.aborted) writer.write({ type: 'error', errorText: AI_COMMAND_ERRORS.timedOut })
+          },
           tools: {
             comment: getCommentTool(editor, {
+              abortSignal,
+              errorMessage,
               messagesRaw,
               model: selectedModel,
               writer,
@@ -129,25 +139,28 @@ export async function POST(req: NextRequest) {
           },
         })
 
-        writer.merge(stream.toUIMessageStream({ sendFinish: false, onError: streamErrorMessage }))
+        writer.merge(stream.toUIMessageStream({ onError: errorMessage }))
       },
-      onError: streamErrorMessage,
+      onError: errorMessage,
     })
 
     return createUIMessageStreamResponse({ stream })
   } catch (err) {
-    console.error(err)
-    return NextResponse.json({ error: 'Failed to process AI request' }, { status: 500 })
+    return NextResponse.json({ error: errorMessage(err) }, { status: 500 })
   }
 }
 
 const getCommentTool = (
   editor: SlateEditor,
   {
+    abortSignal,
+    errorMessage,
     messagesRaw,
     model,
     writer,
   }: {
+    abortSignal: AbortSignal
+    errorMessage: (error: unknown) => string
     messagesRaw: ChatMessage[]
     model: ReturnType<typeof google>
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -158,8 +171,14 @@ const getCommentTool = (
     description: 'Comment on the content',
     inputSchema: z.object({}),
     execute: async () => {
+      let streamError: unknown
       const { elementStream } = streamText({
         model,
+        abortSignal,
+        maxRetries: MAX_RETRIES,
+        onError: ({ error }) => {
+          streamError = error
+        },
         output: Output.array({
           element: z
             .object({
@@ -181,6 +200,11 @@ const getCommentTool = (
           data: { comment, status: 'streaming' },
           type: 'data-comment',
         })
+      }
+
+      if (streamError !== undefined) {
+        writer.write({ type: 'error', errorText: errorMessage(streamError) })
+        return
       }
 
       writer.write({

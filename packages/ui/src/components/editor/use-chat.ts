@@ -5,12 +5,13 @@ import { AIChatPlugin, aiCommentToRange } from '@platejs/ai/react'
 import { getCommentKey, getTransientCommentKey } from '@platejs/comment'
 import { deserializeMd } from '@platejs/markdown'
 import { BlockSelectionPlugin } from '@platejs/selection/react'
-import { DefaultChatTransport, type UIMessage } from 'ai'
+import { DefaultChatTransport, isTextUIPart, type UIMessage } from 'ai'
 import { KEYS, NodeApi, nanoid, TextApi, type TNode } from 'platejs'
 import { useEditorRef, usePluginOption } from 'platejs/react'
 import * as React from 'react'
 
 import { useNotification } from 'console/src/hooks/useNotification'
+import { AI_COMMAND_ERRORS, toAICommandErrorMessage } from 'console/src/lib/ai-command/messages'
 
 import { aiChatPlugin } from './plugins/ai-kit'
 
@@ -36,19 +37,20 @@ export type Chat = UseChatHelpers<ChatMessage>
 
 export type ChatMessage = UIMessage<{}, MessageDataPart>
 
-const chatErrorMessage = ({ message }: Error): string => {
-  try {
-    const { error } = JSON.parse(message) as { error?: string }
-    return error ?? message
-  } catch {
-    return message
-  }
-}
+export const getMessageText = (message: Pick<UIMessage, 'parts'>): string =>
+  message.parts
+    .filter(isTextUIPart)
+    .map((part) => part.text)
+    .join('')
 
 export const useChat = (): Chat => {
   const editor = useEditorRef()
   const { errorNotification } = useNotification()
   const options = usePluginOption(aiChatPlugin, 'chatOptions')
+
+  const closeChat = () => {
+    if (editor.getOption(AIChatPlugin, 'open')) editor.getApi(AIChatPlugin).aiChat.hide()
+  }
 
   const chat = useBaseChat<ChatMessage>({
     id: 'editor',
@@ -59,8 +61,23 @@ export const useChat = (): Chat => {
     }),
 
     onError(error) {
-      errorNotification({ title: 'AI request failed', description: chatErrorMessage(error) })
-      editor.getApi(AIChatPlugin).aiChat.hide()
+      errorNotification({ title: 'AI request failed', description: toAICommandErrorMessage(error) })
+      closeChat()
+    },
+
+    onFinish({ finishReason, isAbort, isError, message }) {
+      if (isError) return
+
+      const toolName = editor.getOption(AIChatPlugin, 'toolName')
+      const hasResult = toolName === 'comment' ? message.parts.some((part) => part.type === 'data-comment' && !!part.data?.comment) : getMessageText(message).trim().length > 0
+      if (isAbort) {
+        if (!hasResult || toolName === 'edit') closeChat()
+        return
+      }
+      if (finishReason && hasResult) return
+
+      errorNotification({ title: 'AI request failed', description: finishReason ? AI_COMMAND_ERRORS.empty : AI_COMMAND_ERRORS.interrupted })
+      closeChat()
     },
 
     onData(data) {

@@ -5,12 +5,13 @@ import { usePluginOption } from 'platejs/react'
 import { useEffect, useRef } from 'react'
 
 import { useNotification } from 'console/src/hooks/useNotification'
+import { AI_COMMAND_ERRORS } from 'console/src/lib/ai-command/messages'
 
 import { applyAIEdit, beginAIInsert, renderAIInsert } from '@repo/ui/components/editor/ai-preview.ts'
 import { AILoadingBar, AIMenu } from '@repo/ui/components/ui/ai-menu.tsx'
 import { AIAnchorElement, AILeaf } from '@repo/ui/components/ui/ai-node.tsx'
 
-import { useChat } from '../use-chat'
+import { getMessageText, useChat } from '../use-chat'
 import { CursorOverlayKit } from './cursor-overlay-kit'
 import { MarkdownKit } from './markdown-kit'
 import { SuggestionPlugin } from '@platejs/suggestion/react'
@@ -36,12 +37,12 @@ export const aiChatPlugin = AIChatPlugin.extend({
     const mode = usePluginOption(AIChatPlugin, 'mode')
     const toolName = usePluginOption(AIChatPlugin, 'toolName')
     const wasLoadingRef = useRef(false)
-    const { errorNotification } = useNotification()
+    const { errorNotification, infoNotification } = useNotification()
     const hasStartedInsertRef = useRef(false)
 
     const isLoading = chat.status === 'streaming' || chat.status === 'submitted'
     const lastMessage = chat.messages?.at(-1)
-    const content = lastMessage?.role === 'assistant' ? lastMessage.parts.find((part) => part.type === 'text')?.text : undefined
+    const content = lastMessage?.role === 'assistant' ? getMessageText(lastMessage) : undefined
 
     useEffect(() => {
       if (!isLoading && !wasLoadingRef.current) return
@@ -57,10 +58,10 @@ export const aiChatPlugin = AIChatPlugin.extend({
         }
 
         if (toolName === 'edit' && mode === 'chat' && !isLoading) {
-          if (!applyAIEdit(editor, content)) {
-            errorNotification({ title: 'AI edit failed', description: 'The answer could not be applied to the selected text. Please try again.' })
-            editor.getApi(AIChatPlugin).aiChat.hide()
-          }
+          const outcome = applyAIEdit(editor, content)
+          if (outcome === 'unchanged') infoNotification({ title: 'No changes suggested', description: AI_COMMAND_ERRORS.unchanged })
+          if (outcome === 'failed') errorNotification({ title: 'AI edit failed', description: AI_COMMAND_ERRORS.notApplied })
+          if (outcome !== 'applied') editor.getApi(AIChatPlugin).aiChat.hide()
         }
       }
 
@@ -69,7 +70,7 @@ export const aiChatPlugin = AIChatPlugin.extend({
         editor.setOption(AIChatPlugin, 'streaming', false)
         editor.setOption(AIChatPlugin, '_blockPath', null)
       }
-    }, [content, editor, errorNotification, isLoading, mode, toolName])
+    }, [content, editor, errorNotification, infoNotification, isLoading, mode, toolName])
   },
 })
 

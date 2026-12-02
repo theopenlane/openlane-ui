@@ -216,6 +216,14 @@ export const isMultiBlocks = (editor: SlateEditor) => {
 /** Get markdown with selection markers */
 export const getMarkdownWithSelection = (editor: SlateEditor) => removeEscapeSelection(editor, getMarkdown(editor, { type: 'block' }))
 
-export const isSpanningBlocks = (editor: SlateEditor) => isMultiBlocks(editor) || editor.api.blocks({ mode: 'lowest' }).length > 1
+const coversWholeBlock = (editor: SlateEditor) => {
+  const [block] = editor.api.blocks({ mode: 'highest' })
+  if (!block || !editor.selection) return false
+
+  const [start, end] = RangeApi.edges(editor.selection)
+  return editor.api.isStart(start, block[1]) && editor.api.isEnd(end, block[1])
+}
+
+export const isBlockLevelSelection = (editor: SlateEditor) => isMultiBlocks(editor) || editor.api.blocks({ mode: 'lowest' }).length > 1 || coversWholeBlock(editor)
 
 export const getSpannedMarkdown = (editor: SlateEditor) => serializeMd(editor, { value: isMultiBlocks(editor) ? editor.api.blocks({ mode: 'highest' }).map(([node]) => node) : editor.api.fragment() })

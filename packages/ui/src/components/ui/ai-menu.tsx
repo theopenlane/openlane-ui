@@ -24,6 +24,7 @@ import { commentPlugin } from '@repo/ui/components/editor/plugins/comment-kit.ts
 
 import { discussionPlugin, type TDiscussion } from '@repo/ui/components/editor/plugins/discussion-kit.tsx'
 import { useSaveDiscussion } from '@repo/ui/components/editor/use-save-discussion.ts'
+import { getMessageText } from '@repo/ui/components/editor/use-chat.ts'
 import { useNotification } from 'console/src/hooks/useNotification'
 import { parseErrorMessage } from 'console/src/utils/graphQlErrorMatcher'
 
@@ -50,7 +51,8 @@ export function AIMenu() {
   const anchor = React.useMemo(() => anchorElement && createBlockAnchor(editor, anchorElement), [anchorElement, editor])
   const [isEditAnchored, setIsEditAnchored] = React.useState(false)
 
-  const content = useLastAssistantMessage()?.parts.find((part) => part.type === 'text')?.text
+  const lastAssistantMessage = useLastAssistantMessage()
+  const content = lastAssistantMessage && getMessageText(lastAssistantMessage)
 
   React.useEffect(() => {
     if (!streaming) return
