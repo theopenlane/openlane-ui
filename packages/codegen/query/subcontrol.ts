@@ -256,6 +256,24 @@ export const GET_SUBCONTROL_ASSOCIATIONS_BY_ID = gql`
   }
 `
 
+export const GET_SUBCONTROL_EVIDENCE_ASSOCIATIONS = gql`
+  query GetSubcontrolEvidenceAssociations($subcontrolId: ID!) {
+    subcontrol(id: $subcontrolId) {
+      evidences: evidence {
+        edges {
+          node {
+            id
+            name
+            displayID
+            description
+          }
+        }
+        totalCount
+      }
+    }
+  }
+`
+
 export const UPDATE_SUBCONTROL = gql`
   mutation updateSubcontrol($updateSubcontrolId: ID!, $input: UpdateSubcontrolInput!) {
     updateSubcontrol(id: $updateSubcontrolId, input: $input) {

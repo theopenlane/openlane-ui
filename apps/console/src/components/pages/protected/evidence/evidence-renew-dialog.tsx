@@ -12,7 +12,6 @@ import useFormSchema, { type CreateEvidenceFormData } from '@/components/pages/p
 import { SystemTooltip } from '@repo/ui/system-tooltip'
 import { CalendarPopover } from '@repo/ui/calendar-popover'
 import { InputRow } from '@repo/ui/input'
-import { useQueryClient } from '@tanstack/react-query'
 import { useCreateEvidence, useGetRenewEvidenceById } from '@/lib/graphql-hooks/evidence'
 import { type TUploadedFile } from './upload/types/TUploadedFile'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
@@ -20,14 +19,12 @@ import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 
 type TEvidenceRenewDialog = {
-  controlId?: string
   evidenceId: string
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-const EvidenceRenewDialog: React.FC<TEvidenceRenewDialog> = ({ evidenceId, controlId, open, onOpenChange }) => {
-  const queryClient = useQueryClient()
+const EvidenceRenewDialog: React.FC<TEvidenceRenewDialog> = ({ evidenceId, open, onOpenChange }) => {
   const { form } = useFormSchema()
   const { successNotification, errorNotification } = useNotification()
   const { evidence } = useGetRenewEvidenceById(evidenceId, open)
@@ -69,10 +66,6 @@ const EvidenceRenewDialog: React.FC<TEvidenceRenewDialog> = ({ evidenceId, contr
         evidenceFiles: evidenceFiles?.map((item) => item.file) || [],
       })
       onOpenChange(false)
-      if (controlId) {
-        queryClient.invalidateQueries({ queryKey: ['controls', controlId] })
-      }
-      queryClient.invalidateQueries({ queryKey: ['evidences'] })
       successNotification({
         title: 'Evidence Created',
         description: `Evidence has been successfully created`,

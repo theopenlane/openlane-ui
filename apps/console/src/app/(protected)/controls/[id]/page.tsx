@@ -6,6 +6,7 @@ import {
   useGetControlAssociationsById,
   useGetControlById,
   useGetControlDiscussionById,
+  useGetControlEvidenceAssociations,
   useGetControlSubcontrols,
   useUpdateControl,
   useDeleteControl,
@@ -118,6 +119,7 @@ const ControlDetailsPage: React.FC = () => {
   const { data: associationsData } = useGetControlAssociationsById(id)
   const { data: subcontrolsData } = useGetControlSubcontrols(id)
   const { data: implementationsData } = useGetControlImplementationsList(controlAssociationFilter(id))
+  const { data: evidenceAssociationsData } = useGetControlEvidenceAssociations(id)
   const updateControlEntity = useCallback(async (input: UpdateControlInput) => updateControl({ updateControlId: id, input }), [updateControl, id])
   const applyControlUpdate = useUpdateControlWithFindingLinks({
     controlID: id,
@@ -139,13 +141,14 @@ const ControlDetailsPage: React.FC = () => {
 
   const associationsControl = associationsData?.control
   const subcontrolsSection = subcontrolsData?.control.subcontrols
+  const evidencesSection = evidenceAssociationsData?.control.evidences
   const memoizedSections = useMemo(() => {
     if (!associationsControl) return {}
     return {
-      ...buildAssociationSections(CONTROL_ASSOCIATION_SECTIONS, associationsControl),
+      ...buildAssociationSections(CONTROL_ASSOCIATION_SECTIONS, { ...associationsControl, evidences: evidencesSection }),
       subcontrols: subcontrolsSection,
     }
-  }, [associationsControl, subcontrolsSection])
+  }, [associationsControl, evidencesSection, subcontrolsSection])
 
   const memoizedCenterNode = useMemo(() => {
     if (!data?.control) return null
@@ -420,7 +423,7 @@ const ControlDetailsPage: React.FC = () => {
         }}
       />
 
-      <EvidenceDetailsSheet controlId={id} />
+      <EvidenceDetailsSheet />
       <TaskDetailsSheet queryParamKey="taskId" />
       <AssetDetailsSheet queryParamKey="assetId" />
       <ScanDetailsSheet queryParamKey="scanId" />

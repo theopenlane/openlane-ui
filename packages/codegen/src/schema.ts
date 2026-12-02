@@ -2440,6 +2440,14 @@ export interface GetControlAssociationsByIdQuery {
   }
 }
 
+export type GetControlEvidenceAssociationsQueryVariables = Exact<{
+  controlId: string
+}>
+
+export interface GetControlEvidenceAssociationsQuery {
+  control: { evidences: { totalCount: number; edges: Array<{ node: { id: string; name: string; displayID: string; description: string | null } | null } | null> | null } }
+}
+
 export type UpdateControlMutationVariables = Exact<{
   updateControlId: string
   input: Types.UpdateControlInput
@@ -10311,6 +10319,14 @@ export interface GetSubcontrolAssociationsByIdQuery {
     vulnerabilities: { totalCount: number; edges: Array<{ node: { id: string; cveID: string | null; externalID: string; displayName: string | null; displayID: string } | null } | null> | null }
     findings: { totalCount: number; edges: Array<{ node: { id: string; displayName: string | null; displayID: string } | null } | null> | null }
   }
+}
+
+export type GetSubcontrolEvidenceAssociationsQueryVariables = Exact<{
+  subcontrolId: string
+}>
+
+export interface GetSubcontrolEvidenceAssociationsQuery {
+  subcontrol: { evidences: { totalCount: number; edges: Array<{ node: { id: string; name: string; displayID: string; description: string | null } | null } | null> | null } }
 }
 
 export type UpdateSubcontrolMutationVariables = Exact<{

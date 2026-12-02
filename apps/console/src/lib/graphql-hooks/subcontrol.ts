@@ -7,6 +7,7 @@ import {
   DELETE_SUBCONTROL,
   GET_ALL_SUBCONTROLS,
   GET_SUBCONTROL_ASSOCIATIONS_BY_ID,
+  GET_SUBCONTROL_EVIDENCE_ASSOCIATIONS,
   GET_SUBCONTROL_BY_ID,
   GET_SUBCONTROL_BY_ID_MINIFIED,
   GET_SUBCONTROL_COMMENTS,
@@ -28,6 +29,8 @@ import {
   type GetAllSubcontrolsQueryVariables,
   type GetSubcontrolAssociationsByIdQuery,
   type GetSubcontrolAssociationsByIdQueryVariables,
+  type GetSubcontrolEvidenceAssociationsQuery,
+  type GetSubcontrolEvidenceAssociationsQueryVariables,
   type GetSubcontrolByIdMinifiedQuery,
   type GetSubcontrolByIdMinifiedQueryVariables,
   type GetSubcontrolByIdQuery,
@@ -47,6 +50,9 @@ import {
 } from '@repo/codegen/src/schema'
 import { useEffect, useMemo } from 'react'
 import { type TPagination } from '@repo/ui/pagination-types'
+import { ObjectTypes } from '@repo/codegen/src/type-names'
+import { useModuleGatedQuery } from '@/lib/graphql-hooks/use-module-gated-query'
+import { evidenceAssociationsQueryKey } from '@/lib/graphql-hooks/evidence-association-keys'
 import {
   type GetSubcontrolCommentsQuery,
   type GetSubcontrolCommentsQueryVariables,
@@ -155,6 +161,20 @@ export const useGetSubcontrolAssociationsById = (subcontrolId?: string | null) =
   return useQuery<GetSubcontrolAssociationsByIdQuery, unknown>({
     queryKey: ['subcontrols', subcontrolId, 'associations'],
     queryFn: async () => client.request<GetSubcontrolAssociationsByIdQuery, GetSubcontrolAssociationsByIdQueryVariables>(GET_SUBCONTROL_ASSOCIATIONS_BY_ID, { subcontrolId: subcontrolId as string }),
+    enabled: !!subcontrolId,
+  })
+}
+
+export const useGetSubcontrolEvidenceAssociations = (subcontrolId?: string | null) => {
+  const { client } = useGraphQLClient()
+
+  return useModuleGatedQuery({
+    objectType: ObjectTypes.EVIDENCE,
+    queryKey: evidenceAssociationsQueryKey('subcontrols', subcontrolId),
+    queryFn: () =>
+      client.request<GetSubcontrolEvidenceAssociationsQuery, GetSubcontrolEvidenceAssociationsQueryVariables>(GET_SUBCONTROL_EVIDENCE_ASSOCIATIONS, {
+        subcontrolId: subcontrolId as string,
+      }),
     enabled: !!subcontrolId,
   })
 }

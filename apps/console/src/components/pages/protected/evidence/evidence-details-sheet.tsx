@@ -43,7 +43,6 @@ import { ObjectAssociationNodeEnum, type TLinkedProgram } from '@/components/sha
 import { useSmartRouter } from '@/hooks/useSmartRouter'
 
 type TEvidenceDetailsSheet = {
-  controlId?: string
   entityId?: string | null
   onClose?: () => void
 }
@@ -89,7 +88,7 @@ const EVIDENCE_UPDATE_FIELDS = {
   name: passthrough,
 } satisfies TFieldMappers<EditEvidenceFormData, UpdateEvidenceInput>
 
-const EvidenceDetailsSheetContent: React.FC<TEvidenceDetailsSheetContent> = ({ controlId, entityId: entityIdProp, onClose: onCloseProp, config, isOpen }) => {
+const EvidenceDetailsSheetContent: React.FC<TEvidenceDetailsSheetContent> = ({ entityId: entityIdProp, onClose: onCloseProp, config, isOpen }) => {
   const { convertToReadOnly } = usePlateEditor()
   const [editRequested, setEditRequested] = useState(false)
 
@@ -262,9 +261,6 @@ const EvidenceDetailsSheetContent: React.FC<TEvidenceDetailsSheetContent> = ({ c
     try {
       await deleteEvidence({ deleteEvidenceId: config.id })
       successNotification({ title: `Evidence "${evidence?.name}" deleted successfully` })
-      if (controlId) {
-        queryClient.invalidateQueries({ queryKey: ['controls', controlId] })
-      }
 
       handleCloseParams()
     } catch (error) {
@@ -419,7 +415,6 @@ const EvidenceDetailsSheetContent: React.FC<TEvidenceDetailsSheetContent> = ({ c
           <EvidenceDetailHeader
             evidenceId={evidence?.id}
             status={evidence?.status}
-            controlId={controlId}
             isEditing={isEditing}
             isAuditor={isAuditor}
             editAllowed={editAllowed}

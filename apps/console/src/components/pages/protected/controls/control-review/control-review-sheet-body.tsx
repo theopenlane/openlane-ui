@@ -300,7 +300,7 @@ const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ contro
         </div>
       )}
 
-      <EvidenceDetailsSheet entityId={viewEvidenceId} controlId={controlId} onClose={() => setViewEvidenceId(null)} />
+      <EvidenceDetailsSheet entityId={viewEvidenceId} onClose={() => setViewEvidenceId(null)} />
 
       <ConfirmationDialog
         open={isDeleteDialogOpen}

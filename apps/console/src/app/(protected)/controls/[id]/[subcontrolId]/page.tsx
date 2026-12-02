@@ -15,6 +15,7 @@ import { useNavigationGuard } from 'nextjs-nav-guard'
 import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog.tsx'
 import {
   useGetSubcontrolAssociationsById,
+  useGetSubcontrolEvidenceAssociations,
   useGetSubcontrolById,
   useGetSubcontrolDiscussionById,
   useUpdateSubcontrol,
@@ -106,14 +107,15 @@ const ControlDetailsPage: React.FC = () => {
   const { data: discussionData } = useGetSubcontrolDiscussionById(subcontrolId)
 
   const { data: associationsData } = useGetSubcontrolAssociationsById(subcontrolId)
+  const { data: evidenceAssociationsData } = useGetSubcontrolEvidenceAssociations(subcontrolId)
 
   const memoizedSections = useMemo(() => {
     if (!data?.subcontrol) return {}
     return {
-      ...buildAssociationSections(SUBCONTROL_ASSOCIATION_SECTIONS, associationsData?.subcontrol),
+      ...buildAssociationSections(SUBCONTROL_ASSOCIATION_SECTIONS, { ...associationsData?.subcontrol, evidences: evidenceAssociationsData?.subcontrol.evidences }),
       controls: data?.subcontrol.control,
     }
-  }, [associationsData, data])
+  }, [associationsData, evidenceAssociationsData, data])
 
   const memoizedCenterNode = useMemo(() => {
     if (!data?.subcontrol) return null
@@ -387,7 +389,7 @@ const ControlDetailsPage: React.FC = () => {
         }}
       />
 
-      <EvidenceDetailsSheet controlId={subcontrolId} />
+      <EvidenceDetailsSheet />
       <TaskDetailsSheet queryParamKey="taskId" />
 
       <ConfirmationDialog
