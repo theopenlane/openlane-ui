@@ -7,7 +7,7 @@ import DescriptionField from '../create/form/fields/description-field'
 import { AdditionalFields } from '../create/form/fields/additional-fields'
 import Properties from '../create/form/fields/properties'
 import { FilterIcons } from '@/components/shared/enum-mapper/filter-icons'
-import { type ReviewFieldProps, type EnumOptions } from './types'
+import { type ReviewFieldProps, type EnumCreateHandlers, type EnumOptions } from './types'
 import { enumToSortFields } from '@/components/shared/crud-base/utils'
 import { ReviewAssociationSection } from '../create/form/fields/association-section'
 import { ReviewDocumentsSection } from '../create/form/fields/documents-section'
@@ -16,6 +16,7 @@ import { getEnvironmentFilterField, getScopeFilterField } from '@/components/sha
 import { isStringArray } from '@/components/shared/table-filter/filter-storage'
 import { HAS_VENDOR_WHERE } from '@/lib/graphql-hooks/entity'
 import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
+import { responsibilityFilterFor, type TResponsibilityFilterOption } from '@/components/shared/table-filter/responsibility-filter'
 
 export const formId = 'edit' + ObjectNames.REVIEW
 
@@ -25,9 +26,12 @@ export const breadcrumbs = [
   { label: 'Reviews', href: '/exposure/reviews' },
 ]
 
-export const bulkEditFieldLabels = { programIDs: 'Programs' }
+export const bulkEditFieldLabels = { programIDs: 'Programs', reviewKindName: 'Category', reviewClassificationName: 'Classification', internalOwner: 'Owner' }
 
-export const REVIEW_REMAPPED_FILTER_KEYS = ['reviewType'] as const
+export const REVIEW_INTERNAL_OWNER_FILTER = responsibilityFilterFor<ReviewWhereInput>()('internalOwner')
+export const REVIEW_REVIEWER_FILTER = responsibilityFilterFor<ReviewWhereInput>()('reviewedBy')
+
+export const REVIEW_REMAPPED_FILTER_KEYS = ['reviewType', REVIEW_INTERNAL_OWNER_FILTER.key, REVIEW_REVIEWER_FILTER.key] as const
 
 const ReviewType = { CONTROL: 'CONTROL', VENDOR: 'VENDOR' } as const
 type ReviewType = (typeof ReviewType)[keyof typeof ReviewType]
@@ -43,10 +47,10 @@ const isReviewType = (value: string): value is ReviewType => (Object.values(Revi
 
 export const mapReviewFilterKey = (key: string, value: unknown): ReviewWhereInput => {
   if (key === 'reviewType' && isStringArray(value)) return { or: value.filter(isReviewType).flatMap((type) => REVIEW_TYPE_WHERE[type]) }
-  return { [key]: value }
+  return REVIEW_INTERNAL_OWNER_FILTER.toWhere(key, value) ?? REVIEW_REVIEWER_FILTER.toWhere(key, value) ?? { [key]: value }
 }
 
-export const getFilterFields = (enumOptions: EnumOptions) =>
+export const getFilterFields = (enumOptions: EnumOptions, responsibilityOptions: TResponsibilityFilterOption[]) =>
   defineFilterFields<ReviewWhereInput, (typeof REVIEW_REMAPPED_FILTER_KEYS)[number]>()([
     {
       key: 'statusIn',
@@ -63,17 +67,21 @@ export const getFilterFields = (enumOptions: EnumOptions) =>
       options: REVIEW_TYPE_OPTIONS,
     },
     {
-      key: 'categoryContainsFold',
+      key: 'reviewKindNameIn',
       label: 'Category',
-      type: 'text',
+      type: 'multiselect',
       icon: FilterIcons.Category,
+      options: enumOptions.reviewKindOptions,
     },
     {
-      key: 'reporterContainsFold',
-      label: 'Reporter',
-      type: 'text',
-      icon: FilterIcons.Assignee,
+      key: 'reviewClassificationNameIn',
+      label: 'Classification',
+      type: 'multiselect',
+      icon: FilterIcons.Type,
+      options: enumOptions.reviewClassificationOptions,
     },
+    REVIEW_INTERNAL_OWNER_FILTER.field('Owner', responsibilityOptions),
+    REVIEW_REVIEWER_FILTER.field('Reviewed By', responsibilityOptions),
     {
       key: 'approved',
       label: 'Approved',
@@ -107,10 +115,11 @@ export const visibilityFields = {
   id: false,
   title: true,
   status: true,
-  category: true,
-  classification: false,
+  reviewKindName: true,
+  reviewClassificationName: false,
   source: true,
-  reporter: true,
+  internalOwner: false,
+  reviewedBy: true,
   approved: true,
   approvedAt: false,
   reportedAt: false,
@@ -130,7 +139,14 @@ export const visibilityFields = {
   tags: false,
 }
 
-export const getFieldsToRender = (props: ReviewFieldProps, enumOptions: EnumOptions, onStagedFilesChange?: (files: File[]) => void, onExistingFileIdsChange?: (fileIds: string[]) => void) => {
+type TReviewFieldsOptions = {
+  enumOptions: EnumOptions
+  enumCreateHandlers: EnumCreateHandlers
+  onStagedFilesChange?: (files: File[]) => void
+  onExistingFileIdsChange?: (fileIds: string[]) => void
+}
+
+export const getFieldsToRender = (props: ReviewFieldProps, { enumOptions, enumCreateHandlers, onStagedFilesChange, onExistingFileIdsChange }: TReviewFieldsOptions) => {
   return (
     <div className="mr-6">
       <div className="flex flex-row items-center mb-6">
@@ -170,6 +186,7 @@ export const getFieldsToRender = (props: ReviewFieldProps, enumOptions: EnumOpti
         setInternalEditing={props.setInternalEditing}
         handleUpdateField={props.handleUpdateField}
         enumOptions={enumOptions}
+        enumCreateHandlers={enumCreateHandlers}
       />
       <ReviewDocumentsSection
         reviewId={(props.data as ReviewQuery['review'])?.id}

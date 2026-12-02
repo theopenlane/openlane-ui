@@ -3,14 +3,13 @@
 import React from 'react'
 import useFormSchema from './hooks/use-form-schema'
 import { REVIEW_UPDATE_FIELDS } from './hooks/review-update-fields'
-import { type ReviewsNodeNonNull, useReview, useUpdateReview, useBulkDeleteReview } from '@/lib/graphql-hooks/review'
+import { type ReviewDetailNode, useReview, useUpdateReview, useBulkDeleteReview } from '@/lib/graphql-hooks/review'
 import { GenericDetailsSheet } from '@/components/shared/crud-base/generic-sheet'
 import { getFieldsToRender } from './table/table-config'
 import { type ReviewSheetConfig, type ReviewFieldProps, objectType } from './table/types'
 import { type UpdateReviewInput } from '@repo/codegen/src/schema'
-import { ReviewStatusOptions } from '@/components/shared/enum-mapper/review-enum'
-import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
-import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
+import { useReviewEnumOptions } from './hooks/use-review-enum-options'
+import { normalizeReviewData } from './review-responsibility'
 
 type Props = {
   entityId: string | null
@@ -39,13 +38,9 @@ const ViewReviewSheet: React.FC<Props> = ({ entityId, onClose, overrideHeader, o
     },
   }
 
-  const { enumOptions: environmentOptions } = useGetCustomTypeEnums({ where: { field: 'environment' } })
-  const { enumOptions: scopeOptions } = useGetCustomTypeEnums({ where: { field: 'scope' } })
-  const tagOptions = useGetTags()
+  const { enumOpts, enumCreateHandlers } = useReviewEnumOptions()
 
-  const enumOpts = { environmentOptions, scopeOptions, tagOptions: tagOptions.tagOptions, statusOptions: ReviewStatusOptions }
-
-  const getName = (d: ReviewsNodeNonNull) => {
+  const getName = (d: ReviewDetailNode) => {
     return d?.title
   }
 
@@ -59,9 +54,10 @@ const ViewReviewSheet: React.FC<Props> = ({ entityId, onClose, overrideHeader, o
     deleteMutation,
     onClose,
     basePath: '/exposure/reviews',
+    normalizeData: normalizeReviewData,
     update: { mutation: updateMutation, fields: REVIEW_UPDATE_FIELDS },
     getName,
-    renderFields: (props: ReviewFieldProps) => getFieldsToRender(props, enumOpts),
+    renderFields: (props: ReviewFieldProps) => getFieldsToRender(props, { enumOptions: enumOpts, enumCreateHandlers }),
   }
 
   return <GenericDetailsSheet onClose={onClose} {...sheetConfig} overrideHeader={overrideHeader} overrideContent={overrideContent} />

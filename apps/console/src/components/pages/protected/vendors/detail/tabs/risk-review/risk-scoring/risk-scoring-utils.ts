@@ -5,7 +5,7 @@ import { riskRatingFromScore, type TVendorRiskRating, type TVendorRiskThreshold 
 
 const SOC2_REPORT_REVIEW_TAG = 'soc2-report-review'
 
-export const SOC2_REPORT_REVIEW_WHERE = { category: 'SOC 2 report', source: 'openlane_report_parse' } satisfies ReviewWhereInput
+export const SOC2_REPORT_REVIEW_WHERE = { reviewKindNameEqualFold: 'SOC 2 report', source: 'openlane_report_parse' } satisfies ReviewWhereInput
 
 export type TRiskScoringCategory = {
   category: VendorRiskScoreVendorScoringCategory

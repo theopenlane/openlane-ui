@@ -8,8 +8,10 @@ import { DateField } from '@/components/shared/crud-base/form-fields/date-field'
 import { type UpdateReviewInput } from '@repo/codegen/src/schema'
 import { type FieldValues, useFormContext } from 'react-hook-form'
 import { type InternalEditingType } from '@/components/shared/crud-base/generic-sheet'
-import { type EnumOptions } from '../../../table/types'
+import { type EnumCreateHandlers, type EnumOptions } from '../../../table/types'
 import { ReviewStatusOptions } from '@/components/shared/enum-mapper/review-enum'
+import { ResponsibilityField } from '@/components/shared/crud-base/form-fields/responsibility-field'
+import { REVIEW_DELEGATE, REVIEW_INTERNAL_OWNER, REVIEW_REVIEWER } from '../../../review-responsibility'
 
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@repo/ui/cardpanel'
 
@@ -22,9 +24,20 @@ interface AdditionalFieldsProps {
   setInternalEditing: InternalEditingType
   handleUpdateField?: (input: UpdateReviewInput) => Promise<void>
   enumOptions: EnumOptions
+  enumCreateHandlers: EnumCreateHandlers
 }
 
-export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({ isEditing, isEditAllowed, isCreate = false, data, internalEditing, setInternalEditing, handleUpdateField, enumOptions }) => {
+export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
+  isEditing,
+  isEditAllowed,
+  isCreate = false,
+  data,
+  internalEditing,
+  setInternalEditing,
+  handleUpdateField,
+  enumOptions,
+  enumCreateHandlers,
+}) => {
   const { watch } = useFormContext()
   const approved = watch('approved')
 
@@ -48,15 +61,36 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({ isEditing, i
         <CardContent>
           <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-2">
             <SelectField name="status" label="Status" options={ReviewStatusOptions} {...sharedFieldProps} />
-            <TextField name="category" label="Category" {...sharedFieldProps} />
+            <SelectField name="reviewKindName" label="Category" options={enumOptions.reviewKindOptions} onCreateOption={enumCreateHandlers.reviewKindName} {...sharedFieldProps} />
           </div>
           <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-2">
-            <TextField name="classification" label="Classification" {...sharedFieldProps} />
+            <SelectField
+              name="reviewClassificationName"
+              label="Classification"
+              options={enumOptions.reviewClassificationOptions}
+              onCreateOption={enumCreateHandlers.reviewClassificationName}
+              {...sharedFieldProps}
+            />
             <TextField name="source" label="Source" {...sharedFieldProps} />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            <TextField name="reporter" label="Reporter" {...sharedFieldProps} />
             <TextField name="summary" label="Summary" {...sharedFieldProps} />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-md p-0">Responsibility</CardTitle>
+          <CardDescription className="p-0">Who owns, reviewed, and is delegated this review</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-2">
+            <ResponsibilityField name="internalOwner" {...REVIEW_INTERNAL_OWNER} label="Owner" tooltipContent="Who owns this review internally" {...sharedFieldProps} />
+            <ResponsibilityField name="reviewedBy" {...REVIEW_REVIEWER} label="Reviewed By" tooltipContent="Who performed this review" {...sharedFieldProps} />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <ResponsibilityField name="delegate" {...REVIEW_DELEGATE} label="Delegate" tooltipContent="Who this review is delegated to" {...sharedFieldProps} />
           </div>
         </CardContent>
       </Card>

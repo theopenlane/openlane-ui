@@ -4,17 +4,20 @@ import { useForm, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { type Value } from 'platejs'
 import { ReviewReviewStatus } from '@repo/codegen/src/schema'
+import { responsibilityFieldSchema } from '@/components/shared/crud-base/form-fields/responsibility-field-utils'
 
 const formSchema = z.object({
   title: z.string().min(1, 'Title is required'),
   details: z.custom<Value | string>().optional(),
   tags: z.array(z.string()).optional(),
   summary: z.string().optional(),
-  category: z.string().optional(),
-  classification: z.string().optional(),
+  reviewKindName: z.string().optional().nullable(),
+  reviewClassificationName: z.string().optional().nullable(),
+  internalOwner: responsibilityFieldSchema,
+  delegate: responsibilityFieldSchema,
+  reviewedBy: responsibilityFieldSchema,
   status: z.preprocess((v) => (v === '' ? null : v), z.enum(ReviewReviewStatus).optional().nullable()),
   source: z.string().optional(),
-  reporter: z.string().optional(),
   approved: z.boolean().optional(),
   approvedAt: z.union([z.string(), z.date()]).optional().nullable(),
   reportedAt: z.union([z.string(), z.date()]).optional().nullable(),
@@ -32,12 +35,15 @@ const formSchema = z.object({
   assetIDs: z.array(z.string()).optional(),
   programIDs: z.array(z.string()).optional(),
   riskIDs: z.array(z.string()).optional(),
+  platformIDs: z.array(z.string()).optional(),
+  systemDetailIDs: z.array(z.string()).optional(),
 })
 
 const bulkEditScalarFieldSchema = z.object({
   status: z.enum(ReviewReviewStatus).optional().nullable(),
-  category: z.string().optional(),
-  classification: z.string().optional(),
+  internalOwner: responsibilityFieldSchema,
+  reviewKindName: z.string().optional().nullable(),
+  reviewClassificationName: z.string().optional().nullable(),
   source: z.string().optional(),
   approved: z.boolean().optional(),
   environmentName: z.string().optional().nullable(),

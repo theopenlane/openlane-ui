@@ -25,6 +25,7 @@ import { buildFindingInput, hasFindingInput } from '@/components/pages/protected
 import { plateToHtmlOrNull } from '@/components/shared/plate/plate-utils'
 import { SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
 import { UploadedEvidenceSection } from './uploaded-evidence-section'
+import { sessionReviewedByInput } from '@/components/pages/protected/reviews/review-responsibility'
 
 type TCreateControlReviewSheetProps = {
   open: boolean
@@ -85,8 +86,7 @@ const CreateControlReviewSheet: React.FC<TCreateControlReviewSheetProps> = ({ op
         const input: CreateReviewInput = {
           title: data.title,
           status,
-          reporter: session?.user?.email ?? undefined,
-          reviewerID: session?.user?.userId ?? undefined,
+          ...sessionReviewedByInput(session),
           reportedAt: new Date().toISOString(),
           ...(data.testApplied ? { details: data.testApplied } : {}),
           ...(data.externalID ? { externalID: data.externalID } : {}),

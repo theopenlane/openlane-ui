@@ -37,6 +37,7 @@ import ReviewFindingsPanel from './review-findings-panel'
 import ReviewFormActions from './review-form-actions'
 import { buildFindingInput, buildLinkedAssociationInput, hasFindingInput } from './review-submission'
 import { plateToHtmlOrNull } from '@/components/shared/plate/plate-utils'
+import { reviewedByDisplayName } from '@/components/pages/protected/reviews/review-responsibility'
 
 type TControlReviewSheetBodyProps = {
   controlId: string
@@ -220,14 +221,16 @@ const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ contro
 
   const canUseActions = !isLoading && !!review
 
+  const reviewedBy = review ? reviewedByDisplayName(review) : undefined
+
   const reviewMeta =
-    review?.status || review?.reporter || review?.reportedAt ? (
+    review?.status || reviewedBy || review?.reportedAt ? (
       <div className="flex items-center gap-3 flex-wrap text-xs text-muted-foreground">
         {review?.status ? <Badge variant="select">{getEnumLabel(review.status)}</Badge> : null}
-        {review?.reporter ? <span>Reported by {review.reporter}</span> : null}
+        {reviewedBy ? <span>Reviewed by {reviewedBy}</span> : null}
         {review?.reportedAt ? (
           <span className="flex items-center gap-1">
-            on <DateCell value={review.reportedAt} />
+            Reported on <DateCell value={review.reportedAt} />
           </span>
         ) : null}
       </div>
