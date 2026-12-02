@@ -3,44 +3,49 @@
 import { useMemo } from 'react'
 import { useParams } from 'next/navigation'
 import { Button } from '@repo/ui/button'
-import { type ControlImplementationFieldsFragment } from '@repo/codegen/src/schema'
 import { ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
 import { AssociateObjectsDialog } from '@/components/shared/object-association/picker/associate-objects-dialog'
 import { type TAssociationUpdateInput } from '@/components/shared/object-association/types/TObjectAssociationMap'
-import { getEdgeIds, getEdgeNodes } from '@/components/shared/object-association/utils'
-import { getObjectDisplayName } from '@/utils/object-display-name'
+import { getEdgeIds } from '@/components/shared/object-association/utils'
+import { getControlImplementationTitle } from '@/utils/control-implementation'
 import { useControllableOpen } from '@/hooks/useControllableOpen'
-import { useUpdateControlImplementation } from '@/lib/graphql-hooks/control-implementation'
+import { useGetControlImplementationById, useUpdateControlImplementation } from '@/lib/graphql-hooks/control-implementation'
 
 const ALLOWED_OBJECT_TYPES = [ObjectTypeObjects.CONTROL, ObjectTypeObjects.SUB_CONTROL]
 
 type TLinkControlsModalProps = {
-  controlImplementation: ControlImplementationFieldsFragment
+  controlImplementationId: string
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }
 
-export const LinkControlsModal = ({ controlImplementation, open: controlledOpen, onOpenChange }: TLinkControlsModalProps) => {
+export const LinkControlsModal = ({ controlImplementationId, open: controlledOpen, onOpenChange }: TLinkControlsModalProps) => {
   const { subcontrolId } = useParams<{ id: string; subcontrolId: string }>()
   const [open, setOpen, isControlled] = useControllableOpen({ open: controlledOpen, onOpenChange })
   const { mutateAsync: update } = useUpdateControlImplementation()
+  const { data: fetchedImplementation, isPlaceholderData } = useGetControlImplementationById(open ? controlImplementationId : null)
+
+  const controlImplementation = isPlaceholderData ? undefined : fetchedImplementation
 
   const initialData = useMemo(
-    () => ({
-      controlIDs: getEdgeIds(controlImplementation.controls?.edges),
-      subcontrolIDs: getEdgeIds(controlImplementation.subcontrols?.edges),
-    }),
+    () =>
+      controlImplementation
+        ? {
+            controlIDs: getEdgeIds(controlImplementation.controls?.edges),
+            subcontrolIDs: getEdgeIds(controlImplementation.subcontrols?.edges),
+          }
+        : undefined,
     [controlImplementation],
   )
 
-  const handleSave = async (input: TAssociationUpdateInput<keyof typeof initialData>) => {
-    await update({ updateControlImplementationId: controlImplementation.id, input })
+  const handleSave = async (input: TAssociationUpdateInput<keyof NonNullable<typeof initialData>>) => {
+    await update({ updateControlImplementationId: controlImplementationId, input })
   }
 
   return (
     <AssociateObjectsDialog
       sourceType={ObjectTypeObjects.CONTROL_IMPLEMENTATION}
-      sourceName={getObjectDisplayName(getEdgeNodes(controlImplementation.controls?.edges)[0])}
+      sourceName={controlImplementation ? getControlImplementationTitle(controlImplementation) : ''}
       initialData={initialData}
       allowedObjectTypes={ALLOWED_OBJECT_TYPES}
       defaultSelectedObject={subcontrolId ? ObjectTypeObjects.SUB_CONTROL : ObjectTypeObjects.CONTROL}

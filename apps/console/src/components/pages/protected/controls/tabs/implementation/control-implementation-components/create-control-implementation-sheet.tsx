@@ -3,7 +3,7 @@
 import { Sheet, SheetContent } from '@repo/ui/sheet'
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CreateControlImplementationForm } from './form/create-control-implementation-form'
-import { ControlImplementationDocumentStatus, type ControlImplementationFieldsFragment } from '@repo/codegen/src/schema'
+import { ControlImplementationDocumentStatus } from '@repo/codegen/src/schema'
 import useFormSchema, { type TFormData } from './form/use-form-schema'
 import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog'
 import { useRetainedWhileOpen } from '@/hooks/useRetainedWhileOpen'
@@ -15,11 +15,12 @@ import { useNotification } from '@/hooks/useNotification'
 import { useGetControlById } from '@/lib/graphql-hooks/control'
 import { useGetSubcontrolById } from '@/lib/graphql-hooks/subcontrol'
 import { getDefaultControlImplementationTitle } from '@/utils/control-implementation'
+import { type TControlImplementationCardData } from './control-implementation-card'
 
 type CreateControlImplementationSheetProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  editData?: ControlImplementationFieldsFragment | null
+  editData?: TControlImplementationCardData | null
   createDefaults?: Partial<TFormData>
   showControlPicker?: boolean
   onCreated?: (id: string) => void

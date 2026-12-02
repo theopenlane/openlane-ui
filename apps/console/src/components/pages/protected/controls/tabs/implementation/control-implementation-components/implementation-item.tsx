@@ -2,27 +2,27 @@
 
 import React from 'react'
 import { CheckCircle2, Link2Off, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
-import { type ControlImplementationFieldsFragment } from '@repo/codegen/src/schema'
+import { type ControlImplementationListFieldsFragment } from '@repo/codegen/src/schema'
 import { ControlImplementationCard } from './control-implementation-card'
 import Menu from '@/components/shared/menu/menu'
 import { Button } from '@repo/ui/button'
 import { Link } from '@/components/shared/link/link'
 import { controlImplementationHref } from '@/utils/control-implementation'
 import { LinkControlsModal } from './link-controls-modal'
+import { hasOtherParentLinks } from '@/lib/graphql-hooks/control-association'
 
 type Props = {
-  node: ControlImplementationFieldsFragment
+  node: ControlImplementationListFieldsFragment
   canEdit: boolean
-  onEdit: (node: ControlImplementationFieldsFragment) => void
+  onEdit: (node: ControlImplementationListFieldsFragment) => void
   onMarkVerified: (id: string, verified: boolean) => void
-  onDelete: (node: ControlImplementationFieldsFragment) => void
+  onDelete: (node: ControlImplementationListFieldsFragment) => void
   isUpdating?: boolean
 }
 
 export const ImplementationItem: React.FC<Props> = ({ node, canEdit, onEdit, onMarkVerified, onDelete, isUpdating }) => {
   const [associationsOpen, setAssociationsOpen] = React.useState(false)
-  const totalLinks = (node.controls?.edges?.length ?? 0) + (node.subcontrols?.edges?.length ?? 0)
-  const willUnlink = totalLinks > 1
+  const willUnlink = hasOtherParentLinks(node)
 
   return (
     <div className="space-y-4">
@@ -90,7 +90,7 @@ export const ImplementationItem: React.FC<Props> = ({ node, canEdit, onEdit, onM
           ) : undefined
         }
       />
-      <LinkControlsModal controlImplementation={node} open={associationsOpen} onOpenChange={setAssociationsOpen} />
+      <LinkControlsModal controlImplementationId={node.id} open={associationsOpen} onOpenChange={setAssociationsOpen} />
     </div>
   )
 }

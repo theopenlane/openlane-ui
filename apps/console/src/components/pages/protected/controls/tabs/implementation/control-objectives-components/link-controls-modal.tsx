@@ -3,12 +3,12 @@
 import { useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { Button } from '@repo/ui/button'
-import { type ControlObjectiveFieldsFragment, ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
+import { type ControlObjectiveListFieldsFragment, ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
 import { ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
 import { AssociateObjectsDialog } from '@/components/shared/object-association/picker/associate-objects-dialog'
 import { type TAssociationUpdateInput } from '@/components/shared/object-association/types/TObjectAssociationMap'
 import { getEdgeIds } from '@/components/shared/object-association/utils'
-import { useUpdateControlObjective } from '@/lib/graphql-hooks/control-objective'
+import { useGetControlObjectiveById, useUpdateControlObjective } from '@/lib/graphql-hooks/control-objective'
 import { getObjectDisplayName } from '@/utils/object-display-name'
 
 const ALLOWED_OBJECT_TYPES = [
@@ -23,7 +23,7 @@ const ALLOWED_OBJECT_TYPES = [
 ]
 
 type TLinkControlsModalProps = {
-  controlObjectiveData: ControlObjectiveFieldsFragment
+  controlObjectiveData: Pick<ControlObjectiveListFieldsFragment, 'id' | 'name' | 'status'>
   'aria-label'?: string
 }
 
@@ -31,22 +31,26 @@ export const LinkControlsModal = ({ controlObjectiveData, 'aria-label': ariaLabe
   const { subcontrolId } = useParams<{ subcontrolId?: string }>()
   const [open, setOpen] = useState(false)
   const { mutateAsync: updateControlObjective } = useUpdateControlObjective()
+  const { data: associations, isPlaceholderData } = useGetControlObjectiveById(open ? controlObjectiveData.id : null)
 
   const initialData = useMemo(
-    () => ({
-      controlIDs: getEdgeIds(controlObjectiveData.controls?.edges),
-      subcontrolIDs: getEdgeIds(controlObjectiveData.subcontrols?.edges),
-      programIDs: getEdgeIds(controlObjectiveData.programs?.edges),
-      evidenceIDs: getEdgeIds(controlObjectiveData.evidence?.edges),
-      internalPolicyIDs: getEdgeIds(controlObjectiveData.internalPolicies?.edges),
-      procedureIDs: getEdgeIds(controlObjectiveData.procedures?.edges),
-      riskIDs: getEdgeIds(controlObjectiveData.risks?.edges),
-      taskIDs: getEdgeIds(controlObjectiveData.tasks?.edges),
-    }),
-    [controlObjectiveData],
+    () =>
+      associations && !isPlaceholderData
+        ? {
+            controlIDs: getEdgeIds(associations.controls?.edges),
+            subcontrolIDs: getEdgeIds(associations.subcontrols?.edges),
+            programIDs: getEdgeIds(associations.programs?.edges),
+            evidenceIDs: getEdgeIds(associations.evidence?.edges),
+            internalPolicyIDs: getEdgeIds(associations.internalPolicies?.edges),
+            procedureIDs: getEdgeIds(associations.procedures?.edges),
+            riskIDs: getEdgeIds(associations.risks?.edges),
+            taskIDs: getEdgeIds(associations.tasks?.edges),
+          }
+        : undefined,
+    [associations, isPlaceholderData],
   )
 
-  const handleSave = async (input: TAssociationUpdateInput<keyof typeof initialData>) => {
+  const handleSave = async (input: TAssociationUpdateInput<keyof NonNullable<typeof initialData>>) => {
     await updateControlObjective({ updateControlObjectiveId: controlObjectiveData.id, input })
   }
 

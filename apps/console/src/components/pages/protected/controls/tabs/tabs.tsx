@@ -2,7 +2,6 @@
 
 import React, { useMemo } from 'react'
 import { TabsContent } from '@repo/ui/tabs'
-import type { TFormEvidenceData } from '@/components/pages/protected/evidence/types/TFormEvidenceData.ts'
 import ImplementationTab, { useHasImplementationData } from '@/components/pages/protected/controls/tabs/implementation/implementation-tab'
 import EvidenceTab from '@/components/pages/protected/controls/tabs/evidence/evidence-tab'
 import LinkedControlsTab from '@/components/pages/protected/controls/tabs/linked-controls/linked-controls-tab'
@@ -18,10 +17,11 @@ import { useCheckResultsCount } from '@/lib/graphql-hooks/check-result'
 import DetailTabs from '@/components/shared/detail-tabs/detail-tabs'
 import { SkeletonRows } from '@/components/shared/skeleton/skeleton-rows'
 import { useDetailTabs, type TDetailTab } from '@/components/shared/detail-tabs/use-detail-tabs'
-import { useGetControlAssociationsById, type ControlByIdNode } from '@/lib/graphql-hooks/control'
+import { useGetControlAssociationsById, useGetControlSubcontrols, type ControlByIdNode } from '@/lib/graphql-hooks/control'
+import { getNodes } from '@/lib/graphql-hooks/connection'
 import { type SubcontrolByIdNode } from '@/lib/graphql-hooks/subcontrol'
 import { useMappedEntityRefs } from '@/lib/graphql-hooks/use-mapped-entity-refs'
-import { buildControlEvidenceData, buildSubcontrolEvidenceData } from '@/components/pages/protected/controls/evidence-data'
+import { useEvidenceFormData } from '@/components/pages/protected/controls/use-evidence-form-data'
 import { type UpdateSubcontrolInput, type UpdateControlInput } from '@repo/codegen/src/schema.ts'
 import { useSuggestedPolicies } from '@/components/pages/protected/controls/suggested-policies'
 
@@ -65,12 +65,15 @@ const ControlDetailsTabs: React.FC<TabsProps> = (props) => {
   const subcontrol = props.kind === 'subcontrol' ? props.subcontrol : undefined
   const { data: controlAssociationsData, isLoading: isAssociationsLoading } = useGetControlAssociationsById(isSubcontrol ? undefined : control?.id)
 
-  const subcontrolIds = useMemo(() => {
-    if (isSubcontrol && subcontrol) return [subcontrol.id]
-    return (control?.subcontrols?.edges ?? []).map((edge) => edge?.node?.id).filter((id): id is string => Boolean(id))
-  }, [isSubcontrol, control?.subcontrols?.edges, subcontrol])
+  const { data: subcontrolsData, isLoading: isSubcontrolsLoading } = useGetControlSubcontrols(isSubcontrol ? undefined : control?.id)
+  const isSubcontrolIdsLoading = !isSubcontrol && isSubcontrolsLoading
 
-  const { mappedControlRefs, mappedSubcontrolRefs } = useMappedEntityRefs(isSubcontrol ? undefined : control?.id, subcontrolIds)
+  const subcontrolIds = useMemo(() => {
+    if (isSubcontrol) return subcontrol ? [subcontrol.id] : []
+    return getNodes(subcontrolsData?.control.subcontrols).map(({ id }) => id)
+  }, [isSubcontrol, subcontrol, subcontrolsData])
+
+  const { mappedControlRefs, mappedSubcontrolRefs } = useMappedEntityRefs(isSubcontrol ? undefined : control?.id)
 
   const evidenceRequests = isSubcontrol ? (subcontrol as { evidenceRequests?: unknown } | undefined)?.evidenceRequests : (control as { evidenceRequests?: unknown } | undefined)?.evidenceRequests
   const refCode = (isSubcontrol ? subcontrol?.refCode : control?.refCode) ?? ''
@@ -143,13 +146,9 @@ const ControlDetailsTabs: React.FC<TabsProps> = (props) => {
     isResolving: isAssociationsLoading || isImplementationDataLoading || isChecksCountResolving,
   })
 
-  const evidenceFormData = useMemo<TFormEvidenceData>(() => {
-    if (isSubcontrol) {
-      return buildSubcontrolEvidenceData(subcontrol ?? null)
-    }
+  const { formData: evidenceFormData } = useEvidenceFormData(isSubcontrol ? { kind: 'subcontrol', subcontrol: subcontrol ?? null } : { kind: 'control', control: control ?? null })
 
-    return buildControlEvidenceData(control ?? null, controlAssociationsData)
-  }, [isSubcontrol, subcontrol, control, controlAssociationsData])
+  const renderSubcontrolScoped = (content: React.ReactNode) => (isSubcontrolIdsLoading ? <SkeletonRows count={3} height={80} /> : content)
 
   return (
     <DetailTabs state={tabs} badges={{ documentation: documentationAlertCount }}>
@@ -160,14 +159,16 @@ const ControlDetailsTabs: React.FC<TabsProps> = (props) => {
       )}
 
       <TabsContent value="evidence" className="space-y-6">
-        <EvidenceTab
-          docsControl={docsControl}
-          evidenceFormData={evidenceFormData}
-          subcontrolIds={subcontrolIds}
-          evidenceRequests={evidenceRequests as { documentationType?: string; description?: string }[] | null}
-          mappedControlRefs={mappedControlRefs}
-          mappedSubcontrolRefs={mappedSubcontrolRefs}
-        />
+        {renderSubcontrolScoped(
+          <EvidenceTab
+            docsControl={docsControl}
+            evidenceFormData={evidenceFormData}
+            subcontrolIds={subcontrolIds}
+            evidenceRequests={evidenceRequests as { documentationType?: string; description?: string }[] | null}
+            mappedControlRefs={mappedControlRefs}
+            mappedSubcontrolRefs={mappedSubcontrolRefs}
+          />,
+        )}
       </TabsContent>
 
       <TabsContent value="linked-controls" className="space-y-6">
@@ -203,26 +204,28 @@ const ControlDetailsTabs: React.FC<TabsProps> = (props) => {
       )}
 
       <TabsContent value="documentation" className="space-y-6">
-        <DocumentationTab
-          suggestedPolicies={suggestedPolicies}
-          controlId={isSubcontrol ? (subcontrol?.control?.id ?? '') : (control?.id ?? '')}
-          subcontrolIds={subcontrolIds}
-          canEdit={props.canEdit}
-          isSubcontrol={isSubcontrol}
-          mappedControlRefs={mappedControlRefs}
-          mappedSubcontrolRefs={mappedSubcontrolRefs}
-        />
+        {renderSubcontrolScoped(
+          <DocumentationTab
+            suggestedPolicies={suggestedPolicies}
+            controlId={isSubcontrol ? (subcontrol?.control?.id ?? '') : (control?.id ?? '')}
+            subcontrolIds={subcontrolIds}
+            canEdit={props.canEdit}
+            isSubcontrol={isSubcontrol}
+            mappedControlRefs={mappedControlRefs}
+            mappedSubcontrolRefs={mappedSubcontrolRefs}
+          />,
+        )}
       </TabsContent>
 
       {hasAssetsScans && (
         <TabsContent value="assets-scans" className="space-y-6">
-          <AssetsScansTab controlId={isSubcontrol ? (subcontrol?.control?.id ?? '') : (control?.id ?? '')} subcontrolIds={subcontrolIds} />
+          {renderSubcontrolScoped(<AssetsScansTab controlId={isSubcontrol ? (subcontrol?.control?.id ?? '') : (control?.id ?? '')} subcontrolIds={subcontrolIds} />)}
         </TabsContent>
       )}
 
       {hasFindingsRisks && (
         <TabsContent value="findings-risks" className="space-y-6">
-          <FindingsRisksTab controlId={isSubcontrol ? (subcontrol?.control?.id ?? '') : (control?.id ?? '')} subcontrolIds={subcontrolIds} />
+          {renderSubcontrolScoped(<FindingsRisksTab controlId={isSubcontrol ? (subcontrol?.control?.id ?? '') : (control?.id ?? '')} subcontrolIds={subcontrolIds} />)}
         </TabsContent>
       )}
 
@@ -234,12 +237,12 @@ const ControlDetailsTabs: React.FC<TabsProps> = (props) => {
 
       {hasReviews && (
         <TabsContent value="reviews" className="space-y-6">
-          <ReviewsTab controlId={isSubcontrol ? (subcontrol?.control?.id ?? '') : (control?.id ?? '')} subcontrolIds={subcontrolIds} />
+          {renderSubcontrolScoped(<ReviewsTab controlId={isSubcontrol ? (subcontrol?.control?.id ?? '') : (control?.id ?? '')} subcontrolIds={subcontrolIds} />)}
         </TabsContent>
       )}
 
       <TabsContent value="activity" className="space-y-6">
-        <ActivityTab controlId={isSubcontrol ? undefined : control?.id} subcontrolIds={subcontrolIds} />
+        {renderSubcontrolScoped(<ActivityTab controlId={isSubcontrol ? undefined : control?.id} subcontrolIds={subcontrolIds} />)}
       </TabsContent>
     </DetailTabs>
   )

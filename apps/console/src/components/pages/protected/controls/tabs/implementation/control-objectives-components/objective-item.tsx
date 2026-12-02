@@ -3,22 +3,22 @@
 import React from 'react'
 import { Button } from '@repo/ui/button'
 import { Archive, Link2Off, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
-import { type ControlObjectiveFieldsFragment, ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
+import { type ControlObjectiveListFieldsFragment, ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
 import { ControlObjectiveCard } from './control-objective-card'
 import Menu from '@/components/shared/menu/menu'
 import { LinkControlsModal } from './link-controls-modal'
+import { hasOtherParentLinks } from '@/lib/graphql-hooks/control-association'
 
 type Props = {
-  node: ControlObjectiveFieldsFragment
+  node: ControlObjectiveListFieldsFragment
   canEdit: boolean
-  onEdit: (node: ControlObjectiveFieldsFragment) => void
-  onUnarchive: (node: ControlObjectiveFieldsFragment) => void
-  onDelete: (node: ControlObjectiveFieldsFragment) => void
+  onEdit: (node: ControlObjectiveListFieldsFragment) => void
+  onUnarchive: (node: ControlObjectiveListFieldsFragment) => void
+  onDelete: (node: ControlObjectiveListFieldsFragment) => void
 }
 
 export const ObjectiveItem: React.FC<Props> = ({ node, canEdit, onEdit, onUnarchive, onDelete }) => {
-  const totalLinks = (node.controls?.edges?.length ?? 0) + (node.subcontrols?.edges?.length ?? 0)
-  const willUnlink = totalLinks > 1
+  const willUnlink = hasOtherParentLinks(node)
   return (
     <div className="space-y-4">
       {canEdit && (

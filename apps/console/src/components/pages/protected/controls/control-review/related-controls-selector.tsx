@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react'
 import { useWatch, type UseFormReturn } from 'react-hook-form'
 import { ChevronDown } from 'lucide-react'
 import { Checkbox } from '@repo/ui/checkbox'
-import { useGetControlById, useGetControlRelatedControls } from '@/lib/graphql-hooks/control'
+import { useGetControlRelatedControls, useGetControlSubcontrols } from '@/lib/graphql-hooks/control'
 import { getEdgeNodes } from '@/components/shared/object-association/utils'
 import StandardChip from '@/components/pages/protected/standards/shared/standard-chip'
 import { OPENLANE_TRUST_CENTER_STANDARD } from '@/constants/system-standards'
@@ -22,7 +22,7 @@ type TRelatedControlsSelectorProps = {
 const RelatedControlsSelector: React.FC<TRelatedControlsSelectorProps> = ({ form, controlId }) => {
   const [expanded, setExpanded] = useState(false)
 
-  const { data: controlData } = useGetControlById(controlId)
+  const { data: subcontrolsData } = useGetControlSubcontrols(controlId)
   const { data: relatedData } = useGetControlRelatedControls(controlId)
 
   const groups = useMemo<TRelatedGroup[]>(() => {
@@ -36,7 +36,7 @@ const RelatedControlsSelector: React.FC<TRelatedControlsSelectorProps> = ({ form
       }
     }
 
-    getEdgeNodes(controlData?.control?.subcontrols?.edges).forEach((sub) => add({ key: 'subcontrols', label: 'Subcontrols' }, { id: sub.id, refCode: sub.refCode, field: 'linkedSubcontrolIDs' }))
+    getEdgeNodes(subcontrolsData?.control.subcontrols.edges).forEach((sub) => add({ key: 'subcontrols', label: 'Subcontrols' }, { id: sub.id, refCode: sub.refCode, field: 'linkedSubcontrolIDs' }))
 
     ;(relatedData?.control?.relatedControls ?? [])
       .filter((related) => related.referenceFramework !== OPENLANE_TRUST_CENTER_STANDARD.shortName)
@@ -46,7 +46,7 @@ const RelatedControlsSelector: React.FC<TRelatedControlsSelectorProps> = ({ form
       })
 
     return Array.from(byKey.values())
-  }, [controlData, relatedData])
+  }, [subcontrolsData, relatedData])
 
   const totalCount = useMemo(() => groups.reduce((sum, group) => sum + group.items.length, 0), [groups])
 

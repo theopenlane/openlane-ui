@@ -1,6 +1,8 @@
 import { type QueryClient, useMutation, useQuery } from '@tanstack/react-query'
 import { type TPagination } from '@repo/ui/pagination-types'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
+import { useModuleGatedQuery } from '@/lib/graphql-hooks/use-module-gated-query'
+import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { useRefreshOnRelatedChange } from '@/lib/graphql-hooks/use-refresh-on-related-change'
 import { keepPreviousForSameEntity } from '@/lib/graphql-hooks/placeholder-data'
 import { LINKED_CONTROLS_RELATED_SECTIONS, LINKED_CONTROLS_SECTION, linkedControlsWhere } from '@/lib/graphql-hooks/linked-controls'
@@ -13,6 +15,7 @@ import {
   CREATE_CONTROL_IMPLEMENTATION,
   DELETE_CONTROL_IMPLEMENTATION,
   GET_ALL_CONTROL_IMPLEMENTATIONS,
+  GET_CONTROL_IMPLEMENTATIONS_LIST,
   GET_CONTROL_IMPLEMENTATION_ASSOCIATIONS,
   GET_CONTROL_IMPLEMENTATION_COMMENTS,
   GET_CONTROL_IMPLEMENTATION_LINKED_CONTROLS,
@@ -22,6 +25,8 @@ import {
 import {
   type ControlImplementationFieldsFragment,
   type ControlImplementationQuery,
+  type GetControlImplementationsListQuery,
+  type GetControlImplementationsListQueryVariables,
   type ControlImplementationsWithFilterQuery,
   type ControlImplementationsWithFilterQueryVariables,
   type CreateControlImplementationInput,
@@ -31,7 +36,6 @@ import {
   type DeleteControlImplementationMutation,
   type DeleteControlImplementationMutationVariables,
   type GetAllControlImplementationsQuery,
-  type GetAllControlImplementationsQueryVariables,
   type GetControlImplementationAssociationsQuery,
   type GetControlImplementationCommentsQuery,
   type GetControlImplementationCommentsQueryVariables,
@@ -75,12 +79,13 @@ const invalidateAfterDelete = (queryClient: QueryClient, deletedId?: string) => 
 
 const withVerificationDate = (input: UpdateControlImplementationInput): UpdateControlImplementationInput => (input.verified === false ? { ...input, clearVerificationDate: true } : input)
 
-export const useGetAllControlImplementations = (where?: GetAllControlImplementationsQueryVariables['where']) => {
+export const useGetControlImplementationsList = (where: GetControlImplementationsListQueryVariables['where']) => {
   const { client } = useGraphQLClient()
 
-  return useQuery<GetAllControlImplementationsQuery>({
-    queryKey: ['controlImplementations', where],
-    queryFn: () => client.request(GET_ALL_CONTROL_IMPLEMENTATIONS, { where }),
+  return useModuleGatedQuery({
+    objectType: ObjectTypes.CONTROL_IMPLEMENTATION,
+    queryKey: [CONTROL_IMPLEMENTATIONS_KEY, 'list', where],
+    queryFn: () => client.request<GetControlImplementationsListQuery, GetControlImplementationsListQueryVariables>(GET_CONTROL_IMPLEMENTATIONS_LIST, { where }),
   })
 }
 

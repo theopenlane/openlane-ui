@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { useDeleteControlImplementation, useUpdateControlImplementation } from '@/lib/graphql-hooks/control-implementation'
-import { type ControlImplementationFieldsFragment } from '@repo/codegen/src/schema'
+import { type ControlImplementationListFieldsFragment } from '@repo/codegen/src/schema'
 import CreateControlImplementationSheet from '@/components/pages/protected/controls/tabs/implementation/control-implementation-components/create-control-implementation-sheet'
 import { useControlImplementationVerification } from '@/components/pages/protected/control-implementations/use-control-implementation-verification'
 import { toParentControlIDs } from '@/utils/control-implementation'
@@ -12,15 +12,16 @@ import { ImplementationItem } from '@/components/pages/protected/controls/tabs/i
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { useCanEditObjects } from '@/lib/authz/use-can-edit-objects'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
+import { hasOtherParentLinks } from '@/lib/graphql-hooks/control-association'
 
 type ControlImplementationsProps = {
-  edges: { node: ControlImplementationFieldsFragment }[] | undefined
+  edges: { node: ControlImplementationListFieldsFragment }[] | undefined
 }
 
 const ControlImplementations: React.FC<ControlImplementationsProps> = ({ edges }) => {
   const { id, subcontrolId } = useParams<{ id: string; subcontrolId?: string }>()
   const [showCreateSheet, setShowCreateSheet] = useState(false)
-  const [editData, setEditData] = useState<ControlImplementationFieldsFragment | null>(null)
+  const [editData, setEditData] = useState<ControlImplementationListFieldsFragment | null>(null)
 
   const { successNotification, errorNotification } = useNotification()
 
@@ -31,9 +32,8 @@ const ControlImplementations: React.FC<ControlImplementationsProps> = ({ edges }
 
   const createDefaults = useMemo(() => toParentControlIDs(id, subcontrolId), [id, subcontrolId])
 
-  const handleDelete = async (node: ControlImplementationFieldsFragment) => {
-    const totalLinks = (node.controls?.edges?.length ?? 0) + (node.subcontrols?.edges?.length ?? 0)
-    const shouldUnlink = totalLinks > 1
+  const handleDelete = async (node: ControlImplementationListFieldsFragment) => {
+    const shouldUnlink = hasOtherParentLinks(node)
 
     try {
       if (shouldUnlink) {

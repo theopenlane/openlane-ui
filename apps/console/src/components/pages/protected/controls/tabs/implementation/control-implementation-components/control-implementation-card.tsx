@@ -1,14 +1,16 @@
 'use client'
 
 import { Card } from '@repo/ui/cardpanel'
-import { ControlImplementationDocumentStatus, type ControlImplementationFieldsFragment } from '@repo/codegen/src/schema'
+import { ControlImplementationDocumentStatus, type ControlImplementationListFieldsFragment } from '@repo/codegen/src/schema'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { VerifiedLabel } from '@/components/pages/protected/control-implementations/verified-label'
 import { formatDate } from '@/utils/date'
 import { ControlImplementationIconMap } from '@/components/shared/enum-mapper/control-enum'
 
+export type TControlImplementationCardData = Omit<ControlImplementationListFieldsFragment, 'controls' | 'subcontrols'>
+
 interface Props {
-  obj: ControlImplementationFieldsFragment
+  obj: TControlImplementationCardData
   actions?: React.ReactNode
 }
 
