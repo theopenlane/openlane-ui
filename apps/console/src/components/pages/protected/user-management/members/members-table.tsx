@@ -216,10 +216,16 @@ export const MembersTable = () => {
       accessorKey: 'user.email',
       header: 'Email',
       cell: ({ row }) => {
+        const email = row.original.user.email
+
+        if (!email) {
+          return 'N/A'
+        }
+
         return (
           <div className={nameRow()}>
-            {row.original.user.email}
-            <Copy width={16} height={16} className={copyIcon()} onClick={() => handleCopy(row.original.user.email)} />
+            {email}
+            <Copy width={16} height={16} className={copyIcon()} onClick={() => handleCopy(email)} />
           </div>
         )
       },
