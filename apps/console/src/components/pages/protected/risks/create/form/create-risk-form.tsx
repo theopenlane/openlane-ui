@@ -11,7 +11,6 @@ import TitleField from '../../view/fields/title-field'
 import DetailsField from '@/components/pages/protected/risks/view/fields/details-field.tsx'
 import AuthorityCard from '../cards/authority-card'
 import TagsCard from '@/components/pages/protected/risks/create/cards/tags-card.tsx'
-import { RiskAssociationSection } from '@/components/pages/protected/risks/create/form/fields/association-section'
 import { useRouter } from 'next/navigation'
 import { Button } from '@repo/ui/button'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
@@ -19,8 +18,7 @@ import { Switch } from '@repo/ui/switch'
 import { RiskFrequency } from '@repo/codegen/src/schema'
 import { buildResponsibilityPayload } from '@/components/shared/crud-base/form-fields/responsibility-field-utils'
 import { RISK_STAKEHOLDER, RISK_DELEGATE } from '../../risk-responsibility'
-import { RISK_ASSOCIATION_CONFIG } from '@/components/shared/object-association/association-configs'
-import { splitAssociationFields } from '@/components/shared/object-association/utils'
+import { RiskScorePicker } from '../../scoring/risk-score-picker'
 
 const CreateRiskForm: React.FC = () => {
   const { mutateAsync: createRisk, isPending } = useCreateRisk()
@@ -34,8 +32,7 @@ const CreateRiskForm: React.FC = () => {
   const [clearData, setClearData] = useState<boolean>(false)
 
   const onSubmitHandler = async (values: CreateRisksFormData) => {
-    const { stakeholder, delegate, ...riskValues } = values
-    const { fields: rest, associations } = splitAssociationFields(riskValues, RISK_ASSOCIATION_CONFIG.associationKeys)
+    const { stakeholder, delegate, ...rest } = values
 
     const businessCostsField = rest.businessCosts ? await plateEditorHelper.convertToHtml(rest.businessCosts as Value) : undefined
 
@@ -46,7 +43,6 @@ const CreateRiskForm: React.FC = () => {
       const createdRisk = await createRisk({
         input: {
           ...rest,
-          ...associations,
           mitigation: undefined,
           details: details,
           detailsJSON: detailsJSON,
@@ -93,7 +89,7 @@ const CreateRiskForm: React.FC = () => {
             <TitleField isEditing={true} form={form} />
             <DetailsField isEditing={true} clearData={clearData} onCleared={() => setClearData(false)} isCreate={true} />
             <BusinessCostField isEditing={true} clearData={clearData} onCleared={() => setClearData(false)} isCreate={true} />
-            <RiskAssociationSection isEditing={false} isCreate={true} isEditAllowed={true} />
+            <RiskScorePicker form={form} />
             <div className="flex justify-between items-center">
               <Button variant="primary" type="submit" disabled={isPending}>
                 {isPending ? 'Creating risk' : 'Create risk'}

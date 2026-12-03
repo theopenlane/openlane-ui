@@ -10,6 +10,7 @@ import useEscapeKey from '@/hooks/useEscapeKey'
 import { Card } from '@repo/ui/cardpanel'
 import { HoverPencilWrapper } from '@/components/shared/hover-pencil-wrapper/hover-pencil-wrapper'
 import { FormMessage } from '@repo/ui/form'
+import { PreferredRiskScore } from '../../scoring/preferred-risk-score'
 
 type TPropertiesCardProps = {
   form: UseFormReturn<EditRisksFormData>
@@ -22,9 +23,9 @@ type TPropertiesCardProps = {
   setActiveField?: (field: string | null) => void
 }
 
-type Fields = 'riskKindName' | 'riskCategoryName' | 'score' | 'impact' | 'likelihood' | 'status'
+type Fields = 'riskKindName' | 'riskCategoryName' | 'likelihood' | 'status'
 
-const PropertiesCard: React.FC<TPropertiesCardProps> = ({ form, isCreate, isEditing, isEditAllowed = true, handleUpdate, activeField, setActiveField }) => {
+const PropertiesCard: React.FC<TPropertiesCardProps> = ({ form, risk, isCreate, isEditing, isEditAllowed = true, handleUpdate, activeField, setActiveField }) => {
   const { control } = form
   const [internalEditingField, setInternalEditingField] = useState<Fields | null>(null)
   const isControlled = activeField !== undefined && setActiveField !== undefined
@@ -51,7 +52,7 @@ const PropertiesCard: React.FC<TPropertiesCardProps> = ({ form, isCreate, isEdit
     }
   })
 
-  const renderRiskLabelField = <T extends 'score' | 'likelihood' | 'status' | 'riskKindName' | 'riskCategoryName'>(fieldName: T, label: string, isLast?: boolean) => {
+  const renderRiskLabelField = <T extends 'likelihood' | 'status' | 'riskKindName' | 'riskCategoryName'>(fieldName: T, label: string, isLast?: boolean) => {
     const isFieldEditing = isEditing || editingField === fieldName
     const showPencil = editingField !== fieldName && !isEditing
 
@@ -67,7 +68,6 @@ const PropertiesCard: React.FC<TPropertiesCardProps> = ({ form, isCreate, isEdit
                   selectFieldClassname={'w-full'}
                   fieldName={fieldName}
                   isEditing={isFieldEditing}
-                  score={fieldName === 'score' ? (field.value as number) : undefined}
                   likelihood={fieldName === 'likelihood' ? (field.value as RiskRiskLikelihood) : undefined}
                   status={fieldName === 'status' ? (field.value as RiskRiskStatus) : undefined}
                   riskKindName={fieldName === 'riskKindName' ? (field.value as string) : undefined}
@@ -75,18 +75,6 @@ const PropertiesCard: React.FC<TPropertiesCardProps> = ({ form, isCreate, isEdit
                   onChange={(val) => {
                     field.onChange(val)
 
-                    if (fieldName === 'score') return
-
-                    if (!isEditing && handleUpdate) {
-                      handleUpdate({ [fieldName]: val } as UpdateRiskInput)
-                      if (isControlled) {
-                        setActiveField?.(null)
-                      } else {
-                        setInternalEditingField(null)
-                      }
-                    }
-                  }}
-                  onMouseUp={(val) => {
                     if (!isEditing && handleUpdate) {
                       handleUpdate({ [fieldName]: val } as UpdateRiskInput)
                       if (isControlled) {
@@ -120,7 +108,11 @@ const PropertiesCard: React.FC<TPropertiesCardProps> = ({ form, isCreate, isEdit
           {renderRiskLabelField('status', 'Status')}
           {renderRiskLabelField('riskKindName', 'Type')}
           {renderRiskLabelField('riskCategoryName', 'Category')}
-          {renderRiskLabelField('score', 'Score')}
+          {risk && (
+            <FieldRow label="Score" isEditAllowed={false} showPencil={false}>
+              <PreferredRiskScore risk={risk} />
+            </FieldRow>
+          )}
           {renderRiskLabelField('likelihood', 'Likelihood')}
         </div>
       </div>
@@ -134,11 +126,6 @@ const PropertiesCard: React.FC<TPropertiesCardProps> = ({ form, isCreate, isEdit
         <div className="m-1">{renderRiskLabelField('status', 'Status')}</div>
         <div className="m-1">{renderRiskLabelField('riskKindName', 'Type')}</div>
         <div className="m-1">{renderRiskLabelField('riskCategoryName', 'Category', true)}</div>
-      </Card>
-      <Card className="flex flex-col gap-1 p-4">
-        <h3 className="text-lg font-medium mb-2">Impact</h3>
-        <div className="m-1">{renderRiskLabelField('score', 'Score')}</div>
-        <div className="m-1">{renderRiskLabelField('likelihood', 'Likelihood', true)}</div>
       </Card>
     </>
   )
@@ -168,8 +155,6 @@ const FieldRow = ({
         return <Folder size={16} />
       case 'score':
         return <Gauge size={16} />
-      case 'residual score':
-        return <Gauge size={16} />
       case 'impact':
         return <CircleAlert size={16} />
       case 'likelihood':
@@ -184,7 +169,7 @@ const FieldRow = ({
   }
 
   return (
-    <div className={`flex items-center gap-4 ${!isLast ? 'border-b border-border pb-3' : ''} ${label.toLowerCase() === 'score' || label.toLowerCase() === 'residual score' ? 'mt-2 pb-6' : ''}`}>
+    <div className={`flex items-center gap-4 ${!isLast ? 'border-b border-border pb-3' : ''} ${label.toLowerCase() === 'score' ? 'mt-2 pb-6' : ''}`}>
       <div className="flex gap-2 w-32 shrink-0 items-center">
         {getFieldIcon(label)}
         <span className="text-sm">{label}</span>

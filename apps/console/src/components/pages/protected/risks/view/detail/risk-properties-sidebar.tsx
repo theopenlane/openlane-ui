@@ -6,7 +6,7 @@ import { useFormContext, Controller } from 'react-hook-form'
 import { usePersistFormField, type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 import { Card } from '@repo/ui/cardpanel'
 import MultipleSelector from '@repo/ui/multiple-selector'
-import { type UpdateRiskInput, type GetRiskByIdQuery, RiskRiskStatus, RiskFrequency, RiskRiskDecision, type RiskRiskLikelihood } from '@repo/codegen/src/schema'
+import { type UpdateRiskInput, type GetRiskByIdQuery, RiskRiskStatus, RiskFrequency, RiskRiskDecision } from '@repo/codegen/src/schema'
 import { ResponsibilityField } from '@/components/shared/crud-base/form-fields/responsibility-field'
 import { RISK_STAKEHOLDER, RISK_DELEGATE } from '../../risk-responsibility'
 import { SelectField } from '@/components/shared/crud-base/form-fields/select-field'
@@ -19,11 +19,12 @@ import TagChip from '@/components/shared/tag-chip.tsx/tag-chip'
 import useClickOutsideWithPortal from '@/hooks/useClickOutsideWithPortal'
 import useEscapeKey from '@/hooks/useEscapeKey'
 import { type EditRisksFormData } from '../hooks/use-form-schema'
-import { UserRound, UserRoundCheck, Binoculars, Maximize2, Radio, CalendarDays, RefreshCw, Tag, CircleHelp, Activity, ShieldCheck } from 'lucide-react'
-import { RiskIconMapper, RiskLikelihoodOptions } from '@/components/shared/enum-mapper/risk-enum'
+import { UserRound, UserRoundCheck, Binoculars, Maximize2, Radio, CalendarDays, RefreshCw, Tag } from 'lucide-react'
+import { RiskIconMapper } from '@/components/shared/enum-mapper/risk-enum'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { CheckboxField } from '@/components/shared/crud-base/form-fields/checkbox-field'
-import { riskDecisionStyle, riskLikelihoodStyle } from '../../risk-label'
+import { riskDecisionStyle } from '../../risk-label'
+import { RiskScoreCard } from '../../scoring/risk-score-card'
 
 const iconClass = 'h-4 w-4 text-muted-foreground'
 
@@ -127,53 +128,23 @@ const RiskPropertiesSidebar: React.FC<RiskPropertiesSidebarProps> = ({ data, isE
           />
         </div>
       </Card>
-      <Card className="p-4 bg-card rounded-xl shadow-xs">
-        <h3 className="text-lg font-medium mb-4">Impact</h3>
-        <div className="flex flex-col gap-3">
-          {data?.residualScore !== null && data?.residualScore !== 0 ? (
-            <>
-              <div>
-                <TextField type="number" name="residualScore" label="Residual Score" icon={<Activity className={iconClass} />} {...sharedFieldProps} />
-              </div>
-              <div>
-                <TextField type="number" name="score" label="Original Score" icon={<ShieldCheck className={iconClass} />} {...sharedFieldProps} />
-              </div>
-            </>
-          ) : (
-            <div>
-              <TextField type="number" name="score" label="Score" className="" icon={<ShieldCheck className={iconClass} />} {...sharedFieldProps} />
-            </div>
-          )}
+      <RiskScoreCard risk={data}>
+        {isEditing || (data?.riskDecision && data.riskDecision !== RiskRiskDecision.NONE) ? (
           <SelectField
-            name="likelihood"
-            label="Likelihood"
-            options={RiskLikelihoodOptions}
-            {...sharedFieldProps}
-            icon={<CircleHelp className={iconClass} />}
+            name="riskDecision"
+            label="Decision"
+            icon={<Binoculars className={iconClass} />}
+            options={riskDecisionOptions}
+            useCustomDisplay={false}
             renderValue={(value) => (
               <div className="flex items-center space-x-2 text-sm">
-                <span>{riskLikelihoodStyle(value as RiskRiskLikelihood, true)}</span>
+                <span>{riskDecisionStyle(value as RiskRiskDecision, true)}</span>
               </div>
             )}
+            {...sharedFieldProps}
           />
-
-          {isEditing || (data?.riskDecision && data.riskDecision !== RiskRiskDecision.NONE) ? (
-            <SelectField
-              name="riskDecision"
-              label="Decision"
-              icon={<Binoculars className={iconClass} />}
-              options={riskDecisionOptions}
-              useCustomDisplay={false}
-              renderValue={(value) => (
-                <div className="flex items-center space-x-2 text-sm">
-                  <span>{riskDecisionStyle(value as RiskRiskDecision, true)}</span>
-                </div>
-              )}
-              {...sharedFieldProps}
-            />
-          ) : null}
-        </div>
-      </Card>
+        ) : null}
+      </RiskScoreCard>
 
       <Card className="p-4 bg-card rounded-xl shadow-xs">
         <h3 className="text-lg font-medium mb-4">Details</h3>

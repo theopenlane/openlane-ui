@@ -45,8 +45,6 @@ export const formatRiskScoreAnswer = (score: TVendorRiskScoringNode): string => 
   return score.answer?.trim() ?? ''
 }
 
-export const formatScoreValue = (score: number) => (Number.isInteger(score) ? String(score) : score.toFixed(1))
-
 const toReportSource = (reportAnswerCount: number, answeredCount: number): TReportSource => {
   if (reportAnswerCount === 0) return 'none'
   return reportAnswerCount === answeredCount ? 'all' : 'some'

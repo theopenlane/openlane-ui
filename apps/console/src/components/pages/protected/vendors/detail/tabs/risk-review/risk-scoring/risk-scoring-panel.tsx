@@ -22,7 +22,8 @@ import { useOpenImport } from '@/components/shared/record-import/lib/use-open-im
 import { vendorRiskAnswersImportRoute } from '@/components/shared/record-import/lib/import-routes'
 import { RiskScoreSources } from './risk-score-sources'
 import { RiskScoringCategoryTable } from './risk-scoring-category-table'
-import { buildRiskScoring, formatScoreValue, SOC2_REPORT_REVIEW_WHERE, type TRiskScoring } from './risk-scoring-utils'
+import { buildRiskScoring, SOC2_REPORT_REVIEW_WHERE, type TRiskScoring } from './risk-scoring-utils'
+import { formatScoreValue } from '@/utils/strings'
 
 type TRiskScoringPanelProps = {
   vendorId: string

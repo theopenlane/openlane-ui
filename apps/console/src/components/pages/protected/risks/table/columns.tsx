@@ -3,6 +3,8 @@ import { type RiskRiskStatus, type RiskTableFieldsFragment, type User } from '@r
 import { type AuthorToken } from '@/lib/authors'
 import React from 'react'
 import RiskLabel from '@/components/pages/protected/risks/risk-label.tsx'
+import { RiskScoreOfKind } from '../scoring/preferred-risk-score'
+import { riskLevelMeta } from '@/lib/risk-scoring'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
 import { DateCell } from '@/components/shared/crud-base/columns/date-cell'
 import { createSelectColumn } from '@/components/shared/crud-base/columns/select-column'
@@ -67,12 +69,14 @@ export const getRiskColumns = ({ userMap, tokenMap, convertToReadOnly, selectedR
     {
       accessorKey: 'score',
       header: 'Score',
-      cell: ({ cell }) => (
-        <div className="flex items-center space-x-2">
-          <RiskLabel score={cell.getValue() as number} isEditing={false} />
-        </div>
-      ),
-      size: 90,
+      cell: ({ row }) => <RiskScoreOfKind risk={row.original} kind="inherent" />,
+      size: 120,
+    },
+    {
+      accessorKey: 'residualScore',
+      header: 'Residual Score',
+      cell: ({ row }) => <RiskScoreOfKind risk={row.original} kind="residual" />,
+      size: 140,
     },
     {
       accessorKey: 'stakeholderName',
@@ -101,7 +105,7 @@ export const getRiskColumns = ({ userMap, tokenMap, convertToReadOnly, selectedR
     {
       accessorKey: 'impact',
       header: 'Impact',
-      cell: ({ cell }) => cell.getValue() || '-',
+      cell: ({ row }) => (row.original.impact ? riskLevelMeta(row.original.impact).label : '-'),
       size: 180,
     },
     {

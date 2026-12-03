@@ -21,6 +21,8 @@ import {
   GET_RISK_LINKED_CONTROLS,
   GET_RISK_COMMENTS,
   GET_RISK_ACTIVITY,
+  GET_RISK_SCORING_MATRIX,
+  GET_RISK_SCORED_VENDORS,
 } from '@repo/codegen/query/risk'
 
 import {
@@ -55,6 +57,9 @@ import {
   type GetRiskCommentsQueryVariables,
   type RiskActivityQuery,
   type RiskActivityQueryVariables,
+  type GetRiskScoringMatrixQuery,
+  type GetRiskScoredVendorsQuery,
+  type GetRiskScoredVendorsQueryVariables,
 } from '@repo/codegen/src/schema'
 import { type TPagination } from '@repo/ui/pagination-types'
 import { useMemo } from 'react'
@@ -64,6 +69,9 @@ import { invalidateCreateEdgeTargets, invalidateEdgeUpdateTargets } from '@/comp
 import { LINKED_CONTROLS_RELATED_SECTIONS, LINKED_CONTROLS_SECTION, linkedControlsWhere } from '@/lib/graphql-hooks/linked-controls'
 import { useRefreshOnRelatedChange } from '@/lib/graphql-hooks/use-refresh-on-related-change'
 import { keepPreviousForSameEntity } from '@/lib/graphql-hooks/placeholder-data'
+import { buildRiskScoringModel } from '@/lib/risk-scoring'
+import { VENDOR_ENTITY_TYPE_WHERE } from '@/lib/graphql-hooks/entity'
+import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
 
 const RISK_COMMENTS_KEY = 'riskComments'
 
@@ -296,4 +304,33 @@ export const useRiskActivity = ({ enabled, ...variables }: RiskActivityQueryVari
   const risks = useMemo(() => getNodes(data?.risks), [data])
 
   return { risks, totalCount: data?.risks?.totalCount ?? 0, isLoading }
+}
+
+const selectRiskScoring = (result: GetRiskScoringMatrixQuery) => buildRiskScoringModel(result.riskScoringMatrix)
+
+export const useRiskScoringMatrix = () => {
+  const { client } = useGraphQLClient()
+  const { data, isPending, error } = useQuery({
+    queryKey: ['riskScoringMatrix'],
+    queryFn: () => client.request<GetRiskScoringMatrixQuery>(GET_RISK_SCORING_MATRIX),
+    select: selectRiskScoring,
+    staleTime: Infinity,
+  })
+
+  return { scoring: data, isPending, error }
+}
+
+const SCORED_VENDOR_WHERE = { ...VENDOR_ENTITY_TYPE_WHERE, riskScoreNotNil: true }
+
+export const useRiskScoredVendors = (riskId: string) => {
+  const { client } = useGraphQLClient()
+  const { data, isLoading } = useModuleGatedQuery({
+    objectType: ObjectTypes.ENTITY,
+    queryKey: ['risks', riskId, 'scoredVendors'],
+    queryFn: () => client.request<GetRiskScoredVendorsQuery, GetRiskScoredVendorsQueryVariables>(GET_RISK_SCORED_VENDORS, { riskId, where: SCORED_VENDOR_WHERE, first: MAX_CONNECTION_RESULTS }),
+    enabled: !!riskId,
+  })
+  const vendors = useMemo(() => getNodes(data?.risk?.entities), [data])
+
+  return { vendors, totalCount: data?.risk?.entities?.totalCount ?? 0, isLoading }
 }

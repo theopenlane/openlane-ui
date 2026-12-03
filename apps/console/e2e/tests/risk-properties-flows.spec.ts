@@ -119,8 +119,8 @@ test.describe('exposure — risk create properties', () => {
     const listbox = page.getByRole('listbox')
     await expect(listbox).toBeVisible({ timeout: 20_000 })
 
-    for (const option of ['Unlikely', 'Likely', 'Highly Likely']) {
-      await expect(listbox.getByRole('option', { name: option, exact: true })).toBeVisible({ timeout: 15_000 })
+    for (const option of ['Rare', 'Unlikely', 'Likely', 'Highly Likely', 'Almost Certain']) {
+      await expect(listbox.getByRole('option', { name: new RegExp(`^${option} \\(`) })).toBeVisible({ timeout: 15_000 })
     }
   })
 })

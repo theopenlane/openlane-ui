@@ -16,7 +16,9 @@ import {
   CircleX,
   SquareArrowRight,
 } from 'lucide-react'
-import { RiskRiskLikelihood, RiskRiskStatus } from '@repo/codegen/src/schema.ts'
+import { RiskRiskStatus } from '@repo/codegen/src/schema.ts'
+import { enumValuesToOptions } from '@/components/shared/enum-mapper/common-enum'
+import { RISK_IMPACT_ORDER, RISK_LIKELIHOOD_ORDER, riskLevelMeta } from '@/lib/risk-scoring'
 
 export const RiskIconMapper: Record<RiskRiskStatus, React.ReactNode> = {
   [RiskRiskStatus.ARCHIVED]: <Archive height={16} width={16} className="text-archived" />,
@@ -50,13 +52,9 @@ export const FilterIcons: Record<RisksFilterIconName, LucideIcon> = {
   [RisksFilterIconName.ProgramName]: ShieldCheck,
 }
 
-export const RiskLikelihoodOptions = Object.values(RiskRiskLikelihood).map((value) => ({
-  label: value
-    .split('_')
-    .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
-    .join(' '),
-  value,
-}))
+export const RiskLikelihoodOptions = enumValuesToOptions(RISK_LIKELIHOOD_ORDER)
+
+export const RiskImpactOptions = RISK_IMPACT_ORDER.map((value) => ({ value, label: riskLevelMeta(value).label }))
 
 export const RiskStatusOptions = Object.values(RiskRiskStatus).map((value) => ({
   label: value

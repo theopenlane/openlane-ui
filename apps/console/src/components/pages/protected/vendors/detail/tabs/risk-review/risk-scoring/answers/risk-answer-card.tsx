@@ -12,7 +12,7 @@ import { type UpdateVendorRiskScoreInput, type VendorRiskScoreVendorRiskLikeliho
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { isOneOf } from '@/utils/type-guards'
 import { ImpactChip } from '@/components/pages/protected/vendors/scoring/impact-chip'
-import { formatScoreValue } from '../risk-scoring-utils'
+import { formatScoreValue } from '@/utils/strings'
 import {
   BOOLEAN_ANSWER,
   hasAnswer,
