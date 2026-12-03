@@ -9,7 +9,7 @@ import { SlideoutPreviewHeader } from '@/components/shared/crud-base/slideout-pr
 import { type EntitiesNodeNonNull } from '@/lib/graphql-hooks/entity'
 import { normalizeEntityData } from '@/components/shared/crud-base/form-fields/responsibility-field-utils'
 import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { ENTITY_CATEGORY_ENUM, ENTITY_RELATIONSHIP_STATE_ENUM, ENTITY_SECURITY_QUESTIONNAIRE_STATUS_ENUM, ENTITY_SOURCE_TYPE_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
 import useFormSchema, { type EditVendorFormData } from './hooks/use-form-schema'
 import { getFieldsToRender } from './table/table-config'
@@ -24,21 +24,12 @@ const ViewVendorSheet: React.FC<Props> = ({ entityId, onClose }) => {
   const { form } = useFormSchema()
   const { data, isLoading } = useEntity(entityId || undefined)
 
-  const { enumOptions: securityQuestionnaireStatusOptions, onCreateOption: createSecurityQuestionnaireStatus } = useCreatableEnumOptions({
-    objectType: 'entity',
-    field: 'entitySecurityQuestionnaireStatus',
-  })
-  const { enumOptions: sourceTypeOptions, onCreateOption: createSourceType } = useCreatableEnumOptions({
-    objectType: 'entity',
-    field: 'entitySourceType',
-  })
-  const { enumOptions: relationshipStateOptions, onCreateOption: createRelationshipState } = useCreatableEnumOptions({
-    objectType: 'entity',
-    field: 'relationshipState',
-  })
+  const { enumOptions: securityQuestionnaireStatusOptions, onCreateOption: createSecurityQuestionnaireStatus } = useCreatableEnumOptions(ENTITY_SECURITY_QUESTIONNAIRE_STATUS_ENUM)
+  const { enumOptions: sourceTypeOptions, onCreateOption: createSourceType } = useCreatableEnumOptions(ENTITY_SOURCE_TYPE_ENUM)
+  const { enumOptions: relationshipStateOptions, onCreateOption: createRelationshipState } = useCreatableEnumOptions(ENTITY_RELATIONSHIP_STATE_ENUM)
   const { enumOptions: environmentOptions, onCreateOption: createEnvironment } = useCreatableEnumOptions({ field: 'environment' })
   const { enumOptions: scopeOptions, onCreateOption: createScope } = useCreatableEnumOptions({ field: 'scope' })
-  const { enumOptions: categoryOptions, onCreateOption: createCategory } = useCreatableEnumOptions({ objectType: 'entity', field: 'category' })
+  const { enumOptions: categoryOptions, onCreateOption: createCategory } = useCreatableEnumOptions(ENTITY_CATEGORY_ENUM)
   const reviewFrequencyOptions = enumToOptions(EntityFrequency)
   const entityStatusOptions = enumToOptions(EntityEntityStatus)
   const tierOptions = enumToOptions(EntityVendorTier)

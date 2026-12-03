@@ -31,7 +31,7 @@ import { useOpenObjectSheet } from '@/providers/sheet-navigation-provider'
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
 import ObjectSheetLink from '@/components/shared/object-sheet-link/object-sheet-link'
 import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { TASK_KIND_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { CreatableCustomTypeEnumSelect } from '@/components/shared/custom-type-enum-select/creatable-custom-type-enum-select'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import DraftRestoreModal from '@/components/shared/draft-restore-modal/draft-restore-modal'
@@ -97,10 +97,7 @@ const CreateTaskForm: React.FC<TProps> = ({ ref, ...props }: TProps) => {
     }
   }, [])
 
-  const { enumOptions: taskKindOptions, onCreateOption: createTaskKind } = useCreatableEnumOptions({
-    objectType: 'task',
-    field: 'kind',
-  })
+  const { enumOptions: taskKindOptions, onCreateOption: createTaskKind } = useCreatableEnumOptions(TASK_KIND_ENUM)
 
   const headsUpItems = React.useMemo(() => (props.objectAssociationItems ?? []).filter((item) => isAssociationItemSelected(associations, item)), [props.objectAssociationItems, associations])
 

@@ -25,7 +25,7 @@ import {
   bulkEditFieldsSchema,
   type BulkEditFieldsFormValues,
 } from '@/components/shared/bulk-edit-shared-objects/bulk-edit-shared-objects'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { INTERNAL_POLICY_KIND_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { SaveButton } from '@/components/shared/save-button/save-button'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 import { BulkEditTagField } from '@/components/shared/bulk-edit-shared-objects/bulk-edit-tag-field'
@@ -51,14 +51,7 @@ export const BulkEditPoliciesDialog: React.FC<BulkEditPoliciesDialogProps> = ({ 
     defaultValues: defaultObject,
   })
   const { groups, isSuccess: isGroupsSuccess } = useGetGroupNames()
-  const {
-    enumOptions,
-    onCreateOption: createPolicyType,
-    isSuccess: isTypesSuccess,
-  } = useCreatableEnumOptions({
-    objectType: 'internal_policy',
-    field: 'kind',
-  })
+  const { enumOptions, onCreateOption: createPolicyType, isSuccess: isTypesSuccess } = useCreatableEnumOptions(INTERNAL_POLICY_KIND_ENUM)
 
   const unfilteredOptionSelects = useMemo(() => {
     if (!isGroupsSuccess || !isTypesSuccess) return []

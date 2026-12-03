@@ -10,7 +10,7 @@ import { FormControl, FormField, FormItem, FormMessage } from '@repo/ui/form'
 import { type CreatePolicyFormData } from '@/components/pages/protected/policies/create/hooks/use-form-schema.ts'
 import { CalendarPopover } from '@repo/ui/calendar-popover'
 import { InternalPolicyStatusOptions } from '@/components/shared/enum-mapper/policy-enum'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { INTERNAL_POLICY_KIND_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { CreatableCustomTypeEnumSelect } from '@/components/shared/custom-type-enum-select/creatable-custom-type-enum-select'
 
 type TStatusCardProps = {
@@ -19,14 +19,7 @@ type TStatusCardProps = {
 
 const StatusCard: React.FC<TStatusCardProps> = ({ form }) => {
   const statusOptions = InternalPolicyStatusOptions
-  const {
-    enumOptions,
-    onCreateOption,
-    isSuccess: isTypesSuccess,
-  } = useCreatableEnumOptions({
-    objectType: 'internal_policy',
-    field: 'kind',
-  })
+  const { enumOptions, onCreateOption, isSuccess: isTypesSuccess } = useCreatableEnumOptions(INTERNAL_POLICY_KIND_ENUM)
   const reviewFrequencyOptions = Object.values(InternalPolicyFrequency).map((value) => ({
     label: value.charAt(0) + value.slice(1).toLowerCase(),
     value,

@@ -26,7 +26,7 @@ import {
   type BulkEditFieldsFormValues,
 } from '@/components/shared/bulk-edit-shared-objects/bulk-edit-shared-objects'
 import { useBulkEditRisk } from '@/lib/graphql-hooks/risk'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { RISK_CATEGORY_ENUM, RISK_KIND_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { SaveButton } from '@/components/shared/save-button/save-button'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 import { BulkEditTagField } from '@/components/shared/bulk-edit-shared-objects/bulk-edit-tag-field'
@@ -51,23 +51,9 @@ export const BulkEditRisksDialog: React.FC<BulkEditRisksDialogProps> = ({ select
     resolver: zodResolver(bulkEditFieldsSchema),
     defaultValues: defaultObject,
   })
-  const {
-    enumOptions: typeOptions,
-    onCreateOption: createRiskType,
-    isSuccess: isTypesSuccess,
-  } = useCreatableEnumOptions({
-    objectType: 'risk',
-    field: 'kind',
-  })
+  const { enumOptions: typeOptions, onCreateOption: createRiskType, isSuccess: isTypesSuccess } = useCreatableEnumOptions(RISK_KIND_ENUM)
 
-  const {
-    enumOptions: categoryOptions,
-    onCreateOption: createRiskCategory,
-    isSuccess: isCategoriesSuccess,
-  } = useCreatableEnumOptions({
-    objectType: 'risk',
-    field: 'category',
-  })
+  const { enumOptions: categoryOptions, onCreateOption: createRiskCategory, isSuccess: isCategoriesSuccess } = useCreatableEnumOptions(RISK_CATEGORY_ENUM)
 
   const unfilteredOptionSelects = useMemo(() => {
     if (!isTypesSuccess || !isCategoriesSuccess) return []

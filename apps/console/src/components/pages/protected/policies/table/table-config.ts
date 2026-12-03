@@ -4,7 +4,7 @@ import { type InternalPolicyWhereInput } from '@repo/codegen/src/schema'
 import { useEffect, useMemo, useState } from 'react'
 import { useProgramSelect } from '@/lib/graphql-hooks/program'
 import { FilterIcons, InternalPolicyStatusFilterOptions } from '@/components/shared/enum-mapper/policy-enum'
-import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
+import { INTERNAL_POLICY_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
 import { getProgramFilterFields } from '@/components/shared/table-filter/program-filter-field'
 
@@ -109,10 +109,7 @@ export const usePoliciesFilters = (): FilterField[] | null => {
   const { groupOptions, isSuccess: isGroupSuccess } = useGroupSelect()
 
   const { enumOptions, isSuccess: isTypesSuccess } = useGetCustomTypeEnums({
-    where: {
-      objectType: 'internal_policy',
-      field: 'kind',
-    },
+    where: INTERNAL_POLICY_KIND_ENUM,
   })
 
   const { tagOptions: rawTagOptions } = useGetTags()

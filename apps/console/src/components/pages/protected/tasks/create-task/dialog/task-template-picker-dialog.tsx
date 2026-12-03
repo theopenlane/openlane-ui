@@ -5,12 +5,11 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { LoaderCircle } from 'lucide-react'
 import { useDebounce } from '@uidotdev/usehooks'
 import { useTaskTemplates } from '@/lib/graphql-hooks/task'
-import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
+import { TASK_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { CustomTypeEnumValue } from '@/components/shared/custom-type-enum-chip/custom-type-enum-chip'
 import TagChip from '@/components/shared/tag-chip.tsx/tag-chip'
 import { SearchFilterBar } from '@/components/shared/crud-base/tabs/shared'
 
-const TASK_KIND_ENUM_WHERE = { objectType: 'task', field: 'kind' }
 const NO_FILTER_CHANGE = () => {}
 
 type TProps = {
@@ -23,7 +22,7 @@ const TaskTemplatePickerDialog: React.FC<TProps> = ({ onOpenChange, onSelect, lo
   const [searchTerm, setSearchTerm] = useState('')
   const debouncedSearch = useDebounce(searchTerm, 300)
 
-  const { enumOptions: taskKindOptions } = useGetCustomTypeEnums({ where: TASK_KIND_ENUM_WHERE })
+  const { enumOptions: taskKindOptions } = useGetCustomTypeEnums({ where: TASK_KIND_ENUM })
   const { templates, totalCount, isLoading } = useTaskTemplates({ searchTerm: debouncedSearch })
 
   const hasMore = totalCount > templates.length

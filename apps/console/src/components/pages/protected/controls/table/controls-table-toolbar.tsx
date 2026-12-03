@@ -24,7 +24,7 @@ import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { useBulkDeleteControls } from '@/lib/graphql-hooks/control'
-import { GLOBAL_ENUM_FIELD, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
+import { CONTROL_KIND_ENUM, GLOBAL_ENUM_FIELD, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { useOrganization } from '@/hooks/useOrganization'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
@@ -114,10 +114,7 @@ const ControlsTableToolbar: React.FC<TProps> = ({
   const createSubcontrolAllowed = hasPermission(permission?.roles, AccessEnum.CanCreateSubcontrol, session)
   const { mutateAsync: bulkDeleteControls } = useBulkDeleteControls()
   const { enumOptions, isSuccess: isTypesSuccess } = useGetCustomTypeEnums({
-    where: {
-      objectType: 'control',
-      field: 'kind',
-    },
+    where: CONTROL_KIND_ENUM,
   })
   const { enumOptions: originOptions, isSuccess: isOriginsSuccess } = useGetCustomTypeEnums({
     where: { field: GLOBAL_ENUM_FIELD.controlOrigin },

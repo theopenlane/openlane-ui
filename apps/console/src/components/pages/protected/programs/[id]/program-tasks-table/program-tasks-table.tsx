@@ -17,7 +17,7 @@ import Frame from '@/assets/Frame'
 import { TaskStatusIconMapper } from '@/components/shared/enum-mapper/task-enum'
 import { saveFilters, type TFilterState } from '@/components/shared/table-filter/filter-storage.ts'
 import { TableKeyEnum } from '@repo/ui/table-key'
-import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum.ts'
+import { TASK_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum.ts'
 import { CustomTypeEnumValue } from '@/components/shared/custom-type-enum-chip/custom-type-enum-chip.tsx'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { useOrganization } from '@/hooks/useOrganization'
@@ -45,10 +45,7 @@ const ProgramTasksTable = () => {
   )
 
   const { enumOptions: taskKindOptions } = useGetCustomTypeEnums({
-    where: {
-      objectType: 'task',
-      field: 'kind',
-    },
+    where: TASK_KIND_ENUM,
   })
 
   const columns: ColumnDef<FormattedTask>[] = useMemo(

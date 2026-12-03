@@ -26,7 +26,7 @@ import {
   InputType,
 } from '@/components/shared/bulk-edit-shared-objects/bulk-edit-shared-objects'
 import { useBulkEditProcedure } from '@/lib/graphql-hooks/procedure'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { PROCEDURE_KIND_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { SaveButton } from '@/components/shared/save-button/save-button'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 import { BulkEditTagField } from '@/components/shared/bulk-edit-shared-objects/bulk-edit-tag-field'
@@ -51,14 +51,7 @@ export const BulkEditProceduresDialog: React.FC<BulkEditProceduresDialogProps> =
     defaultValues: defaultObject,
   })
   const { groups, isSuccess: isGroupsSuccess } = useGetGroupNames()
-  const {
-    enumOptions,
-    onCreateOption: createProcedureType,
-    isSuccess: isTypesSuccess,
-  } = useCreatableEnumOptions({
-    objectType: 'procedure',
-    field: 'kind',
-  })
+  const { enumOptions, onCreateOption: createProcedureType, isSuccess: isTypesSuccess } = useCreatableEnumOptions(PROCEDURE_KIND_ENUM)
 
   const unfilteredOptionSelects = useMemo(() => {
     if (!isGroupsSuccess || !isTypesSuccess) return []

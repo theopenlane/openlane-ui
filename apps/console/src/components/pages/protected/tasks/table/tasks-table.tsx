@@ -14,7 +14,7 @@ import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { type TAccessRole, type TPermissionData } from '@/types/authz'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import { TableKeyEnum } from '@repo/ui/table-key'
-import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
+import { TASK_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { useSession } from 'next-auth/react'
 import { type Session } from 'next-auth'
 import { useSelectColumnVisibility } from '@/components/shared/column-visibility-menu/use-select-column-visibility'
@@ -69,10 +69,7 @@ const TasksTable = ({
   const { data: session } = useSession()
 
   const { enumOptions: taskKindOptions } = useGetCustomTypeEnums({
-    where: {
-      objectType: 'task',
-      field: 'kind',
-    },
+    where: TASK_KIND_ENUM,
   })
 
   const userIds = useMemo(() => {

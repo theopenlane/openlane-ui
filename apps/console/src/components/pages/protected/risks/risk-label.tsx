@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RiskIconMapper } from '@/components/shared/enum-mapper/risk-enum'
 import React, { useRef } from 'react'
 import useClickOutsideWithPortal from '@/hooks/useClickOutsideWithPortal'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { RISK_CATEGORY_ENUM, RISK_KIND_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { type EditRisksFormData } from './view/hooks/use-form-schema'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { cn } from '@repo/ui/lib/utils'
@@ -46,15 +46,9 @@ export const RiskLabel = ({
   const triggerRef = useRef<HTMLDivElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
 
-  const { enumOptions: riskKindOptions, onCreateOption: createRiskKind } = useCreatableEnumOptions({
-    objectType: 'risk',
-    field: 'kind',
-  })
+  const { enumOptions: riskKindOptions, onCreateOption: createRiskKind } = useCreatableEnumOptions(RISK_KIND_ENUM)
 
-  const { enumOptions: riskCategoryOptions, onCreateOption: createRiskCategory } = useCreatableEnumOptions({
-    objectType: 'risk',
-    field: 'category',
-  })
+  const { enumOptions: riskCategoryOptions, onCreateOption: createRiskCategory } = useCreatableEnumOptions(RISK_CATEGORY_ENUM)
 
   useClickOutsideWithPortal(
     () => {

@@ -12,7 +12,7 @@ import { formatTimeSince } from '@/utils/date'
 import { CalendarPopover } from '@repo/ui/calendar-popover'
 import { ProcedureStatusOptions } from '@/components/shared/enum-mapper/policy-enum'
 import { type TMetadata } from '@/components/pages/protected/procedures/create/form/create-procedure-form.tsx'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { PROCEDURE_KIND_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { CreatableCustomTypeEnumSelect } from '@/components/shared/custom-type-enum-select/creatable-custom-type-enum-select'
 
 type TStatusCardProps = {
@@ -30,14 +30,7 @@ const StatusCard: React.FC<TStatusCardProps> = ({ form, metadata }) => {
     value,
   }))
 
-  const {
-    enumOptions,
-    onCreateOption,
-    isSuccess: isTypesSuccess,
-  } = useCreatableEnumOptions({
-    objectType: 'procedure',
-    field: 'kind',
-  })
+  const { enumOptions, onCreateOption, isSuccess: isTypesSuccess } = useCreatableEnumOptions(PROCEDURE_KIND_ENUM)
 
   return (
     <Card className="p-4">

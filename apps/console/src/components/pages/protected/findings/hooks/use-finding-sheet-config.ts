@@ -4,7 +4,7 @@ import { buildResponsibilityCreatePayload } from '@/components/shared/crud-base/
 import { useControlLinksForFinding } from '@/components/shared/object-association/finding-control-links'
 import { plateToHtmlOrNull } from '@/components/shared/plate/plate-utils'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { FINDING_STATUS_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { useBulkDeleteFinding, useCreateFinding } from '@/lib/graphql-hooks/finding'
 import { type CreateFindingInput } from '@repo/codegen/src/schema'
 import { FINDING_ASSIGNEE, FINDING_INTERNAL_OWNER, FINDING_REVIEWER } from '../finding-responsibility'
@@ -37,7 +37,7 @@ export const useFindingCreateSheetConfig = (isCreate: boolean): Omit<FindingShee
 
   const { enumOptions: environmentOptions, onCreateOption: createEnvironment } = useCreatableEnumOptions({ field: 'environment' })
   const { enumOptions: scopeOptions, onCreateOption: createScope } = useCreatableEnumOptions({ field: 'scope' })
-  const { enumOptions: findingStatusOptions, onCreateOption: createFindingStatus } = useCreatableEnumOptions({ objectType: 'finding', field: 'status' })
+  const { enumOptions: findingStatusOptions, onCreateOption: createFindingStatus } = useCreatableEnumOptions(FINDING_STATUS_ENUM)
 
   const enumOpts = { environmentOptions, scopeOptions, findingStatusOptions }
   const enumCreateHandlers = { environmentName: createEnvironment, scopeName: createScope, findingStatusName: createFindingStatus }
