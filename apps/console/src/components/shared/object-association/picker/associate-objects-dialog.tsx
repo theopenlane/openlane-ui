@@ -1,8 +1,9 @@
 'use client'
 
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@repo/ui/dialog'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
+import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog'
 import { SaveButton } from '@/components/shared/save-button/save-button'
 import { OBJECT_QUERY_CONFIG, ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
 import ObjectAssociationPlaceholder from '@/components/shared/object-association/object-association-placeholder'
@@ -18,18 +19,24 @@ import { useAssociationChanges } from './use-association-changes'
 
 type TAssociationSave<TFieldKey extends string> = (input: TAssociationUpdateInput<TFieldKey>) => Promise<void>
 
+type TAssociateObjectsBodyHandle = {
+  hasChanges: () => boolean
+}
+
 type TAssociateObjectsBodyProps<TFieldKey extends string> = {
+  ref: Ref<TAssociateObjectsBodyHandle>
   initialData: TObjectAssociationMap<TFieldKey> | undefined
   allowedObjectTypes: readonly ObjectTypeObjects[]
   defaultSelectedObject?: ObjectTypeObjects
   successMessage: string
   onSave: TAssociationSave<TFieldKey>
-  onClose: () => void
+  onSaved: () => void
+  onCancel: () => void
   isSaving: boolean
   onSavingChange: (isSaving: boolean) => void
 }
 
-type TAssociateObjectsDialogProps<TFieldKey extends string> = Omit<TAssociateObjectsBodyProps<TFieldKey>, 'onClose' | 'isSaving' | 'onSavingChange'> & {
+type TAssociateObjectsDialogProps<TFieldKey extends string> = Omit<TAssociateObjectsBodyProps<TFieldKey>, 'ref' | 'onSaved' | 'onCancel' | 'isSaving' | 'onSavingChange'> & {
   sourceType: ObjectTypeObjects
   sourceName?: string
   trigger?: ReactNode
@@ -38,12 +45,14 @@ type TAssociateObjectsDialogProps<TFieldKey extends string> = Omit<TAssociateObj
 }
 
 const AssociateObjectsBody = <TFieldKey extends string>({
+  ref,
   initialData,
   allowedObjectTypes,
   defaultSelectedObject,
   successMessage,
   onSave,
-  onClose,
+  onSaved,
+  onCancel,
   isSaving,
   onSavingChange,
 }: TAssociateObjectsBodyProps<TFieldKey>) => {
@@ -56,6 +65,8 @@ const AssociateObjectsBody = <TFieldKey extends string>({
 
   const linked: TObjectAssociationMap = useMemo(() => initialData ?? {}, [initialData])
   const changes = useAssociationChanges(linked)
+  const hasChanges = changes.changes.length > 0
+  useImperativeHandle(ref, () => ({ hasChanges: () => hasChanges }), [hasChanges])
 
   const groups = useMemo(() => groupAssociationTypes(allowedObjectTypes.filter((type) => hasObjectType(OBJECT_QUERY_CONFIG[type].objectType))), [allowedObjectTypes, hasObjectType])
   const selectableTypes = groups.flatMap(({ types }) => types)
@@ -68,7 +79,7 @@ const AssociateObjectsBody = <TFieldKey extends string>({
     try {
       await onSave(changes.toInput() as TAssociationUpdateInput<TFieldKey>)
       successNotification({ title: successMessage })
-      onClose()
+      onSaved()
     } catch (error) {
       errorNotification({ title: 'Error', description: parseErrorMessage(error) })
     } finally {
@@ -102,8 +113,8 @@ const AssociateObjectsBody = <TFieldKey extends string>({
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
         <AssociationChangesSummary changes={changes.changes} undo={changes.undo} reset={changes.reset} />
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <SaveButton type="button" onClick={handleSave} disabled={isSaving || !initialData || changes.changes.length === 0} isSaving={isSaving} />
-          <CancelButton onClick={onClose} disabled={isSaving} />
+          <SaveButton type="button" onClick={handleSave} disabled={isSaving || !initialData || !hasChanges} isSaving={isSaving} />
+          <CancelButton onClick={onCancel} disabled={isSaving} />
         </div>
       </div>
     </>
@@ -112,23 +123,38 @@ const AssociateObjectsBody = <TFieldKey extends string>({
 
 export const AssociateObjectsDialog = <TFieldKey extends string>({ sourceType, sourceName, trigger, open, onOpenChange, ...bodyProps }: TAssociateObjectsDialogProps<TFieldKey>) => {
   const [isSaving, setIsSaving] = useState(false)
+  const [isDiscardPromptOpen, setIsDiscardPromptOpen] = useState(false)
+  const bodyRef = useRef<TAssociateObjectsBodyHandle>(null)
 
   const handleOpenChange = (next: boolean) => {
-    if (!isSaving) onOpenChange(next)
+    if (isSaving) return
+    if (!next && bodyRef.current?.hasChanges()) {
+      setIsDiscardPromptOpen(true)
+      return
+    }
+    onOpenChange(next)
+  }
+
+  const handleDiscard = () => {
+    setIsDiscardPromptOpen(false)
+    onOpenChange(false)
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent className="flex h-[85vh] w-[95vw] max-w-5xl flex-col gap-0 overflow-hidden p-0">
-        <DialogHeader className="px-6 py-4 pr-12">
-          <DialogTitle>Associate Related Objects</DialogTitle>
-          <DialogDescription className="truncate">
-            Linking to <span className="text-foreground">{[sourceType, sourceName].filter(Boolean).join(' · ')}</span>
-          </DialogDescription>
-        </DialogHeader>
-        <AssociateObjectsBody {...bodyProps} onClose={() => onOpenChange(false)} isSaving={isSaving} onSavingChange={setIsSaving} />
-      </DialogContent>
-    </Dialog>
+    <>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+        <DialogContent className="flex h-[85vh] w-[95vw] max-w-5xl flex-col gap-0 overflow-hidden p-0">
+          <DialogHeader className="px-6 py-4 pr-12">
+            <DialogTitle>Associate Related Objects</DialogTitle>
+            <DialogDescription className="truncate">
+              Linking to <span className="text-foreground">{[sourceType, sourceName].filter(Boolean).join(' · ')}</span>
+            </DialogDescription>
+          </DialogHeader>
+          <AssociateObjectsBody {...bodyProps} ref={bodyRef} onSaved={() => onOpenChange(false)} onCancel={() => handleOpenChange(false)} isSaving={isSaving} onSavingChange={setIsSaving} />
+        </DialogContent>
+      </Dialog>
+      <CancelDialog isOpen={isDiscardPromptOpen} onConfirm={handleDiscard} onCancel={() => setIsDiscardPromptOpen(false)} />
+    </>
   )
 }
