@@ -3,7 +3,7 @@ import type { Page, Request } from '@playwright/test'
 import { formatDate } from '@/utils/date'
 
 import { test, expect } from '../fixtures/auth'
-import { allProducts, fetchBillingCatalog, isSwitchable, pickProducts, priceIdFor, type BillingCatalog, type CatalogProduct } from '../utils/billing-catalog'
+import { fetchBillingCatalog, pickProducts, priceIdFor, type BillingCatalog, type CatalogProduct } from '../utils/billing-catalog'
 import { FAKE_SCHEDULE_ID, VISA, fakeInvoice, installBillingFake, type BillingFake, type BillingScenario } from '../utils/billing-fake'
 import { BILLING_PATH, confirmDialog, intervalButton, openBilling, productAction } from '../utils/billing-page'
 import { toast } from '../utils/mutations'
@@ -218,11 +218,9 @@ test.describe('billing — subscription state', () => {
       ['month', 'year', 'Annual (15% off)', 'Switch to annual billing?'],
       ['year', 'month', 'Monthly', 'Switch to monthly billing?'],
     ] as const) {
-      test(`switching from ${from} to ${to} swaps every catalog product with both prices`, async ({ page }) => {
-        await open(page, { interval: from })
-        const expected = allProducts(catalog)
-          .filter(isSwitchable)
-          .map((product) => ({ from: priceIdFor(product, from), to: priceIdFor(product, to) }))
+      test(`switching from ${from} to ${to} swaps only the subscribed products`, async ({ page }) => {
+        await open(page, { interval: from, priceIds: [priceIdFor(primary, from), priceIdFor(secondary, from)] })
+        const expected = [primary, secondary].map((product) => ({ from: priceIdFor(product, from), to: priceIdFor(product, to) }))
 
         const body = (await bodyOfRequest(page, '/api/stripe/schedules/switch', async () => {
           await intervalButton(page, label).click()
