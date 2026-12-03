@@ -110,7 +110,7 @@ test.describe('control implementations — table', () => {
     await page.getByRole('button', { name: /^Create$/ }).click()
 
     const sheet = page.getByRole('dialog')
-    const search = sheet.getByPlaceholder('Search controls', { exact: true })
+    const search = sheet.getByPlaceholder(/^Search by/)
     await search.fill(refCode)
     const controlRow = sheet.getByRole('row').filter({ hasText: refCode })
     await expect(controlRow).toBeVisible({ timeout: 30_000 })
