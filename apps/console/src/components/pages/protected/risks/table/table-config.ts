@@ -1,7 +1,7 @@
 import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
-import { FilterIcons } from '@/components/shared/enum-mapper/risk-enum'
+import { FilterIcons, RiskImpactOptions, RiskLikelihoodOptions } from '@/components/shared/enum-mapper/risk-enum'
 import { defineFilterFields } from '@/types'
-import { RiskOrderField, RiskRiskImpact, RiskRiskLikelihood, RiskRiskStatus, type RiskWhereInput } from '@repo/codegen/src/schema.ts'
+import { RiskOrderField, RiskRiskStatus, type RiskWhereInput } from '@repo/codegen/src/schema.ts'
 import { getProgramFilterFields } from '@/components/shared/table-filter/program-filter-field'
 import { FilterIcons as SharedFilterIcons } from '@/components/shared/enum-mapper/filter-icons'
 import { identityFilterKey } from '@/components/shared/table-filter/where-generator'
@@ -28,7 +28,7 @@ export const getRisksFilterFields = (
       key: 'impactIn',
       label: 'Impact',
       type: 'multiselect',
-      options: enumToOptions(RiskRiskImpact),
+      options: RiskImpactOptions,
       icon: FilterIcons.Impact,
     },
 
@@ -36,7 +36,7 @@ export const getRisksFilterFields = (
       key: 'likelihoodIn',
       label: 'Likelihood',
       type: 'multiselect',
-      options: enumToOptions(RiskRiskLikelihood),
+      options: RiskLikelihoodOptions,
       icon: FilterIcons.Likelihood,
     },
 
@@ -48,7 +48,8 @@ export const getRisksFilterFields = (
       options: riskKindOptions,
     },
 
-    { key: 'score', label: 'Score', type: 'sliderRange', icon: FilterIcons.Score, min: 0, max: 100 },
+    { key: 'score', label: 'Score', type: 'sliderRange', icon: FilterIcons.Score, min: 0, max: 20 },
+    { key: 'residualScore', label: 'Residual Score', type: 'sliderRange', icon: FilterIcons.Score, min: 0, max: 20 },
 
     {
       key: 'statusIn',
@@ -94,6 +95,10 @@ export const RISKS_SORT_FIELDS = [
   {
     key: RiskOrderField.score,
     label: 'Score',
+  },
+  {
+    key: RiskOrderField.residual_score,
+    label: 'Residual Score',
   },
   {
     key: RiskOrderField.STATUS,

@@ -6,7 +6,8 @@ import { cn } from '@repo/ui/lib/utils'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@repo/ui/table'
 import { SeverityChip } from '@/components/shared/severity/severity-chip'
 import { vendorRiskImpactLevel, vendorRiskLikelihoodLevel } from '@/lib/vendor-risk-rating'
-import { formatRiskScoreAnswer, formatScoreValue, isReportReviewScore, type TRiskScoringCategory } from './risk-scoring-utils'
+import { formatRiskScoreAnswer, isReportReviewScore, type TRiskScoringCategory } from './risk-scoring-utils'
+import { formatScoreValue } from '@/utils/strings'
 
 const QUESTION_CHIP_CLASS = 'px-1.5 py-0 text-muted-foreground'
 

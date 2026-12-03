@@ -6,6 +6,7 @@ export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' |
 import type * as Types from './schema-types'
 
 import type { TAddress } from './address'
+import type { TRiskScoringMatrix } from './risk-scoring-matrix'
 import type { TVendorRiskThresholdsConfig, TVendorScoringQuestionsConfig } from './vendor-scoring-defaults.generated'
 export * from './schema-types'
 export type ActionPlansWithFilterQueryVariables = Exact<{
@@ -9219,6 +9220,8 @@ export type RiskFieldsFragment = {
   mitigation: string | null
   nextReviewDueAt: string | null
   residualScore: number | null
+  residualImpact: Types.RiskRiskImpact | null
+  residualLikelihood: Types.RiskRiskLikelihood | null
   reviewFrequency: Types.RiskFrequency | null
   environmentName: string | null
   scopeName: string | null
@@ -9258,6 +9261,8 @@ export type RiskTableFieldsFragment = {
   createdBy: string | null
   nextReviewDueAt: string | null
   residualScore: number | null
+  residualImpact: Types.RiskRiskImpact | null
+  residualLikelihood: Types.RiskRiskLikelihood | null
   reviewFrequency: Types.RiskFrequency | null
   reviewRequired: boolean | null
   riskDecision: Types.RiskRiskDecision | null
@@ -9296,6 +9301,8 @@ export interface GetRiskByIdQuery {
     mitigation: string | null
     nextReviewDueAt: string | null
     residualScore: number | null
+    residualImpact: Types.RiskRiskImpact | null
+    residualLikelihood: Types.RiskRiskLikelihood | null
     reviewFrequency: Types.RiskFrequency | null
     environmentName: string | null
     scopeName: string | null
@@ -9350,6 +9357,8 @@ export interface GetAllRisksQuery {
         createdBy: string | null
         nextReviewDueAt: string | null
         residualScore: number | null
+        residualImpact: Types.RiskRiskImpact | null
+        residualLikelihood: Types.RiskRiskLikelihood | null
         reviewFrequency: Types.RiskFrequency | null
         reviewRequired: boolean | null
         riskDecision: Types.RiskRiskDecision | null
@@ -9364,6 +9373,25 @@ export interface GetAllRisksQuery {
         stakeholderIdentityHolder: { id: string; fullName: string; email: string } | null
       } | null
     } | null> | null
+  }
+}
+
+export type GetRiskScoringMatrixQueryVariables = Exact<{ [key: string]: never }>
+
+export interface GetRiskScoringMatrixQuery {
+  riskScoringMatrix: TRiskScoringMatrix
+}
+
+export type GetRiskScoredVendorsQueryVariables = Exact<{
+  riskId: string
+  where?: Types.EntityWhereInput | null | undefined
+  first?: number | null | undefined
+}>
+
+export interface GetRiskScoredVendorsQuery {
+  risk: {
+    id: string
+    entities: { totalCount: number; edges: Array<{ node: { id: string; name: string | null; displayName: string | null; riskScore: number | null; riskRating: string | null } | null } | null> | null }
   }
 }
 

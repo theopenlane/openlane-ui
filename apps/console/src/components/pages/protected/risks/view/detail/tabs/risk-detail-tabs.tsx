@@ -11,7 +11,7 @@ import MitigationTab from './mitigation/mitigation-tab'
 import ActivityTab from './activity/activity-tab'
 import ControlsTab from './controls/controls-tab'
 
-type RiskTabValue = 'overview' | 'controls' | 'mitigation' | 'risk-review' | 'activity'
+export type RiskTabValue = 'overview' | 'controls' | 'mitigation' | 'risk-review' | 'activity'
 
 const RISK_TABS: TDetailTab<RiskTabValue>[] = [
   { value: 'overview', label: 'Overview' },

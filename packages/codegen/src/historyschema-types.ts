@@ -1,6 +1,7 @@
 /* eslint-disable */
 import type { TAddressInput } from './address'
 import type { TAddress } from './address'
+import type { TRiskScoringMatrix } from './risk-scoring-matrix'
 import type { TVendorRiskThresholdsConfig } from './vendor-scoring-defaults.generated'
 import type { TVendorScoringQuestionsConfig } from './vendor-scoring-defaults.generated'
 export type Maybe<T> = T | null
@@ -67,7 +68,7 @@ export interface Scalars {
   /** The `Reference` represents are links to external sources that can be used to gain more information about the control */
   Reference: { input: any; output: any }
   /** RiskScoringMatrix holds the impact and likelihood weights and score bands used to calculate risk scores */
-  RiskScoringMatrix: { input: any; output: any }
+  RiskScoringMatrix: { input: TRiskScoringMatrix; output: TRiskScoringMatrix }
   /** RiskThresholdsConfig holds org-custom threshold overrides for vendor risk levels */
   RiskThresholdsConfig: { input: TVendorRiskThresholdsConfig; output: TVendorRiskThresholdsConfig }
   /**

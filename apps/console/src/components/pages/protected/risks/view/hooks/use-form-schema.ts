@@ -23,6 +23,8 @@ const formSchema = z.object({
   stakeholder: responsibilityFieldSchema,
   delegate: responsibilityFieldSchema,
   residualScore: z.coerce.number<number>().min(0).max(100).optional(),
+  residualImpact: z.enum(RiskRiskImpact).optional(),
+  residualLikelihood: z.enum(RiskRiskLikelihood).optional(),
   reviewRequired: z.boolean().optional(),
   reviewFrequency: z.enum(RiskFrequency).optional(),
   nextReviewDueAt: z.string().optional(),
@@ -54,7 +56,6 @@ const useFormSchema = () => {
       resolver: zodResolver(formSchema),
       defaultValues: {
         name: '',
-        score: 10,
         details: '',
         mitigation: '',
         businessCosts: '',

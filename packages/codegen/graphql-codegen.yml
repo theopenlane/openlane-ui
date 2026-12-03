@@ -24,6 +24,7 @@ config:
     Upload: any
     VendorScoringQuestionsConfig: ./vendor-scoring-defaults.generated#TVendorScoringQuestionsConfig
     RiskThresholdsConfig: ./vendor-scoring-defaults.generated#TVendorRiskThresholdsConfig
+    RiskScoringMatrix: ./risk-scoring-matrix#TRiskScoringMatrix
     Address:
       input: ./address#TAddressInput
       output: ./address#TAddress

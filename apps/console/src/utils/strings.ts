@@ -197,3 +197,5 @@ export const formatFileSize = (bytes: number): string => {
 
   return `${(bytes / BYTES_PER_KB ** 3).toFixed(1)} GB`
 }
+
+export const formatScoreValue = (score: number) => (Number.isInteger(score) ? String(score) : score.toFixed(1))

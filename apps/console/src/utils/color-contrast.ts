@@ -28,7 +28,7 @@ export const isLightColor = (color: string): boolean => {
 
 export const tintedTextColor = (color: string): string => `color-mix(in srgb, ${color} 45%, var(--foreground))`
 
-export const tintedSurfaceStyle = (color: string): { backgroundColor: string; color: string } => ({
-  backgroundColor: `color-mix(in srgb, ${color} 15%, transparent)`,
+export const tintedSurfaceStyle = (color: string, strength = 15): { backgroundColor: string; color: string } => ({
+  backgroundColor: `color-mix(in srgb, ${color} ${strength}%, transparent)`,
   color: tintedTextColor(color),
 })

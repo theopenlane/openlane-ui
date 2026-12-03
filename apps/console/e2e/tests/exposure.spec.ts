@@ -86,12 +86,12 @@ test.describe('exposure — risk create', () => {
 })
 
 test.describe('exposure — risk create properties', () => {
-  test('Details and Impact property cards render with editable Status/Likelihood pickers', async ({ page }) => {
+  test('Details and Risk scoring cards render with editable Status/Likelihood pickers', async ({ page }) => {
     await page.goto('/exposure/risks/create')
     await expect(page.getByRole('heading', { level: 2, name: /Create a new risk/i })).toBeVisible({ timeout: 20_000 })
 
     await expect(page.getByRole('heading', { name: /^Details$/ })).toBeVisible({ timeout: 10_000 })
-    await expect(page.getByRole('heading', { name: /^Impact$/ })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /^Risk scoring$/ })).toBeVisible()
 
     await expect(page.getByText('Select status', { exact: true })).toBeVisible({ timeout: 10_000 })
     await expect(page.getByText('Select likelihood', { exact: true })).toBeVisible()
@@ -117,10 +117,10 @@ test.describe('exposure — risk create properties', () => {
     await page.getByText('Select likelihood', { exact: true }).click()
     const listbox = page.getByRole('listbox')
     await expect(listbox).toBeVisible({ timeout: 10_000 })
-    await listbox.getByRole('option', { name: 'Unlikely' }).click()
+    await listbox.getByRole('option', { name: /^Unlikely \(/ }).click()
 
     await expect(page.getByText('Select likelihood', { exact: true })).toHaveCount(0, { timeout: 10_000 })
-    await expect(page.getByText('Unlikely', { exact: true }).first()).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText(/^Unlikely \(/).first()).toBeVisible({ timeout: 10_000 })
   })
 
   test('the Authority card exposes Stakeholder and Delegate fields', async ({ page }) => {

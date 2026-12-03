@@ -22,6 +22,8 @@ const RISK_FIELDS = gql`
     mitigation
     nextReviewDueAt
     residualScore
+    residualImpact
+    residualLikelihood
     reviewFrequency
     environmentName
     scopeName
@@ -96,6 +98,8 @@ const RISK_TABLE_FIELDS = gql`
     createdBy
     nextReviewDueAt
     residualScore
+    residualImpact
+    residualLikelihood
     reviewFrequency
     reviewRequired
     riskDecision
@@ -146,6 +150,32 @@ export const GET_ALL_RISKS = gql`
   }
 
   ${RISK_TABLE_FIELDS}
+`
+
+export const GET_RISK_SCORING_MATRIX = gql`
+  query GetRiskScoringMatrix {
+    riskScoringMatrix
+  }
+`
+
+export const GET_RISK_SCORED_VENDORS = gql`
+  query GetRiskScoredVendors($riskId: ID!, $where: EntityWhereInput, $first: Int) {
+    risk(id: $riskId) {
+      id
+      entities(where: $where, first: $first) {
+        totalCount
+        edges {
+          node {
+            id
+            name
+            displayName
+            riskScore
+            riskRating
+          }
+        }
+      }
+    }
+  }
 `
 
 export const UPDATE_RISK = gql`
