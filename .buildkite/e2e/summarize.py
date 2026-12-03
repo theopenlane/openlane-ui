@@ -13,23 +13,25 @@ def agent(*args, check=True):
 
 def step_outcome(key):
     result = agent("step", "get", "outcome", "--step", key, check=False)
-    return result.stdout.strip() if result.returncode == 0 else "unknown"
+    return result.stdout.strip() if result.returncode == 0 else None
 
 
-def summarize(title, context, pattern, step_key, extra=""):
+def summarize(title, context, pattern, steps, optional_steps=(), extra=""):
     with tempfile.TemporaryDirectory() as tmp:
         agent("artifact", "download", pattern, tmp, check=False)
         files = glob.glob(f"{tmp}/{pattern}")
         cases = [c for f in files for c in ET.parse(f).getroot().iter("testcase")]
     failed = [c for c in cases if c.find("failure") is not None or c.find("error") is not None]
     skipped = sum(c.find("skipped") is not None for c in cases)
-    outcome = step_outcome(step_key)
+    outcomes = {key: step_outcome(key) or "unknown" for key in steps}
+    outcomes.update({key: outcome for key in optional_steps if (outcome := step_outcome(key)) not in (None, "", "neutral")})
     body = [f"### {title}", f"**{len(cases) - len(failed) - skipped}** passed · **{len(failed)}** failed · {skipped} skipped · {len(cases)} total · {len(files)} result file(s)", extra]
-    if outcome != "passed":
-        body.append(f":warning: The `{step_key}` step finished **{outcome}**; if fewer result files arrived than jobs ran, a job died before writing results and its tests are missing from these counts.")
+    for key, outcome in outcomes.items():
+        if outcome != "passed":
+            body.append(f":warning: The `{key}` step finished **{outcome}**; if fewer result files arrived than jobs ran, a job died before writing results and its tests are missing from these counts.")
     if failed:
         body += ["<details><summary>Failed tests</summary>\n", *[f"- `{c.get('name')}` in `{c.get('classname')}`" for c in failed], "</details>"]
-    style = "success" if cases and not failed and outcome == "passed" else "error"
+    style = "success" if cases and not failed and all(outcome == "passed" for outcome in outcomes.values()) else "error"
     agent("annotate", "\n\n".join(filter(None, body)), "--context", context, "--style", style)
 
 
@@ -38,6 +40,6 @@ link = "/".join(["https://buildkite.com/organizations", os.environ["BUILDKITE_OR
                  os.environ["BUILDKITE_PIPELINE_SLUG"], "builds", os.environ["BUILDKITE_BUILD_NUMBER"],
                  "jobs", *job_artifact[:1], "artifacts", *job_artifact[1:2]])
 
-summarize("Unit tests", "unit", "test-results/junit-unit.xml", "unit")
-summarize("E2E tests", "e2e", "console/apps/console/e2e/results/junit-*.xml", "e2e",
-          f":bar_chart: [HTML report]({link}) (traces and videos for failures)" if job_artifact else "No HTML report for this build.")
+summarize("Unit tests", "unit", "test-results/junit-unit.xml", ["unit"])
+summarize("E2E tests", "e2e", "console/apps/console/e2e/results/junit-*.xml", ["e2e"], optional_steps=["billing"],
+          extra=f":bar_chart: [HTML report]({link}) (traces and videos for failures)" if job_artifact else "No HTML report for this build.")

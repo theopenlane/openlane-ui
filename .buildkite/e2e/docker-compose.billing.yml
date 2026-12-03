@@ -1,0 +1,14 @@
+services:
+  e2e:
+    command: ['bash', '.buildkite/e2e/run-shard.sh', '--config=playwright.stripe-sandbox.config.ts']
+    environment:
+      - E2E_REPORT_ID=billing
+      - E2E_STRIPE_SECRET_KEY=${E2E_STRIPE_SECRET_KEY:?E2E_STRIPE_SECRET_KEY is not set}
+      - STRIPE_SECRET_KEY=${E2E_STRIPE_SECRET_KEY:?E2E_STRIPE_SECRET_KEY is not set}
+
+  api:
+    environment:
+      - CORE_SUBSCRIPTION_ENABLED=true
+      - CORE_SUBSCRIPTION_PRIVATESTRIPEKEY=${E2E_STRIPE_SECRET_KEY:?E2E_STRIPE_SECRET_KEY is not set}
+      - CORE_ENTCONFIG_MODULES_USESANDBOX=true
+      - CORE_ENTCONFIG_MODULES_DEVMODE=false
