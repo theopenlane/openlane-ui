@@ -144,7 +144,7 @@ export const ENUM_GROUP_MAP: Record<string, EnumGroupConfig> = {
   'Data Classifications': {
     label: 'Data Classifications',
     objectType: 'asset',
-    field: 'dataClassification',
+    field: 'data_classification',
     icon: Folder,
   },
   'Access Models': {
@@ -174,19 +174,19 @@ export const ENUM_GROUP_MAP: Record<string, EnumGroupConfig> = {
   'Relationship States': {
     label: 'Relationship States',
     objectType: 'entity',
-    field: 'relationshipState',
+    field: 'relationship_state',
     icon: Blend,
   },
   'Security Questionnaire Statuses': {
     label: 'Security Questionnaire Statuses',
     objectType: 'entity',
-    field: 'securityQuestionnaireStatus',
+    field: 'security_questionnaire_status',
     icon: CircleDot,
   },
   'Source Types': {
     label: 'Source Types',
     objectType: 'entity',
-    field: 'sourceType',
+    field: 'source_type',
     icon: GitBranch,
   },
   'Vulnerability Statuses': {
