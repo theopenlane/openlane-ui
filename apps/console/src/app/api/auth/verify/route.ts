@@ -1,5 +1,6 @@
 import { serverSecureFetch } from '@/lib/server/core-fetch'
 import { setPasskeyCookie } from '@/lib/auth/utils/set-passkey-cookie'
+import { forwardTfaPendingCookie } from '@/lib/auth/utils/tfa-pending-cookie'
 import { type NextRequest, NextResponse } from 'next/server'
 
 export async function GET(request: NextRequest) {
@@ -13,10 +14,17 @@ export async function GET(request: NextRequest) {
   const fData = await serverSecureFetch(`${process.env.API_REST_URL}/v1/verify?token=${encodeURIComponent(token)}`)
 
   const data = await fData.json()
+  const response = NextResponse.json(data, { status: fData.ok ? 200 : fData.status })
 
-  if (fData.ok && data.success && data.user_id) {
-    await setPasskeyCookie(data.user_id)
+  if (fData.ok && data.success) {
+    if (data.user_id) {
+      await setPasskeyCookie(data.user_id)
+    }
+
+    if (data.tfa_required) {
+      forwardTfaPendingCookie(response.cookies, fData.headers, data.access_token)
+    }
   }
 
-  return NextResponse.json(data, { status: fData.ok ? 200 : fData.status })
+  return response
 }
