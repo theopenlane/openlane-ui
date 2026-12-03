@@ -17,15 +17,18 @@ const SECTION_MAPPINGS = {
     extraFields: (n: AssociationNode) => ({ description: n.description }),
   },
   entities: { key: 'entities' },
+  evidences: { key: 'evidences' },
   findings: { key: 'findings' },
   identityHolders: { key: 'identityHolders' },
   internalPolicies: { key: 'internalPolicies' },
   procedures: { key: 'procedures' },
+  platforms: { key: 'platforms' },
   programs: { key: 'programs' },
   remediations: { key: 'remediations' },
   reviews: { key: 'reviews' },
   risks: { key: 'risks' },
   scans: { key: 'scans' },
+  systemDetails: { key: 'systemDetails' },
   subcontrols: {
     key: 'subcontrols',
     extraFields: (n: AssociationNode) => ({ description: n.description }),
@@ -100,6 +103,7 @@ export const ASSET_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
   ],
   dialogConfig: {
     dataRootField: 'asset',
+    sourceType: ObjectTypeObjects.ASSET,
     invalidateQueryKey: 'assets',
     successMessage: 'Asset updated',
     allowedObjectTypes: assetAllowedObjectTypes,
@@ -165,6 +169,7 @@ export const ENTITY_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
   ],
   dialogConfig: {
     dataRootField: 'entity',
+    sourceType: ObjectTypeObjects.ENTITY,
     invalidateQueryKey: 'entities',
     successMessage: 'Vendor updated',
     allowedObjectTypes: entityAllowedObjectTypes,
@@ -219,6 +224,7 @@ export const IDENTITY_HOLDER_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
   ],
   dialogConfig: {
     dataRootField: 'identityHolder',
+    sourceType: ObjectTypeObjects.IDENTITY_HOLDER,
     invalidateQueryKey: 'identityHolders',
     successMessage: 'Personnel updated',
     allowedObjectTypes: identityHolderAllowedObjectTypes,
@@ -289,6 +295,7 @@ export const FINDING_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
   ],
   dialogConfig: {
     dataRootField: 'finding',
+    sourceType: ObjectTypeObjects.FINDING,
     invalidateQueryKey: 'findings',
     successMessage: 'Finding updated',
     allowedObjectTypes: findingAllowedObjectTypes,
@@ -305,6 +312,43 @@ const remediationInitialDataKeys = {
 }
 const remediationAssociationKeys = ['controlIDs', 'subcontrolIDs', 'findingIDs', 'vulnerabilityIDs'] as const satisfies readonly (keyof typeof remediationInitialDataKeys)[]
 
+export const LINKABLE_CONTROL_TYPES = [ObjectTypeObjects.CONTROL, ObjectTypeObjects.SUB_CONTROL]
+const controlImplementationAllowedObjectTypes = [...LINKABLE_CONTROL_TYPES, ObjectTypeObjects.TASK, ObjectTypeObjects.EVIDENCE, ObjectTypeObjects.PLATFORM, ObjectTypeObjects.SYSTEM_DETAIL]
+const controlImplementationInitialDataKeys = {
+  controlIDs: 'controls',
+  subcontrolIDs: 'subcontrols',
+  taskIDs: 'tasks',
+  evidenceIDs: 'evidences',
+  platformIDs: 'platforms',
+  systemDetailIDs: 'systemDetails',
+}
+const controlImplementationAssociationKeys = [
+  'controlIDs',
+  'subcontrolIDs',
+  'taskIDs',
+  'evidenceIDs',
+  'platformIDs',
+  'systemDetailIDs',
+] as const satisfies readonly (keyof typeof controlImplementationInitialDataKeys)[]
+
+export const CONTROL_IMPLEMENTATION_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
+  entityType: 'controlImplementation',
+  dataRootField: 'controlImplementation',
+  queryKeyPrefix: 'controlImplementations',
+  allowedObjectTypes: controlImplementationAllowedObjectTypes,
+  initialDataKeys: controlImplementationInitialDataKeys,
+  associationKeys: controlImplementationAssociationKeys,
+  sectionMappings: [SECTION_MAPPINGS.controls, SECTION_MAPPINGS.subcontrols, SECTION_MAPPINGS.tasks, SECTION_MAPPINGS.evidences, SECTION_MAPPINGS.platforms, SECTION_MAPPINGS.systemDetails],
+  dialogConfig: {
+    sourceType: ObjectTypeObjects.CONTROL_IMPLEMENTATION,
+    dataRootField: 'controlImplementation',
+    invalidateQueryKey: 'controlImplementations',
+    successMessage: 'Control implementation updated',
+    allowedObjectTypes: controlImplementationAllowedObjectTypes,
+    initialDataKeys: controlImplementationInitialDataKeys,
+  },
+})
+
 export const REMEDIATION_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
   entityType: 'remediation',
   dataRootField: 'remediation',
@@ -315,6 +359,7 @@ export const REMEDIATION_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
   sectionMappings: [SECTION_MAPPINGS.controls, SECTION_MAPPINGS.subcontrols, SECTION_MAPPINGS.findings, SECTION_MAPPINGS.vulnerabilities],
   dialogConfig: {
     dataRootField: 'remediation',
+    sourceType: ObjectTypeObjects.REMEDIATION,
     invalidateQueryKey: 'remediations',
     successMessage: 'Remediation updated',
     allowedObjectTypes: remediationAllowedObjectTypes,
@@ -376,6 +421,7 @@ export const VULNERABILITY_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
   ],
   dialogConfig: {
     dataRootField: 'vulnerability',
+    sourceType: ObjectTypeObjects.VULNERABILITY,
     invalidateQueryKey: 'vulnerabilities',
     successMessage: 'Vulnerability updated',
     allowedObjectTypes: vulnerabilityAllowedObjectTypes,
@@ -392,6 +438,8 @@ const reviewAllowedObjectTypes = [
   ObjectTypeObjects.ASSET,
   ObjectTypeObjects.PROGRAM,
   ObjectTypeObjects.RISK,
+  ObjectTypeObjects.PLATFORM,
+  ObjectTypeObjects.SYSTEM_DETAIL,
 ]
 const reviewInitialDataKeys = {
   controlIDs: 'controls',
@@ -402,6 +450,8 @@ const reviewInitialDataKeys = {
   assetIDs: 'assets',
   programIDs: 'programs',
   riskIDs: 'risks',
+  platformIDs: 'platforms',
+  systemDetailIDs: 'systemDetails',
 }
 const reviewAssociationKeys = [
   'controlIDs',
@@ -412,6 +462,8 @@ const reviewAssociationKeys = [
   'assetIDs',
   'programIDs',
   'riskIDs',
+  'platformIDs',
+  'systemDetailIDs',
 ] as const satisfies readonly (keyof typeof reviewInitialDataKeys)[]
 
 export const REVIEW_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
@@ -430,9 +482,12 @@ export const REVIEW_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
     SECTION_MAPPINGS.assets,
     SECTION_MAPPINGS.programs,
     withExtras(SECTION_MAPPINGS.risks, (n) => ({ description: n.description })),
+    SECTION_MAPPINGS.platforms,
+    SECTION_MAPPINGS.systemDetails,
   ],
   dialogConfig: {
     dataRootField: 'review',
+    sourceType: ObjectTypeObjects.REVIEW,
     invalidateQueryKey: 'reviews',
     successMessage: 'Review updated',
     allowedObjectTypes: reviewAllowedObjectTypes,
@@ -514,6 +569,7 @@ export const CONTROL_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
   ],
   dialogConfig: {
     dataRootField: 'control',
+    sourceType: ObjectTypeObjects.CONTROL,
     invalidateQueryKey: 'controls',
     successMessage: 'Control updated',
     allowedObjectTypes: controlAllowedObjectTypes,
@@ -576,6 +632,7 @@ export const SUBCONTROL_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
   ],
   dialogConfig: {
     dataRootField: 'subcontrol',
+    sourceType: ObjectTypeObjects.SUB_CONTROL,
     invalidateQueryKey: 'subcontrols',
     successMessage: 'Subcontrol updated',
     allowedObjectTypes: subcontrolAllowedObjectTypes,
@@ -642,6 +699,7 @@ export const POLICY_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
   ],
   dialogConfig: {
     dataRootField: 'internalPolicy',
+    sourceType: ObjectTypeObjects.INTERNAL_POLICY,
     invalidateQueryKey: 'internalPolicies',
     successMessage: 'Policy updated',
     allowedObjectTypes: policyAllowedObjectTypes,
@@ -685,6 +743,7 @@ export const PROCEDURE_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
   ],
   dialogConfig: {
     dataRootField: 'procedure',
+    sourceType: ObjectTypeObjects.PROCEDURE,
     invalidateQueryKey: 'procedures',
     successMessage: 'Procedure updated',
     allowedObjectTypes: procedureAllowedObjectTypes,
@@ -763,6 +822,7 @@ export const RISK_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
   ],
   dialogConfig: {
     dataRootField: 'risk',
+    sourceType: ObjectTypeObjects.RISK,
     invalidateQueryKey: 'risks',
     successMessage: 'Risk updated',
     allowedObjectTypes: riskAllowedObjectTypes,

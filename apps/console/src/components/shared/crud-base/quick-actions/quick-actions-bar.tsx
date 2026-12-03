@@ -11,6 +11,7 @@ export type QuickActionItem = {
   icon: React.ReactNode
   onClick?: () => void
   href?: string
+  disabled?: boolean
 }
 
 type QuickActionsBarProps = {

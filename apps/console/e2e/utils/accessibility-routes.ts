@@ -4,9 +4,11 @@ import { LOGIN_EMAIL_INPUT, SIGNUP_EMAIL_INPUT } from './constants'
 import { isRecord } from '@/utils/type-guards'
 
 export const SEEDED_RECORD_KEYS = [
+  'asset',
   'control',
   'subcontrol',
   'mappedControl',
+  'controlImplementation',
   'policy',
   'procedure',
   'program',
@@ -49,6 +51,7 @@ const ROUTE_SCANS: Readonly<Record<string, RouteScan>> = {
   '/import': { query: 'type=control' },
   '/programs': { ready: heading(/^Programs$/) },
   '/controls': { ready: heading(/^Controls$/) },
+  '/control-implementations': { ready: heading(/^Control Implementations$/) },
   '/standards': { ready: heading(/^Standards Catalog$/) },
   '/standards/template-controls': {
     ready: (page) =>
@@ -97,6 +100,7 @@ const RECORD_SCANS: Readonly<Record<string, RecordScan>> = {
   '/controls/[id]/[subcontrolId]/control-objectives': { params: subcontrol },
   '/controls/[id]/[subcontrolId]/map-control': { params: subcontrol },
   '/controls/[id]/[subcontrolId]/edit-map-control': { params: subcontrol, query: (r) => `mappedControlId=${r.mappedControl}` },
+  '/control-implementations/[id]': { params: recordId('controlImplementation'), tabs: ['activity'] },
   '/standards/[id]': { params: recordId('standard') },
   '/programs/[id]': { params: recordId('program') },
   '/programs/[id]/settings': { params: recordId('program') },
@@ -105,6 +109,7 @@ const RECORD_SCANS: Readonly<Record<string, RecordScan>> = {
   '/exposure/risks/[id]': { params: recordId('risk'), tabs: ['risk-review', 'mitigation', 'activity'] },
   '/exposure/findings/[id]': { params: recordId('finding'), tabs: ['remediation', 'comments', 'history'] },
   '/exposure/vulnerabilities/[id]': { params: recordId('vulnerability'), tabs: ['exposure-map', 'remediation', 'comments', 'history'] },
+  '/registry/assets/[id]': { params: recordId('asset'), tabs: ['relationships', 'exposure', 'vendor', 'history'] },
   '/registry/personnel/[id]': { params: recordId('personnel'), tabs: ['linked-accounts', 'documents', 'assessments', 'campaigns', 'history'] },
   '/registry/platforms/[id]': { params: recordId('platform') },
   '/registry/vendors/[id]': { params: recordId('vendor'), tabs: ['risk-review', 'contacts', 'directory', 'documents', 'activity'] },

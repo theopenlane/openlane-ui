@@ -19,7 +19,7 @@ import { getInitialVisibility } from '@/components/shared/column-visibility-menu
 import { useOrgTablePagination, useOrgTableSort, useOrgTableViewMode } from '@/hooks/use-org-table-state'
 import { TableKeyEnum } from '@repo/ui/table-key'
 import { useStorageSearch } from '@/hooks/useStorageSearch'
-import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
+import { TASK_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { resolveTasksWhere } from '@/lib/graphql-hooks/task-where'
 
@@ -58,10 +58,7 @@ const TasksPage: React.FC = () => {
   const [selectedTasks, setSelectedTasks] = useState<{ id: string }[]>([])
 
   const { enumOptions: taskKindOptions } = useGetCustomTypeEnums({
-    where: {
-      objectType: 'task',
-      field: 'kind',
-    },
+    where: TASK_KIND_ENUM,
   })
 
   const scanId = searchParams.get('scanId')

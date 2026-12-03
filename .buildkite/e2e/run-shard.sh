@@ -8,6 +8,7 @@ trap 'chown -R "$(stat -c %u:%g /workdir)" /workdir' EXIT
 
 SHARD=$((${BUILDKITE_PARALLEL_JOB:-0} + 1))
 TOTAL="${BUILDKITE_PARALLEL_JOB_COUNT:-1}"
+REPORT_ID="${E2E_REPORT_ID:-${SHARD}}"
 
 apt-get update -qq && apt-get install -y -qq curl lsof >/dev/null
 npm install -g bun@1.3.13 >/dev/null
@@ -24,11 +25,11 @@ export AUTH_SECRET NEXTAUTH_SECRET="${AUTH_SECRET}"
 
 # only the server log goes in the artifacts; TMPDIR also holds the workers' signed-in storage states
 mkdir -p /workdir/e2e-logs
-export E2E_SERVER_LOG="/workdir/e2e-logs/console-server-${SHARD}.log"
+export E2E_SERVER_LOG="/workdir/e2e-logs/console-server-${REPORT_ID}.log"
 
 export PLAYWRIGHT_BLOB_OUTPUT_DIR=e2e/blob-report
-export PLAYWRIGHT_BLOB_OUTPUT_NAME="report-${SHARD}.zip"
-export PLAYWRIGHT_JUNIT_OUTPUT_NAME="e2e/results/junit-${SHARD}.xml"
+export PLAYWRIGHT_BLOB_OUTPUT_NAME="report-${REPORT_ID}.zip"
+export PLAYWRIGHT_JUNIT_OUTPUT_NAME="e2e/results/junit-${REPORT_ID}.xml"
 
 cd apps/console
 
@@ -38,4 +39,4 @@ if [[ -f /workdir/console-next.tgz ]]; then
   export E2E_SKIP_BUILD=1
 fi
 
-bash e2e/run-prod-suite.sh --shard="${SHARD}/${TOTAL}" --reporter=blob,junit
+bash e2e/run-prod-suite.sh --shard="${SHARD}/${TOTAL}" --reporter=blob,junit "$@"

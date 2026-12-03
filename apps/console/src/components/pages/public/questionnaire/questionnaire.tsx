@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState, useMemo, useRef } from 'react'
 import { useNotification } from '@/hooks/useNotification'
 import { Survey } from 'survey-react-ui'
-import { type ITheme } from 'survey-core'
+import { type ITheme, type Model } from 'survey-core'
 import { createSurveyModel } from '@/components/shared/survey/survey-model'
 import { useSession } from 'next-auth/react'
 import '@/styles/questionnaire/survey-viewer.css'
@@ -13,6 +13,7 @@ import { attachSurveyProgressText } from '@/components/shared/survey/survey-prog
 import { CircleCheckBig, MailCheck } from 'lucide-react'
 import { Button } from '@repo/ui/button'
 import { recaptchaSiteKey } from '@repo/dally/auth'
+import { QuestionnaireLayout } from './questionnaire-layout'
 
 interface QuestionnairePageProps {
   token?: string
@@ -92,6 +93,8 @@ export const QuestionnairePage: React.FC<QuestionnairePageProps> = ({ token }) =
 
   const questionnaireData = questionnaireResponse?.data?.jsonconfig ?? null
   const savedData = questionnaireResponse?.data?.saved_data ?? null
+  const removeBranding = questionnaireResponse?.data?.remove_branding === true
+  const customLogoUrl = questionnaireResponse?.data?.logo?.logo_url?.trim() || questionnaireResponse?.data?.logo?.logo_remote_url?.trim() || null
   const submitQuestionnaire = useSubmitQuestionnaire()
 
   const submitRef = useRef(submitQuestionnaire)
@@ -188,6 +191,49 @@ export const QuestionnairePage: React.FC<QuestionnairePageProps> = ({ token }) =
     }
   }, [token, decodedToken, emailMismatch, errorNotification])
 
+  return (
+    <QuestionnaireLayout isLoading={loading} removeBranding={removeBranding} customLogoUrl={customLogoUrl}>
+      <QuestionnaireContent
+        emailMismatch={emailMismatch}
+        tokenExpired={tokenExpired}
+        token={token}
+        linkResent={linkResent}
+        isResendingLink={resendLink.isPending}
+        onResendLink={handleResendLink}
+        loading={loading}
+        hasQuestionnaireData={Boolean(questionnaireData)}
+        isSubmitted={isSubmitted}
+        survey={survey}
+      />
+    </QuestionnaireLayout>
+  )
+}
+
+interface QuestionnaireContentProps {
+  emailMismatch: boolean
+  tokenExpired: boolean
+  token?: string
+  linkResent: boolean
+  isResendingLink: boolean
+  onResendLink: () => void
+  loading: boolean
+  hasQuestionnaireData: boolean
+  isSubmitted: boolean
+  survey: Model | null
+}
+
+const QuestionnaireContent: React.FC<QuestionnaireContentProps> = ({
+  emailMismatch,
+  tokenExpired,
+  token,
+  linkResent,
+  isResendingLink,
+  onResendLink,
+  loading,
+  hasQuestionnaireData,
+  isSubmitted,
+  survey,
+}) => {
   if (emailMismatch) {
     return (
       <div className="relative z-20 shadow-2xl bg-white dark:bg-card rounded-lg flex flex-col justify-center mx-auto my-auto py-16 px-12 w-full max-w-lg">
@@ -218,7 +264,7 @@ export const QuestionnairePage: React.FC<QuestionnairePageProps> = ({ token }) =
             <>
               <p className="text-sm text-destructive font-medium">Link Expired</p>
               <p className="text-sm text-muted-foreground text-center">Your authentication link has expired. Please request a new one to continue.</p>
-              <Button onClick={handleResendLink} loading={resendLink.isPending} variant="primary" size="md">
+              <Button onClick={onResendLink} loading={isResendingLink} variant="primary" size="md">
                 Request new link
               </Button>
             </>
@@ -239,7 +285,7 @@ export const QuestionnairePage: React.FC<QuestionnairePageProps> = ({ token }) =
     )
   }
 
-  if (!questionnaireData) {
+  if (!hasQuestionnaireData) {
     return (
       <div className="relative z-20 shadow-2xl bg-white dark:bg-card rounded-lg flex flex-col justify-center mx-auto my-auto py-16 px-12 w-full max-w-lg">
         <div className="flex flex-col items-center space-y-4">
@@ -261,7 +307,9 @@ export const QuestionnairePage: React.FC<QuestionnairePageProps> = ({ token }) =
     )
   }
 
-  if (!survey) return null
+  if (!survey) {
+    return null
+  }
 
   return (
     <div className="relative z-20 flex flex-col justify-center mx-auto my-auto py-8 w-full max-w-5xl">

@@ -1,9 +1,9 @@
 'use client'
 
-import React, { useRef } from 'react'
-import useFormSchema, { bulkEditFieldSchema, type ReviewBulkEditAssociations, type ReviewFormData } from '../hooks/use-form-schema'
+import React, { useMemo, useRef } from 'react'
+import useFormSchema, { bulkEditFieldSchema, type ReviewBulkEditAssociations } from '../hooks/use-form-schema'
 
-import { type ReviewsNodeNonNull, useReview, useCreateReview, useBulkDeleteReview, useBulkEditReview } from '@/lib/graphql-hooks/review'
+import { type ReviewDetailNode, useReview, useCreateReview, useBulkDeleteReview, useBulkEditReview } from '@/lib/graphql-hooks/review'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { GenericTablePage } from '@/components/shared/crud-base/page'
 import { breadcrumbs, bulkEditFieldLabels, getFieldsToRender, getFilterFields, mapReviewFilterKey, visibilityFields } from './table-config'
@@ -11,13 +11,13 @@ import { type ReviewSheetConfig, type ReviewTablePageConfig, type ReviewFieldPro
 import { getColumns } from './columns'
 import TableComponent from './table'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
-import { buildPayload } from '../create/utils'
+import { buildReviewCreatePayload } from '../create/utils'
 import { type CreateReviewInput, type UpdateReviewInput } from '@repo/codegen/src/schema'
-import { ReviewStatusOptions } from '@/components/shared/enum-mapper/review-enum'
-import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
-import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
-import { buildAssociationPayload, getAssociationInput } from '@/components/shared/object-association/utils'
-import { REVIEW_ASSOCIATION_CONFIG } from '@/components/shared/object-association/association-configs'
+import { getAssociationInput } from '@/components/shared/object-association/utils'
+import { useResponsibilityFilterOptions } from '@/components/shared/table-filter/use-responsibility-filter-options'
+import { useReviewEnumOptions } from '../hooks/use-review-enum-options'
+import { REVIEW_BULK_RESPONSIBILITY_FIELDS } from '../review-responsibility'
+import { useReviewCreateDefaults } from '../hooks/use-review-create-defaults'
 import ReviewSheetResolver from '../common/review-sheet-resolver'
 import { AccessEnum } from '@/lib/authz/enums/access-enum'
 import { useProgramSelect } from '@/lib/graphql-hooks/program'
@@ -35,9 +35,7 @@ const ReviewPage: React.FC = () => {
   const stagedFilesRef = useRef<File[]>([])
   const existingFileIdsRef = useRef<string[]>([])
 
-  function getName(data: ReviewsNodeNonNull) {
-    return data?.title
-  }
+  const getName = (data: ReviewDetailNode) => data?.title
 
   const baseCreateMutation = useCreateReview()
   const baseBulkDeleteMutation = useBulkDeleteReview()
@@ -63,24 +61,13 @@ const ReviewPage: React.FC = () => {
     },
   }
 
-  const { enumOptions: environmentOptions } = useGetCustomTypeEnums({
-    where: { field: 'environment' },
-  })
-
-  const { enumOptions: scopeOptions } = useGetCustomTypeEnums({
-    where: { field: 'scope' },
-  })
-
-  const tagOptions = useGetTags()
+  const { enumOpts: reviewEnumOpts, enumCreateHandlers } = useReviewEnumOptions()
   const { programOptions, hasProgramAccess } = useProgramSelect()
+  const responsibilityOptions = useResponsibilityFilterOptions()
 
-  const enumOpts = {
-    environmentOptions,
-    scopeOptions,
-    tagOptions: tagOptions.tagOptions,
-    statusOptions: ReviewStatusOptions,
-    programIDsOptions: programOptions,
-  }
+  const enumOpts = { ...reviewEnumOpts, programIDsOptions: programOptions }
+  const filterFields = useMemo(() => getFilterFields(reviewEnumOpts, responsibilityOptions), [reviewEnumOpts, responsibilityOptions])
+  const createDefaultValues = useReviewCreateDefaults()
 
   const handleCloseViewSheet = () => {
     const newSearchParams = new URLSearchParams(searchParams.toString())
@@ -96,33 +83,20 @@ const ReviewPage: React.FC = () => {
     isFetching: isLoading,
     createMutation,
     deleteMutation,
-    buildPayload: async (data) => {
-      const { controlIDs, subcontrolIDs, remediationIDs, entityIDs, taskIDs, assetIDs, programIDs, riskIDs, ...rest } = data
-      const payload = await buildPayload(rest as ReviewFormData, plateEditorHelper)
-      const associationPayload = buildAssociationPayload(
-        REVIEW_ASSOCIATION_CONFIG.associationKeys,
-        { controlIDs, subcontrolIDs, remediationIDs, entityIDs, taskIDs, assetIDs, programIDs, riskIDs },
-        true,
-        {},
-      )
-
-      return {
-        ...payload,
-        ...associationPayload,
-      }
-    },
+    createDefaultValues,
+    buildPayload: (formData) => buildReviewCreatePayload(formData, plateEditorHelper),
     getName,
     renderFields: (props: ReviewFieldProps) =>
-      getFieldsToRender(
-        props,
-        enumOpts,
-        (files: File[]) => {
+      getFieldsToRender(props, {
+        enumOptions: reviewEnumOpts,
+        enumCreateHandlers,
+        onStagedFilesChange: (files: File[]) => {
           stagedFilesRef.current = files
         },
-        (fileIds: string[]) => {
+        onExistingFileIdsChange: (fileIds: string[]) => {
           existingFileIdsRef.current = fileIds
         },
-      ),
+      }),
   }
 
   const tableConfig: ReviewTablePageConfig = {
@@ -133,7 +107,7 @@ const ReviewPage: React.FC = () => {
     orderFieldEnum,
     defaultSorting,
     defaultVisibility: visibilityFields,
-    filterFields: getFilterFields(enumOpts),
+    filterFields,
     mapFilterKey: mapReviewFilterKey,
     searchFields: ['titleContainsFold', 'summaryContainsFold', 'detailsContainsFold'],
     breadcrumbs,
@@ -153,6 +127,7 @@ const ReviewPage: React.FC = () => {
     bulkEditFormSchema: hasProgramAccess ? bulkEditFieldSchema : bulkEditFieldSchema.omit({ programIDs: true }),
     bulkEditFieldLabels,
     enumOpts,
+    responsibilityFields: REVIEW_BULK_RESPONSIBILITY_FIELDS,
     createPermission: AccessEnum.CanCreateReview,
   }
 

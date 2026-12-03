@@ -5,14 +5,17 @@ import { AIChatPlugin, aiCommentToRange } from '@platejs/ai/react'
 import { getCommentKey, getTransientCommentKey } from '@platejs/comment'
 import { deserializeMd } from '@platejs/markdown'
 import { BlockSelectionPlugin } from '@platejs/selection/react'
-import { DefaultChatTransport, type UIMessage } from 'ai'
+import { DefaultChatTransport, isTextUIPart, type UIMessage } from 'ai'
 import { KEYS, NodeApi, nanoid, TextApi, type TNode } from 'platejs'
 import { useEditorRef, usePluginOption } from 'platejs/react'
 import * as React from 'react'
 
+import { useNotification } from 'console/src/hooks/useNotification'
+import { AI_COMMAND_ERRORS, toAICommandErrorMessage } from 'console/src/lib/ai-command/messages'
+
 import { aiChatPlugin } from './plugins/ai-kit'
 
-import { discussionPlugin } from './plugins/discussion-kit'
+import { canCommentOnEntity, discussionPlugin, type TDiscussion } from './plugins/discussion-kit'
 
 export type ToolName = 'comment' | 'edit' | 'generate'
 
@@ -34,16 +37,48 @@ export type Chat = UseChatHelpers<ChatMessage>
 
 export type ChatMessage = UIMessage<{}, MessageDataPart>
 
+export const getMessageText = (message: Pick<UIMessage, 'parts'>): string =>
+  message.parts
+    .filter(isTextUIPart)
+    .map((part) => part.text)
+    .join('')
+
 export const useChat = (): Chat => {
   const editor = useEditorRef()
+  const { errorNotification } = useNotification()
   const options = usePluginOption(aiChatPlugin, 'chatOptions')
+
+  const closeChat = () => {
+    if (editor.getOption(AIChatPlugin, 'open')) editor.getApi(AIChatPlugin).aiChat.hide()
+  }
 
   const chat = useBaseChat<ChatMessage>({
     id: 'editor',
 
     transport: new DefaultChatTransport({
       api: options.api || '/api/ai/command',
+      body: () => ({ canComment: canCommentOnEntity(editor.getOptions(discussionPlugin)) }),
     }),
+
+    onError(error) {
+      errorNotification({ title: 'AI request failed', description: toAICommandErrorMessage(error) })
+      closeChat()
+    },
+
+    onFinish({ finishReason, isAbort, isError, message }) {
+      if (isError) return
+
+      const toolName = editor.getOption(AIChatPlugin, 'toolName')
+      const hasResult = toolName === 'comment' ? message.parts.some((part) => part.type === 'data-comment' && !!part.data?.comment) : getMessageText(message).trim().length > 0
+      if (isAbort) {
+        if (!hasResult || toolName === 'edit') closeChat()
+        return
+      }
+      if (finishReason && hasResult) return
+
+      errorNotification({ title: 'AI request failed', description: finishReason ? AI_COMMAND_ERRORS.empty : AI_COMMAND_ERRORS.interrupted })
+      closeChat()
+    },
 
     onData(data) {
       if (data.type === 'data-toolName') {
@@ -63,7 +98,8 @@ export const useChat = (): Chat => {
         if (!comment) return
 
         const range = aiCommentToRange(editor, comment)
-        if (!range) return
+        const currentUserId = editor.getOption(discussionPlugin, 'currentUserId')
+        if (!range || !currentUserId) return
 
         const discussions = editor.getOption(discussionPlugin, 'discussions') || []
 
@@ -71,14 +107,14 @@ export const useChat = (): Chat => {
 
         const newComment = {
           id: nanoid(),
-          contentRich: [{ children: [{ text: comment.comment }], type: 'p' }],
+          contentRich: [{ id: nanoid(), children: [{ text: comment.comment }], type: KEYS.p }],
           createdAt: new Date(),
           discussionId,
           isEdited: false,
-          userId: editor.getOption(discussionPlugin, 'currentUserId'),
+          userId: currentUserId,
         }
 
-        const newDiscussion = {
+        const newDiscussion: TDiscussion = {
           id: discussionId,
           comments: [newComment],
           createdAt: new Date(),
@@ -86,11 +122,11 @@ export const useChat = (): Chat => {
             .map((node: TNode) => NodeApi.string(node))
             .join('\n'),
           isResolved: false,
-          userId: editor.getOption(discussionPlugin, 'currentUserId'),
+          userId: currentUserId,
         }
 
-        // @ts-ignore – PlateJS typing is incorrect here
         editor.setOption(discussionPlugin, 'discussions', [...discussions, newDiscussion])
+        editor.setOption(discussionPlugin, 'pendingAiDiscussions', [...editor.getOption(discussionPlugin, 'pendingAiDiscussions'), newDiscussion])
 
         editor.tf.withMerging(() => {
           editor.tf.setNodes(

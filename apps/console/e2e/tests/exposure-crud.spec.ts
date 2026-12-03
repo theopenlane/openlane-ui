@@ -394,7 +394,7 @@ test.describe('exposure — risk detail inline edits (seeded)', () => {
 })
 
 test.describe('exposure — risk properties sidebar (seeded)', () => {
-  test('edit mode reveals the Owners and Impact property groups', async ({ page }) => {
+  test('edit mode reveals the Owners group beside the Risk score card', async ({ page }) => {
     test.slow()
     const id = await createRisk(ownerApi, uniqueRiskName())
 
@@ -405,7 +405,7 @@ test.describe('exposure — risk properties sidebar (seeded)', () => {
 
     await expect(page.getByRole('heading', { name: /^Owners$/ })).toBeVisible({ timeout: 15_000 })
     await expect(page.getByText('Stakeholder', { exact: true }).first()).toBeVisible()
-    await expect(page.getByText('Likelihood', { exact: true }).first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: /^Risk score$/ })).toBeVisible()
     await expect(page.getByText('Environment', { exact: true }).first()).toBeVisible()
   })
 })

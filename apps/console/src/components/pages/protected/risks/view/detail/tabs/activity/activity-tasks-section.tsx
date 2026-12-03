@@ -4,7 +4,7 @@ import { useDebounce } from '@uidotdev/usehooks'
 import { DataTable } from '@repo/ui/data-table'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { useOrganizationMemberOptions } from '@/lib/graphql-hooks/organization'
-import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
+import { TASK_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { useDocumentationTasks } from '@/lib/graphql-hooks/documentation'
 import type { TaskOrder, TaskWhereInput } from '@repo/codegen/src/schema'
 import { OrderDirection, TaskOrderField, TaskTaskStatus } from '@repo/codegen/src/schema'
@@ -36,10 +36,7 @@ const ActivityTasksSection: React.FC<ActivityTasksSectionProps> = ({ riskId }) =
 
   const { orgMembers } = useOrganizationMemberOptions()
   const { enumOptions: taskKindOptions, isSuccess: taskKindsReady } = useGetCustomTypeEnums({
-    where: {
-      objectType: 'task',
-      field: 'kind',
-    },
+    where: TASK_KIND_ENUM,
   })
 
   useEffect(() => {

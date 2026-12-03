@@ -241,7 +241,7 @@ const parseQuestions = (models, enums) => {
 }
 
 const parseThresholds = (models, ratingValues) => {
-  const constants = new Map([...models.matchAll(/^\s*(defaultRisk\w+MaxScore)\s*=\s*(\d+(?:\.\d+)?)/gm)].map(([, name, value]) => [name, Number(value)]))
+  const constants = new Map([...models.matchAll(/^\s*([dD]efaultRisk\w+MaxScore)\s*=\s*(\d+(?:\.\d+)?)/gm)].map(([, name, value]) => [name, Number(value)]))
   const body = extractBlock(models, 'var DefaultRiskThresholds = []RiskThreshold{', 'DefaultRiskThresholds')
 
   const thresholds = splitTopLevelEntries(body, 'DefaultRiskThresholds').map((entry) => {

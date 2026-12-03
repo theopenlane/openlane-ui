@@ -22,7 +22,8 @@ type ReviewsTableProps = {
 
 const HIDDEN_COLUMNS: Record<string, boolean> = {
   id: false,
-  classification: false,
+  reviewClassificationName: false,
+  internalOwner: false,
   environmentName: false,
   scopeName: false,
   externalID: false,
@@ -33,13 +34,13 @@ const HIDDEN_COLUMNS: Record<string, boolean> = {
   updatedAt: false,
   updatedBy: false,
   tags: false,
-  category: false,
+  reviewKindName: false,
   source: false,
   approved: false,
   approvedAt: false,
 }
 
-const COLUMN_ORDER = ['title', 'summary', 'status', 'reporter', 'reportedAt', 'reviewedAt']
+const COLUMN_ORDER = ['title', 'summary', 'status', 'reviewedBy', 'reportedAt', 'reviewedAt']
 
 const ReviewsTable: React.FC<ReviewsTableProps> = ({ controlId, subcontrolIds }) => {
   const { replace } = useSmartRouter()

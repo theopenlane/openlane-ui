@@ -5,7 +5,7 @@ import { identityFilterKey, whereGenerator } from './where-generator'
 import { type TFilterState } from './filter-storage'
 import { type FilterField } from '@/types'
 
-import { getFilterFields as getAssetFilterFields } from '@/components/pages/protected/assets/table/table-config'
+import { getFilterFields as getAssetFilterFields, getAssetQuickFilters, mapAssetFilterKey } from '@/components/pages/protected/assets/table/table-config'
 import { getFilterFields as getContactFilterFields } from '@/components/pages/protected/contacts/table/table-config'
 import { getFilterFields as getFindingFilterFields } from '@/components/pages/protected/findings/table/table-config'
 import { getFilterFields as getPersonnelFilterFields } from '@/components/pages/protected/personnel/table/table-config'
@@ -28,7 +28,7 @@ import { getPoliciesFilterFields, mapPoliciesFilterKey } from '@/components/page
 import { getProceduresFilterFields, mapProceduresFilterKey } from '@/components/pages/protected/procedures/table/table-config'
 import { getQuestionnaireFilterFields, mapQuestionnaireFilterKey } from '@/components/pages/protected/questionnaire/table/table-config'
 import { getTemplateFilterFields } from '@/components/pages/protected/questionnaire/template/table/table-config'
-import { getRisksFilterFields } from '@/components/pages/protected/risks/table/table-config'
+import { getRisksFilterFields, mapRiskFilterKey } from '@/components/pages/protected/risks/table/table-config'
 import { getTasksFilterFields, getTaskQuickFilters } from '@/components/pages/protected/tasks/table/table-config'
 import { getTasksFilterFields as getStandardsFilterFields } from '@/components/pages/protected/standards/table/table-config'
 import { getSubprocessorsFilterFields } from '@/components/pages/protected/trust-center/subprocessors/table/table-config'
@@ -109,7 +109,7 @@ type Suite = {
 const suites: Suite[] = [
   { page: 'action-plans', whereInput: 'ActionPlanWhereInput', fields: getActionPlanFilterFields([{ value: 'user:u1', label: 'User' }]), mapper: mapActionPlanFilterKey },
   { page: 'action-plans (group owner)', whereInput: 'ActionPlanWhereInput', fields: getActionPlanFilterFields([{ value: 'group:g1', label: 'Group' }]), mapper: mapActionPlanFilterKey },
-  { page: 'assets', whereInput: 'AssetWhereInput', fields: getAssetFilterFields(emptyEnumOptions()) },
+  { page: 'assets', whereInput: 'AssetWhereInput', fields: getAssetFilterFields(emptyEnumOptions()), mapper: mapAssetFilterKey },
   { page: 'auditor-dashboard', whereInput: 'ControlWhereInput', fields: getAuditorDashboardFilterFields(noOptions, noOptions), mapper: createAuditorControlsFilterMapper('program_1') },
   { page: 'campaigns', whereInput: 'CampaignWhereInput', fields: getCampaignFilterFields() },
   { page: 'contacts', whereInput: 'ContactWhereInput', fields: getContactFilterFields(emptyEnumOptions()) },
@@ -143,9 +143,10 @@ const suites: Suite[] = [
   { page: 'questionnaire', whereInput: 'AssessmentWhereInput', fields: getQuestionnaireFilterFields(noOptions, noOptions), mapper: mapQuestionnaireFilterKey },
   { page: 'questionnaire/template', whereInput: 'TemplateWhereInput', fields: getTemplateFilterFields(noOptions, noOptions) },
   { page: 'remediations', whereInput: 'RemediationWhereInput', fields: getRemediationFilterFields(emptyEnumOptions()) },
-  { page: 'reviews', whereInput: 'ReviewWhereInput', fields: getReviewFilterFields(emptyEnumOptions()), mapper: mapReviewFilterKey },
+  { page: 'reviews', whereInput: 'ReviewWhereInput', fields: getReviewFilterFields(emptyEnumOptions(), [{ value: 'user:u1', label: 'User' }]), mapper: mapReviewFilterKey },
+  { page: 'reviews (group owner)', whereInput: 'ReviewWhereInput', fields: getReviewFilterFields(emptyEnumOptions(), [{ value: 'group:g1', label: 'Group' }]), mapper: mapReviewFilterKey },
   { page: 'reviews/risk-review', whereInput: 'ReviewWhereInput', fields: REVIEW_FILTER_FIELDS },
-  { page: 'risks', whereInput: 'RiskWhereInput', fields: getRisksFilterFields(noOptions, noOptions, noOptions, noOptions, true) },
+  { page: 'risks', whereInput: 'RiskWhereInput', fields: getRisksFilterFields(noOptions, noOptions, noOptions, noOptions, true), mapper: mapRiskFilterKey },
   { page: 'scans', whereInput: 'ScanWhereInput', fields: getScanFilterFields(emptyEnumOptions()) },
   { page: 'standards', whereInput: 'StandardWhereInput', fields: getStandardsFilterFields() },
   { page: 'system-details', whereInput: 'SystemDetailWhereInput', fields: getSystemDetailFilterFields(emptyEnumOptions(), true) },
@@ -231,6 +232,7 @@ describe('a filter that is offered actually reaches the query', () => {
 
 const quickFilterSuites: { page: string; whereInput: string; quickFilters: TQuickFilter[]; mapper?: FilterKeyMapper }[] = [
   { page: 'tasks', whereInput: 'TaskWhereInput', quickFilters: getTaskQuickFilters('user_1', false) },
+  { page: 'assets', whereInput: 'AssetWhereInput', quickFilters: getAssetQuickFilters('user_1'), mapper: mapAssetFilterKey },
   {
     page: 'auditor-dashboard',
     whereInput: 'ControlWhereInput',

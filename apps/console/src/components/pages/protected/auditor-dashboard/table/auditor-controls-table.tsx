@@ -26,7 +26,7 @@ import { hasStatusCondition } from '@/components/shared/table-filter/has-status-
 import { TableFilter } from '@/components/shared/table-filter/table-filter'
 import ColumnVisibilityMenu, { getInitialVisibility } from '@/components/shared/column-visibility-menu/column-visibility-menu'
 import CreateControlReviewSheet from '@/components/pages/protected/controls/quick-actions/create-control-review-sheet'
-import ViewReviewSheet from '@/components/pages/protected/reviews/view-review-sheet'
+import ControlReviewSheet from '@/components/pages/protected/controls/control-review/control-review-sheet'
 import EvidenceDetailsSheet from '@/components/pages/protected/evidence/evidence-details-sheet'
 import RequestInfoSheet from './request-info-sheet'
 import { ExportEvidenceDialog } from '@/components/pages/protected/evidence/dialog/export-evidence-dialog'
@@ -34,7 +34,7 @@ import { getControlReview, getControlLastReviewed } from '../utils/control-statu
 import { getProgramScopedMappedControls } from '../utils/mapped-controls'
 import { getIncludeVars } from '@/components/shared/crud-base/columns/get-include-vars'
 import { getExportFields } from '@/components/shared/crud-base/columns/get-export-fields'
-import { getAuditorDashboardColumns, getAuditorDashboardMappedColumns, type AuditorDashboardControlRow } from './columns'
+import { getAuditorDashboardColumns, getAuditorDashboardMappedColumns, type AuditorDashboardControlRow, type TOpenControlReview } from './columns'
 import useFileExport from '@/components/shared/export/use-file-export'
 import {
   AUDITOR_CONTROL_BASE_EXPORT_FIELDS,
@@ -62,7 +62,7 @@ export const AuditorControlsTable: React.FC<AuditorControlsTableProps> = ({ prog
   const [searchTerm, setSearchTerm] = useState('')
   const debouncedSearch = useDebounce(searchTerm, 300)
   const [startReviewControlId, setStartReviewControlId] = useState<string | null>(null)
-  const [openReviewId, setOpenReviewId] = useState<string | null>(null)
+  const [openReview, setOpenReview] = useState<TOpenControlReview | null>(null)
   const [requestInfoControl, setRequestInfoControl] = useState<{ id: string; refCode: string } | null>(null)
   const [isBulkDownloadEvidenceOpen, setIsBulkDownloadEvidenceOpen] = useState<boolean>(false)
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => getInitialVisibility(TableKeyEnum.AUDITOR_DASHBOARD_CONTROLS, {}))
@@ -82,7 +82,7 @@ export const AuditorControlsTable: React.FC<AuditorControlsTableProps> = ({ prog
 
   const handleReviewSheetClose = useCallback(() => {
     setStartReviewControlId(null)
-    setOpenReviewId(null)
+    setOpenReview(null)
     queryClient.invalidateQueries({ queryKey: ['auditor-dashboard-controls'] })
   }, [queryClient])
 
@@ -91,7 +91,7 @@ export const AuditorControlsTable: React.FC<AuditorControlsTableProps> = ({ prog
       getAuditorDashboardColumns({
         canCreateReview,
         onStartReview: setStartReviewControlId,
-        onOpenReview: setOpenReviewId,
+        onOpenReview: setOpenReview,
         onRequestInfo: setRequestInfoControl,
       }),
     [canCreateReview],
@@ -221,7 +221,7 @@ export const AuditorControlsTable: React.FC<AuditorControlsTableProps> = ({ prog
       />
 
       <CreateControlReviewSheet open={!!startReviewControlId} onOpenChange={(next) => !next && handleReviewSheetClose()} controlId={startReviewControlId ?? ''} programId={programId} />
-      {openReviewId && <ViewReviewSheet entityId={openReviewId} onClose={handleReviewSheetClose} />}
+      <ControlReviewSheet controlId={openReview?.controlId ?? ''} reviewId={openReview?.reviewId ?? null} onClose={handleReviewSheetClose} />
       <RequestInfoSheet controlId={requestInfoControl?.id ?? null} refCode={requestInfoControl?.refCode} onClose={() => setRequestInfoControl(null)} />
       <EvidenceDetailsSheet />
     </div>

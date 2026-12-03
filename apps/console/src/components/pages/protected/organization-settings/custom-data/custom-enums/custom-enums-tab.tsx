@@ -2,19 +2,21 @@
 
 import React, { type FC, useState, useMemo, useCallback, useEffect } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
-import { SquarePlus, LoaderCircle, Search as SearchIcon, LayoutGrid } from 'lucide-react'
+import { Check, SquarePlus, LoaderCircle, Search as SearchIcon } from 'lucide-react'
 
 import { Input } from '@repo/ui/input'
 import { Button } from '@repo/ui/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/select'
+import { type Option } from '@repo/ui/multiple-selector'
 import { DataTable } from '@repo/ui/data-table'
 import { TableKeyEnum } from '@repo/ui/table-key'
 import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
+import { Tabs, TabsList, TabsTrigger } from '@repo/ui/tabs'
 
+import { SearchableSingleSelect } from '@/components/shared/searchableSingleSelect/searchable-single-select'
 import { useSmartRouter } from '@/hooks/useSmartRouter'
 import { CUSTOM_ENUMS_SORT_FIELDS, useGetCustomEnumColumns } from './custom-enums-table-config'
 import { CreateEnumSheet } from './create-enum-sheet'
-import { ENUM_GROUP_MAP, ENUM_GROUPS, getEnumFilter } from './custom-enums-config'
+import { DEFAULT_ENUM_GROUP, DEFAULT_ENUM_OWNERSHIP, ENUM_GROUP_MAP, ENUM_GROUP_OPTIONS, ENUM_OWNERSHIP_MAP, ENUM_OWNERSHIPS, getEnumFilter, type TEnumOwnership } from './custom-enums-config'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { useCustomTypeEnumsPaginated, useDeleteCustomTypeEnum, useShadowedSystemEnumIds } from '@/lib/graphql-hooks/custom-type-enum'
 import { useNotification } from '@/hooks/useNotification'
@@ -30,6 +32,9 @@ import { AccessEnum } from '@/lib/authz/enums/access-enum'
 import { useSession } from 'next-auth/react'
 import { tableActionAnchor } from '@/components/shared/element-anchor/element-anchor'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
+import { isOneOf } from '@/utils/type-guards'
+
+const isEnumOwnership = isOneOf(ENUM_OWNERSHIPS)
 
 const DEFAULT_ENUM_COLUMN_VISIBILITY: VisibilityState = {
   objectType: false,
@@ -38,6 +43,17 @@ const DEFAULT_ENUM_COLUMN_VISIBILITY: VisibilityState = {
   createdAt: false,
   updatedBy: false,
   updatedAt: false,
+}
+
+const renderEnumGroupOption = ({ value, label }: Option, isSelected?: boolean) => {
+  const { icon: Icon } = ENUM_GROUP_MAP[value]
+  return (
+    <span className="flex w-full min-w-0 items-center gap-2">
+      <Icon size={16} className="shrink-0 text-muted-foreground" />
+      <span className="truncate">{label}</span>
+      {isSelected && <Check size={16} className="ml-auto shrink-0" />}
+    </span>
+  )
 }
 
 const CustomEnumsTab: FC = () => {
@@ -55,7 +71,8 @@ const CustomEnumsTab: FC = () => {
     },
   ])
 
-  const [filter, setFilter] = useState<string>(ENUM_GROUPS[1])
+  const [filter, setFilter] = useState<string>(DEFAULT_ENUM_GROUP)
+  const [ownership, setOwnership] = useState<TEnumOwnership>(DEFAULT_ENUM_OWNERSHIP)
   const [searchValue, setSearchValue] = useState('')
   const debouncedSearch = useDebounce(searchValue, 300)
 
@@ -66,9 +83,9 @@ const CustomEnumsTab: FC = () => {
   const { shadowedIds, isResolved: isShadowingResolved } = useShadowedSystemEnumIds()
 
   const whereFilter = useMemo(() => {
-    const where = getEnumFilter(filter, debouncedSearch)
+    const where = getEnumFilter(filter, debouncedSearch, ownership)
     return shadowedIds.length ? { ...where, idNotIn: shadowedIds } : where
-  }, [debouncedSearch, filter, shadowedIds])
+  }, [debouncedSearch, filter, ownership, shadowedIds])
 
   const shadowedIdsKey = shadowedIds.join(',')
 
@@ -94,7 +111,7 @@ const CustomEnumsTab: FC = () => {
 
   useEffect(() => {
     resetPagination()
-  }, [debouncedSearch, filter, shadowedIdsKey, resetPagination])
+  }, [debouncedSearch, filter, ownership, shadowedIdsKey, resetPagination])
 
   const handleDeleteConfirm = async () => {
     if (!enumToDelete) return
@@ -128,58 +145,49 @@ const CustomEnumsTab: FC = () => {
     userMap,
     tokenMap,
     canEditEnum,
+    showTypeColumn: ownership === 'all',
   })
-
-  const FilterIcon = ENUM_GROUP_MAP[filter]?.icon || LayoutGrid
 
   return (
     <>
-      <div className="flex flex-col gap-4 mb-4 w-full">
-        <div className="flex items-center justify-between gap-3 w-full">
-          <div className="flex items-center gap-3">
-            <Select value={filter} onValueChange={setFilter}>
-              <SelectTrigger className="h-9 w-[300px] bg-card capitalize">
-                <SelectValue>
-                  <div className="flex items-center gap-2">
-                    <FilterIcon size={16} className="text-muted-foreground" />
-                    <span>{filter.split('_').join(' ').toLowerCase()}</span>
-                  </div>
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {ENUM_GROUPS.map((groupKey) => {
-                  const config = ENUM_GROUP_MAP[groupKey]
-                  const Icon = config.icon
-                  return (
-                    <SelectItem key={groupKey} value={groupKey} className="capitalize">
-                      <div className="flex items-center gap-2">
-                        <Icon size={16} className="text-muted-foreground" />
-                        <span>{config.label.toLowerCase()}</span>
-                      </div>
-                    </SelectItem>
-                  )
-                })}
-              </SelectContent>
-            </Select>
-          </div>
+      <div className="flex flex-wrap items-center gap-3 mb-4 w-full">
+        <Input
+          icon={isLoading ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
+          placeholder="Search enums..."
+          value={searchValue}
+          onChange={(e) => setSearchValue(e.currentTarget.value)}
+          variant="searchTable"
+        />
 
-          <div className="flex items-center gap-3">
-            <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.CUSTOM_ENUMS} />
+        <SearchableSingleSelect
+          className="w-[300px]"
+          ariaLabel="Enum type"
+          triggerClassName="h-8 bg-card"
+          value={filter}
+          options={ENUM_GROUP_OPTIONS}
+          onChange={setFilter}
+          renderOption={renderEnumGroupOption}
+          substringSearch
+        />
 
-            <Input
-              icon={isLoading ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
-              placeholder="Search enums..."
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.currentTarget.value)}
-              variant="searchTable"
-            />
+        <Tabs panelless value={ownership} onValueChange={(value) => isEnumOwnership(value) && setOwnership(value)} variant="solid">
+          <TabsList className="w-fit" aria-label="Enum ownership">
+            {ENUM_OWNERSHIPS.map((value) => (
+              <TabsTrigger key={value} value={value}>
+                {ENUM_OWNERSHIP_MAP[value].label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
 
-            {canCreateEnum && (
-              <Button className="gap-2" onClick={handleCreateOpen} icon={<SquarePlus />} iconPosition="left" {...tableActionAnchor(ObjectTypes.CUSTOM_TYPE_ENUM, 'create')}>
-                Create Enum
-              </Button>
-            )}
-          </div>
+        <div className="flex grow items-center justify-end gap-3">
+          <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.CUSTOM_ENUMS} />
+
+          {canCreateEnum && (
+            <Button className="gap-2" onClick={handleCreateOpen} icon={<SquarePlus />} iconPosition="left" {...tableActionAnchor(ObjectTypes.CUSTOM_TYPE_ENUM, 'create')}>
+              Create Enum
+            </Button>
+          )}
         </div>
       </div>
 

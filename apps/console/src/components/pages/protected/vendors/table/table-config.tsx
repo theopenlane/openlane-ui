@@ -54,6 +54,13 @@ export const getFilterFields = (enumOptions: EnumOptions) =>
       options: enumOptions.sourceTypeOptions,
     },
     {
+      key: 'entityCategoryNameIn',
+      label: 'Category',
+      type: 'multiselect',
+      icon: FilterIcons.Category,
+      options: enumOptions.categoryOptions,
+    },
+    {
       key: 'entityRelationshipStateNameIn',
       label: 'Relationship State',
       type: 'multiselect',
@@ -129,6 +136,9 @@ export const visibilityFields = {
   entityRelationshipStateName: false,
   entitySecurityQuestionnaireStatusName: false,
   entitySourceTypeName: false,
+  entityCategoryName: false,
+  vatNumber: false,
+  address: false,
   environmentName: false,
   environment: true,
   hasSoc2: true,

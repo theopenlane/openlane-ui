@@ -5,7 +5,7 @@ import { riskRatingFromScore, type TVendorRiskRating, type TVendorRiskThreshold 
 
 const SOC2_REPORT_REVIEW_TAG = 'soc2-report-review'
 
-export const SOC2_REPORT_REVIEW_WHERE = { category: 'SOC 2 report', source: 'openlane_report_parse' } satisfies ReviewWhereInput
+export const SOC2_REPORT_REVIEW_WHERE = { reviewKindNameEqualFold: 'SOC 2 report', source: 'openlane_report_parse' } satisfies ReviewWhereInput
 
 export type TRiskScoringCategory = {
   category: VendorRiskScoreVendorScoringCategory
@@ -44,8 +44,6 @@ export const formatRiskScoreAnswer = (score: TVendorRiskScoringNode): string => 
   if (isBooleanAnswer(score, 'false')) return 'No'
   return score.answer?.trim() ?? ''
 }
-
-export const formatScoreValue = (score: number) => (Number.isInteger(score) ? String(score) : score.toFixed(1))
 
 const toReportSource = (reportAnswerCount: number, answeredCount: number): TReportSource => {
   if (reportAnswerCount === 0) return 'none'

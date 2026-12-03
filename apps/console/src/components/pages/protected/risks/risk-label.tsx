@@ -1,60 +1,38 @@
-import { SquareArrowDown, SquareArrowRight, SquareArrowUpRight, SquareArrowUp, ArrowRightLeft, Wrench, ShieldCheck, Ban } from 'lucide-react'
+import { SquareArrowDown, SquareArrowRight, SquareArrowUpRight, SquareArrowUp, ArrowRightLeft, Wrench, ShieldCheck, Ban, type LucideIcon } from 'lucide-react'
 
-import { RiskRiskDecision, RiskRiskImpact, RiskRiskLikelihood, RiskRiskStatus } from '@repo/codegen/src/schema'
+import { RiskRiskDecision, RiskRiskLikelihood, RiskRiskStatus } from '@repo/codegen/src/schema'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/select'
 import { RiskIconMapper } from '@/components/shared/enum-mapper/risk-enum'
 import React, { useRef } from 'react'
 import useClickOutsideWithPortal from '@/hooks/useClickOutsideWithPortal'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { RISK_CATEGORY_ENUM, RISK_KIND_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { type EditRisksFormData } from './view/hooks/use-form-schema'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { cn } from '@repo/ui/lib/utils'
 import { CustomTypeEnumValue } from '@/components/shared/custom-type-enum-chip/custom-type-enum-chip'
 import { CreatableCustomTypeEnumSelect } from '@/components/shared/custom-type-enum-select/creatable-custom-type-enum-select'
+import { useRiskScoringMatrix } from '@/lib/graphql-hooks/risk'
 
 interface RiskLabelProps {
   fieldName?: keyof EditRisksFormData
-  score?: number
-  impact?: RiskRiskImpact
   likelihood?: RiskRiskLikelihood
   status?: RiskRiskStatus
   riskCategoryName?: string
   riskKindName?: string
   isEditing: boolean
   onChange?: (value: string | number) => void
-  onMouseUp?: (value: string | number) => void
   onClose?: () => void
   selectFieldClassname?: string | undefined
   showIcon?: boolean
 }
 
-export const RiskLabel = ({
-  fieldName,
-  score,
-  impact,
-  likelihood,
-  riskCategoryName,
-  riskKindName,
-  status,
-  isEditing,
-  onChange,
-  onMouseUp,
-  onClose,
-  selectFieldClassname,
-  showIcon = true,
-}: RiskLabelProps) => {
+export const RiskLabel = ({ fieldName, likelihood, riskCategoryName, riskKindName, status, isEditing, onChange, onClose, selectFieldClassname, showIcon = true }: RiskLabelProps) => {
   const triggerRef = useRef<HTMLDivElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
 
-  const { enumOptions: riskKindOptions, onCreateOption: createRiskKind } = useCreatableEnumOptions({
-    objectType: 'risk',
-    field: 'kind',
-  })
+  const { enumOptions: riskKindOptions, onCreateOption: createRiskKind } = useCreatableEnumOptions(RISK_KIND_ENUM)
 
-  const { enumOptions: riskCategoryOptions, onCreateOption: createRiskCategory } = useCreatableEnumOptions({
-    objectType: 'risk',
-    field: 'category',
-  })
+  const { enumOptions: riskCategoryOptions, onCreateOption: createRiskCategory } = useCreatableEnumOptions(RISK_CATEGORY_ENUM)
 
   useClickOutsideWithPortal(
     () => {
@@ -67,42 +45,6 @@ export const RiskLabel = ({
   )
 
   if (isEditing) {
-    if (typeof score === 'number') {
-      return (
-        <div ref={popoverRef} className="w-full flex items-center gap-4">
-          <input
-            type="range"
-            min={0}
-            max={20}
-            value={score}
-            aria-label="Score"
-            onChange={(e) => onChange?.(Number(e.target.value))}
-            onMouseUp={(e) => onMouseUp?.(Number(e.currentTarget.value))}
-            className="w-full h-2 bg-input-slider rounded-lg appearance-none cursor-pointer "
-          />
-          <span className="text-sm w-8 text-right">{score}</span>
-        </div>
-      )
-    }
-
-    if (fieldName === 'impact') {
-      return (
-        <div ref={triggerRef}>
-          <Select value={impact} onValueChange={(val) => onChange?.(val)}>
-            <SelectTrigger aria-label={impact ? `Impact: ${getEnumLabel(impact)}` : 'Select impact'} className={cn('w-30', selectFieldClassname)}>
-              <SelectValue className="text-muted-foreground" placeholder="Select impact" />
-            </SelectTrigger>
-            <SelectContent ref={popoverRef}>
-              <SelectItem value={RiskRiskImpact.LOW}>{getEnumLabel(RiskRiskImpact.LOW)}</SelectItem>
-              <SelectItem value={RiskRiskImpact.MODERATE}>{getEnumLabel(RiskRiskImpact.MODERATE)}</SelectItem>
-              <SelectItem value={RiskRiskImpact.HIGH}>{getEnumLabel(RiskRiskImpact.HIGH)}</SelectItem>
-              <SelectItem value={RiskRiskImpact.CRITICAL}>{getEnumLabel(RiskRiskImpact.CRITICAL)}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      )
-    }
-
     if (fieldName === 'likelihood') {
       return (
         <Select value={likelihood} onValueChange={(val) => onChange?.(val)}>
@@ -110,9 +52,7 @@ export const RiskLabel = ({
             <SelectValue className="text-muted-foreground" placeholder="Select likelihood" />
           </SelectTrigger>
           <SelectContent ref={popoverRef}>
-            <SelectItem value={RiskRiskLikelihood.UNLIKELY}>{getEnumLabel(RiskRiskLikelihood.UNLIKELY)}</SelectItem>
-            <SelectItem value={RiskRiskLikelihood.LIKELY}>{getEnumLabel(RiskRiskLikelihood.LIKELY)}</SelectItem>
-            <SelectItem value={RiskRiskLikelihood.HIGHLY_LIKELY}>{getEnumLabel(RiskRiskLikelihood.HIGHLY_LIKELY)}</SelectItem>
+            <RiskLikelihoodItems />
           </SelectContent>
         </Select>
       )
@@ -171,14 +111,6 @@ export const RiskLabel = ({
   }
 
   // Non-editing display below
-  if (typeof score === 'number') {
-    return riskScoreStyle(score, showIcon)
-  }
-
-  if (impact) {
-    return riskImpactStyle(impact, showIcon)
-  }
-
   if (likelihood) {
     return riskLikelihoodStyle(likelihood, showIcon)
   }
@@ -213,106 +145,36 @@ export const RiskLabel = ({
 
 export default RiskLabel
 
-export function riskLikelihoodStyle(likelihood: RiskRiskLikelihood, showIcon: boolean): React.ReactNode {
-  switch (likelihood) {
-    case RiskRiskLikelihood.UNLIKELY:
-      return (
-        <div className="flex gap-2 items-center text-sm">
-          {showIcon && <SquareArrowDown size={16} strokeWidth={1.5} className="text-green-500" />}
-          Unlikely
-        </div>
-      )
-    case RiskRiskLikelihood.LIKELY:
-      return (
-        <div className="flex gap-2 items-center text-sm">
-          {showIcon && <SquareArrowRight size={16} strokeWidth={1.5} className="text-yellow-500" />}
-          Likely
-        </div>
-      )
-    case RiskRiskLikelihood.HIGHLY_LIKELY:
-      return (
-        <div className="flex gap-2 items-center text-sm">
-          {showIcon && <SquareArrowUp size={16} strokeWidth={1.5} className="text-red-500" />}
-          Highly likely
-        </div>
-      )
-    default:
-      return null
-  }
+const RiskLikelihoodItems = () => {
+  const { scoring } = useRiskScoringMatrix()
+  const values = scoring?.likelihoods.map((option) => option.value) ?? Object.values(RiskRiskLikelihood)
+  return values.map((value) => (
+    <SelectItem key={value} value={value}>
+      {getEnumLabel(value)}
+    </SelectItem>
+  ))
 }
 
-export function riskImpactStyle(impact: RiskRiskImpact, showIcon: boolean): React.ReactNode {
-  switch (impact) {
-    case RiskRiskImpact.LOW:
-      return (
-        <div className="flex gap-2 items-center text-sm">
-          {showIcon && <SquareArrowDown size={16} strokeWidth={1.5} className="text-green-500" />}
-          Low
-        </div>
-      )
-    case RiskRiskImpact.MODERATE:
-      return (
-        <div className="flex gap-2 items-center text-sm">
-          {showIcon && <SquareArrowRight size={16} strokeWidth={1.5} className="text-yellow-500" />}
-          Moderate
-        </div>
-      )
-    case RiskRiskImpact.HIGH:
-      return (
-        <div className="flex gap-2 items-center text-sm">
-          {showIcon && <SquareArrowUpRight size={16} strokeWidth={1.5} className="text-orange-500" />}
-          High
-        </div>
-      )
-    case RiskRiskImpact.CRITICAL:
-      return (
-        <div className="flex gap-2 items-center text-sm">
-          {showIcon && <SquareArrowUp size={16} strokeWidth={1.5} className="text-red-500" />}
-          Critical
-        </div>
-      )
-    default:
-      return null
-  }
+const RISK_LIKELIHOOD_STYLE: Record<RiskRiskLikelihood, { icon: LucideIcon; className: string }> = {
+  [RiskRiskLikelihood.RARE]: { icon: SquareArrowDown, className: 'text-green-500' },
+  [RiskRiskLikelihood.UNLIKELY]: { icon: SquareArrowDown, className: 'text-green-500' },
+  [RiskRiskLikelihood.LIKELY]: { icon: SquareArrowRight, className: 'text-yellow-500' },
+  [RiskRiskLikelihood.HIGHLY_LIKELY]: { icon: SquareArrowUpRight, className: 'text-orange-500' },
+  [RiskRiskLikelihood.ALMOST_CERTAIN]: { icon: SquareArrowUp, className: 'text-red-500' },
 }
 
-export function riskScoreStyle(score: number, showIcon: boolean): React.ReactNode {
-  if (score < 5) {
-    return (
-      <div className="flex gap-2 items-center text-sm">
-        {showIcon && <SquareArrowDown size={16} strokeWidth={1.5} className="text-green-500" />}
-        {score}
-      </div>
-    )
-  }
-
-  if (score < 10) {
-    return (
-      <div className="flex gap-2 items-center text-sm">
-        {showIcon && <SquareArrowRight size={16} strokeWidth={1.5} className="text-yellow-500" />}
-        {score}
-      </div>
-    )
-  }
-
-  if (score < 15) {
-    return (
-      <div className="flex gap-2 items-center text-sm">
-        {showIcon && <SquareArrowUpRight size={16} strokeWidth={1.5} className="text-orange-500" />}
-        {score}
-      </div>
-    )
-  }
-
+const riskLikelihoodStyle = (likelihood: RiskRiskLikelihood, showIcon: boolean): React.ReactNode => {
+  const style = RISK_LIKELIHOOD_STYLE[likelihood]
+  const Icon = style?.icon ?? SquareArrowRight
   return (
     <div className="flex gap-2 items-center text-sm">
-      {showIcon && <SquareArrowUp size={16} strokeWidth={1.5} className="text-red-500" />}
-      {score}
+      {showIcon && <Icon size={16} strokeWidth={1.5} className={style?.className ?? 'text-muted-foreground'} />}
+      {getEnumLabel(likelihood)}
     </div>
   )
 }
 
-export function riskDecisionStyle(decision: RiskRiskDecision, showIcon: boolean): React.ReactNode {
+export const riskDecisionStyle = (decision: RiskRiskDecision, showIcon: boolean): React.ReactNode => {
   switch (decision) {
     case RiskRiskDecision.ACCEPT:
       return (

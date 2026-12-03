@@ -5,7 +5,7 @@ import { useDebounce } from '@uidotdev/usehooks'
 import { ContactOrderField, OrderDirection, type ContactOrder, type ContactWhereInput } from '@repo/codegen/src/schema'
 import { useFetchAllContacts } from '@/lib/graphql-hooks/contact'
 import { emailOrFullNameSearchWhere } from '@/lib/graphql-hooks/identity-holder'
-import { useVendorOptions, VENDOR_ENTITY_TYPE_WHERE } from '@/lib/graphql-hooks/entity'
+import { HAS_VENDOR_WHERE, useVendorOptions } from '@/lib/graphql-hooks/entity'
 import { RecipientPicker } from './recipient-picker'
 import { dedupeRecipientOptions, type RecipientOption } from './recipient-option'
 import { SelectedTargetsPreview } from './selected-targets-preview'
@@ -22,7 +22,7 @@ const FETCH_MAX_PAGES = 5
 
 const vendorScopeWhere = (scope: string): ContactWhereInput => {
   if (scope === ALL_FILTER_VALUE) return {}
-  if (scope === ANY_VENDOR) return { hasEntitiesWith: [VENDOR_ENTITY_TYPE_WHERE] }
+  if (scope === ANY_VENDOR) return HAS_VENDOR_WHERE
   return { hasEntitiesWith: [{ id: scope }] }
 }
 

@@ -4,7 +4,7 @@ import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/cardpanel'
 import { TextField } from '@/components/shared/crud-base/form-fields/text-field'
 import { SelectField } from '@/components/shared/crud-base/form-fields/select-field'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { FINDING_STATUS_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { type FindingDetailNode } from '@/lib/graphql-hooks/finding'
 import { isIntegrationSourced } from '@/lib/integrations/utils'
 import { EXTERNAL_REF_LOCKED_TOOLTIP } from '../../../exposure/detail/external-ref-lock'
@@ -13,7 +13,7 @@ import { ArrayTextField } from '../../create/form/fields/additional-fields'
 const noopSetInternalEditing = () => undefined
 
 const FindingDetailsEditCard: React.FC<{ finding: FindingDetailNode }> = ({ finding }) => {
-  const { enumOptions: statusOptions, onCreateOption: createStatus } = useCreatableEnumOptions({ objectType: 'finding', field: 'status' })
+  const { enumOptions: statusOptions, onCreateOption: createStatus } = useCreatableEnumOptions(FINDING_STATUS_ENUM)
   const isExternalRefLocked = isIntegrationSourced(finding)
 
   const fieldProps = {

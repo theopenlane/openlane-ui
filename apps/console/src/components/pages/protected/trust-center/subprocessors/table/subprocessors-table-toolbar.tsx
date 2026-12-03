@@ -13,7 +13,7 @@ import { type FilterField } from '@/types'
 import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
 import { TableKeyEnum } from '@repo/ui/table-key'
 import { getSubprocessorsFilterFields } from './table-config'
-import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
+import { TRUST_CENTER_SUBPROCESSOR_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { useBulkDeleteTrustCenterSubprocessors } from '@/lib/graphql-hooks/trust-center-subprocessor'
 import { CreateSubprocessorSheet } from '../sheet/create-subprocessor-sheet'
 import { AddExistingDialog } from './add-existing-dialog'
@@ -74,10 +74,7 @@ const SubprocessorsTableToolbar: React.FC<TProps> = ({
   const { successNotification, errorNotification } = useNotification()
   const [filterFields, setFilterFields] = useState<FilterField[] | undefined>(undefined)
   const { enumOptions, isSuccess: isTypesSuccess } = useGetCustomTypeEnums({
-    where: {
-      objectType: 'trust_center_subprocessor',
-      field: 'kind',
-    },
+    where: TRUST_CENTER_SUBPROCESSOR_KIND_ENUM,
   })
 
   useEffect(() => {

@@ -30,11 +30,11 @@ test.beforeAll(async () => {
 })
 
 test.describe('exposure — review detail sheet', () => {
-  test('editing a review persists its classification fields across a reload', async ({ page }) => {
+  test('editing a review persists its text fields across a reload', async ({ page }) => {
     test.slow()
     const title = uniqueName('E2E Review edit')
-    const category = uniqueName('E2E Category')
-    const reporter = uniqueName('E2E Reporter')
+    const source = uniqueName('E2E Source')
+    const summary = uniqueName('E2E Summary')
     const id = await createReview(ownerApi, title)
 
     try {
@@ -44,15 +44,15 @@ test.describe('exposure — review detail sheet', () => {
         .first()
         .click()
 
-      await sheet.getByLabel('Category', { exact: true }).fill(category)
-      await sheet.getByLabel('Reporter', { exact: true }).fill(reporter)
+      await sheet.getByLabel('Source', { exact: true }).fill(source)
+      await sheet.getByLabel('Summary', { exact: true }).fill(summary)
       await sheet.getByRole('button', { name: /^Save( Changes)?$/ }).click()
 
       await expect(page.getByText('Review Updated', { exact: true }).first()).toBeVisible({ timeout: 30_000 })
 
       const reopened = await openReview(page, id)
-      await expect(reopened.getByText(category, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
-      await expect(reopened.getByText(reporter, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+      await expect(reopened.getByText(source, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+      await expect(reopened.getByText(summary, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
     } finally {
       await deleteReview(ownerApi, id)
     }

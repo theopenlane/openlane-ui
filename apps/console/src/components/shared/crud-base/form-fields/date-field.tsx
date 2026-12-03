@@ -8,7 +8,7 @@ import { CalendarPopover } from '@repo/ui/calendar-popover'
 import { SystemTooltip } from '@repo/ui/system-tooltip'
 import { InfoIcon } from 'lucide-react'
 import { cn } from '@repo/ui/lib/utils'
-import { fieldItemLayoutClassName, fieldMessageLayoutClassName, type TFieldLayout } from './field-layout'
+import { fieldItemLayoutClassName, fieldMessageLayoutClassName, type TFieldLayout, fieldLabelLayoutClassName, fieldDisplayLayoutClassName } from './field-layout'
 import { InlineEditDisplay } from './inline-edit-display'
 
 interface DateFieldProps<TUpdateInput> {
@@ -69,7 +69,7 @@ export const DateField = <TUpdateInput,>({
         <FormItem className={cn(className, fieldItemLayoutClassName(layout))}>
           <div className="flex items-center gap-2 shrink-0">
             {icon}
-            <FormLabel className={cn(layout === 'horizontal' && 'mb-0!', labelClassName)}>{label}</FormLabel>
+            <FormLabel className={cn(fieldLabelLayoutClassName(layout), labelClassName)}>{label}</FormLabel>
             {tooltipContent && <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={tooltipContent} />}
           </div>
           {isFieldEditing ? (
@@ -89,7 +89,12 @@ export const DateField = <TUpdateInput,>({
             </FormControl>
           ) : (
             <InlineEditDisplay
-              className={cn('text-sm py-2 rounded-md px-1 w-full', isEditAllowed && 'cursor-pointer hover:bg-accent', layout === 'horizontal' && 'text-right')}
+              className={cn(
+                'text-sm py-2 rounded-md px-1 w-full',
+                isEditAllowed && 'cursor-pointer hover:bg-accent',
+                layout === 'horizontal' && 'text-right narrow-rail:text-left',
+                fieldDisplayLayoutClassName(layout),
+              )}
               onActivate={isEditAllowed ? handleClick : undefined}
             >
               {value ? formatDate(value) : <span className="text-muted-foreground italic">Not set</span>}

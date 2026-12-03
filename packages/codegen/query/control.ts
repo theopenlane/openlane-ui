@@ -184,73 +184,6 @@ export const CONTROL_DETAILS_FIELDS_FRAGMENT = gql`
     referenceFramework
     title
     __typename
-    controlObjectives {
-      edges {
-        node {
-          id
-          status
-          desiredOutcome
-          name
-          displayID
-        }
-      }
-    }
-    controlImplementations {
-      edges {
-        node {
-          details
-          status
-          verificationDate
-        }
-      }
-    }
-    evidence {
-      edges {
-        node {
-          id
-          displayID
-          name
-          creationDate
-          displayID
-          description
-          files {
-            edges {
-              node {
-                id
-                providedFileName
-                presignedURL
-              }
-            }
-          }
-        }
-      }
-    }
-    subcontrols {
-      totalCount
-      edges {
-        node {
-          __typename
-          id
-          refCode
-          description
-          displayID
-          status
-          subcontrolKindName
-          source
-          category
-          subcategory
-          evidence {
-            edges {
-              node {
-                id
-                name
-                status
-              }
-            }
-          }
-        }
-      }
-    }
     delegate {
       id
       displayName
@@ -346,9 +279,59 @@ export const GET_CONTROL_BY_ID = gql`
   }
 `
 
+export const GET_CONTROL_SUBCONTROLS = gql`
+  query GetControlSubcontrols($controlId: ID!) {
+    control(id: $controlId) {
+      id
+      subcontrols(orderBy: [{ field: ref_code, direction: ASC }]) {
+        totalCount
+        edges {
+          node {
+            __typename
+            id
+            refCode
+            displayID
+            description
+          }
+        }
+      }
+    }
+  }
+`
+
+export const GET_CONTROL_UPLOADED_EVIDENCE = gql`
+  query GetControlUploadedEvidence($controlId: ID!) {
+    control(id: $controlId) {
+      id
+      evidence {
+        edges {
+          node {
+            id
+            displayID
+            name
+            creationDate
+            description
+            files {
+              edges {
+                node {
+                  id
+                  providedFileName
+                  presignedURL
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`
+
 export const GET_CONTROL_ASSOCIATIONS_BY_ID = gql`
   query GetControlAssociationsById($controlId: ID!) {
     control(id: $controlId) {
+      id
+      refCode
       internalPolicies {
         edges {
           node {
@@ -1001,6 +984,7 @@ export const GET_CONTROL_RELATED_CONTROLS = gql`
       relatedControls {
         id
         refCode
+        title
         status
         referenceFramework
         isSubcontrol
@@ -1215,5 +1199,44 @@ export const GET_CONTROL_ACTIVITY = gql`
         }
       }
     }
+  }
+`
+
+export const CONTROL_SUGGESTION_CANDIDATE_FIELDS = gql`
+  fragment ControlSuggestionCandidateFields on Control {
+    id
+    refCode
+    title
+    description
+    referenceFramework
+  }
+`
+
+export const GET_CONTROL_SUGGESTION_CANDIDATES = gql`
+  ${CONTROL_SUGGESTION_CANDIDATE_FIELDS}
+
+  query GetControlSuggestionCandidates($where: ControlWhereInput, $orderBy: [ControlOrder!] = [{ field: ref_code, direction: ASC }], $first: Int, $after: Cursor) {
+    controls(where: $where, orderBy: $orderBy, first: $first, after: $after) {
+      totalCount
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+      edges {
+        node {
+          ...ControlSuggestionCandidateFields
+        }
+      }
+    }
+  }
+`
+
+export const LINKED_CONTROL_FIELDS = gql`
+  fragment LinkedControlFields on Control {
+    id
+    refCode
+    title
+    status
+    referenceFramework
   }
 `

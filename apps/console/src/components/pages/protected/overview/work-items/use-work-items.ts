@@ -9,7 +9,7 @@ import { EvidenceEvidenceStatus, NotificationNotificationTopic, OrderDirection, 
 import type { Notification } from '@/lib/graphql-hooks/websocket/use-websocket-notifications'
 import { useTasksWithFilter, useUpdateTask } from '@/lib/graphql-hooks/task'
 import { useGetEvidenceListLightInfinite } from '@/lib/graphql-hooks/evidence'
-import { findCustomTypeEnumOption, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
+import { findCustomTypeEnumOption, TASK_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { controlOwnedByUserWhere } from '@/lib/control-where'
 import { useNotification } from '@/hooks/useNotification'
 import { useOrgPersistedState } from '@/lib/storage/org-persisted-store'
@@ -28,7 +28,6 @@ import { workItemsGroupByStore } from './group-by-storage'
 
 const TASK_ORDER_BY = [{ field: TaskOrderField.due, direction: OrderDirection.ASC }]
 const EVIDENCE_REQUESTS_PAGE_SIZE = 10
-const TASK_KIND_ENUM_WHERE = { objectType: 'task', field: 'kind' }
 
 const dueWithinWindowWhere = (): TaskWhereInput => ({
   or: [{ dueIsNil: true }, { dueLT: toDayStartIso(addDays(new Date(), TASK_DUE_WINDOW_DAYS + 1)) }],
@@ -67,7 +66,7 @@ export const useWorkItems = () => {
     enabled: !!userId,
   })
 
-  const { enumOptions: taskKindOptions, error: taskKindError } = useGetCustomTypeEnums({ where: TASK_KIND_ENUM_WHERE })
+  const { enumOptions: taskKindOptions, error: taskKindError } = useGetCustomTypeEnums({ where: TASK_KIND_ENUM })
 
   const {
     evidences: evidenceRequests,

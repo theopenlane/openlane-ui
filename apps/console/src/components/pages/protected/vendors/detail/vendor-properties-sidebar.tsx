@@ -2,7 +2,7 @@
 
 import { activatable } from '@repo/ui/lib/a11y'
 import React, { useMemo, useState } from 'react'
-import { useFormContext, Controller } from 'react-hook-form'
+import { useFormContext, useWatch, Controller } from 'react-hook-form'
 import { usePersistFormField, type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 import { Card } from '@repo/ui/cardpanel'
 import MultipleSelector from '@repo/ui/multiple-selector'
@@ -10,16 +10,17 @@ import { type UpdateEntityInput, type EntityQuery, EntityEntityStatus, EntityFre
 import { ResponsibilityField } from '@/components/shared/crud-base/form-fields/responsibility-field'
 import { SelectField } from '@/components/shared/crud-base/form-fields/select-field'
 import { TextField } from '@/components/shared/crud-base/form-fields/text-field'
+import { CurrencySelect } from '@/components/shared/currency-select/currency-select'
 import { DateField } from '@/components/shared/crud-base/form-fields/date-field'
 import { CheckboxField } from '@/components/shared/crud-base/form-fields/checkbox-field'
 import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { ENTITY_CATEGORY_ENUM, ENTITY_RELATIONSHIP_STATE_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
 import { formatDate } from '@/utils/date'
 import TagChip from '@/components/shared/tag-chip.tsx/tag-chip'
 import useStringArrayInlineEdit from '@/hooks/useStringArrayInlineEdit'
 import { type EditVendorFormData } from '../hooks/use-form-schema'
-import { UserRound, UserRoundCheck, Binoculars, Maximize2, Radio, CalendarDays, RefreshCw, DollarSign, Tag, Globe, Handshake } from 'lucide-react'
+import { UserRound, UserRoundCheck, Binoculars, Maximize2, Radio, CalendarDays, RefreshCw, Banknote, Tag, Globe, Handshake, Folder } from 'lucide-react'
 import { VendorStatusIconMapper } from '@/components/shared/enum-mapper/vendor-enum'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 
@@ -34,15 +35,25 @@ interface VendorPropertiesSidebarProps {
 
 const VendorPropertiesSidebar: React.FC<VendorPropertiesSidebarProps> = ({ data, isEditing, handleUpdate, canEdit: canEditVendor }) => {
   const [internalEditing, setInternalEditing] = useState<string | null>(null)
-  const { control, watch, resetField } = useFormContext<EditVendorFormData>()
+  const { control, watch, resetField, setValue } = useFormContext<EditVendorFormData>()
   const persistField = usePersistFormField<EditVendorFormData>()
 
   const { enumOptions: environmentOptions, onCreateOption: createEnvironment } = useCreatableEnumOptions({ field: 'environment' })
   const { enumOptions: scopeOptions, onCreateOption: createScope } = useCreatableEnumOptions({ field: 'scope' })
-  const { enumOptions: relationshipStateOptions, onCreateOption: createRelationshipState } = useCreatableEnumOptions({ objectType: 'entity', field: 'relationshipState' })
+  const { enumOptions: relationshipStateOptions, onCreateOption: createRelationshipState } = useCreatableEnumOptions(ENTITY_RELATIONSHIP_STATE_ENUM)
+  const { enumOptions: categoryOptions, onCreateOption: createCategory } = useCreatableEnumOptions(ENTITY_CATEGORY_ENUM)
   const { tagOptions } = useGetTags()
 
   const tags = watch('tags')
+  const spendCurrency = useWatch({ control, name: 'spendCurrency' })
+
+  const handleSpendCurrencyChange = (code: string) => {
+    if (isEditing) {
+      setValue('spendCurrency', code, { shouldDirty: true })
+      return
+    }
+    void persistField('spendCurrency', code, (options) => handleUpdate({ spendCurrency: code }, options))
+  }
   const tagValues = useMemo(() => {
     return (tags ?? []).filter((item: string): item is string => typeof item === 'string').map((item: string) => ({ value: item, label: item }))
   }, [tags])
@@ -143,11 +154,13 @@ const VendorPropertiesSidebar: React.FC<VendorPropertiesSidebarProps> = ({ data,
 
           <SelectField name="scopeName" label="Scope" icon={<Radio className={iconClass} />} options={scopeOptions} onCreateOption={createScope} {...sharedFieldProps} />
 
+          <SelectField name="entityCategoryName" label="Category" icon={<Folder className={iconClass} />} options={categoryOptions} onCreateOption={createCategory} {...sharedFieldProps} />
+
           <SelectField name="reviewFrequency" label="Review Frequency" icon={<RefreshCw className={iconClass} />} options={reviewFrequencyOptions} {...sharedFieldProps} />
 
           <TextField name="nextReviewAt" label="Next Review Date" icon={<CalendarDays className={iconClass} />} type="date" {...sharedFieldProps} />
 
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 narrow-rail:rail-row-stacked">
             <div className="flex items-center gap-2 shrink-0">
               <CalendarDays className={iconClass} />
               <span className="text-base text-muted-foreground">Last Updated</span>
@@ -155,7 +168,7 @@ const VendorPropertiesSidebar: React.FC<VendorPropertiesSidebarProps> = ({ data,
             <span className="text-sm py-2 px-1">{formatDate(data?.updatedAt)}</span>
           </div>
 
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 narrow-rail:rail-row-stacked">
             <div className="flex items-center gap-2 shrink-0">
               <CalendarDays className={iconClass} />
               <span className="text-base text-muted-foreground">Last Reviewed</span>
@@ -165,7 +178,7 @@ const VendorPropertiesSidebar: React.FC<VendorPropertiesSidebarProps> = ({ data,
 
           <TextField name="statusPageURL" label="Status Page" icon={<Globe className={iconClass} />} type="link" {...sharedFieldProps} />
 
-          <div className={`flex ${isEditing || tagsEditing ? 'flex-col gap-2' : 'items-center justify-between gap-4'}`}>
+          <div className={`flex ${isEditing || tagsEditing ? 'flex-col gap-2' : 'items-center justify-between gap-4 narrow-rail:rail-row-stacked'}`}>
             <div className="flex items-center gap-2 shrink-0">
               <Tag className={iconClass} />
               <span className="text-base text-muted-foreground">Tags</span>
@@ -222,8 +235,16 @@ const VendorPropertiesSidebar: React.FC<VendorPropertiesSidebarProps> = ({ data,
           <DateField name="contractStartDate" label="Start Date" {...sharedFieldProps} />
           <DateField name="contractEndDate" label="End Date" {...sharedFieldProps} />
           <DateField name="contractRenewalAt" label="Renewal Date" {...sharedFieldProps} />
-          <TextField name="terminationNoticeDays" label="Termination Notice Days" {...sharedFieldProps} />
-          <TextField name="annualSpend" label="Spend" type="currency" icon={<DollarSign className={iconClass} />} {...sharedFieldProps} />
+          <TextField name="terminationNoticeDays" label="Termination Notice Days" type="integer" {...sharedFieldProps} />
+          <TextField
+            name="annualSpend"
+            label="Spend"
+            type="currency"
+            currency={spendCurrency}
+            leadingAdornment={<CurrencySelect value={spendCurrency} onChange={handleSpendCurrencyChange} />}
+            icon={<Banknote className={iconClass} />}
+            {...sharedFieldProps}
+          />
           <TextField name="billingModel" label="Billing Model" {...sharedFieldProps} />
           <CheckboxField name="autoRenews" label="Auto Renews" {...sharedFieldProps} />
         </div>

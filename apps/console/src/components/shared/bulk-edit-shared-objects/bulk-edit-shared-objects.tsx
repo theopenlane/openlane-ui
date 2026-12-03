@@ -6,7 +6,7 @@ import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { type Option } from '@repo/ui/multiple-selector'
 import { InternalPolicyStatusOptions, ProcedureStatusOptions } from '@/components/shared/enum-mapper/policy-enum'
 import { ControlStatusOptions } from '@/components/shared/enum-mapper/control-enum'
-import { RiskLikelihoodOptions, RiskStatusOptions } from '../enum-mapper/risk-enum'
+import { RiskImpactOptions, RiskLikelihoodOptions, RiskStatusOptions } from '../enum-mapper/risk-enum'
 import { TaskStatusOptions } from '../enum-mapper/task-enum'
 import { useProgramSelect } from '@/lib/graphql-hooks/program'
 import { toGroupOption, type GroupNameNode } from '@/lib/graphql-hooks/group'
@@ -103,7 +103,7 @@ export enum SelectOptionBulkEditRisks {
   RiskStakeholder = 'Stakeholder',
   RiskDelegate = 'Delegate',
   RiskCategory = 'Category',
-  RiskScore = 'Score',
+  RiskImpact = 'Impact',
   RiskLikelihood = 'Likelihood',
   Tags = 'Tags',
 }
@@ -325,7 +325,7 @@ export const getAllSelectOptionsForBulkEditRisks = (typeOptions: Option[], categ
       name: 'likelihood',
       inputType: InputType.Select,
       placeholder: 'Select likelihood',
-      options: RiskLikelihoodOptions.map((g) => ({ label: g?.label || '', value: g?.value || '' })),
+      options: RiskLikelihoodOptions,
     },
     {
       selectOptionEnum: SelectOptionBulkEditRisks.RiskType,
@@ -350,11 +350,11 @@ export const getAllSelectOptionsForBulkEditRisks = (typeOptions: Option[], categ
       options: categoryOptions,
     },
     {
-      selectOptionEnum: SelectOptionBulkEditRisks.RiskScore,
-      name: 'score',
-      inputType: InputType.Input,
-      clearable: true,
-      placeholder: 'Select score',
+      selectOptionEnum: SelectOptionBulkEditRisks.RiskImpact,
+      name: 'impact',
+      inputType: InputType.Select,
+      placeholder: 'Select impact',
+      options: RiskImpactOptions,
     },
     {
       selectOptionEnum: SelectOptionBulkEditRisks.Tags,

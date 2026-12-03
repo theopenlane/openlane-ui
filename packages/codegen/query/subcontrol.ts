@@ -131,6 +131,8 @@ export const GET_SUBCONTROL_BY_ID = gql`
 export const GET_SUBCONTROL_ASSOCIATIONS_BY_ID = gql`
   query GetSubcontrolAssociationsById($subcontrolId: ID!) {
     subcontrol(id: $subcontrolId) {
+      id
+      refCode
       internalPolicies {
         totalCount
         edges {
@@ -372,9 +374,11 @@ export const GET_SUBCONTROL_RELATED_CONTROLS = gql`
       relatedControls {
         id
         refCode
+        title
         status
         referenceFramework
         isSubcontrol
+        parentControlID
         mappedControlReferenceIDs
         category
         subcategory
@@ -496,6 +500,55 @@ export const INSERT_SUBCONTROL_PLATE_COMMENT = gql`
           }
         }
       }
+    }
+  }
+`
+
+export const SUBCONTROL_SUGGESTION_CANDIDATE_FIELDS = gql`
+  fragment SubcontrolSuggestionCandidateFields on Subcontrol {
+    id
+    refCode
+    title
+    description
+    referenceFramework
+    control {
+      id
+    }
+  }
+`
+
+export const GET_SUBCONTROL_SUGGESTION_CANDIDATES = gql`
+  ${SUBCONTROL_SUGGESTION_CANDIDATE_FIELDS}
+
+  query GetSubcontrolSuggestionCandidates($where: SubcontrolWhereInput, $orderBy: [SubcontrolOrder!] = [{ field: ref_code, direction: ASC }], $first: Int, $after: Cursor) {
+    subcontrols(where: $where, orderBy: $orderBy, first: $first, after: $after) {
+      totalCount
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+      edges {
+        node {
+          ...SubcontrolSuggestionCandidateFields
+        }
+      }
+    }
+  }
+`
+
+export const LINKED_SUBCONTROL_FIELDS = gql`
+  fragment LinkedSubcontrolFields on Subcontrol {
+    id
+    refCode
+    title
+    status
+    referenceFramework
+    control {
+      id
+      refCode
+      title
+      status
+      referenceFramework
     }
   }
 `

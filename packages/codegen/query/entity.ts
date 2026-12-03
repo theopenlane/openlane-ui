@@ -24,6 +24,8 @@ export const GET_ALL_ENTITIES = gql`
           entitySecurityQuestionnaireStatusName
           entitySourceTypeID
           entitySourceTypeName
+          entityCategoryID
+          entityCategoryName
           entityTypeID
           environmentID
           environmentName
@@ -83,6 +85,8 @@ export const GET_ALL_ENTITIES = gql`
           updatedAt
           updatedBy
           vendorMetadata
+          vatNumber
+          address
         }
       }
       pageInfo {
@@ -130,6 +134,8 @@ export const ENTITY = gql`
       entitySecurityQuestionnaireStatusName
       entitySourceTypeID
       entitySourceTypeName
+      entityCategoryID
+      entityCategoryName
       entityTypeID
       environmentID
       environmentName
@@ -193,6 +199,8 @@ export const ENTITY = gql`
       updatedAt
       updatedBy
       vendorMetadata
+      vatNumber
+      address
     }
   }
 `
@@ -335,6 +343,9 @@ export const GET_ENTITY_COMMENTS = gql`
 export const GET_ENTITY_ASSOCIATIONS = gql`
   query GetEntityAssociations($entityId: ID!) {
     entity(id: $entityId) {
+      id
+      name
+      displayName
       assets {
         edges {
           node {

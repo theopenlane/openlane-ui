@@ -11,7 +11,7 @@ import { type InternalEditingType } from '../generic-sheet'
 import useClickOutsideWithPortal from '@/hooks/useClickOutsideWithPortal'
 import useEscapeKey from '@/hooks/useEscapeKey'
 import { cn } from '@repo/ui/lib/utils'
-import { fieldItemLayoutClassName, fieldMessageLayoutClassName, type TFieldLayout } from './field-layout'
+import { fieldItemLayoutClassName, fieldMessageLayoutClassName, type TFieldLayout, fieldLabelLayoutClassName, fieldDisplayLayoutClassName } from './field-layout'
 import { InlineEditDisplay } from './inline-edit-display'
 import { type TPersistOptions, usePersistFormField } from '../persist-form-field'
 
@@ -99,7 +99,7 @@ export const MultiSelectField = <TUpdateInput,>({
         <FormItem className={fieldItemLayoutClassName(layout)}>
           <div className="flex items-center gap-2 shrink-0">
             {icon}
-            <FormLabel className={cn(layout === 'horizontal' && 'mb-0!', labelClassName)}>{label}</FormLabel>
+            <FormLabel className={cn(fieldLabelLayoutClassName(layout), labelClassName)}>{label}</FormLabel>
             {tooltipContent && <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={tooltipContent} />}
           </div>
           {shouldShowInput ? (
@@ -117,7 +117,11 @@ export const MultiSelectField = <TUpdateInput,>({
             </FormControl>
           ) : (
             <InlineEditDisplay
-              className={cn('flex flex-wrap gap-1 text-sm py-2 rounded-md cursor-pointer hover:bg-accent px-1 w-full min-h-9', layout === 'horizontal' && 'justify-end')}
+              className={cn(
+                'flex flex-wrap gap-1 text-sm py-2 rounded-md cursor-pointer hover:bg-accent px-1 w-full min-h-9',
+                layout === 'horizontal' && 'justify-end narrow-rail:justify-start',
+                fieldDisplayLayoutClassName(layout),
+              )}
               onActivate={() => isEditAllowed && setInternalEditing(name)}
             >
               {displayOptions.length ? (

@@ -1,32 +1,13 @@
 import type { TFormEvidenceData } from '@/components/pages/protected/evidence/types/TFormEvidenceData.ts'
 import { getEdgeIds, getLinkedPrograms } from '@/components/shared/object-association/utils'
-
-type EdgeNode = {
-  id?: string | null
-  name?: string | null
-}
-
-type Edge = { node?: EdgeNode | null } | null
+import type { ControlByIdNode } from '@/lib/graphql-hooks/control'
+import type { SubcontrolByIdNode } from '@/lib/graphql-hooks/subcontrol'
 
 type ProgramEdge = { node?: { id: string; name: string; displayID?: string | null } | null } | null
 
-type ControlObjectiveEdges = {
-  edges?: Edge[] | null
-} | null
+export type ControlLike = Pick<NonNullable<ControlByIdNode>, 'id' | 'referenceFramework' | 'refCode'> | null
 
-type ControlLike = {
-  id?: string | null
-  referenceFramework?: string | null
-  refCode?: string | null
-  controlObjectives?: ControlObjectiveEdges
-} | null
-
-type SubcontrolLike = {
-  id?: string | null
-  referenceFramework?: string | null
-  refCode?: string | null
-  controlObjectives?: ControlObjectiveEdges
-} | null
+export type SubcontrolLike = Pick<NonNullable<SubcontrolByIdNode>, 'id' | 'referenceFramework' | 'refCode' | 'controlObjectives'> | null
 
 export const buildEvidenceControlParam = (control?: ControlLike) => ({
   id: control?.id ?? '',
@@ -36,10 +17,12 @@ export const buildEvidenceControlParam = (control?: ControlLike) => ({
   controlRefCodes: control?.refCode ? [control.refCode] : [],
 })
 
-export const buildControlEvidenceData = (control: ControlLike, associationsData?: { control?: { programs?: { edges?: ProgramEdge[] | null } | null } | null }): TFormEvidenceData => {
-  const programEdges = associationsData?.control?.programs?.edges
-  const controlObjectiveEdges = control?.controlObjectives?.edges as Edge[] | null | undefined
-  const linkedPrograms = getLinkedPrograms(programEdges)
+export const buildControlEvidenceData = (
+  control: ControlLike,
+  controlObjectiveIDs: string[],
+  associationsData?: { control?: { programs?: { edges?: ProgramEdge[] | null } | null } | null },
+): TFormEvidenceData => {
+  const linkedPrograms = getLinkedPrograms(associationsData?.control?.programs?.edges)
 
   return {
     displayID: control?.refCode ?? undefined,
@@ -52,24 +35,20 @@ export const buildControlEvidenceData = (control: ControlLike, associationsData?
     objectAssociations: {
       controlIDs: control?.id ? [control.id] : [],
       programIDs: linkedPrograms.map(({ id }) => id),
-      controlObjectiveIDs: getEdgeIds(controlObjectiveEdges),
+      controlObjectiveIDs,
     },
   }
 }
 
-export const buildSubcontrolEvidenceData = (subcontrol: SubcontrolLike): TFormEvidenceData => {
-  const controlObjectiveEdges = subcontrol?.controlObjectives?.edges as Edge[] | null | undefined
-
-  return {
-    displayID: subcontrol?.refCode ?? undefined,
-    subcontrolID: subcontrol?.id ?? undefined,
-    subcontrolRefCodes: subcontrol?.refCode ? [subcontrol.refCode] : [],
-    subcontrolReferenceFramework: {
-      [subcontrol?.id ?? 'default']: subcontrol?.referenceFramework ?? '',
-    },
-    objectAssociations: {
-      subcontrolIDs: subcontrol?.id ? [subcontrol.id] : [],
-      controlObjectiveIDs: getEdgeIds(controlObjectiveEdges),
-    },
-  }
-}
+export const buildSubcontrolEvidenceData = (subcontrol: SubcontrolLike): TFormEvidenceData => ({
+  displayID: subcontrol?.refCode ?? undefined,
+  subcontrolID: subcontrol?.id ?? undefined,
+  subcontrolRefCodes: subcontrol?.refCode ? [subcontrol.refCode] : [],
+  subcontrolReferenceFramework: {
+    [subcontrol?.id ?? 'default']: subcontrol?.referenceFramework ?? '',
+  },
+  objectAssociations: {
+    subcontrolIDs: subcontrol?.id ? [subcontrol.id] : [],
+    controlObjectiveIDs: getEdgeIds(subcontrol?.controlObjectives?.edges),
+  },
+})

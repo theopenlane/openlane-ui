@@ -30,10 +30,12 @@ export type AuditorDashboardControlRow = NonNullable<AuditorDashboardControlNode
   lastReviewed: string | null
 }
 
+export type TOpenControlReview = { reviewId: string; controlId: string }
+
 type GetColumnsArgs = {
   canCreateReview: boolean
   onStartReview: (controlId: string) => void
-  onOpenReview: (reviewId: string) => void
+  onOpenReview: (review: TOpenControlReview) => void
   onRequestInfo: (control: { id: string; refCode: string }) => void
 }
 
@@ -127,11 +129,11 @@ export const getAuditorDashboardColumns = ({ canCreateReview, onStartReview, onO
                 </Button>
               )
             ) : review.status === ReviewReviewStatus.COMPLETED ? (
-              <Button variant="secondary" className="h-8 px-2!" icon={<Eye size={14} />} iconPosition="left" onClick={() => onOpenReview(review.id)}>
+              <Button variant="secondary" className="h-8 px-2!" icon={<Eye size={14} />} iconPosition="left" onClick={() => onOpenReview({ reviewId: review.id, controlId: row.original.id })}>
                 View
               </Button>
             ) : (
-              <Button variant="primary" className="h-8 px-2!" icon={<ArrowRight size={14} />} iconPosition="left" onClick={() => onOpenReview(review.id)}>
+              <Button variant="primary" className="h-8 px-2!" icon={<ArrowRight size={14} />} iconPosition="left" onClick={() => onOpenReview({ reviewId: review.id, controlId: row.original.id })}>
                 Continue
               </Button>
             )}

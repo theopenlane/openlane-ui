@@ -38,6 +38,8 @@ import {
   GET_CONTROL_IDS,
   GET_CONTROLS_FOR_IMPORT_PREVIEW,
   GET_CONTROL_ACTIVITY,
+  GET_CONTROL_SUBCONTROLS,
+  GET_CONTROL_UPLOADED_EVIDENCE,
 } from '@repo/codegen/query/control'
 
 import {
@@ -107,6 +109,10 @@ import {
   type GetControlsForImportPreviewQueryVariables,
   type ControlActivityQuery,
   type ControlActivityQueryVariables,
+  type GetControlSubcontrolsQuery,
+  type GetControlSubcontrolsQueryVariables,
+  type GetControlUploadedEvidenceQuery,
+  type GetControlUploadedEvidenceQueryVariables,
 } from '@repo/codegen/src/schema'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { getNodes } from '@/lib/graphql-hooks/connection'
@@ -118,7 +124,7 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { chunk, mapWithConcurrency } from '@/utils/async'
 
 export type ControlByIdNode = GetControlByIdQuery['control']
-export type ControlEvidenceItem = NonNullable<NonNullable<NonNullable<NonNullable<NonNullable<ControlByIdNode>['evidence']>['edges']>[number]>['node']>
+export type ControlEvidenceItem = NonNullable<NonNullable<NonNullable<NonNullable<GetControlUploadedEvidenceQuery['control']['evidence']>['edges']>[number]>['node']>
 export type ControlsByRefcodeEdge = NonNullable<NonNullable<NonNullable<GetControlsByRefCodeQuery['controls']>['edges']>[number]>
 export type ControlsByRefcodeNode = NonNullable<ControlsByRefcodeEdge['node']>
 
@@ -243,6 +249,31 @@ export const useGetControlById = (controlId?: string | null) => {
     queryFn: async () => client.request(GET_CONTROL_BY_ID, { controlId }),
     enabled: !!controlId,
   })
+}
+
+export const useGetControlSubcontrols = (controlId?: string | null) => {
+  const { client } = useGraphQLClient()
+
+  return useModuleGatedQuery({
+    objectType: ObjectTypes.SUBCONTROL,
+    queryKey: ['subcontrols', 'byControl', controlId],
+    queryFn: () => client.request<GetControlSubcontrolsQuery, GetControlSubcontrolsQueryVariables>(GET_CONTROL_SUBCONTROLS, { controlId: controlId as string }),
+    enabled: !!controlId,
+  })
+}
+
+export const useGetControlUploadedEvidence = (controlId?: string | null, enabled = true) => {
+  const { client } = useGraphQLClient()
+
+  const { data, isLoading } = useModuleGatedQuery({
+    objectType: ObjectTypes.EVIDENCE,
+    queryKey: ['evidences', 'byControl', controlId],
+    queryFn: () => client.request<GetControlUploadedEvidenceQuery, GetControlUploadedEvidenceQueryVariables>(GET_CONTROL_UPLOADED_EVIDENCE, { controlId: controlId as string }),
+    enabled: !!controlId && enabled,
+  })
+
+  const evidenceItems = useMemo(() => getNodes(data?.control.evidence), [data])
+  return { evidenceItems, isLoading }
 }
 
 export const useGetControlAssociationsById = (controlId?: string | null) => {
@@ -378,7 +409,7 @@ export const useCreateControl = () => {
 export const useControlSelect = ({ where, enabled = true }: { where?: ControlWhereInput; enabled?: boolean }) => {
   const { client } = useGraphQLClient()
 
-  const { data, isLoading, error } = useQuery<GetControlSelectOptionsQuery>({
+  const { data, isLoading, isFetching, error } = useQuery<GetControlSelectOptionsQuery>({
     queryKey: ['controls', where, 'select'],
     queryFn: async () => {
       return client.request<GetControlSelectOptionsQuery, GetControlSelectOptionsQueryVariables>(GET_CONTROL_SELECT_OPTIONS, { where })
@@ -397,6 +428,7 @@ export const useControlSelect = ({ where, enabled = true }: { where?: ControlWhe
   return {
     controlOptions,
     isLoading,
+    isFetching,
     error,
     data,
   }

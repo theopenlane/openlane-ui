@@ -12,35 +12,21 @@ import CreateControlImplementationSheet from '@/components/pages/protected/contr
 import type { TObjectAssociationMap } from '@/components/shared/object-association/types/TObjectAssociationMap.ts'
 import QuickActionsBar, { type QuickActionItem } from '@/components/shared/crud-base/quick-actions/quick-actions-bar'
 import { Globe } from 'lucide-react'
-import { useGetControlAssociationsById } from '@/lib/graphql-hooks/control'
 import { useIsAuditor } from '@/lib/graphql-hooks/member'
-import { buildControlEvidenceData, buildEvidenceControlParam, buildSubcontrolEvidenceData } from '@/components/pages/protected/controls/evidence-data'
+import { buildEvidenceControlParam } from '@/components/pages/protected/controls/evidence-data'
+import { useEvidenceFormData } from '@/components/pages/protected/controls/use-evidence-form-data'
 import CreateControlObjectiveSheet from '../tabs/implementation/control-objectives-components/create-control-objective-sheet'
 import PublicRepresentationDialog from '@/components/pages/protected/controls/public-representation-dialog'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import MenuItem from '@/components/shared/menu/menu-item'
+import type { ControlByIdNode } from '@/lib/graphql-hooks/control'
+import type { SubcontrolByIdNode } from '@/lib/graphql-hooks/subcontrol'
 
 const EDIT_RESTRICTED_IDS = new Set(['add-implementation', 'add-objective', 'create-subcontrol', 'map-control', 'add-public-representation'])
 
-type ControlLike = {
-  id?: string | null
-  referenceFramework?: string | null
-  refCode?: string | null
-  publicRepresentation?: string | null
-  controlObjectives?: {
-    edges?: Array<{ node?: { id?: string | null; displayID?: string | null } | null } | null> | null
-  } | null
-}
+type ControlLike = Pick<NonNullable<ControlByIdNode>, 'id' | 'referenceFramework' | 'refCode' | 'publicRepresentation'>
 
-type SubcontrolLike = {
-  id?: string | null
-  referenceFramework?: string | null
-  refCode?: string | null
-  publicRepresentation?: string | null
-  controlObjectives?: {
-    edges?: Array<{ node?: { id?: string | null; displayID?: string | null } | null } | null> | null
-  } | null
-}
+type SubcontrolLike = Pick<NonNullable<SubcontrolByIdNode>, 'id' | 'referenceFramework' | 'refCode' | 'publicRepresentation' | 'controlObjectives'>
 
 type BaseQuickActionsProps = {
   controlId: string
@@ -73,19 +59,15 @@ const ControlQuickActions: React.FC<QuickActionsProps> = (props) => {
   const controlId = props.controlId
   const controlData = props.kind === 'control' ? props.control : undefined
   const subcontrolData = props.kind === 'subcontrol' ? props.subcontrol : undefined
-  const { data: controlAssociationsData } = useGetControlAssociationsById(isSubcontrol ? undefined : controlId)
 
   const evidenceControlParam = useMemo(() => {
     if (isSubcontrol) return undefined
     return buildEvidenceControlParam(controlData)
   }, [controlData, isSubcontrol])
 
-  const evidenceFormData = useMemo(() => {
-    if (isSubcontrol) {
-      return buildSubcontrolEvidenceData(subcontrolData ?? null)
-    }
-    return buildControlEvidenceData(controlData ?? null, controlAssociationsData)
-  }, [controlAssociationsData, controlData, isSubcontrol, subcontrolData])
+  const { formData: evidenceFormData, isPrefillReady: isEvidencePrefillReady } = useEvidenceFormData(
+    props.kind === 'subcontrol' ? { kind: 'subcontrol', subcontrol: subcontrolData ?? null } : { kind: 'control', control: controlData ?? null },
+  )
 
   const taskInitialData = useMemo<TObjectAssociationMap>(() => {
     if (isSubcontrol) {
@@ -116,6 +98,7 @@ const ControlQuickActions: React.FC<QuickActionsProps> = (props) => {
         label: 'Evidence',
         icon: <Upload size={16} />,
         onClick: () => setIsEvidenceSheetOpen(true),
+        disabled: !isEvidencePrefillReady,
       },
       {
         id: 'create-task',
@@ -181,7 +164,7 @@ const ControlQuickActions: React.FC<QuickActionsProps> = (props) => {
             },
           ]),
     ]
-  }, [isSubcontrol, controlId, subcontrolId, isAuditor, hasPublicRepresentation])
+  }, [isSubcontrol, controlId, subcontrolId, isAuditor, hasPublicRepresentation, isEvidencePrefillReady])
 
   const filteredActions = useMemo(() => {
     if (props.canEdit) return actions
@@ -224,14 +207,23 @@ const ControlQuickActions: React.FC<QuickActionsProps> = (props) => {
 
     if (inMenu) {
       return (
-        <MenuItem icon={action.icon} key={action.id} onSelect={action.onClick}>
+        <MenuItem icon={action.icon} key={action.id} onSelect={action.onClick} disabled={action.disabled}>
           {action.label}
         </MenuItem>
       )
     }
 
     return (
-      <Button key={action.id} type="button" variant="secondary" className="h-8 shrink-0 whitespace-nowrap px-3" icon={action.icon} iconPosition="left" onClick={action.onClick}>
+      <Button
+        key={action.id}
+        type="button"
+        variant="secondary"
+        className="h-8 shrink-0 whitespace-nowrap px-3"
+        icon={action.icon}
+        iconPosition="left"
+        onClick={action.onClick}
+        disabled={action.disabled}
+      >
         {action.label}
       </Button>
     )
@@ -266,12 +258,12 @@ const ControlQuickActions: React.FC<QuickActionsProps> = (props) => {
         open={isEvidenceSheetOpen}
         onEvidenceCreateSuccess={() => setIsEvidenceSheetOpen(false)}
         onOpenChange={setIsEvidenceSheetOpen}
-        formData={evidenceFormData}
+        formData={isEvidencePrefillReady ? evidenceFormData : undefined}
         controlParam={[controlParam]}
         allowedObjectTypes={[ObjectTypeObjects.CONTROL_IMPLEMENTATION, ObjectTypeObjects.CONTROL_OBJECTIVE, ObjectTypeObjects.SCAN, ObjectTypeObjects.TASK]}
         defaultSelectedObject={ObjectTypeObjects.TASK}
       />
-      <CreateControlImplementationSheet open={showCreateImplementationSheet} onOpenChange={setShowCreateImplementationSheet} />
+      <CreateControlImplementationSheet open={showCreateImplementationSheet} onOpenChange={setShowCreateImplementationSheet} createDefaults={taskInitialData} />
       <CreateControlObjectiveSheet open={showCreateObjectiveSheet} onOpenChange={setShowCreateObjectiveSheet} />
       {showPublicRepresentationDialog && <PublicRepresentationDialog open onOpenChange={setShowPublicRepresentationDialog} controlId={controlId} subcontrolId={subcontrolId} />}
       {isAuditor && <CreateControlReviewSheet open={showCreateReviewSheet} onOpenChange={setShowCreateReviewSheet} controlId={controlId} subcontrolId={subcontrolId} />}

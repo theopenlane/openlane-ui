@@ -28,6 +28,16 @@ const formatDate = (date: string | null | undefined, empty?: string): string => 
 
 export { formatDate }
 
+const formatMonthYear = (date: string | null | undefined, empty?: string): string => {
+  if (!date || !isValid(new Date(date))) {
+    return dateFallback(empty)
+  }
+
+  return format(new Date(date), 'MMMM yyyy')
+}
+
+export { formatMonthYear }
+
 const isPastDate = (date: string | null | undefined): boolean => {
   if (!date || date === '' || !isValid(new Date(date))) {
     return false
@@ -155,12 +165,6 @@ const computeDueDate = (responseDueDuration?: number | null): string | undefined
 }
 
 export { computeDueDate }
-
-const formatCurrency = (cost?: number | null): string | undefined => {
-  return cost ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cost) : 'Not set'
-}
-
-export { formatCurrency }
 
 const getBrowserTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone
 

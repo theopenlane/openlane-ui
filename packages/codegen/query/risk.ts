@@ -1,4 +1,6 @@
 import { gql } from 'graphql-request'
+import { LINKED_CONTROL_FIELDS } from './control'
+import { LINKED_SUBCONTROL_FIELDS } from './subcontrol'
 
 const RISK_FIELDS = gql`
   fragment RiskFields on Risk {
@@ -20,6 +22,8 @@ const RISK_FIELDS = gql`
     mitigation
     nextReviewDueAt
     residualScore
+    residualImpact
+    residualLikelihood
     reviewFrequency
     environmentName
     scopeName
@@ -94,6 +98,8 @@ const RISK_TABLE_FIELDS = gql`
     createdBy
     nextReviewDueAt
     residualScore
+    residualImpact
+    residualLikelihood
     reviewFrequency
     reviewRequired
     riskDecision
@@ -144,6 +150,32 @@ export const GET_ALL_RISKS = gql`
   }
 
   ${RISK_TABLE_FIELDS}
+`
+
+export const GET_RISK_SCORING_MATRIX = gql`
+  query GetRiskScoringMatrix {
+    riskScoringMatrix
+  }
+`
+
+export const GET_RISK_SCORED_VENDORS = gql`
+  query GetRiskScoredVendors($riskId: ID!, $where: EntityWhereInput, $first: Int) {
+    risk(id: $riskId) {
+      id
+      entities(where: $where, first: $first) {
+        totalCount
+        edges {
+          node {
+            id
+            name
+            displayName
+            riskScore
+            riskRating
+          }
+        }
+      }
+    }
+  }
 `
 
 export const UPDATE_RISK = gql`
@@ -411,6 +443,8 @@ export const GET_RISK_ASSOCIATIONS_TIMELINE = gql`
 export const GET_RISK_ASSOCIATIONS = gql`
   query GetRiskAssociations($riskId: ID!) {
     risk(id: $riskId) {
+      id
+      name
       controls {
         totalCount
         edges {
@@ -570,6 +604,44 @@ export const GET_RISK_ACTIVITY = gql`
           name
           createdAt
         }
+      }
+    }
+  }
+`
+
+export const GET_RISK_LINKED_CONTROLS = gql`
+  ${LINKED_CONTROL_FIELDS}
+  ${LINKED_SUBCONTROL_FIELDS}
+
+  query GetRiskLinkedControls($riskId: ID!, $controlWhere: ControlWhereInput, $subcontrolWhere: SubcontrolWhereInput) {
+    risk(id: $riskId) {
+      id
+      controls(where: $controlWhere, orderBy: [{ field: ref_code, direction: ASC }]) {
+        totalCount
+        edges {
+          node {
+            ...LinkedControlFields
+          }
+        }
+      }
+      subcontrols(where: $subcontrolWhere, orderBy: [{ field: ref_code, direction: ASC }]) {
+        totalCount
+        edges {
+          node {
+            ...LinkedSubcontrolFields
+          }
+        }
+      }
+      archivedControls: controls(where: { status: ARCHIVED }) {
+        totalCount
+        edges {
+          node {
+            id
+          }
+        }
+      }
+      archivedSubcontrols: subcontrols(where: { status: ARCHIVED }) {
+        totalCount
       }
     }
   }

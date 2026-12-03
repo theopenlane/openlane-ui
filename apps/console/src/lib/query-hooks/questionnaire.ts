@@ -2,12 +2,19 @@ import { useNotification } from '@/hooks/useNotification'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { useEffect } from 'react'
 
+interface QuestionnaireLogo {
+  logo_url?: string | null
+  logo_remote_url?: string | null
+}
+
 interface QuestionnaireResponse {
   success: boolean
   data: {
     jsonconfig: Record<string, unknown>
     is_draft?: boolean
     saved_data?: Record<string, unknown>
+    logo?: QuestionnaireLogo | null
+    remove_branding?: boolean
   }
   message?: string
 }

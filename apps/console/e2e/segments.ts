@@ -15,6 +15,7 @@ export const SEGMENTS: Record<string, string[]> = {
 
   controls: [
     'comments-flows.spec.ts',
+    'control-implementation-home.spec.ts',
     'control-implementations.spec.ts',
     'control-objectives-list.spec.ts',
     'control-objectives.spec.ts',
@@ -72,6 +73,7 @@ export const SEGMENTS: Record<string, string[]> = {
   ],
 
   registry: [
+    'asset-detail-flows.spec.ts',
     'bulk-csv-imports.spec.ts',
     'bulk-edit-dialogs.spec.ts',
     'documents-and-evidence-flows.spec.ts',
@@ -103,6 +105,8 @@ export const SEGMENTS: Record<string, string[]> = {
     'user-management-crud.spec.ts',
     'user-management.spec.ts',
   ],
+
+  billing: ['billing-stripe-sandbox.spec.ts', 'billing.spec.ts'],
 
   platform: [
     'bulk-import-and-pagination.spec.ts',

@@ -8,7 +8,7 @@ import { Button } from '@repo/ui/button'
 import { Input } from '@repo/ui/input'
 import { Textarea } from '@repo/ui/textarea'
 import { docsHelpAvailable } from '@repo/dally/ai'
-import { useGetAllControlObjectives } from '@/lib/graphql-hooks/control-objective'
+import { useGetControlObjectivesList } from '@/lib/graphql-hooks/control-objective'
 import { ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
 import { Callout } from '@/components/shared/callout/callout'
 import { useCreateControlObjective } from '@/lib/graphql-hooks/control-objective'
@@ -35,11 +35,11 @@ export function useSuggestedObjective(control?: TDocsEvidenceControl, enabled = 
   const { dismissed, dismiss, isResolved } = useDismissible(`objective-suggestion-dismissed:${control?.controlId ?? ''}`)
 
   // a control that already has an objective gets no suggestion
-  const { data: existingData, isPending: isExistingPending } = useGetAllControlObjectives(
+  const { data: existingData, isLoading: isExistingLoading } = useGetControlObjectivesList(
     control?.controlId ? { hasControlsWith: [{ id: control.controlId }], statusNEQ: ControlObjectiveObjectiveStatus.ARCHIVED } : {},
     { enabled: enabled && !!control?.controlId },
   )
-  const hasNoExisting = !isExistingPending && (existingData?.controlObjectives?.edges?.length ?? 0) === 0
+  const hasNoExisting = !isExistingLoading && existingData?.controlObjectives.edges?.length === 0
 
   const active = enabled && docsHelpAvailable && isResolved && !dismissed && hasNoExisting
   const { section, target } = useControlDocsSection(active ? control : undefined, 'Example Control Objectives')

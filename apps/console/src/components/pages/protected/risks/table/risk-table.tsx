@@ -12,7 +12,7 @@ import { PageHeading } from '@repo/ui/page-heading'
 import RisksTableToolbar from '@/components/pages/protected/risks/table/risks-table-toolbar.tsx'
 import { DataTable } from '@repo/ui/data-table'
 import { useOrgTablePagination, useOrgTableSort } from '@/hooks/use-org-table-state'
-import { RISKS_SORT_FIELDS } from '@/components/pages/protected/risks/table/table-config.ts'
+import { mapRiskFilterKey, RISKS_SORT_FIELDS } from '@/components/pages/protected/risks/table/table-config.ts'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { useAuthorMaps } from '@/lib/graphql-hooks/authors'
@@ -66,9 +66,7 @@ const RiskTable: React.FC = () => {
   const searching = searchQuery !== debouncedSearch
 
   const where = useMemo(() => {
-    const result = whereGenerator<RiskWhereInput>(filters, (key, value) => {
-      return { [key]: value } as RiskWhereInput
-    })
+    const result = whereGenerator<RiskWhereInput>(filters, mapRiskFilterKey)
 
     const merged = { ...result }
 

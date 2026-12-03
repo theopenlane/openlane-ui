@@ -1,7 +1,8 @@
 import React from 'react'
 import { TruncatedCell } from '@repo/ui/truncated-cell'
 import { LinearBar } from '@/components/shared/linear-bar/linear-bar'
-import { formatScoreValue, type TRiskScoringCategory } from './risk-scoring-utils'
+import { type TRiskScoringCategory } from './risk-scoring-utils'
+import { formatScoreValue } from '@/utils/strings'
 
 type TRiskScoreSourcesProps = {
   categories: TRiskScoringCategory[]

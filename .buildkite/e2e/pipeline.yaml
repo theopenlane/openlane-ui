@@ -60,7 +60,8 @@ steps:
     parallelism: 6
     timeout_in_minutes: 75
     plugins:
-      - custom-checkout#v1.8.0:
+      - &core_checkout
+        custom-checkout#v1.8.0:
           skip_checkout: true
           interpolate_checkout_path: '$$BUILDKITE_BUILD_CHECKOUT_PATH-e2e'
           repos:
@@ -71,8 +72,10 @@ steps:
             - url: '$BUILDKITE_REPO'
               checkout_path: 'console'
               clone_flags: ['--filter=blob:none']
-      - ./console/.buildkite/plugins/core-dev-config: ~
-      - artifacts#v1.11.0:
+      - &core_dev_config
+        ./console/.buildkite/plugins/core-dev-config: ~
+      - &console_build
+        artifacts#v1.11.0:
           download:
             - from: 'console-next.tgz'
               to: 'console/console-next.tgz'
@@ -91,6 +94,34 @@ steps:
     retry:
       automatic:
         limit: 2
+
+  - label: ':credit_card: billing e2e (Stripe sandbox)'
+    key: 'billing'
+    depends_on: ['unit', 'build']
+    if: build.pull_request.repository.fork != true
+    timeout_in_minutes: 30
+    secrets:
+      - E2E_STRIPE_SECRET_KEY
+    plugins:
+      - *core_checkout
+      - *core_dev_config
+      - *console_build
+      - docker-compose#v5.16.0:
+          run: e2e
+          config:
+            - docker/docker-compose-redis.yml
+            - docker/docker-compose-fga.yml
+            - docker/docker-compose-riverboat.yml
+            - docker/docker-compose-published.yml
+            - console/.buildkite/e2e/docker-compose.yml
+            - console/.buildkite/e2e/docker-compose.billing.yml
+    artifact_paths:
+      - 'console/apps/console/e2e/blob-report/*.zip'
+      - 'console/apps/console/e2e/results/junit-*.xml'
+      - 'console/e2e-logs/**/*'
+    retry:
+      automatic:
+        limit: 1
 
   - wait: ~
     continue_on_failure: true

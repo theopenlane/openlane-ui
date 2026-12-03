@@ -19,7 +19,7 @@ import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { useBulkDeleteRisks } from '@/lib/graphql-hooks/risk'
 import { TableKeyEnum } from '@repo/ui/table-key'
-import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
+import { RISK_CATEGORY_ENUM, RISK_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
 import { getBulkActionFailureDescription } from '@/components/shared/crud-base/bulk-action-feedback'
@@ -79,17 +79,11 @@ const RisksTableToolbar: React.FC<TProps> = ({
   const { mutateAsync: bulkDeleteRisks } = useBulkDeleteRisks()
 
   const { enumOptions: riskKindOptions, isSuccess: isTypeSuccess } = useGetCustomTypeEnums({
-    where: {
-      objectType: 'risk',
-      field: 'kind',
-    },
+    where: RISK_KIND_ENUM,
   })
 
   const { enumOptions: riskCategoryOptions, isSuccess: isCategorySuccess } = useGetCustomTypeEnums({
-    where: {
-      objectType: 'risk',
-      field: 'category',
-    },
+    where: RISK_CATEGORY_ENUM,
   })
   const { tagOptions: rawTagOptions } = useGetTags()
   const tagOptions = useMemo(() => rawTagOptions ?? [], [rawTagOptions])

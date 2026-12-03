@@ -31,7 +31,7 @@ import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-butto
 import Link from 'next/link'
 import { SSOInfoSlideOut } from '@/components/shared/sso-info-slide-out/sso-info-slide-out'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@repo/ui/dropdown-menu'
-import { SSO_PROVIDER_LOGOS, SSO_PROVIDER_NAMES } from '@/components/shared/enum-mapper/sso-provider-enum'
+import { SSO_PROVIDER_DEFAULT_DISCOVERY_ENDPOINTS, SSO_PROVIDER_LOGOS, SSO_PROVIDER_NAMES } from '@/components/shared/enum-mapper/sso-provider-enum'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { isValidDomain } from '@/utils/strings'
 import { DomainListEditor } from '@/components/shared/domain-list-editor/domain-list-editor'
@@ -469,6 +469,11 @@ const SSOPage = () => {
     setViewMode('edit')
   }
 
+  const setDefaultProviderEndpoint = (value: string) => {
+    form.setValue('identityProvider', value as TSSOFormData['identityProvider'], { shouldDirty: true })
+    form.setValue('oidcDiscoveryEndpoint', SSO_PROVIDER_DEFAULT_DISCOVERY_ENDPOINTS[value] ?? '', { shouldDirty: true })
+  }
+
   const handleRemoveSSO = async () => {
     if (!currentOrgId || !currentSetting?.id) {
       return
@@ -511,15 +516,8 @@ const SSOPage = () => {
     setIsTestingSSO(true)
 
     try {
-      const response = await fetch('/api/auth/sso', {
+      const response = await fetch('/api/auth/sso/test', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          organization_id: currentOrgId,
-          is_test: true,
-        }),
       })
 
       const data = await response.json()
@@ -717,7 +715,7 @@ const SSOPage = () => {
                               <Label htmlFor="identityProvider" className="text-sm font-medium w-48 shrink-0">
                                 Identity Provider
                               </Label>
-                              <Select onValueChange={field.onChange} value={field.value}>
+                              <Select onValueChange={setDefaultProviderEndpoint} value={field.value}>
                                 <FormControl>
                                   <SelectTrigger className="w-full max-w-[440px]">
                                     <SelectValue placeholder="Select an identity provider" />

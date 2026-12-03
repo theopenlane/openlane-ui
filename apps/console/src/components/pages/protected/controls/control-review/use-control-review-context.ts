@@ -1,14 +1,10 @@
 'use client'
 
-import { useMemo } from 'react'
-import { useGetControlById } from '@/lib/graphql-hooks/control'
-import { getEdgeNodes } from '@/components/shared/object-association/utils'
+import { useGetControlById, useGetControlUploadedEvidence } from '@/lib/graphql-hooks/control'
 
 export const useControlReviewContext = (controlId: string, enabled: boolean) => {
   const { data } = useGetControlById(enabled ? controlId : null)
+  const { evidenceItems } = useGetControlUploadedEvidence(controlId, enabled)
 
-  const control = data?.control
-  const evidenceItems = useMemo(() => getEdgeNodes(control?.evidence?.edges), [control])
-
-  return { control, evidenceItems }
+  return { control: data?.control, evidenceItems }
 }

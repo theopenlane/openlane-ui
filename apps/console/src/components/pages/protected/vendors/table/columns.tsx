@@ -1,6 +1,7 @@
 import { type ColumnDef } from '@repo/ui/table-types'
 import { Building2 } from 'lucide-react'
 import { formatDate } from '@/utils/date'
+import { formatCurrencyWithSymbol } from '@/utils/currency'
 import { type EntitiesNodeNonNull } from '@/lib/graphql-hooks/entity'
 import { type ColumnOptions } from '@/components/shared/crud-base/page'
 import { type EntityEntityStatus } from '@repo/codegen/src/schema.ts'
@@ -14,6 +15,7 @@ import { getVendorLogoUrl } from '@/lib/vendor-logo'
 import { TruncatedCell } from '@repo/ui/data-table'
 import { toHumanLabel } from '@/utils/strings'
 import { ExternalLinkValue } from '@/components/shared/external-link/external-link-value'
+import { formatAddress } from '@/utils/address'
 
 const renderVendorIdentityCell = (row: EntitiesNodeNonNull, label: string) => {
   const logo = getVendorLogoUrl(row.logoFile)
@@ -72,7 +74,12 @@ export const getColumns = ({ userMap, tokenMap, convertToReadOnly, selectedItems
       },
     },
     { accessorKey: 'tags', header: 'Tags', size: 180, cell: ({ cell }) => (cell.getValue() as string[])?.join(', ') || '' },
-    { accessorKey: 'annualSpend', header: 'Annual Spend', size: 120 },
+    {
+      accessorKey: 'annualSpend',
+      header: 'Annual Spend',
+      size: 120,
+      cell: ({ row }) => (row.original.annualSpend == null ? '' : formatCurrencyWithSymbol(row.original.annualSpend, row.original.spendCurrency)),
+    },
     {
       accessorKey: 'approvedForUse',
       header: 'Approved For Use',
@@ -106,6 +113,19 @@ export const getColumns = ({ userMap, tokenMap, convertToReadOnly, selectedItems
       header: 'Source Type',
       size: 120,
       cell: ({ cell }) => <CustomEnumChipCell value={cell.getValue() as string} objectType="entity" field="entitySourceType" />,
+    },
+    {
+      accessorKey: 'entityCategoryName',
+      header: 'Category',
+      size: 150,
+      cell: ({ cell }) => <CustomEnumChipCell value={cell.getValue() as string} objectType="entity" field="category" />,
+    },
+    { accessorKey: 'vatNumber', header: 'VAT Number', size: 150 },
+    {
+      accessorKey: 'address',
+      header: 'Address',
+      size: 220,
+      cell: ({ row }) => (row.original.address ? <TruncatedCell>{formatAddress(row.original.address)}</TruncatedCell> : ''),
     },
     { accessorKey: 'environmentName', header: 'Environment', size: 120, cell: ({ cell }) => <CustomEnumChipCell value={cell.getValue() as string} field="environment" /> },
     {

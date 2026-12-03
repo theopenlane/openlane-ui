@@ -2,7 +2,7 @@
 
 import React, { useCallback } from 'react'
 import useFormSchema, { type EditRisksFormData } from './view/hooks/use-form-schema'
-import { type RiskFieldsFragment, type UpdateRiskInput, type CreateRiskInput, RiskRiskLikelihood, RiskRiskStatus } from '@repo/codegen/src/schema'
+import { type RiskFieldsFragment, type UpdateRiskInput, type CreateRiskInput, RiskRiskStatus } from '@repo/codegen/src/schema'
 import { useGetRiskById, useRiskComments } from '@/lib/graphql-hooks/risk'
 import CommentsSection from '@/components/shared/comments/comments-section'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
@@ -35,7 +35,7 @@ const ViewRiskSheet: React.FC<Props> = ({ entityId, onClose }) => {
       riskCategoryName: d.riskCategoryName ?? undefined,
       score: d.score ?? 0,
       impact: d.impact ?? undefined,
-      likelihood: d.likelihood ?? RiskRiskLikelihood.UNLIKELY,
+      likelihood: d.likelihood ?? undefined,
       status: d.status ?? RiskRiskStatus.IDENTIFIED,
       details: d.details ?? '',
       detailsJSON: (d.detailsJSON as Value) ?? undefined,

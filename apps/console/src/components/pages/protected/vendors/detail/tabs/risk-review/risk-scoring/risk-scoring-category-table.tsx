@@ -4,9 +4,9 @@ import React from 'react'
 import { DataTable } from '@repo/ui/data-table'
 import { type ColumnDef, type Row } from '@repo/ui/table-types'
 import { ExpandAllRowsButton, ExpandRowButton } from '@/components/shared/crud-base/columns/expand-row-button'
-import { pluralizeWithCount } from '@/utils/strings'
+import { formatScoreValue, pluralizeWithCount } from '@/utils/strings'
 import { RiskScoringQuestionsTable } from './risk-scoring-questions-table'
-import { formatScoreValue, type TRiskScoringCategory } from './risk-scoring-utils'
+import { type TRiskScoringCategory } from './risk-scoring-utils'
 
 type TRiskScoringCategoryTableProps = {
   categories: TRiskScoringCategory[]

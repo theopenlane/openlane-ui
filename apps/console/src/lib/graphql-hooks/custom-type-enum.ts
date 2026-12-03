@@ -41,6 +41,44 @@ export const GLOBAL_ENUM_FIELD = {
 
 export const FILE_CATEGORY_ENUM = { objectType: GLOBAL_ENUM_OBJECT_TYPE, field: 'category' } as const
 
+export const REVIEW_KIND_ENUM = { objectType: 'review', field: 'kind' } as const
+
+export const REVIEW_CLASSIFICATION_ENUM = { objectType: 'review', field: 'classification' } as const
+
+export const TASK_KIND_ENUM = { objectType: 'task', field: 'kind' } as const
+
+export const CONTROL_KIND_ENUM = { objectType: 'control', field: 'kind' } as const
+
+export const RISK_KIND_ENUM = { objectType: 'risk', field: 'kind' } as const
+
+export const RISK_CATEGORY_ENUM = { objectType: 'risk', field: 'category' } as const
+
+export const PROGRAM_KIND_ENUM = { objectType: 'program', field: 'kind' } as const
+
+export const INTERNAL_POLICY_KIND_ENUM = { objectType: 'internal_policy', field: 'kind' } as const
+
+export const PROCEDURE_KIND_ENUM = { objectType: 'procedure', field: 'kind' } as const
+
+export const TRUST_CENTER_DOC_KIND_ENUM = { objectType: 'trust_center_doc', field: 'kind' } as const
+
+export const TRUST_CENTER_SUBPROCESSOR_KIND_ENUM = { objectType: 'trust_center_subprocessor', field: 'kind' } as const
+
+export const ASSET_SUBTYPE_ENUM = { objectType: 'asset', field: 'subtype' } as const
+
+export const ASSET_DATA_CLASSIFICATION_ENUM = { objectType: 'asset', field: 'data_classification' } as const
+
+export const ENTITY_CATEGORY_ENUM = { objectType: 'entity', field: 'category' } as const
+
+export const ENTITY_RELATIONSHIP_STATE_ENUM = { objectType: 'entity', field: 'relationship_state' } as const
+
+export const ENTITY_SECURITY_QUESTIONNAIRE_STATUS_ENUM = { objectType: 'entity', field: 'security_questionnaire_status' } as const
+
+export const ENTITY_SOURCE_TYPE_ENUM = { objectType: 'entity', field: 'source_type' } as const
+
+export const VULNERABILITY_STATUS_ENUM = { objectType: 'vulnerability', field: 'status' } as const
+
+export const FINDING_STATUS_ENUM = { objectType: 'finding', field: 'status' } as const
+
 const CUSTOM_TYPE_ENUMS_ALL_KEY = ['customTypeEnums', 'all'] as const
 
 const EMPTY_NODES: CustomTypeEnumNodeNonNull[] = []

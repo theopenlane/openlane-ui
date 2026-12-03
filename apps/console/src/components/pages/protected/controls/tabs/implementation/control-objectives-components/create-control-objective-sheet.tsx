@@ -5,7 +5,7 @@ import React, { useEffect, useId, useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { CreateControlObjectiveForm } from './form/create-control-objective-form'
 import { useSuggestedObjective } from '@/components/pages/protected/controls/suggested-objective'
-import { ControlObjectiveControlSource, type ControlObjectiveFieldsFragment, ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
+import { ControlObjectiveControlSource, ControlObjectiveObjectiveStatus } from '@repo/codegen/src/schema'
 import useFormSchema from './form/use-form-schema'
 import { VersionBump } from '@/lib/enums/revision-enum'
 import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog'
@@ -17,11 +17,12 @@ import { SheetFormHeader } from '@/components/shared/crud-base/sheet-form-header
 import { SlideoutFormActions } from '@/components/shared/crud-base/slideout-form-actions'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { useNotification } from '@/hooks/useNotification'
+import { type TControlObjectiveCardData } from './control-objective-card'
 
 type CreateControlObjectiveSheetProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  editData?: ControlObjectiveFieldsFragment | null
+  editData?: TControlObjectiveCardData | null
 }
 
 const CreateControlObjectiveSheet: React.FC<CreateControlObjectiveSheetProps> = ({ open, onOpenChange, editData }) => {

@@ -115,6 +115,40 @@ export const GET_ALL_CONTROL_OBJECTIVES = gql`
   }
 `
 
+export const CONTROL_OBJECTIVE_LIST_FIELDS = gql`
+  fragment ControlObjectiveListFields on ControlObjective {
+    id
+    name
+    status
+    controlObjectiveType
+    source
+    category
+    revision
+    subcategory
+    desiredOutcome
+    controls {
+      totalCount
+    }
+    subcontrols {
+      totalCount
+    }
+  }
+`
+
+export const GET_CONTROL_OBJECTIVES_LIST = gql`
+  ${CONTROL_OBJECTIVE_LIST_FIELDS}
+
+  query GetControlObjectivesList($where: ControlObjectiveWhereInput) {
+    controlObjectives(where: $where) {
+      edges {
+        node {
+          ...ControlObjectiveListFields
+        }
+      }
+    }
+  }
+`
+
 export const CREATE_CONTROL_OBJECTIVE = gql`
   mutation CreateControlObjective($input: CreateControlObjectiveInput!) {
     createControlObjective(input: $input) {

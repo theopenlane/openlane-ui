@@ -57,6 +57,8 @@ const RISK_UPDATE_FIELDS = {
   riskCategoryName: orClear('clearRiskCategoryName'),
   score: orClear('clearScore'),
   residualScore: orClear('clearResidualScore'),
+  residualImpact: orClear('clearResidualImpact'),
+  residualLikelihood: orClear('clearResidualLikelihood'),
   impact: orClear('clearImpact'),
   likelihood: orClear('clearLikelihood'),
   status: orClear('clearStatus'),
@@ -136,6 +138,8 @@ const RiskDetailPage: React.FC<RiskDetailPageProps> = ({ riskId }) => {
         riskCategoryName: data.risk.riskCategoryName ?? '',
         score: data.risk.score ?? undefined,
         residualScore: data.risk.residualScore ?? undefined,
+        residualImpact: data.risk.residualImpact ?? undefined,
+        residualLikelihood: data.risk.residualLikelihood ?? undefined,
         impact: data.risk.impact ?? undefined,
         likelihood: data.risk.likelihood ?? undefined,
         status: data.risk.status ?? undefined,
@@ -343,7 +347,7 @@ const RiskDetailPage: React.FC<RiskDetailPageProps> = ({ riskId }) => {
       <title>{`${currentOrganization?.node?.displayName ?? 'Openlane'} | Risks - ${risk.name}`}</title>
       <FormProvider {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <SlideBarLayout sidebarTitle="Details" sidebarContent={sidebarContent} slideOpen={isEditing} minWidth={430} collapsedContentClassName="pr-6">
+          <SlideBarLayout sidebarTitle="Details" sidebarContent={sidebarContent} slideOpen={isEditing} initialWidth={430} collapsedContentClassName="pr-6">
             {mainContent}
           </SlideBarLayout>
         </form>

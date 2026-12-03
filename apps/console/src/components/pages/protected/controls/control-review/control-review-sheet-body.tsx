@@ -26,6 +26,7 @@ import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { getEdgeIds, getEdgeNodes } from '@/components/shared/object-association/utils'
 import { UploadedEvidenceSection } from '@/components/pages/protected/controls/quick-actions/uploaded-evidence-section'
 import EvidenceDetailsSheet from '@/components/pages/protected/evidence/evidence-details-sheet'
+import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog'
 import useControlReviewFormSchema, { CONTROL_REVIEW_DEFAULT_VALUES, type ControlReviewFormData } from './use-control-review-form-schema'
 import { isEmptyInputValue, omit, orClear, useDirtyInput, type TFieldMappers, passthrough } from '@/hooks/useDirtyInput'
 import { useControlReviewContext } from './use-control-review-context'
@@ -37,11 +38,13 @@ import ReviewFindingsPanel from './review-findings-panel'
 import ReviewFormActions from './review-form-actions'
 import { buildFindingInput, buildLinkedAssociationInput, hasFindingInput } from './review-submission'
 import { plateToHtmlOrNull } from '@/components/shared/plate/plate-utils'
+import { reviewedByDisplayName } from '@/components/pages/protected/reviews/review-responsibility'
 
 type TControlReviewSheetBodyProps = {
   controlId: string
   reviewId: string | null
   onClose: () => void
+  onUnsavedChangesChange?: (hasUnsavedChanges: boolean) => void
 }
 
 const collectLinkedIds = (review: ReviewQuery['review'] | undefined, primaryControlId: string) => ({
@@ -61,7 +64,7 @@ const REVIEW_UPDATE_FIELDS = {
   title: passthrough,
 } satisfies TFieldMappers<ControlReviewFormData, UpdateReviewInput>
 
-const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ controlId, reviewId, onClose }) => {
+const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ controlId, reviewId, onClose, onUnsavedChangesChange }) => {
   const isOpen = !!reviewId
 
   const { data: session } = useSession()
@@ -74,6 +77,7 @@ const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ contro
   const [pendingAction, setPendingAction] = useState<ReviewReviewStatus | null>(null)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [viewEvidenceId, setViewEvidenceId] = useState<string | null>(null)
+  const [isDiscardEditOpen, setIsDiscardEditOpen] = useState(false)
 
   const initialLinkedIdsRef = useRef(collectLinkedIds(undefined, controlId))
   const savedCommentRef = useRef(false)
@@ -134,7 +138,18 @@ const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ contro
     setIsEditing(true)
   }
 
-  const cancelEditing = () => setIsEditing(false)
+  const hasUnsavedChanges = isEditing && form.formState.isDirty
+
+  useEffect(() => {
+    onUnsavedChangesChange?.(hasUnsavedChanges)
+  }, [hasUnsavedChanges, onUnsavedChangesChange])
+
+  const cancelEditing = () => (hasUnsavedChanges ? setIsDiscardEditOpen(true) : setIsEditing(false))
+
+  const confirmDiscardEdit = () => {
+    setIsDiscardEditOpen(false)
+    setIsEditing(false)
+  }
 
   const submit = async (formData: ControlReviewFormData, status: ReviewReviewStatus) => {
     if (!reviewId) {
@@ -220,14 +235,16 @@ const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ contro
 
   const canUseActions = !isLoading && !!review
 
+  const reviewedBy = review ? reviewedByDisplayName(review) : undefined
+
   const reviewMeta =
-    review?.status || review?.reporter || review?.reportedAt ? (
+    review?.status || reviewedBy || review?.reportedAt ? (
       <div className="flex items-center gap-3 flex-wrap text-xs text-muted-foreground">
         {review?.status ? <Badge variant="select">{getEnumLabel(review.status)}</Badge> : null}
-        {review?.reporter ? <span>Reported by {review.reporter}</span> : null}
+        {reviewedBy ? <span>Reviewed by {reviewedBy}</span> : null}
         {review?.reportedAt ? (
           <span className="flex items-center gap-1">
-            on <DateCell value={review.reportedAt} />
+            Reported on <DateCell value={review.reportedAt} />
           </span>
         ) : null}
       </div>
@@ -298,6 +315,8 @@ const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ contro
       )}
 
       <EvidenceDetailsSheet entityId={viewEvidenceId} controlId={controlId} onClose={() => setViewEvidenceId(null)} />
+
+      <CancelDialog isOpen={isDiscardEditOpen} onConfirm={confirmDiscardEdit} onCancel={() => setIsDiscardEditOpen(false)} />
 
       <ConfirmationDialog
         open={isDeleteDialogOpen}

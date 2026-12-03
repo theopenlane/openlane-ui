@@ -5,7 +5,6 @@ import React, { useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { usePersistFormField, type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 import { Input } from '@repo/ui/input'
-import { Badge } from '@repo/ui/badge'
 import { TriangleAlert } from 'lucide-react'
 import { HoverPencilWrapper } from '@/components/shared/hover-pencil-wrapper/hover-pencil-wrapper'
 import { type GetRiskByIdQuery, type UpdateRiskInput } from '@repo/codegen/src/schema'
@@ -13,7 +12,7 @@ import { cn } from '@repo/ui/lib/utils'
 import { deleteMenuAction } from '@/components/shared/crud-base/slideout-header'
 import DetailHeaderActions from '@/components/shared/detail-header-actions/detail-header-actions'
 import { elementAnchor } from '@/components/shared/element-anchor/element-anchor'
-import { tintedTextColor } from '@/utils/color-contrast'
+import { PreferredRiskScoreBadge } from '../../scoring/preferred-risk-score'
 
 interface RiskDetailHeaderProps {
   risk: GetRiskByIdQuery['risk']
@@ -68,11 +67,6 @@ const RiskDetailHeader: React.FC<RiskDetailHeaderProps> = ({ risk, isEditing, ca
     )
   }
 
-  const sevColor = (sev: string) => {
-    if (sev.toLowerCase() === 'moderate') return 'var(--color-severity-medium)'
-
-    return `var(--color-severity-${sev.toLowerCase()})`
-  }
   return (
     <>
       <div className="flex justify-between items-start gap-4">
@@ -94,18 +88,7 @@ const RiskDetailHeader: React.FC<RiskDetailHeaderProps> = ({ risk, isEditing, ca
                     </span>
                   </h1>
                 </HoverPencilWrapper>
-                {risk.impact && (
-                  <Badge
-                    variant={'outline'}
-                    className={`shrink-0 mt-2`}
-                    style={{
-                      backgroundColor: `color-mix(in srgb, ${sevColor(risk.impact)} 15%, transparent)`,
-                      color: tintedTextColor(sevColor(risk.impact)),
-                    }}
-                  >
-                    {risk.impact}
-                  </Badge>
-                )}
+                <PreferredRiskScoreBadge risk={risk} className="mt-2" />
               </div>
             )}
           </div>

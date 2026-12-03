@@ -5,6 +5,14 @@
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant narrow-rail (@container details-rail (width < 22.5rem));
+
+@utility rail-row-stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+}
 @source "../../../packages/ui/src/**/*.{js,ts,jsx,tsx}";
 @source inline("border-controls border-subcontrols border-controlObjectives border-policies border-procedures border-programs border-tasks border-risks border-evidences border-groups border-scans border-campaigns border-assets border-entities border-identityHolders border-reviews border-findings border-remediations border-vulnerabilities border-actionPlans");
 @source inline("bg-input bg-accent border-border text-foreground text-btn-primary-text font-normal font-medium font-semibold text-xs text-sm text-base text-lg text-2xl leading-normal leading-snug tracking-tight");
@@ -579,6 +587,15 @@
   --color-info-text: color-mix(in srgb, var(--color-info) 45%, var(--foreground));
   --color-warning-text: color-mix(in srgb, var(--color-warning) 45%, var(--foreground));
   --color-destructive-text: color-mix(in srgb, var(--destructive) 45%, var(--foreground));
+  --color-vendor-draft-text: color-mix(in srgb, var(--color-vendor-draft) 45%, var(--foreground));
+  --color-vendor-under-review-text: color-mix(in srgb, var(--color-vendor-under-review) 45%, var(--foreground));
+  --color-vendor-approved-text: color-mix(in srgb, var(--color-vendor-approved) 45%, var(--foreground));
+  --color-vendor-restricted-text: color-mix(in srgb, var(--color-vendor-restricted) 45%, var(--foreground));
+  --color-vendor-rejected-text: color-mix(in srgb, var(--color-vendor-rejected) 45%, var(--foreground));
+  --color-vendor-active-text: color-mix(in srgb, var(--color-vendor-active) 45%, var(--foreground));
+  --color-vendor-suspended-text: color-mix(in srgb, var(--color-vendor-suspended) 45%, var(--foreground));
+  --color-vendor-offboarding-text: color-mix(in srgb, var(--color-vendor-offboarding) 45%, var(--foreground));
+  --color-vendor-terminated-text: color-mix(in srgb, var(--color-vendor-terminated) 45%, var(--foreground));
   --color-primary-text: color-mix(in srgb, var(--primary) 45%, var(--foreground));
   --color-standard-masvs: #9d9d9d;
   --color-standard-ccpa: #003162;
@@ -595,13 +612,14 @@
   --color-subcontrols: #fb7185;
   --color-control-objectives: #ffda42;
   --color-controlObjectives: #ffda42;
+  --color-controlImplementations: #c4b5a0;
   --color-policies: #a78bfa;
   --color-groups: #fbbf24;
   --color-evidence: #93c5fd;
   --color-evidences: #93c5fd;
   --color-scans: #f472b6;
   --color-reviews: #818cf8;
-  --color-findings: #f87171;
+  --color-findings: #f59e0b;
   --color-vulnerabilities: #f45b50;
   --color-campaigns: #fb923c;
   --color-assets: #38bdf8;
@@ -609,6 +627,8 @@
   --color-identityHolders: #e879f9;
   --color-remediations: #f97316;
   --color-actionPlans: #fbbf24;
+  --color-platforms: #94a3b8;
+  --color-systemDetails: #14b8a6;
 
   /* Avatar */
   --color-avatar: #e5a000;
@@ -632,23 +652,6 @@
   --color-task-open: #8f46f5;
   --color-task-completed: #21c55d;
   --task-wont-do: #ff3e2c;
-
-  /* Document Status */
-  --color-document-draft: #6392ff;
-  --color-document-draft-muted: #6392ff29;
-  --color-document-draft-border: #6392ff3d;
-  --color-document-approved: #21c55d;
-  --color-document-approved-muted: #21c55d29;
-  --color-document-approved-border: #21c55d3d;
-  --color-document-needs-approval: #ff842c;
-  --color-document-needs-approval-muted: #ff842c29;
-  --color-document-needs-approval-border: #ff842c;
-  --color-document-archived: #f45b50;
-  --color-document-archived-muted: #f45b5029;
-  --color-document-archived-border: #f45b503d;
-  --color-document-published: #21c55d;
-  --color-document-published-muted: #21c55d29;
-  --color-document-published-border: #21c55d3d;
 
   /* Toast */
   --color-toast-info: #ffffffbf;
@@ -746,6 +749,15 @@
   --color-document-published: #22c55e;
   --color-document-published-muted: #21c55d29;
   --color-document-published-border: #21c55d3d;
+  --color-document-pending: var(--color-pending);
+  --color-document-pending-muted: color-mix(in srgb, var(--color-document-pending) 16%, transparent);
+  --color-document-pending-border: color-mix(in srgb, var(--color-document-pending) 24%, transparent);
+  --color-document-draft-text: color-mix(in srgb, var(--color-document-draft) 45%, var(--foreground));
+  --color-document-approved-text: color-mix(in srgb, var(--color-document-approved) 45%, var(--foreground));
+  --color-document-needs-approval-text: color-mix(in srgb, var(--color-document-needs-approval) 45%, var(--foreground));
+  --color-document-archived-text: color-mix(in srgb, var(--color-document-archived) 45%, var(--foreground));
+  --color-document-published-text: color-mix(in srgb, var(--color-document-published) 45%, var(--foreground));
+  --color-document-pending-text: color-mix(in srgb, var(--color-document-pending) 45%, var(--foreground));
 
   /* Vendor Status */
   --color-vendor-draft: #3b82f6;

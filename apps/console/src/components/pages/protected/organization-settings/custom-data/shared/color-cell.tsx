@@ -38,7 +38,7 @@ const ColorCell = ({ id, label, initialColor, disabled, onSave }: ColorCellProps
 
   if (disabled) {
     return (
-      <div className="inline-flex items-center gap-1.5 px-1.5 py-1 opacity-50">
+      <div className="inline-flex items-center gap-1.5 px-1.5 py-1">
         <ColorSwatch color={saved} />
       </div>
     )

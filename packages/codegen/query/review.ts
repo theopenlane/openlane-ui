@@ -8,8 +8,6 @@ export const GET_ALL_REVIEWS = gql`
         node {
           approved
           approvedAt
-          category
-          classification
           createdAt
           createdBy
           details
@@ -22,9 +20,37 @@ export const GET_ALL_REVIEWS = gql`
           metadata
           rawPayload
           reportedAt
-          reporter
           reviewedAt
-          reviewerID
+          reviewKindName
+          reviewClassificationName
+          internalOwner
+          internalOwnerUser {
+            id
+            displayName
+          }
+          internalOwnerGroup {
+            id
+            displayName
+          }
+          internalOwnerIdentityHolder {
+            id
+            fullName
+            email
+          }
+          reviewedBy
+          reviewedByUser {
+            id
+            displayName
+          }
+          reviewedByGroup {
+            id
+            displayName
+          }
+          reviewedByIdentityHolder {
+            id
+            fullName
+            email
+          }
           scopeID
           scopeName
           source
@@ -72,8 +98,6 @@ export const REVIEW = gql`
     review(id: $reviewId) {
       approved
       approvedAt
-      category
-      classification
       createdAt
       createdBy
       details
@@ -86,9 +110,51 @@ export const REVIEW = gql`
       metadata
       rawPayload
       reportedAt
-      reporter
       reviewedAt
-      reviewerID
+      reviewKindName
+      reviewClassificationName
+      internalOwner
+      internalOwnerUser {
+        id
+        displayName
+      }
+      internalOwnerGroup {
+        id
+        displayName
+      }
+      internalOwnerIdentityHolder {
+        id
+        fullName
+        email
+      }
+      reviewedBy
+      reviewedByUser {
+        id
+        displayName
+      }
+      reviewedByGroup {
+        id
+        displayName
+      }
+      reviewedByIdentityHolder {
+        id
+        fullName
+        email
+      }
+      delegateName
+      delegateUser {
+        id
+        displayName
+      }
+      delegateGroup {
+        id
+        displayName
+      }
+      delegateIdentityHolder {
+        id
+        fullName
+        email
+      }
       scopeID
       scopeName
       source
@@ -203,7 +269,7 @@ export const BULK_DELETE_REVIEW = gql`
 `
 
 export const GET_REVIEW_ASSOCIATIONS = gql`
-  query GetReviewAssociations($reviewId: ID!) {
+  query GetReviewAssociations($reviewId: ID!, $withPlatforms: Boolean!, $withSystemDetails: Boolean!) {
     review(id: $reviewId) {
       controls {
         edges {
@@ -303,6 +369,26 @@ export const GET_REVIEW_ASSOCIATIONS = gql`
           node {
             id
             name
+            displayID
+          }
+        }
+        totalCount
+      }
+      platforms @include(if: $withPlatforms) {
+        edges {
+          node {
+            id
+            name
+            displayID
+          }
+        }
+        totalCount
+      }
+      systemDetails @include(if: $withSystemDetails) {
+        edges {
+          node {
+            id
+            systemName
             displayID
           }
         }

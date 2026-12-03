@@ -1,3 +1,4 @@
+import { controlImplementationHref } from './control-implementation'
 import { pluralizeTypeName } from './strings'
 
 export type NormalizedObject = {
@@ -30,7 +31,9 @@ const SIMPLE_ROUTES: Record<string, (id: string) => string> = {
   programs: (id) => `/programs/${id}`,
   groups: (id) => `/groups?id=${id}`,
   evidences: (id) => `/evidence?id=${id}`,
-  assets: (id) => `/registry/assets?id=${id}`,
+  assets: (id) => `/registry/assets/${id}`,
+  platforms: (id) => `/registry/platforms/${id}`,
+  systemDetails: (id) => `/registry/system-details?id=${id}`,
   entities: (id) => `/registry/vendors?id=${id}`,
   identityHolders: (id) => `/registry/personnel/${id}`,
   contacts: (id) => `/registry/contacts?id=${id}`,
@@ -41,6 +44,7 @@ const SIMPLE_ROUTES: Record<string, (id: string) => string> = {
   findings: (id) => `/exposure/findings/${id}`,
   remediations: (id) => `/exposure/remediations?id=${id}`,
   reviews: (id) => `/exposure/reviews?id=${id}`,
+  controlImplementations: controlImplementationHref,
   vulnerabilities: (id) => `/exposure/vulnerabilities/${id}`,
 }
 
@@ -59,8 +63,6 @@ export const getHrefForObjectType = (kind: string, row?: NormalizedObject): stri
       return `/controls/${controlId}/${row.id}`
     case 'controlObjectives':
       return controlId ? `/controls/${controlId}?controlObjectiveId=${row.id}` : `?controlObjectiveId=${row.id}`
-    case 'controlImplementations':
-      return controlId ? `/controls/${controlId}?controlImplementationId=${row.id}` : `?controlImplementationId=${row.id}`
     default:
       return ''
   }
@@ -91,3 +93,6 @@ export const getHrefForSearchEntityType = (
       return getHrefForObjectType(pluralizeTypeName(entityType), { id: entityId })
   }
 }
+
+export const controlOrSubcontrolHref = ({ id, parentControlId }: { id: string; parentControlId?: string }): string =>
+  parentControlId ? getHrefForObjectType('subcontrols', { id, controlId: parentControlId }) : getHrefForObjectType('controls', { id })

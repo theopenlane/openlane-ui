@@ -1,5 +1,29 @@
 import { type CustomTypeEnumWhereInput } from '@repo/codegen/src/schema'
-import { FILE_CATEGORY_ENUM, GLOBAL_ENUM_FIELD, GLOBAL_ENUM_OBJECT_TYPE } from '@/lib/graphql-hooks/custom-type-enum'
+import { compareNatural } from '@/lib/sort'
+import {
+  ASSET_DATA_CLASSIFICATION_ENUM,
+  ASSET_SUBTYPE_ENUM,
+  CONTROL_KIND_ENUM,
+  ENTITY_CATEGORY_ENUM,
+  ENTITY_RELATIONSHIP_STATE_ENUM,
+  ENTITY_SECURITY_QUESTIONNAIRE_STATUS_ENUM,
+  ENTITY_SOURCE_TYPE_ENUM,
+  FILE_CATEGORY_ENUM,
+  FINDING_STATUS_ENUM,
+  GLOBAL_ENUM_FIELD,
+  GLOBAL_ENUM_OBJECT_TYPE,
+  INTERNAL_POLICY_KIND_ENUM,
+  PROCEDURE_KIND_ENUM,
+  PROGRAM_KIND_ENUM,
+  REVIEW_CLASSIFICATION_ENUM,
+  REVIEW_KIND_ENUM,
+  RISK_CATEGORY_ENUM,
+  RISK_KIND_ENUM,
+  TASK_KIND_ENUM,
+  TRUST_CENTER_DOC_KIND_ENUM,
+  TRUST_CENTER_SUBPROCESSOR_KIND_ENUM,
+  VULNERABILITY_STATUS_ENUM,
+} from '@/lib/graphql-hooks/custom-type-enum'
 import {
   Drill,
   type LucideIcon,
@@ -25,8 +49,11 @@ import {
   GitBranch,
   ShieldAlert,
   SearchCheck,
+  MessageSquareMore,
+  Tags,
   Files,
   MapPin,
+  Shapes,
 } from 'lucide-react'
 
 export type EnumGroupConfig = {
@@ -44,9 +71,13 @@ export const toApiObjectType = (objectType: string) => (objectType === GLOBAL_EN
 
 export const fromApiObjectType = (objectType?: string | null) => objectType || GLOBAL_ENUM_GROUP
 
+const ALL_ENUMS_GROUP = 'All Enums'
+
+export const DEFAULT_ENUM_GROUP = 'Environments'
+
 export const ENUM_GROUP_MAP: Record<string, EnumGroupConfig> = {
-  'All Enums': {
-    label: 'All Enums',
+  [ALL_ENUMS_GROUP]: {
+    label: ALL_ENUMS_GROUP,
     icon: Eye,
   },
   Environments: {
@@ -69,14 +100,14 @@ export const ENUM_GROUP_MAP: Record<string, EnumGroupConfig> = {
   },
   'Task Kinds': {
     label: 'Task Kinds',
-    objectType: 'task',
-    field: 'kind',
+    objectType: TASK_KIND_ENUM.objectType,
+    field: TASK_KIND_ENUM.field,
     icon: CopyCheck,
   },
   'Control Kinds': {
     label: 'Control Kinds',
-    objectType: 'control',
-    field: 'kind',
+    objectType: CONTROL_KIND_ENUM.objectType,
+    field: CONTROL_KIND_ENUM.field,
     icon: SlidersHorizontal,
   },
   'Control Origins': {
@@ -87,56 +118,56 @@ export const ENUM_GROUP_MAP: Record<string, EnumGroupConfig> = {
   },
   'Risk Kinds': {
     label: 'Risk Kinds',
-    objectType: 'risk',
-    field: 'kind',
+    objectType: RISK_KIND_ENUM.objectType,
+    field: RISK_KIND_ENUM.field,
     icon: TriangleAlert,
   },
   'Risk Categories': {
     label: 'Risk Categories',
-    objectType: 'risk',
-    field: 'category',
+    objectType: RISK_CATEGORY_ENUM.objectType,
+    field: RISK_CATEGORY_ENUM.field,
     icon: FolderOpen,
   },
   'Program Kinds': {
     label: 'Program Kinds',
-    objectType: 'program',
-    field: 'kind',
+    objectType: PROGRAM_KIND_ENUM.objectType,
+    field: PROGRAM_KIND_ENUM.field,
     icon: Compass,
   },
   'Policy Kinds': {
     label: 'Policy Kinds',
-    objectType: 'internal_policy',
-    field: 'kind',
+    objectType: INTERNAL_POLICY_KIND_ENUM.objectType,
+    field: INTERNAL_POLICY_KIND_ENUM.field,
     icon: ScrollText,
   },
   'Procedure Kinds': {
     label: 'Procedure Kinds',
-    objectType: 'procedure',
-    field: 'kind',
+    objectType: PROCEDURE_KIND_ENUM.objectType,
+    field: PROCEDURE_KIND_ENUM.field,
     icon: Drill,
   },
   'Trust Center Doc Kinds': {
     label: 'Trust Center Doc Kinds',
-    objectType: 'trust_center_doc',
-    field: 'kind',
+    objectType: TRUST_CENTER_DOC_KIND_ENUM.objectType,
+    field: TRUST_CENTER_DOC_KIND_ENUM.field,
     icon: FileText,
   },
   'Trust Center Subprocessor Kinds': {
     label: 'Trust Center Subprocessor Kinds',
-    objectType: 'trust_center_subprocessor',
-    field: 'kind',
+    objectType: TRUST_CENTER_SUBPROCESSOR_KIND_ENUM.objectType,
+    field: TRUST_CENTER_SUBPROCESSOR_KIND_ENUM.field,
     icon: Server,
   },
   'Asset Subtypes': {
     label: 'Asset Subtypes',
-    objectType: 'asset',
-    field: 'subtype',
+    objectType: ASSET_SUBTYPE_ENUM.objectType,
+    field: ASSET_SUBTYPE_ENUM.field,
     icon: FolderTree,
   },
   'Data Classifications': {
     label: 'Data Classifications',
-    objectType: 'asset',
-    field: 'dataClassification',
+    objectType: ASSET_DATA_CLASSIFICATION_ENUM.objectType,
+    field: ASSET_DATA_CLASSIFICATION_ENUM.field,
     icon: Folder,
   },
   'Access Models': {
@@ -165,43 +196,77 @@ export const ENUM_GROUP_MAP: Record<string, EnumGroupConfig> = {
   },
   'Relationship States': {
     label: 'Relationship States',
-    objectType: 'entity',
-    field: 'relationshipState',
+    objectType: ENTITY_RELATIONSHIP_STATE_ENUM.objectType,
+    field: ENTITY_RELATIONSHIP_STATE_ENUM.field,
     icon: Blend,
   },
   'Security Questionnaire Statuses': {
     label: 'Security Questionnaire Statuses',
-    objectType: 'entity',
-    field: 'securityQuestionnaireStatus',
+    objectType: ENTITY_SECURITY_QUESTIONNAIRE_STATUS_ENUM.objectType,
+    field: ENTITY_SECURITY_QUESTIONNAIRE_STATUS_ENUM.field,
     icon: CircleDot,
   },
   'Source Types': {
     label: 'Source Types',
-    objectType: 'entity',
-    field: 'sourceType',
+    objectType: ENTITY_SOURCE_TYPE_ENUM.objectType,
+    field: ENTITY_SOURCE_TYPE_ENUM.field,
     icon: GitBranch,
   },
   'Vulnerability Statuses': {
     label: 'Vulnerability Statuses',
-    objectType: 'vulnerability',
-    field: 'status',
+    objectType: VULNERABILITY_STATUS_ENUM.objectType,
+    field: VULNERABILITY_STATUS_ENUM.field,
     icon: ShieldAlert,
   },
   'Finding Statuses': {
     label: 'Finding Statuses',
-    objectType: 'finding',
-    field: 'status',
+    objectType: FINDING_STATUS_ENUM.objectType,
+    field: FINDING_STATUS_ENUM.field,
     icon: SearchCheck,
+  },
+  'Vendor Categories': {
+    label: 'Vendor Categories',
+    objectType: ENTITY_CATEGORY_ENUM.objectType,
+    field: ENTITY_CATEGORY_ENUM.field,
+    icon: Shapes,
+  },
+  'Review Categories': {
+    label: 'Review Categories',
+    objectType: REVIEW_KIND_ENUM.objectType,
+    field: REVIEW_KIND_ENUM.field,
+    icon: MessageSquareMore,
+  },
+  'Review Classifications': {
+    label: 'Review Classifications',
+    objectType: REVIEW_CLASSIFICATION_ENUM.objectType,
+    field: REVIEW_CLASSIFICATION_ENUM.field,
+    icon: Tags,
   },
 }
 
-export const ENUM_GROUPS = Object.keys(ENUM_GROUP_MAP)
+const TYPED_ENUM_GROUPS = Object.keys(ENUM_GROUP_MAP)
+  .filter((group) => group !== ALL_ENUMS_GROUP)
+  .sort(compareNatural)
 
-export const getEnumFilter = (view: string, search: string): CustomTypeEnumWhereInput => {
-  const filter: CustomTypeEnumWhereInput = { nameContainsFold: search }
+export const ENUM_GROUP_OPTIONS = [ALL_ENUMS_GROUP, ...TYPED_ENUM_GROUPS].map((value) => ({ value, label: ENUM_GROUP_MAP[value].label }))
+
+export const ENUM_OWNERSHIPS = ['all', 'system', 'custom'] as const
+
+export type TEnumOwnership = (typeof ENUM_OWNERSHIPS)[number]
+
+export const DEFAULT_ENUM_OWNERSHIP: TEnumOwnership = 'all'
+
+export const ENUM_OWNERSHIP_MAP: Record<TEnumOwnership, { label: string; where: CustomTypeEnumWhereInput }> = {
+  all: { label: 'All', where: {} },
+  system: { label: 'System', where: { systemOwned: true } },
+  custom: { label: 'Custom', where: { or: [{ systemOwned: false }, { systemOwnedIsNil: true }] } },
+}
+
+export const getEnumFilter = (view: string, search: string, ownership: TEnumOwnership): CustomTypeEnumWhereInput => {
+  const filter: CustomTypeEnumWhereInput = { nameContainsFold: search, ...ENUM_OWNERSHIP_MAP[ownership].where }
   const config = ENUM_GROUP_MAP[view]
 
-  if (!config || view === 'All Enums') return filter
+  if (!config || view === ALL_ENUMS_GROUP) return filter
 
   if (config.objectType) filter.objectType = toApiObjectType(config.objectType)
   if (config.field) filter.field = config.field

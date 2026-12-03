@@ -18,8 +18,11 @@ import {
   INSERT_RISK_COMMENT,
   UPDATE_RISK_COMMENT,
   GET_RISK_ASSOCIATIONS,
+  GET_RISK_LINKED_CONTROLS,
   GET_RISK_COMMENTS,
   GET_RISK_ACTIVITY,
+  GET_RISK_SCORING_MATRIX,
+  GET_RISK_SCORED_VENDORS,
 } from '@repo/codegen/query/risk'
 
 import {
@@ -48,16 +51,27 @@ import {
   type UpdateRiskCommentMutation,
   type UpdateRiskCommentMutationVariables,
   type GetRiskAssociationsQuery,
+  type GetRiskLinkedControlsQuery,
+  type GetRiskLinkedControlsQueryVariables,
   type GetRiskCommentsQuery,
   type GetRiskCommentsQueryVariables,
   type RiskActivityQuery,
   type RiskActivityQueryVariables,
+  type GetRiskScoringMatrixQuery,
+  type GetRiskScoredVendorsQuery,
+  type GetRiskScoredVendorsQueryVariables,
 } from '@repo/codegen/src/schema'
 import { type TPagination } from '@repo/ui/pagination-types'
 import { useMemo } from 'react'
 import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql.ts'
 import { useEntityComments } from '@/lib/graphql-hooks/entity-comments'
 import { invalidateCreateEdgeTargets, invalidateEdgeUpdateTargets } from '@/components/shared/object-association/object-association-config'
+import { LINKED_CONTROLS_RELATED_SECTIONS, LINKED_CONTROLS_SECTION, linkedControlsWhere } from '@/lib/graphql-hooks/linked-controls'
+import { useRefreshOnRelatedChange } from '@/lib/graphql-hooks/use-refresh-on-related-change'
+import { keepPreviousForSameEntity } from '@/lib/graphql-hooks/placeholder-data'
+import { buildRiskScoringModel } from '@/lib/risk-scoring'
+import { VENDOR_ENTITY_TYPE_WHERE } from '@/lib/graphql-hooks/entity'
+import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
 
 const RISK_COMMENTS_KEY = 'riskComments'
 
@@ -267,6 +281,18 @@ export const useGetRiskAssociations = (riskId?: string) => {
   })
 }
 
+export const useRiskLinkedControls = (riskId: string, { includeArchived }: { includeArchived: boolean }) => {
+  const { client } = useGraphQLClient()
+  useRefreshOnRelatedChange('risks', riskId, LINKED_CONTROLS_RELATED_SECTIONS)
+  return useQuery<GetRiskLinkedControlsQuery>({
+    queryKey: ['risks', riskId, LINKED_CONTROLS_SECTION, { includeArchived }],
+    queryFn: () => client.request<GetRiskLinkedControlsQuery, GetRiskLinkedControlsQueryVariables>(GET_RISK_LINKED_CONTROLS, { riskId, ...linkedControlsWhere(includeArchived) }),
+    enabled: !!riskId,
+    placeholderData: keepPreviousForSameEntity(riskId),
+    staleTime: 0,
+  })
+}
+
 export const useRiskActivity = ({ enabled, ...variables }: RiskActivityQueryVariables & { enabled?: boolean }) => {
   const { client } = useGraphQLClient()
   const { data, isLoading } = useModuleGatedQuery({
@@ -278,4 +304,33 @@ export const useRiskActivity = ({ enabled, ...variables }: RiskActivityQueryVari
   const risks = useMemo(() => getNodes(data?.risks), [data])
 
   return { risks, totalCount: data?.risks?.totalCount ?? 0, isLoading }
+}
+
+const selectRiskScoring = (result: GetRiskScoringMatrixQuery) => buildRiskScoringModel(result.riskScoringMatrix)
+
+export const useRiskScoringMatrix = () => {
+  const { client } = useGraphQLClient()
+  const { data, isPending, error } = useQuery({
+    queryKey: ['riskScoringMatrix'],
+    queryFn: () => client.request<GetRiskScoringMatrixQuery>(GET_RISK_SCORING_MATRIX),
+    select: selectRiskScoring,
+    staleTime: Infinity,
+  })
+
+  return { scoring: data, isPending, error }
+}
+
+const SCORED_VENDOR_WHERE = { ...VENDOR_ENTITY_TYPE_WHERE, riskScoreNotNil: true }
+
+export const useRiskScoredVendors = (riskId: string) => {
+  const { client } = useGraphQLClient()
+  const { data, isLoading } = useModuleGatedQuery({
+    objectType: ObjectTypes.ENTITY,
+    queryKey: ['risks', riskId, 'scoredVendors'],
+    queryFn: () => client.request<GetRiskScoredVendorsQuery, GetRiskScoredVendorsQueryVariables>(GET_RISK_SCORED_VENDORS, { riskId, where: SCORED_VENDOR_WHERE, first: MAX_CONNECTION_RESULTS }),
+    enabled: !!riskId,
+  })
+  const vendors = useMemo(() => getNodes(data?.risk?.entities), [data])
+
+  return { vendors, totalCount: data?.risk?.entities?.totalCount ?? 0, isLoading }
 }

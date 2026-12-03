@@ -21,7 +21,7 @@ import {
   ThumbsUp,
   MapPin,
 } from 'lucide-react'
-import { type ControlControlSource, ControlControlStatus, ControlImplementationDocumentStatus } from '@repo/codegen/src/schema.ts'
+import { type ControlControlSource, ControlControlStatus, ControlImplementationDocumentStatus, type SubcontrolControlStatus } from '@repo/codegen/src/schema.ts'
 import { getEnumLabel } from './common-enum'
 import { tintedSurfaceStyle } from '@/utils/color-contrast'
 
@@ -60,7 +60,7 @@ const ORG_COVERAGE_SEVERITY_RANK: Record<ControlControlStatus, number> = {
 
 export const getOrgCoverageSeverityRank = (status: ControlControlStatus): number => ORG_COVERAGE_SEVERITY_RANK[status] ?? UNKNOWN_ORG_COVERAGE_SEVERITY_RANK
 
-const CONTROL_STATUS_COLORS: Record<ControlControlStatus, string> = {
+const CONTROL_STATUS_COLORS: Record<ControlControlStatus | SubcontrolControlStatus, string> = {
   [ControlControlStatus.DRAFT]: 'var(--color-draft)',
   [ControlControlStatus.CHANGES_REQUESTED]: 'var(--color-changes-requested)',
   [ControlControlStatus.NEEDS_APPROVAL]: 'var(--color-needs-approval)',
@@ -71,7 +71,7 @@ const CONTROL_STATUS_COLORS: Record<ControlControlStatus, string> = {
   [ControlControlStatus.NOT_APPLICABLE]: 'var(--color-preparing)',
 }
 
-export const getControlStatusStyle = (status: ControlControlStatus) => tintedSurfaceStyle(CONTROL_STATUS_COLORS[status] ?? 'var(--muted-foreground)')
+export const getControlStatusStyle = (status: ControlControlStatus | SubcontrolControlStatus) => tintedSurfaceStyle(CONTROL_STATUS_COLORS[status] ?? 'var(--muted-foreground)')
 
 // Tooltip explanations for control statuses
 export const ControlStatusTooltips: Record<ControlControlStatus, string> = {

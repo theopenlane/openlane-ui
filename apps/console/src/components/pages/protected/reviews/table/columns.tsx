@@ -7,6 +7,9 @@ import { TagsCell } from '@/components/shared/crud-base/columns/tags-cell'
 import { BooleanCell } from '@/components/shared/crud-base/columns/boolean-cell'
 import { DateCell } from '@/components/shared/crud-base/columns/date-cell'
 import { CustomEnumChipCell } from '@/components/shared/crud-base/columns/custom-enum-chip-cell'
+import { ResponsibilityCell } from '@/components/shared/crud-base/columns/responsibility-cell'
+import { REVIEW_CLASSIFICATION_ENUM, REVIEW_KIND_ENUM } from '@/lib/graphql-hooks/custom-type-enum'
+import { getReviewedBySource } from '../review-responsibility'
 import { RelatedControlsCell } from '@/components/shared/crud-base/columns/related-controls-cell'
 import { ReviewStatusIconLabel } from '@/components/shared/enum-mapper/review-enum'
 import { TruncatedCell } from '@repo/ui/data-table'
@@ -18,10 +21,34 @@ export const getColumns = ({ userMap, tokenMap, selectedItems, setSelectedItems 
     { accessorKey: 'id', header: 'ID', size: 120, cell: ({ row }) => <div className="text-muted-foreground">{row.original.id}</div> },
     { accessorKey: 'title', header: 'Title', size: 200, cell: ({ cell }) => cell.getValue() || '' },
     { accessorKey: 'status', header: 'Status', size: 130, cell: ({ cell }) => <ReviewStatusIconLabel status={cell.getValue() as ReviewReviewStatus | null} /> },
-    { accessorKey: 'category', header: 'Category', size: 120 },
-    { accessorKey: 'classification', header: 'Classification', size: 130 },
+    { accessorKey: 'reviewKindName', header: 'Category', size: 130, cell: ({ row }) => <CustomEnumChipCell value={row.original.reviewKindName} {...REVIEW_KIND_ENUM} /> },
+    {
+      accessorKey: 'reviewClassificationName',
+      header: 'Classification',
+      size: 140,
+      cell: ({ row }) => <CustomEnumChipCell value={row.original.reviewClassificationName} {...REVIEW_CLASSIFICATION_ENUM} />,
+    },
     { accessorKey: 'source', header: 'Source', size: 120 },
-    { accessorKey: 'reporter', header: 'Reporter', size: 140 },
+    {
+      accessorKey: 'internalOwner',
+      header: 'Owner',
+      size: 160,
+      cell: ({ row }) => (
+        <ResponsibilityCell
+          userMap={userMap}
+          user={row.original.internalOwnerUser}
+          group={row.original.internalOwnerGroup}
+          personnel={row.original.internalOwnerIdentityHolder}
+          stringValue={row.original.internalOwner}
+        />
+      ),
+    },
+    {
+      accessorKey: 'reviewedBy',
+      header: 'Reviewed By',
+      size: 160,
+      cell: ({ row }) => <ResponsibilityCell userMap={userMap} {...getReviewedBySource(row.original)} />,
+    },
     { accessorKey: 'approved', header: 'Approved', size: 100, cell: ({ cell }) => <BooleanCell value={cell.getValue() as boolean | null | undefined} /> },
     { accessorKey: 'approvedAt', header: 'Approved At', size: 130, cell: ({ cell }) => <DateCell value={cell.getValue() as string} /> },
     { accessorKey: 'reportedAt', header: 'Reported At', size: 130, cell: ({ cell }) => <DateCell value={cell.getValue() as string} /> },

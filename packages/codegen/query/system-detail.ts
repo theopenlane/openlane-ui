@@ -144,3 +144,37 @@ export const BULK_EDIT_SYSTEM_DETAIL = gql`
     }
   }
 `
+
+export const GET_SYSTEM_DETAIL_OPTIONS = gql`
+  query GetSystemDetailOptions($where: SystemDetailWhereInput, $first: Int) {
+    systemDetails(where: $where, first: $first) {
+      edges {
+        node {
+          id
+          systemName
+        }
+      }
+    }
+  }
+`
+
+export const SYSTEM_DETAIL_ASSOCIATION_OPTIONS = gql`
+  query SystemDetailAssociationOptions($where: SystemDetailWhereInput, $orderBy: [SystemDetailOrder!], $first: Int, $after: Cursor, $last: Int, $before: Cursor) {
+    systemDetails(where: $where, orderBy: $orderBy, first: $first, after: $after, last: $last, before: $before) {
+      totalCount
+      pageInfo {
+        endCursor
+        startCursor
+        hasPreviousPage
+        hasNextPage
+      }
+      edges {
+        node {
+          id
+          systemName
+          displayID
+        }
+      }
+    }
+  }
+`
