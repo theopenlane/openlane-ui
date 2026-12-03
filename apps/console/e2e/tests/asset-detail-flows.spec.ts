@@ -114,9 +114,11 @@ test('linking a second risk is refused before anything is written', async ({ pag
 
   await page.getByRole('button', { name: 'Link existing', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Associate Related Objects' })
-  await dialog.getByRole('combobox').first().click()
-  await page.getByRole('option', { name: /^Risks?$/ }).click()
-  await dialog.getByRole('textbox').first().fill(secondRiskName)
+  await dialog
+    .getByRole('navigation', { name: 'Object types' })
+    .getByRole('button', { name: /^Risks/ })
+    .click()
+  await dialog.getByPlaceholder(/^Search by/).fill(secondRiskName)
   await dialog.getByRole('row').filter({ hasText: secondRiskName }).getByRole('checkbox').check({ timeout: 30_000 })
   await dialog.getByRole('button', { name: /^Save( Changes)?$/ }).click()
 

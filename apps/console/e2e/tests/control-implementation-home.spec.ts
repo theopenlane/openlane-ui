@@ -79,7 +79,7 @@ const recordMutations = (page: Page, operationName: string): Array<Record<string
 }
 
 const createFromSheet = async (page: Page, sheet: Locator, title?: string): Promise<string> => {
-  if (title) await sheet.getByRole('textbox', { name: 'Title' }).fill(title)
+  if (title) await sheet.getByRole('textbox', { name: /^Title/ }).fill(title)
   const pending = waitForMutation(page, 'CreateControlImplementation')
   await sheet.getByRole('button', { name: /^Create$/ }).click()
   const response = await pending
@@ -110,7 +110,7 @@ test.describe('control implementations — table', () => {
     await page.getByRole('button', { name: /^Create$/ }).click()
 
     const sheet = page.getByRole('dialog')
-    const search = sheet.getByPlaceholder('Search controls', { exact: true })
+    const search = sheet.getByPlaceholder(/^Search by/)
     await search.fill(refCode)
     const controlRow = sheet.getByRole('row').filter({ hasText: refCode })
     await expect(controlRow).toBeVisible({ timeout: 30_000 })
