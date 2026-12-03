@@ -66,6 +66,8 @@ export interface Scalars {
   Price: { input: any; output: any }
   /** The `Reference` represents are links to external sources that can be used to gain more information about the control */
   Reference: { input: any; output: any }
+  /** RiskScoringMatrix holds the impact and likelihood weights and score bands used to calculate risk scores */
+  RiskScoringMatrix: { input: any; output: any }
   /** RiskThresholdsConfig holds org-custom threshold overrides for vendor risk levels */
   RiskThresholdsConfig: { input: TVendorRiskThresholdsConfig; output: TVendorRiskThresholdsConfig }
   /**
@@ -11957,8 +11959,12 @@ export interface CreateRiskInput {
   procedureIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   programIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   remediationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
-  /** score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical) */
-  residualScore?: InputMaybe<Scalars['Int']['input']>
+  /** impact of the risk after mitigation */
+  residualImpact?: InputMaybe<RiskRiskImpact>
+  /** likelihood of the risk occurring after mitigation */
+  residualLikelihood?: InputMaybe<RiskRiskLikelihood>
+  /** score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided */
+  residualScore?: InputMaybe<Scalars['Float']['input']>
   reviewFrequency?: InputMaybe<RiskFrequency>
   reviewIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** indicates if a periodic review is required for the risk */
@@ -11975,8 +11981,8 @@ export interface CreateRiskInput {
   scopeID?: InputMaybe<Scalars['ID']['input']>
   /** the scope of the risk */
   scopeName?: InputMaybe<Scalars['String']['input']>
-  /** score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical) */
-  score?: InputMaybe<Scalars['Int']['input']>
+  /** score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided */
+  score?: InputMaybe<Scalars['Float']['input']>
   stakeholderGroupID?: InputMaybe<Scalars['ID']['input']>
   stakeholderID?: InputMaybe<Scalars['ID']['input']>
   stakeholderIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
@@ -29230,6 +29236,8 @@ export interface Mutation {
   createTrustCenter: TrustCenterCreatePayload
   /** Create a new trustCenterCompliance */
   createTrustCenterCompliance: TrustCenterComplianceCreatePayload
+  /** Create a trust center control from the public representation of an existing control and map the two together */
+  createTrustCenterControlFromControl: ControlCreatePayload
   /** Create a new trustCenterDoc */
   createTrustCenterDoc: TrustCenterDocCreatePayload
   /** Create a new trustCenterSetting */
@@ -30893,6 +30901,11 @@ export interface MutationCreateTrustCenterArgs {
 
 export interface MutationCreateTrustCenterComplianceArgs {
   input: CreateTrustCenterComplianceInput
+}
+
+export interface MutationCreateTrustCenterControlFromControlArgs {
+  controlID: Scalars['ID']['input']
+  trustCenterVisibility?: InputMaybe<ControlTrustCenterControlVisibility>
 }
 
 export interface MutationCreateTrustCenterDocArgs {
@@ -41101,6 +41114,8 @@ export interface Query {
   reviews: ReviewConnection
   /** Look up risk by ID */
   risk: Risk
+  /** Impact and likelihood weights and score bands used to calculate risk scores */
+  riskScoringMatrix: Scalars['RiskScoringMatrix']['output']
   /** Search across Risk objects */
   riskSearch?: Maybe<RiskConnection>
   risks: RiskConnection
@@ -45666,8 +45681,12 @@ export interface Risk extends Node {
   procedures: ProcedureConnection
   programs: ProgramConnection
   remediations: RemediationConnection
-  /** score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical) */
-  residualScore?: Maybe<Scalars['Int']['output']>
+  /** impact of the risk after mitigation */
+  residualImpact?: Maybe<RiskRiskImpact>
+  /** likelihood of the risk occurring after mitigation */
+  residualLikelihood?: Maybe<RiskRiskLikelihood>
+  /** score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided */
+  residualScore?: Maybe<Scalars['Float']['output']>
   reviewFrequency?: Maybe<RiskFrequency>
   /** indicates if a periodic review is required for the risk */
   reviewRequired?: Maybe<Scalars['Boolean']['output']>
@@ -45690,8 +45709,8 @@ export interface Risk extends Node {
   scopeID?: Maybe<Scalars['ID']['output']>
   /** the scope of the risk */
   scopeName?: Maybe<Scalars['String']['output']>
-  /** score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical) */
-  score?: Maybe<Scalars['Int']['output']>
+  /** score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided */
+  score?: Maybe<Scalars['Float']['output']>
   /** canonical id of the integration definition that created or last enriched the record */
   sourceDefinitionID?: Maybe<Scalars['String']['output']>
   /** integration definition version recorded when the record was created or last enriched */
@@ -46056,6 +46075,8 @@ export enum RiskOrderField {
   name = 'name',
   next_review_due_at = 'next_review_due_at',
   observed_at = 'observed_at',
+  residual_impact = 'residual_impact',
+  residual_likelihood = 'residual_likelihood',
   residual_score = 'residual_score',
   review_frequency = 'review_frequency',
   review_required = 'review_required',
@@ -46084,8 +46105,10 @@ export enum RiskRiskImpact {
 
 /** RiskRiskLikelihood is enum for the field likelihood */
 export enum RiskRiskLikelihood {
+  ALMOST_CERTAIN = 'ALMOST_CERTAIN',
   HIGHLY_LIKELY = 'HIGHLY_LIKELY',
   LIKELY = 'LIKELY',
+  RARE = 'RARE',
   UNLIKELY = 'UNLIKELY',
 }
 
@@ -46518,14 +46541,30 @@ export interface RiskWhereInput {
   ownerIDNEQ?: InputMaybe<Scalars['ID']['input']>
   ownerIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
   ownerIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** residual_impact field predicates */
+  residualImpact?: InputMaybe<RiskRiskImpact>
+  residualImpactIn?: InputMaybe<Array<RiskRiskImpact>>
+  residualImpactIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  residualImpactNEQ?: InputMaybe<RiskRiskImpact>
+  residualImpactNotIn?: InputMaybe<Array<RiskRiskImpact>>
+  residualImpactNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** residual_likelihood field predicates */
+  residualLikelihood?: InputMaybe<RiskRiskLikelihood>
+  residualLikelihoodIn?: InputMaybe<Array<RiskRiskLikelihood>>
+  residualLikelihoodIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  residualLikelihoodNEQ?: InputMaybe<RiskRiskLikelihood>
+  residualLikelihoodNotIn?: InputMaybe<Array<RiskRiskLikelihood>>
+  residualLikelihoodNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** residual_score field predicates */
-  residualScore?: InputMaybe<Scalars['Int']['input']>
-  residualScoreGT?: InputMaybe<Scalars['Int']['input']>
-  residualScoreGTE?: InputMaybe<Scalars['Int']['input']>
+  residualScore?: InputMaybe<Scalars['Float']['input']>
+  residualScoreGT?: InputMaybe<Scalars['Float']['input']>
+  residualScoreGTE?: InputMaybe<Scalars['Float']['input']>
+  residualScoreIn?: InputMaybe<Array<Scalars['Float']['input']>>
   residualScoreIsNil?: InputMaybe<Scalars['Boolean']['input']>
-  residualScoreLT?: InputMaybe<Scalars['Int']['input']>
-  residualScoreLTE?: InputMaybe<Scalars['Int']['input']>
-  residualScoreNEQ?: InputMaybe<Scalars['Int']['input']>
+  residualScoreLT?: InputMaybe<Scalars['Float']['input']>
+  residualScoreLTE?: InputMaybe<Scalars['Float']['input']>
+  residualScoreNEQ?: InputMaybe<Scalars['Float']['input']>
+  residualScoreNotIn?: InputMaybe<Array<Scalars['Float']['input']>>
   residualScoreNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** review_frequency field predicates */
   reviewFrequency?: InputMaybe<RiskFrequency>
@@ -46619,13 +46658,15 @@ export interface RiskWhereInput {
   scopeNameNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   scopeNameNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** score field predicates */
-  score?: InputMaybe<Scalars['Int']['input']>
-  scoreGT?: InputMaybe<Scalars['Int']['input']>
-  scoreGTE?: InputMaybe<Scalars['Int']['input']>
+  score?: InputMaybe<Scalars['Float']['input']>
+  scoreGT?: InputMaybe<Scalars['Float']['input']>
+  scoreGTE?: InputMaybe<Scalars['Float']['input']>
+  scoreIn?: InputMaybe<Array<Scalars['Float']['input']>>
   scoreIsNil?: InputMaybe<Scalars['Boolean']['input']>
-  scoreLT?: InputMaybe<Scalars['Int']['input']>
-  scoreLTE?: InputMaybe<Scalars['Int']['input']>
-  scoreNEQ?: InputMaybe<Scalars['Int']['input']>
+  scoreLT?: InputMaybe<Scalars['Float']['input']>
+  scoreLTE?: InputMaybe<Scalars['Float']['input']>
+  scoreNEQ?: InputMaybe<Scalars['Float']['input']>
+  scoreNotIn?: InputMaybe<Array<Scalars['Float']['input']>>
   scoreNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** source_definition_id field predicates */
   sourceDefinitionID?: InputMaybe<Scalars['String']['input']>
@@ -61148,6 +61189,8 @@ export interface UpdateRiskInput {
   clearProcedures?: InputMaybe<Scalars['Boolean']['input']>
   clearPrograms?: InputMaybe<Scalars['Boolean']['input']>
   clearRemediations?: InputMaybe<Scalars['Boolean']['input']>
+  clearResidualImpact?: InputMaybe<Scalars['Boolean']['input']>
+  clearResidualLikelihood?: InputMaybe<Scalars['Boolean']['input']>
   clearResidualScore?: InputMaybe<Scalars['Boolean']['input']>
   clearReviewFrequency?: InputMaybe<Scalars['Boolean']['input']>
   clearReviewRequired?: InputMaybe<Scalars['Boolean']['input']>
@@ -61238,8 +61281,12 @@ export interface UpdateRiskInput {
   removeViewerIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeVulnerabilityIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeWorkflowObjectRefIDs?: InputMaybe<Array<Scalars['ID']['input']>>
-  /** score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical) */
-  residualScore?: InputMaybe<Scalars['Int']['input']>
+  /** impact of the risk after mitigation */
+  residualImpact?: InputMaybe<RiskRiskImpact>
+  /** likelihood of the risk occurring after mitigation */
+  residualLikelihood?: InputMaybe<RiskRiskLikelihood>
+  /** score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided */
+  residualScore?: InputMaybe<Scalars['Float']['input']>
   reviewFrequency?: InputMaybe<RiskFrequency>
   /** indicates if a periodic review is required for the risk */
   reviewRequired?: InputMaybe<Scalars['Boolean']['input']>
@@ -61254,8 +61301,8 @@ export interface UpdateRiskInput {
   scopeID?: InputMaybe<Scalars['ID']['input']>
   /** the scope of the risk */
   scopeName?: InputMaybe<Scalars['String']['input']>
-  /** score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical) */
-  score?: InputMaybe<Scalars['Int']['input']>
+  /** score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided */
+  score?: InputMaybe<Scalars['Float']['input']>
   stakeholderGroupID?: InputMaybe<Scalars['ID']['input']>
   stakeholderID?: InputMaybe<Scalars['ID']['input']>
   stakeholderIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
