@@ -14,7 +14,7 @@ import { CurrencySelect } from '@/components/shared/currency-select/currency-sel
 import { DateField } from '@/components/shared/crud-base/form-fields/date-field'
 import { CheckboxField } from '@/components/shared/crud-base/form-fields/checkbox-field'
 import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { ENTITY_CATEGORY_ENUM, ENTITY_RELATIONSHIP_STATE_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
 import { formatDate } from '@/utils/date'
 import TagChip from '@/components/shared/tag-chip.tsx/tag-chip'
@@ -40,8 +40,8 @@ const VendorPropertiesSidebar: React.FC<VendorPropertiesSidebarProps> = ({ data,
 
   const { enumOptions: environmentOptions, onCreateOption: createEnvironment } = useCreatableEnumOptions({ field: 'environment' })
   const { enumOptions: scopeOptions, onCreateOption: createScope } = useCreatableEnumOptions({ field: 'scope' })
-  const { enumOptions: relationshipStateOptions, onCreateOption: createRelationshipState } = useCreatableEnumOptions({ objectType: 'entity', field: 'relationshipState' })
-  const { enumOptions: categoryOptions, onCreateOption: createCategory } = useCreatableEnumOptions({ objectType: 'entity', field: 'category' })
+  const { enumOptions: relationshipStateOptions, onCreateOption: createRelationshipState } = useCreatableEnumOptions(ENTITY_RELATIONSHIP_STATE_ENUM)
+  const { enumOptions: categoryOptions, onCreateOption: createCategory } = useCreatableEnumOptions(ENTITY_CATEGORY_ENUM)
   const { tagOptions } = useGetTags()
 
   const tags = watch('tags')

@@ -27,7 +27,7 @@ import {
 import { Input } from '@repo/ui/input'
 import { CalendarPopover } from '@repo/ui/calendar-popover'
 import { useOrganizationMemberOptions } from '@/lib/graphql-hooks/organization'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { TASK_KIND_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { SaveButton } from '@/components/shared/save-button/save-button'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 import { BulkEditTagField } from '@/components/shared/bulk-edit-shared-objects/bulk-edit-tag-field'
@@ -53,10 +53,7 @@ export const BulkEditTasksDialog: React.FC<BulkEditTasksDialogProps> = ({ select
   })
 
   const { orgMembers: membersOptions } = useOrganizationMemberOptions({ enabled: open })
-  const { enumOptions: taskKindOptions, onCreateOption: createTaskType } = useCreatableEnumOptions({
-    objectType: 'task',
-    field: 'kind',
-  })
+  const { enumOptions: taskKindOptions, onCreateOption: createTaskType } = useCreatableEnumOptions(TASK_KIND_ENUM)
 
   const unfilteredOptionSelects = useMemo(() => {
     return getAllSelectOptionsForBulkEditTasks(membersOptions, taskKindOptions)

@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { type Value } from 'platejs'
 import { useSearchParams } from 'next/navigation'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { ENTITY_CATEGORY_ENUM, ENTITY_RELATIONSHIP_STATE_ENUM, ENTITY_SECURITY_QUESTIONNAIRE_STATUS_ENUM, ENTITY_SOURCE_TYPE_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
 import useFormSchema, { bulkEditFieldSchema } from '../hooks/use-form-schema'
 
@@ -85,25 +85,13 @@ const VendorPage: React.FC = () => {
 
   const bulkEditMutation = baseBulkEditMutation
 
-  const { enumOptions: securityQuestionnaireStatusOptions, onCreateOption: createSecurityQuestionnaireStatus } = useCreatableEnumOptions({
-    objectType: 'entity',
-    field: 'entitySecurityQuestionnaireStatus',
-  })
+  const { enumOptions: securityQuestionnaireStatusOptions, onCreateOption: createSecurityQuestionnaireStatus } = useCreatableEnumOptions(ENTITY_SECURITY_QUESTIONNAIRE_STATUS_ENUM)
 
-  const { enumOptions: sourceTypeOptions, onCreateOption: createSourceType } = useCreatableEnumOptions({
-    objectType: 'entity',
-    field: 'entitySourceType',
-  })
+  const { enumOptions: sourceTypeOptions, onCreateOption: createSourceType } = useCreatableEnumOptions(ENTITY_SOURCE_TYPE_ENUM)
 
-  const { enumOptions: relationshipStateOptions, onCreateOption: createRelationshipState } = useCreatableEnumOptions({
-    objectType: 'entity',
-    field: 'relationshipState',
-  })
+  const { enumOptions: relationshipStateOptions, onCreateOption: createRelationshipState } = useCreatableEnumOptions(ENTITY_RELATIONSHIP_STATE_ENUM)
 
-  const { enumOptions: categoryOptions, onCreateOption: createCategory } = useCreatableEnumOptions({
-    objectType: 'entity',
-    field: 'category',
-  })
+  const { enumOptions: categoryOptions, onCreateOption: createCategory } = useCreatableEnumOptions(ENTITY_CATEGORY_ENUM)
 
   const { enumOptions: environmentOptions, onCreateOption: createEnvironment } = useCreatableEnumOptions({
     field: 'environment',

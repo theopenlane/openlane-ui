@@ -31,7 +31,7 @@ import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
 import { buildCustomStandardFilterWhere, CUSTOM_STANDARD_FILTER_OPTION } from '@/components/shared/table-filter/custom-standard-filter'
 import { organizationStandardsWhere } from '@/constants/standards'
 import { useControlSelect, useGetControlCategories } from '@/lib/graphql-hooks/control'
-import { GLOBAL_ENUM_FIELD, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
+import { GLOBAL_ENUM_FIELD, INTERNAL_POLICY_KIND_ENUM, PROCEDURE_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { useGroupSelect } from '@/lib/graphql-hooks/group'
 import { useUserSelect } from '@/lib/graphql-hooks/member'
 import { useStandardsSelect } from '@/lib/graphql-hooks/standard'
@@ -194,12 +194,12 @@ const ASSOCIATION_FILTERS: TAssociationFilterMap = {
   [ObjectTypeObjects.GROUP]: [],
   [ObjectTypeObjects.INTERNAL_POLICY]: [
     enumFilter('status', 'Status', InternalPolicyDocumentStatus, (statusIn) => ({ statusIn })),
-    customEnumFilter('type', 'Type', { objectType: 'internal_policy', field: 'kind' }, (internalPolicyKindNameIn) => ({ internalPolicyKindNameIn })),
+    customEnumFilter('type', 'Type', INTERNAL_POLICY_KIND_ENUM, (internalPolicyKindNameIn) => ({ internalPolicyKindNameIn })),
     groupFilter('approver', 'Approver', (group) => ({ hasApproverWith: [group] })),
   ],
   [ObjectTypeObjects.PROCEDURE]: [
     enumFilter('status', 'Status', ProcedureDocumentStatus, (statusIn) => ({ statusIn })),
-    customEnumFilter('type', 'Type', { objectType: 'procedure', field: 'kind' }, (procedureKindNameIn) => ({ procedureKindNameIn })),
+    customEnumFilter('type', 'Type', PROCEDURE_KIND_ENUM, (procedureKindNameIn) => ({ procedureKindNameIn })),
     groupFilter('approver', 'Approver', (group) => ({ hasApproverWith: [group] })),
   ],
   [ObjectTypeObjects.RISK]: [

@@ -15,7 +15,7 @@ import TableComponent from './table'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { plateToHtmlOrNull } from '@/components/shared/plate/plate-utils'
 import { type CreateVulnerabilityInput, type UpdateVulnerabilityInput } from '@repo/codegen/src/schema'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { useCreatableEnumOptions, VULNERABILITY_STATUS_ENUM } from '@/lib/graphql-hooks/custom-type-enum'
 import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
 import { buildAssociationPayload } from '@/components/shared/object-association/utils'
 import { VULNERABILITY_ASSOCIATION_CONFIG } from '@/components/shared/object-association/association-configs'
@@ -67,10 +67,7 @@ const VulnerabilityPage: React.FC = () => {
     field: 'scope',
   })
 
-  const { enumOptions: vulnerabilityStatusOptions, onCreateOption: createVulnStatus } = useCreatableEnumOptions({
-    objectType: 'vulnerability',
-    field: 'status',
-  })
+  const { enumOptions: vulnerabilityStatusOptions, onCreateOption: createVulnStatus } = useCreatableEnumOptions(VULNERABILITY_STATUS_ENUM)
 
   const tagOptions = useGetTags()
 

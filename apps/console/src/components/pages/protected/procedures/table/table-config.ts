@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useProgramSelect } from '@/lib/graphql-hooks/program'
 import { useGroupSelect } from '@/lib/graphql-hooks/group'
 import { FilterIcons, ProcedureStatusFilterOptions } from '@/components/shared/enum-mapper/policy-enum'
-import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
+import { PROCEDURE_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
 import { getProgramFilterFields } from '@/components/shared/table-filter/program-filter-field'
 
@@ -97,10 +97,7 @@ export function useProceduresFilters(): FilterField[] | null {
   const [filters, setFilters] = useState<FilterField[] | null>(null)
 
   const { enumOptions, isSuccess: isTypesSuccess } = useGetCustomTypeEnums({
-    where: {
-      objectType: 'procedure',
-      field: 'kind',
-    },
+    where: PROCEDURE_KIND_ENUM,
   })
 
   const { tagOptions: rawTagOptions } = useGetTags()

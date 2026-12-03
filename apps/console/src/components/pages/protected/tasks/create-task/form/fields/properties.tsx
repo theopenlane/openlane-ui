@@ -21,7 +21,7 @@ import useEscapeKey from '@/hooks/useEscapeKey'
 import { HoverPencilWrapper } from '@/components/shared/hover-pencil-wrapper/hover-pencil-wrapper'
 import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
 import TagChip from '@/components/shared/tag-chip.tsx/tag-chip'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { TASK_KIND_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { CustomTypeEnumValue } from '@/components/shared/custom-type-enum-chip/custom-type-enum-chip'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { CreatableCustomTypeEnumSelect } from '@/components/shared/custom-type-enum-select/creatable-custom-type-enum-select'
@@ -57,8 +57,7 @@ const Properties: React.FC<PropertiesProps> = ({ isEditing, taskData, internalEd
   const { tagOptions } = useGetTags()
 
   const { enumOptions: taskKindOptions, onCreateOption: createTaskKind } = useCreatableEnumOptions({
-    objectType: 'task',
-    field: 'kind',
+    ...TASK_KIND_ENUM,
     isEditAllowed,
   })
 

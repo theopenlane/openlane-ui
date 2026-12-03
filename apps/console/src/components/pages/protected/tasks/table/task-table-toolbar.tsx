@@ -25,7 +25,7 @@ import { useBulkDeleteTask } from '@/lib/graphql-hooks/task'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
 import { TableKeyEnum } from '@repo/ui/table-key'
-import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
+import { TASK_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 import { getBulkActionFailureDescription } from '@/components/shared/crud-base/bulk-action-feedback'
 import MenuItem from '@/components/shared/menu/menu-item'
@@ -69,10 +69,7 @@ const TaskTableToolbar: React.FC<TTaskTableToolbarProps> = (props: TTaskTableToo
   const { mutateAsync: bulkDeleteTasks } = useBulkDeleteTask()
 
   const { enumOptions: taskKindOptions, isSuccess: isEnumOptionsSuccess } = useGetCustomTypeEnums({
-    where: {
-      objectType: 'task',
-      field: 'kind',
-    },
+    where: TASK_KIND_ENUM,
   })
 
   const quickFilters: TQuickFilter[] = useMemo(() => getTaskQuickFilters(session?.user?.userId, props.showMyTasks ?? false), [props.showMyTasks, session?.user?.userId])

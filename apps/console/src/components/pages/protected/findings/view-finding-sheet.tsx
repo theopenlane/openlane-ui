@@ -4,7 +4,7 @@ import React, { useCallback } from 'react'
 import CommentsSection from '@/components/shared/comments/comments-section'
 import { GenericDetailsSheet, type RenderHeaderProps } from '@/components/shared/crud-base/generic-sheet'
 import { SlideoutPreviewHeader } from '@/components/shared/crud-base/slideout-preview-header'
-import { useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
+import { FINDING_STATUS_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { useFinding, useFindingComments } from '@/lib/graphql-hooks/finding'
 import { getHrefForObjectType } from '@/utils/getHrefForObjectType'
 import { getFindingTitle } from './finding-display'
@@ -24,7 +24,7 @@ const ViewFindingSheet: React.FC<Props> = ({ entityId, onClose }) => {
   const comments = useFindingComments(entityId)
   const { enumOptions: environmentOptions } = useCreatableEnumOptions({ field: 'environment' })
   const { enumOptions: scopeOptions } = useCreatableEnumOptions({ field: 'scope' })
-  const { enumOptions: findingStatusOptions } = useCreatableEnumOptions({ objectType: 'finding', field: 'status' })
+  const { enumOptions: findingStatusOptions } = useCreatableEnumOptions(FINDING_STATUS_ENUM)
 
   const enumOpts = { environmentOptions, scopeOptions, findingStatusOptions }
 

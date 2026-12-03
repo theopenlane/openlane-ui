@@ -3,10 +3,9 @@
 import { useCallback, useMemo } from 'react'
 import { OrderDirection, TaskOrderField, TaskTaskStatus } from '@repo/codegen/src/schema'
 import { useTasksWithFilter, useUpdateTask } from '@/lib/graphql-hooks/task'
-import { findCustomTypeEnumOption, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
+import { findCustomTypeEnumOption, TASK_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { SuggestedTaskSource, TASK_TERMINAL_STATUSES, type SuggestedTask, type SuggestedTaskMetadata, type SuggestedTaskSourceValue } from '@/lib/suggested-tasks/types'
 
-const TASK_KIND_ENUM_WHERE = { objectType: 'task', field: 'kind' }
 const SUGGESTED_TASK_SOURCES: SuggestedTaskSourceValue[] = [SuggestedTaskSource.ONBOARDING, SuggestedTaskSource.RECOMMENDATIONS]
 const SUGGESTED_TASK_ORDER_BY = [{ field: TaskOrderField.priority, direction: OrderDirection.DESC }]
 
@@ -29,7 +28,7 @@ export const useRecommendationsFeed = ({ source, excludeTerminal }: Recommendati
   )
 
   const { tasks, isLoading: isTasksLoading, error } = useTasksWithFilter({ where, orderBy: SUGGESTED_TASK_ORDER_BY })
-  const { enumOptions: taskKindOptions } = useGetCustomTypeEnums({ where: TASK_KIND_ENUM_WHERE })
+  const { enumOptions: taskKindOptions } = useGetCustomTypeEnums({ where: TASK_KIND_ENUM })
   const { mutate: updateTask } = useUpdateTask()
 
   const suggestions = useMemo(
