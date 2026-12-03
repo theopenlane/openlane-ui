@@ -1,6 +1,7 @@
-import { billingResourceNotFound, withBillingCustomer } from '@/lib/server/billing-customer'
+import { billingResourceNotFound, stripeFailureResponse, withBillingCustomer } from '@/lib/server/billing-customer'
 import { getStripe, priceIdOf, retrieveCustomerSchedule } from '@/lib/stripe'
 import { fetchCatalog } from '@/lib/server/fetch-catalog'
+import { editablePhases, toPhaseParams } from '@/lib/server/schedule-phase'
 import { catalogPriceIds, PURCHASABLE_CATALOG } from '@/lib/billing/product-catalog'
 import { NextResponse } from 'next/server'
 import type Stripe from 'stripe'
@@ -31,8 +32,8 @@ export const POST = withBillingCustomer(async (customerId, req) => {
       return billingResourceNotFound()
     }
 
-    const currentPhaseStart = schedule.current_phase?.start_date
-    const onCurrentPhase = schedule.phases.some((phase) => phase.start_date === currentPhaseStart && phase.items.some((item) => priceIdOf(item.price) === priceId))
+    const [loadedCurrentPhase] = editablePhases(schedule)
+    const onCurrentPhase = !!loadedCurrentPhase?.items.some((item) => priceIdOf(item.price) === priceId)
 
     if (action === 'subscribe' && !onCurrentPhase && !catalogPriceIds(await fetchCatalog(PURCHASABLE_CATALOG)).has(priceId)) {
       return NextResponse.json({ error: 'This price is not available for purchase' }, { status: 400 })
@@ -49,80 +50,53 @@ export const POST = withBillingCustomer(async (customerId, req) => {
       )
     }
 
-    // Released schedules have no current_phase — recreate a schedule from the released subscription
     if (schedule.status === 'released' && schedule.released_subscription) {
       schedule = (await getStripe().subscriptionSchedules.create({
         from_subscription: schedule.released_subscription as string,
       })) as Stripe.SubscriptionSchedule
     }
 
-    const rawPhases = schedule.phases ?? []
-    const currentPhase = schedule.current_phase
+    const phases = editablePhases(schedule).map((phase) => toPhaseParams(phase))
+    const [currentPhase, ...futurePhases] = phases
     if (!currentPhase) {
       return NextResponse.json({ error: 'Schedule has no current_phase' }, { status: 400 })
     }
 
-    const currentIdx = rawPhases.findIndex((p) => p.start_date === currentPhase.start_date && p.end_date === currentPhase.end_date)
-
-    const phases: Stripe.SubscriptionScheduleUpdateParams.Phase[] = rawPhases.map((phase) => {
-      const normalized: Stripe.SubscriptionScheduleUpdateParams.Phase = {
-        start_date: phase.start_date,
-        end_date: phase.end_date,
-        currency: phase.currency,
-        proration_behavior: phase.proration_behavior ?? 'create_prorations',
-        add_invoice_items: (phase.add_invoice_items as Stripe.SubscriptionScheduleUpdateParams.Phase.AddInvoiceItem[]) ?? [],
-        items: phase.items.map((i) => ({
-          price: priceIdOf(i.price),
-          quantity: i.quantity,
-        })),
-      }
-
-      if (phase.trial_end) {
-        normalized.trial_end = phase.trial_end
-      }
-
-      return normalized
-    })
-
-    if (currentIdx === -1) {
-      return NextResponse.json({ error: 'Unable to identify current phase in phases[]' }, { status: 400 })
-    }
-
     if (action === 'subscribe') {
-      for (let i = currentIdx; i < phases.length; i++) {
-        const phase = phases[i]
+      for (const phase of phases) {
         const exists = phase.items?.some((it) => it.price === priceId)
         if (!exists) {
           phase.items = [...(phase.items ?? []), { price: priceId, quantity }]
         }
       }
     } else if (action === 'unsubscribe') {
-      const hasFuture = currentIdx < phases.length - 1
+      const remainingItems = (phase: Stripe.SubscriptionScheduleUpdateParams.Phase) => (phase.items ?? []).filter((it) => it.price !== priceId)
+      const phasesLosingItems = futurePhases.length > 0 ? futurePhases : [currentPhase]
 
-      if (hasFuture) {
-        for (let i = currentIdx + 1; i < phases.length; i++) {
-          phases[i].items = phases[i].items?.filter((it) => it.price !== priceId)
+      if (phasesLosingItems.some((phase) => remainingItems(phase).length === 0)) {
+        return NextResponse.json(
+          {
+            error: 'Removing this item would leave the future phase empty. If you intend to cancel, use a cancel flow.',
+          },
+          { status: 400 },
+        )
+      }
+
+      if (futurePhases.length > 0) {
+        for (const phase of futurePhases) {
+          phase.items = remainingItems(phase)
         }
       } else {
-        const lastPhase = phases[phases.length - 1]
-        const newItems = (lastPhase.items ?? []).filter((it) => it.price !== priceId)
-
-        if (newItems.length === 0) {
-          return NextResponse.json(
-            {
-              error: 'Removing this item would leave the future phase empty. If you intend to cancel, use a cancel flow.',
-            },
-            { status: 400 },
-          )
-        }
-
         phases.push({
+          ...currentPhase,
           start_date: currentPhase.end_date,
-          // no end_date → ongoing
-          currency: lastPhase.currency,
+          end_date: undefined,
+          trial: undefined,
+          trial_end: undefined,
+          billing_cycle_anchor: undefined,
           proration_behavior: 'create_prorations',
-          items: newItems,
-          add_invoice_items: lastPhase.add_invoice_items ?? [],
+          add_invoice_items: [],
+          items: remainingItems(currentPhase),
         })
       }
     } else {
@@ -135,7 +109,9 @@ export const POST = withBillingCustomer(async (customerId, req) => {
 
     return NextResponse.json(updated)
   } catch (err) {
-    console.error('❌ Failed to update schedule:', err)
-    return NextResponse.json({ error: 'Schedule update failed' }, { status: 500 })
+    return stripeFailureResponse('Update subscription', err, {
+      rejected: "Your subscription couldn't be updated. Contact support to change your modules.",
+      failed: 'Schedule update failed',
+    })
   }
 })
