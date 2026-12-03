@@ -59,6 +59,55 @@ const NODE_RADIUS = 7
 const GROUP_NODE_RADIUS = 12
 const FONT_SIZE = 12
 const LABEL_PADDING = 4
+const PILL_ICON_SIZE = 6
+const PILL_PADDING = 3
+const PILL_GAP = 2
+const PILL_HEIGHT = 11
+const PILL_CORNER_RADIUS = 22
+const COUNT_FONT_SIZE = 6
+const LABEL_OFFSET = 4
+const LABEL_MIN_SCREEN_GAP = 4
+const MIN_FIT_PADDING = 60
+
+type TRect = { left: number; top: number; right: number; bottom: number }
+
+type TNodeMetrics = { pillWidth: number; labelWidth: number; countText: string }
+
+const rectsOverlap = (a: TRect, b: TRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+
+const measureNode = (ctx: CanvasRenderingContext2D, node: IGraphNode): TNodeMetrics => {
+  const countText = String(node.count || 0)
+  ctx.save()
+  ctx.font = `${COUNT_FONT_SIZE}px sans-serif`
+  const pillWidth = node.isCenter ? PILL_ICON_SIZE + PILL_PADDING * 2 : PILL_ICON_SIZE + PILL_GAP + ctx.measureText(countText).width + PILL_PADDING * 2
+  ctx.font = `${FONT_SIZE}px sans-serif`
+  const labelWidth = ctx.measureText(node.name).width
+  ctx.restore()
+  return { pillWidth, labelWidth, countText }
+}
+
+const getPillRect = (node: NodeObject<IGraphNode>, { pillWidth }: TNodeMetrics): TRect => {
+  const x = node.x ?? 0
+  const y = node.y ?? 0
+  return { left: x - pillWidth / 2, top: y - PILL_HEIGHT / 2, right: x + pillWidth / 2, bottom: y + PILL_HEIGHT / 2 }
+}
+
+const getLabelRect = (node: NodeObject<IGraphNode>, { labelWidth }: TNodeMetrics, globalScale: number, margin = 0): TRect => {
+  const halfWidth = labelWidth / globalScale / 2 + margin
+  const x = node.x ?? 0
+  const top = (node.y ?? 0) + PILL_HEIGHT / 2 + LABEL_OFFSET
+  return { left: x - halfWidth, top: top - margin, right: x + halfWidth, bottom: top + FONT_SIZE / globalScale + margin }
+}
+
+const doLabelsFit = (nodes: NodeObject<IGraphNode>[], metricsOf: (node: IGraphNode) => TNodeMetrics, globalScale: number, screenGap: number) => {
+  const margin = screenGap / globalScale
+  const pills = nodes.map((node) => ({ node, rect: getPillRect(node, metricsOf(node)) }))
+  const labels = nodes.filter((node) => !node.isCenter).map((node) => ({ node, rect: getLabelRect(node, metricsOf(node), globalScale, margin) }))
+
+  return labels.every(
+    (label) => labels.every((other) => other.node === label.node || !rectsOverlap(label.rect, other.rect)) && pills.every((pill) => pill.node === label.node || !rectsOverlap(label.rect, pill.rect)),
+  )
+}
 
 const CustomTooltipContent = ({ node, interactive }: { node: TBaseAssociatedNode & { link: string }; interactive?: boolean }) => {
   const { convertToReadOnly } = usePlateEditor()
@@ -118,6 +167,8 @@ const ObjectAssociationGraph: React.FC<TObjectAssociationGraphProps> = ({
   const [dimensions, setDimensions] = useState({ width: 300, height: 300 })
   const fgRef = useRef<ForceGraphMethods | undefined>(undefined)
   const [hoverNode, setHoverNode] = useState<NodeObject<IGraphNode> | null>(null)
+  const showLabelsRef = useRef(true)
+  const nodeMetricsRef = useRef<{ nodes: IGraphNode[]; metrics: Map<string, TNodeMetrics> } | null>(null)
   const { resolvedTheme } = useTheme()
   const [showFullscreen, setShowFullscreen] = useState(false)
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
@@ -274,6 +325,18 @@ const ObjectAssociationGraph: React.FC<TObjectAssociationGraphProps> = ({
     return { graphData: { nodes, links }, colorMap, centerNodeMeta: centerMeta }
   }, [centerNode, groupedSections])
 
+  const getNodeMetrics = (ctx: CanvasRenderingContext2D, node: IGraphNode) => {
+    if (nodeMetricsRef.current?.nodes !== graphData.nodes) {
+      nodeMetricsRef.current = { nodes: graphData.nodes, metrics: new Map() }
+    }
+    const { metrics } = nodeMetricsRef.current
+    const cached = metrics.get(node.id)
+    if (cached) return cached
+    const measured = measureNode(ctx, node)
+    metrics.set(node.id, measured)
+    return measured
+  }
+
   useEffect(() => {
     if (!fgRef.current) return
     const fg = fgRef.current
@@ -282,6 +345,9 @@ const ObjectAssociationGraph: React.FC<TObjectAssociationGraphProps> = ({
     const R = Math.max(GROUP_NODE_RADIUS * 3, maxR)
 
     const peripheralNodes = graphData.nodes.filter((n) => !n.isCenter)
+    const measureCtx = document.createElement('canvas').getContext('2d')
+    const widestLabel = measureCtx ? Math.max(0, ...peripheralNodes.map((node) => measureNode(measureCtx, node).labelWidth)) : 0
+    const fitPadding = Math.max(MIN_FIT_PADDING, widestLabel / 2 + LABEL_MIN_SCREEN_GAP)
     graphData.nodes.forEach((n) => {
       if (n.isCenter) {
         n.fx = 0
@@ -306,7 +372,7 @@ const ObjectAssociationGraph: React.FC<TObjectAssociationGraphProps> = ({
           const viewportMin = Math.min(dimensions.width, dimensions.height)
           fg.zoom((viewportMin - 120) / (R * 2.5), 400)
         } else {
-          fg.zoomToFit(400, 60)
+          fg.zoomToFit(400, fitPadding)
         }
       } else {
         fg.centerAt(0, 0, 400)
@@ -466,134 +532,58 @@ const ObjectAssociationGraph: React.FC<TObjectAssociationGraphProps> = ({
             setSelectedGroup(graphNode.type)
           }
         }}
+        onRenderFramePre={(ctx, globalScale) => {
+          const screenGap = showLabelsRef.current ? LABEL_MIN_SCREEN_GAP : LABEL_MIN_SCREEN_GAP * 2
+          showLabelsRef.current = doLabelsFit(graphData.nodes, (node) => getNodeMetrics(ctx, node), globalScale, screenGap)
+        }}
         nodeCanvasObject={(node, ctx, globalScale) => {
           const graphNode = node as NodeObject<IGraphNode>
-          const label = graphNode.name
-          const fontSize = FONT_SIZE / globalScale
-          const isCenter = graphNode.isCenter
+          const typeColor = colorMap[graphNode.type] || '#ccc'
+          const metrics = getNodeMetrics(ctx, graphNode)
+          const pill = getPillRect(graphNode, metrics)
 
-          if (isCenter) {
-            const typeColor = colorMap[graphNode.type] || '#ccc'
-            const iconSize = 6
-            const pad = 3
-            const nodeH = 11
-            const cornerR = 22
-            const nodeW = iconSize + pad * 2
-            const nx = (node.x ?? 0) - nodeW / 2
-            const ny = (node.y ?? 0) - nodeH / 2
+          ctx.beginPath()
+          ctx.roundRect(pill.left, pill.top, pill.right - pill.left, PILL_HEIGHT, PILL_CORNER_RADIUS)
+          ctx.fillStyle = resolvedTheme === 'dark' ? '#1f2937' : '#ffffff'
+          ctx.fill()
+          ctx.save()
+          ctx.globalAlpha = 0.16
+          ctx.fillStyle = typeColor
+          ctx.fill()
+          ctx.globalAlpha = 0.24
+          ctx.strokeStyle = typeColor
+          ctx.lineWidth = 0.8
+          ctx.stroke()
+          ctx.restore()
 
-            ctx.beginPath()
-            ctx.roundRect(nx, ny, nodeW, nodeH, cornerR)
-            ctx.fillStyle = resolvedTheme === 'dark' ? '#1f2937' : '#ffffff'
-            ctx.fill()
-
-            ctx.save()
-
-            ctx.beginPath()
-            ctx.roundRect(nx, ny, nodeW, nodeH, cornerR)
-            ctx.globalAlpha = 0.16
-            ctx.fillStyle = typeColor
-            ctx.fill()
-
-            ctx.beginPath()
-            ctx.roundRect(nx, ny, nodeW, nodeH, cornerR)
-            ctx.globalAlpha = 0.24
-            ctx.strokeStyle = typeColor
-            ctx.lineWidth = 0.8
-            ctx.stroke()
-
-            ctx.restore()
-
-            const coloredIcon = coloredIconImages[graphNode.type]
-            if (coloredIcon?.complete) {
-              ctx.drawImage(coloredIcon, (node.x ?? 0) - iconSize / 2, (node.y ?? 0) - iconSize / 2, iconSize, iconSize)
-            }
-          } else {
-            const typeColor = colorMap[graphNode.type] || '#ccc'
-            const iconSize = 6
-            const countStr = String(graphNode.count || 0)
-            const countFontSize = 6
-            const pad = 3
-            const gap = 2
-            const nodeH = 11
-            const cornerR = 22
-
-            ctx.font = `${countFontSize}px sans-serif`
-            const countTextWidth = ctx.measureText(countStr).width
-            const contentW = iconSize + gap + countTextWidth
-            const nodeW = contentW + pad * 2
-            const nx = (node.x ?? 0) - nodeW / 2
-            const ny = (node.y ?? 0) - nodeH / 2
-
-            ctx.beginPath()
-            ctx.roundRect(nx, ny, nodeW, nodeH, cornerR)
-            ctx.fillStyle = resolvedTheme === 'dark' ? '#1f2937' : '#ffffff'
-            ctx.fill()
-
-            ctx.save()
-
-            ctx.beginPath()
-            ctx.roundRect(nx, ny, nodeW, nodeH, cornerR)
-            ctx.globalAlpha = 0.16
-            ctx.fillStyle = typeColor
-            ctx.fill()
-
-            ctx.beginPath()
-            ctx.roundRect(nx, ny, nodeW, nodeH, cornerR)
-            ctx.globalAlpha = 0.24
-            ctx.strokeStyle = typeColor
-            ctx.lineWidth = 0.8
-            ctx.stroke()
-
-            ctx.restore()
-
-            const contentX = (node.x ?? 0) - contentW / 2
-            const coloredIcon = coloredIconImages[graphNode.type]
-            if (coloredIcon?.complete) {
-              ctx.drawImage(coloredIcon, contentX, (node.y ?? 0) - iconSize / 2, iconSize, iconSize)
-            }
-
-            ctx.fillStyle = resolvedTheme === 'dark' ? '#FFFFFF' : '#09151D'
-            ctx.textAlign = 'left'
-            ctx.textBaseline = 'middle'
-            ctx.fillText(countStr, contentX + iconSize + gap, (node.y ?? 0) + 0.4)
-
-            ctx.font = `${fontSize}px sans-serif`
-            ctx.fillStyle = resolvedTheme === 'dark' ? '#FFFFFF' : '#09151D'
-            ctx.textAlign = 'center'
-            ctx.textBaseline = 'top'
-            ctx.fillText(label, node.x ?? 0, ny + nodeH + 4)
+          const contentX = pill.left + PILL_PADDING
+          const coloredIcon = coloredIconImages[graphNode.type]
+          if (coloredIcon?.complete) {
+            ctx.drawImage(coloredIcon, contentX, (node.y ?? 0) - PILL_ICON_SIZE / 2, PILL_ICON_SIZE, PILL_ICON_SIZE)
           }
+
+          if (graphNode.isCenter) return
+
+          ctx.font = `${COUNT_FONT_SIZE}px sans-serif`
+          ctx.fillStyle = resolvedTheme === 'dark' ? '#FFFFFF' : '#09151D'
+          ctx.textAlign = 'left'
+          ctx.textBaseline = 'middle'
+          ctx.fillText(metrics.countText, contentX + PILL_ICON_SIZE + PILL_GAP, (node.y ?? 0) + 0.4)
+
+          if (!showLabelsRef.current) return
+
+          ctx.font = `${FONT_SIZE / globalScale}px sans-serif`
+          ctx.textAlign = 'center'
+          ctx.textBaseline = 'top'
+          ctx.fillText(graphNode.name, node.x ?? 0, getLabelRect(graphNode, metrics, globalScale).top)
         }}
         nodePointerAreaPaint={(node, color, ctx) => {
           const graphNode = node as NodeObject<IGraphNode>
-          if (graphNode.isCenter) {
-            const iconSize = 6
-            const pad = 3
-            const nodeW = iconSize + pad * 2
-            const nodeH = 11
-            const nx = (node.x ?? 0) - nodeW / 2
-            const ny = (node.y ?? 0) - nodeH / 2
-            ctx.beginPath()
-            ctx.roundRect(nx, ny, nodeW, nodeH, 22)
-            ctx.fillStyle = color
-            ctx.fill()
-          } else {
-            const iconSize = 6
-            const countStr = String(graphNode.count || 0)
-            ctx.font = '6px sans-serif'
-            const countTextWidth = ctx.measureText(countStr).width
-            const pad = 3
-            const gap = 2
-            const nodeW = iconSize + gap + countTextWidth + pad * 2
-            const nodeH = 11
-            const nx = (node.x ?? 0) - nodeW / 2
-            const ny = (node.y ?? 0) - nodeH / 2
-            ctx.beginPath()
-            ctx.roundRect(nx, ny, nodeW, nodeH, 22)
-            ctx.fillStyle = color
-            ctx.fill()
-          }
+          const pill = getPillRect(graphNode, getNodeMetrics(ctx, graphNode))
+          ctx.beginPath()
+          ctx.roundRect(pill.left, pill.top, pill.right - pill.left, PILL_HEIGHT, PILL_CORNER_RADIUS)
+          ctx.fillStyle = color
+          ctx.fill()
         }}
       />
 
@@ -653,6 +643,7 @@ const ObjectAssociationGraph: React.FC<TObjectAssociationGraphProps> = ({
               lineHeight: '1.25rem',
             }}
           >
+            <div className="font-medium">{groupedSections[hoverNode.type].label}</div>
             {groupedSections[hoverNode.type].items.map((item) => (
               <div key={item.id}>{getObjectDisplayName(item)}</div>
             ))}
