@@ -26,6 +26,7 @@ import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { getEdgeIds, getEdgeNodes } from '@/components/shared/object-association/utils'
 import { UploadedEvidenceSection } from '@/components/pages/protected/controls/quick-actions/uploaded-evidence-section'
 import EvidenceDetailsSheet from '@/components/pages/protected/evidence/evidence-details-sheet'
+import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog'
 import useControlReviewFormSchema, { CONTROL_REVIEW_DEFAULT_VALUES, type ControlReviewFormData } from './use-control-review-form-schema'
 import { isEmptyInputValue, omit, orClear, useDirtyInput, type TFieldMappers, passthrough } from '@/hooks/useDirtyInput'
 import { useControlReviewContext } from './use-control-review-context'
@@ -43,6 +44,7 @@ type TControlReviewSheetBodyProps = {
   controlId: string
   reviewId: string | null
   onClose: () => void
+  onUnsavedChangesChange?: (hasUnsavedChanges: boolean) => void
 }
 
 const collectLinkedIds = (review: ReviewQuery['review'] | undefined, primaryControlId: string) => ({
@@ -62,7 +64,7 @@ const REVIEW_UPDATE_FIELDS = {
   title: passthrough,
 } satisfies TFieldMappers<ControlReviewFormData, UpdateReviewInput>
 
-const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ controlId, reviewId, onClose }) => {
+const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ controlId, reviewId, onClose, onUnsavedChangesChange }) => {
   const isOpen = !!reviewId
 
   const { data: session } = useSession()
@@ -75,6 +77,7 @@ const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ contro
   const [pendingAction, setPendingAction] = useState<ReviewReviewStatus | null>(null)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [viewEvidenceId, setViewEvidenceId] = useState<string | null>(null)
+  const [isDiscardEditOpen, setIsDiscardEditOpen] = useState(false)
 
   const initialLinkedIdsRef = useRef(collectLinkedIds(undefined, controlId))
   const savedCommentRef = useRef(false)
@@ -135,7 +138,18 @@ const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ contro
     setIsEditing(true)
   }
 
-  const cancelEditing = () => setIsEditing(false)
+  const hasUnsavedChanges = isEditing && form.formState.isDirty
+
+  useEffect(() => {
+    onUnsavedChangesChange?.(hasUnsavedChanges)
+  }, [hasUnsavedChanges, onUnsavedChangesChange])
+
+  const cancelEditing = () => (hasUnsavedChanges ? setIsDiscardEditOpen(true) : setIsEditing(false))
+
+  const confirmDiscardEdit = () => {
+    setIsDiscardEditOpen(false)
+    setIsEditing(false)
+  }
 
   const submit = async (formData: ControlReviewFormData, status: ReviewReviewStatus) => {
     if (!reviewId) {
@@ -301,6 +315,8 @@ const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ contro
       )}
 
       <EvidenceDetailsSheet entityId={viewEvidenceId} controlId={controlId} onClose={() => setViewEvidenceId(null)} />
+
+      <CancelDialog isOpen={isDiscardEditOpen} onConfirm={confirmDiscardEdit} onCancel={() => setIsDiscardEditOpen(false)} />
 
       <ConfirmationDialog
         open={isDeleteDialogOpen}

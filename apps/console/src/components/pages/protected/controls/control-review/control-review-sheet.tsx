@@ -1,9 +1,10 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Sheet, SheetContent } from '@repo/ui/sheet'
 import { useSmartRouter } from '@/hooks/useSmartRouter'
+import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog'
 import ControlReviewSheetBody from './control-review-sheet-body'
 
 type TControlReviewSheetProps = {
@@ -17,8 +18,11 @@ const ControlReviewSheet: React.FC<TControlReviewSheetProps> = ({ controlId, que
   const searchParams = useSearchParams()
   const { replace } = useSmartRouter()
   const reviewId = reviewIdProp !== undefined ? reviewIdProp : searchParams.get(queryParamKey)
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+  const [isDiscardOpen, setIsDiscardOpen] = useState(false)
 
   const close = () => {
+    setHasUnsavedChanges(false)
     if (onCloseProp) {
       onCloseProp()
       return
@@ -26,12 +30,22 @@ const ControlReviewSheet: React.FC<TControlReviewSheetProps> = ({ controlId, que
     replace({ [queryParamKey]: null })
   }
 
+  const requestClose = () => (hasUnsavedChanges ? setIsDiscardOpen(true) : close())
+
+  const confirmDiscard = () => {
+    setIsDiscardOpen(false)
+    close()
+  }
+
   return (
-    <Sheet open={!!reviewId} onOpenChange={(next) => (next ? undefined : close())}>
-      <SheetContent minWidth={600} className="flex flex-col">
-        <ControlReviewSheetBody key={reviewId} controlId={controlId} reviewId={reviewId} onClose={close} />
-      </SheetContent>
-    </Sheet>
+    <>
+      <Sheet open={!!reviewId} onOpenChange={(next) => (next ? undefined : requestClose())}>
+        <SheetContent minWidth={600} className="flex flex-col">
+          <ControlReviewSheetBody key={reviewId} controlId={controlId} reviewId={reviewId} onClose={requestClose} onUnsavedChangesChange={setHasUnsavedChanges} />
+        </SheetContent>
+      </Sheet>
+      <CancelDialog isOpen={isDiscardOpen} onConfirm={confirmDiscard} onCancel={() => setIsDiscardOpen(false)} />
+    </>
   )
 }
 

@@ -7,6 +7,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@repo/
 import { Input } from '@repo/ui/input'
 import { Textarea } from '@repo/ui/textarea'
 import PlateEditor from '@/components/shared/plate/plate-editor'
+import { isPlateValueEmpty } from '@/components/shared/plate/plate-utils'
 import { type ControlReviewFormData } from './use-control-review-form-schema'
 
 type TReviewFieldsPanelProps = {
@@ -60,7 +61,13 @@ const ReviewFieldsPanel: React.FC<TReviewFieldsPanelProps> = ({
         <FormItem>
           <FormLabel>{auditorNotesLabel}</FormLabel>
           <FormControl>
-            <PlateEditor onChange={field.onChange} initialValue="" clearData={clearAuditorNotes} onClear={onAuditorNotesCleared} placeholder={auditorNotesPlaceholder} />
+            <PlateEditor
+              onChange={(value) => (isPlateValueEmpty(value) ? form.resetField('auditorNotes', { defaultValue: value }) : field.onChange(value))}
+              initialValue=""
+              clearData={clearAuditorNotes}
+              onClear={onAuditorNotesCleared}
+              placeholder={auditorNotesPlaceholder}
+            />
           </FormControl>
         </FormItem>
       )}
