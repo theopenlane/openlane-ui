@@ -1208,6 +1208,8 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'name', kind: 'string', list: false, nonNull: true, listItemNonNull: false },
     { name: 'nextReviewDueAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
     { name: 'observedAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'residualImpact', kind: 'enum', list: false, nonNull: false, listItemNonNull: false, enumName: 'RiskRiskImpact' },
+    { name: 'residualLikelihood', kind: 'enum', list: false, nonNull: false, listItemNonNull: false, enumName: 'RiskRiskLikelihood' },
     { name: 'residualScore', kind: 'number', list: false, nonNull: false, listItemNonNull: false },
     { name: 'reviewFrequency', kind: 'enum', list: false, nonNull: false, listItemNonNull: false, enumName: 'RiskFrequency' },
     { name: 'reviewRequired', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
