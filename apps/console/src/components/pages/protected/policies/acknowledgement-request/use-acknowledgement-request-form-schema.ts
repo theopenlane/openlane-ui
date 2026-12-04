@@ -18,6 +18,7 @@ const formSchema = z.object({
     .date()
     .nullable()
     .refine((date) => !date || date >= startOfToday(), 'The due date cannot be in the past.'),
+  emailTemplateID: z.string(),
 })
 
 export type TAcknowledgementRequestFormData = z.infer<typeof formSchema>
@@ -28,5 +29,5 @@ export const useAcknowledgementRequestFormSchema = (policies: TInternalPolicyDoc
   useForm<TAcknowledgementRequestFormData>({
     resolver: zodResolver(formSchema),
     mode: 'onChange',
-    defaultValues: { policies, name: suggestAssessmentName(policies), statement: DEFAULT_ACKNOWLEDGEMENT_STATEMENT, recipients: [], dueDate: null },
+    defaultValues: { policies, name: suggestAssessmentName(policies), statement: DEFAULT_ACKNOWLEDGEMENT_STATEMENT, recipients: [], dueDate: null, emailTemplateID: '' },
   })

@@ -49,7 +49,7 @@ import ExternalReferenceView from '@/components/pages/protected/policies/view/fi
 import IntegrationDocumentView from '@/components/pages/protected/policies/view/fields/integration-document-view'
 import { useSession } from 'next-auth/react'
 import { elementAnchor } from '@/components/shared/element-anchor/element-anchor'
-import { SendAcknowledgementRequestDialog } from '@/components/pages/protected/policies/acknowledgement-request/send-acknowledgement-request-dialog'
+import { SendAcknowledgementRequestSheet } from '@/components/pages/protected/policies/acknowledgement-request/send-acknowledgement-request-sheet'
 
 type TViewPolicyPage = {
   policyId: string
@@ -117,7 +117,7 @@ const ViewPolicyPage: React.FC<TViewPolicyPage> = ({ policyId }) => {
   const acknowledgementAllowed = editAllowed && hasPermission(orgPermission?.roles, AccessEnum.CanCreateAssessment, session)
   const { mutateAsync: deletePolicy } = useDeleteInternalPolicy()
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
-  const [isAcknowledgementDialogOpen, setIsAcknowledgementDialogOpen] = useState(false)
+  const [isAcknowledgementSheetOpen, setIsAcknowledgementSheetOpen] = useState(false)
   const [pendingManagementMode, setPendingManagementMode] = useState<InternalPolicyDocumentManagementMode | null>(null)
   const router = useRouter()
   const { setCrumbs } = React.use(BreadcrumbContext)
@@ -347,7 +347,7 @@ const ViewPolicyPage: React.FC<TViewPolicyPage> = ({ policyId }) => {
                 label: 'Send acknowledgment request',
                 icon: <Send size={16} strokeWidth={2} />,
                 anchor: elementAnchor('policy-send-acknowledgement-request'),
-                onClick: () => setIsAcknowledgementDialogOpen(true),
+                onClick: () => setIsAcknowledgementSheetOpen(true),
               },
               { key: 'manage-permissions', label: 'Manage Permissions', icon: <LockOpen size={16} strokeWidth={2} />, onClick: () => setShowPermissionsSheet(true) },
               showManagementModeAction && {
@@ -383,13 +383,13 @@ const ViewPolicyPage: React.FC<TViewPolicyPage> = ({ policyId }) => {
       </div>
       {!isEditing && <Separator separatorClass="bg-divider mt-[24px]" />}
 
-      <SendAcknowledgementRequestDialog open={isAcknowledgementDialogOpen} onOpenChange={setIsAcknowledgementDialogOpen} initialPolicyIds={[policy.id]} />
+      <SendAcknowledgementRequestSheet open={isAcknowledgementSheetOpen} onOpenChange={setIsAcknowledgementSheetOpen} initialPolicyIds={[policy.id]} />
       <PolicyDetailTabs
         policy={policy}
         procedures={procedures}
         procedureCount={procedureCount}
         discussionEntity={discussionData?.internalPolicy}
-        onSendAcknowledgementRequest={acknowledgementAllowed ? () => setIsAcknowledgementDialogOpen(true) : undefined}
+        onSendAcknowledgementRequest={acknowledgementAllowed ? () => setIsAcknowledgementSheetOpen(true) : undefined}
         policyPanel={
           policy.managementMode === InternalPolicyDocumentManagementMode.INTEGRATION ? (
             <IntegrationDocumentView policy={policy} />

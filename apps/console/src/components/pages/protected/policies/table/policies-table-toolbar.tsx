@@ -30,7 +30,7 @@ import { IMPORT_ROUTES } from '@/components/shared/record-import/lib/import-rout
 import { useOpenImport } from '@/components/shared/record-import/lib/use-open-import'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { tableActionAnchor } from '@/components/shared/element-anchor/element-anchor'
-import { SendAcknowledgementRequestDialog } from '../acknowledgement-request/send-acknowledgement-request-dialog'
+import { SendAcknowledgementRequestSheet } from '../acknowledgement-request/send-acknowledgement-request-sheet'
 
 type TPoliciesTableToolbarProps = {
   className?: string
@@ -74,7 +74,7 @@ const PoliciesTableToolbar: React.FC<TPoliciesTableToolbarProps> = ({
   const filterFields = usePoliciesFilters()
   const [isBulkDeleteDialogOpen, setIsBulkDeleteDialogOpen] = useState(false)
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false)
-  const [isAcknowledgementDialogOpen, setIsAcknowledgementDialogOpen] = useState(false)
+  const [isAcknowledgementSheetOpen, setIsAcknowledgementSheetOpen] = useState(false)
   const { successNotification, errorNotification } = useNotification()
   const { mutateAsync: bulkDeletePolicies } = useBulkDeletePolicy()
   const { data: session } = useSession()
@@ -200,7 +200,7 @@ const PoliciesTableToolbar: React.FC<TPoliciesTableToolbarProps> = ({
                         icon={<Send size={16} strokeWidth={2} />}
                         onSelect={() => {
                           close()
-                          setIsAcknowledgementDialogOpen(true)
+                          setIsAcknowledgementSheetOpen(true)
                         }}
                       >
                         Send acknowledgment request
@@ -236,7 +236,7 @@ const PoliciesTableToolbar: React.FC<TPoliciesTableToolbarProps> = ({
           )}
         </div>
       </div>
-      {acknowledgementAllowed && <SendAcknowledgementRequestDialog open={isAcknowledgementDialogOpen} onOpenChange={setIsAcknowledgementDialogOpen} />}
+      {acknowledgementAllowed && <SendAcknowledgementRequestSheet open={isAcknowledgementSheetOpen} onOpenChange={setIsAcknowledgementSheetOpen} />}
     </>
   )
 }
