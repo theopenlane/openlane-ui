@@ -7,8 +7,9 @@ import { formatDistanceToNowStrict, parseISO, isBefore } from 'date-fns'
 import { type BillingInterval, type OpenlaneProductsResponse, type SchedulePhase, type SchedulePhaseItem, type SubscriptionItem } from '@/types/stripe'
 import { Badge } from '@repo/ui/badge'
 import { formatDate } from '@/utils/date'
-import { isBaseModule, isProductActive } from '@/lib/billing/product-catalog'
+import { catalogUnitAmount, isBaseModule, isProductActive } from '@/lib/billing/product-catalog'
 import { currentAndNextPhase } from '@/lib/billing/schedule-phases'
+import { type TPendingIntervalSwitch } from '@/lib/billing/interval-switch'
 import BillingIntervalSwitch from './billing-interval-switch'
 
 type Props = {
@@ -18,10 +19,11 @@ type Props = {
   activePriceIds: ReadonlySet<string>
   nextPhaseStart: Date | null
   currentInterval: BillingInterval | null
+  pendingSwitch: TPendingIntervalSwitch | null
   stripeStatus: string | null
 }
 
-const BillingSummary = ({ catalog, stripeCustomerId, subscriptionId, activePriceIds, nextPhaseStart, currentInterval, stripeStatus }: Props) => {
+const BillingSummary = ({ catalog, stripeCustomerId, subscriptionId, activePriceIds, nextPhaseStart, currentInterval, pendingSwitch, stripeStatus }: Props) => {
   const { currentOrgId } = useOrganization()
   const { data } = useGetOrganizationBilling(currentOrgId)
   const { data: schedules = [] } = useSchedulesQuery(stripeCustomerId)
@@ -52,13 +54,14 @@ const BillingSummary = ({ catalog, stripeCustomerId, subscriptionId, activePrice
       phase.items.reduce((sum: number, item: SchedulePhaseItem) => {
         const price = (schedule?.subscription?.items?.data || []).find((subItem: SubscriptionItem) => subItem.price?.id === item.price)?.price
 
-        const unitAmount = price?.unit_amount ?? 0
+        const unitAmount = price?.unit_amount ?? (catalog && catalogUnitAmount(catalog, item.price)) ?? 0
         return sum + unitAmount
       }, 0) / 100
     )
   }
 
   const { current: currentPhase, next: nextPhase } = currentAndNextPhase(schedule)
+  const upcomingInterval = pendingSwitch?.interval ?? currentInterval
 
   const fallbackFutureCost = calcPhaseCost(nextPhase ?? currentPhase)
   const currency = upcomingInvoice?.currency?.toUpperCase() || 'USD'
@@ -155,7 +158,7 @@ const BillingSummary = ({ catalog, stripeCustomerId, subscriptionId, activePrice
             {currentInterval && (
               <div className="flex flex-col">
                 <p className="text-base">
-                  <span className="font-medium text-base w-28 inline-block mr-2">Upcoming cost</span> {formattedFutureCost} / {currentInterval}
+                  <span className="font-medium text-base w-28 inline-block mr-2">Upcoming cost</span> {formattedFutureCost} / {upcomingInterval}
                 </p>
                 {hasDiscount && (
                   <p className="text-sm text-text-informational">
@@ -209,7 +212,7 @@ const BillingSummary = ({ catalog, stripeCustomerId, subscriptionId, activePrice
             <span className="text-sm text-muted-foreground">None</span>
           )}
         </div>
-        <BillingIntervalSwitch catalog={catalog} schedules={schedules} currentInterval={currentInterval} isTrialing={status === 'trialing'} />
+        <BillingIntervalSwitch catalog={catalog} schedules={schedules} currentInterval={currentInterval} pendingSwitch={pendingSwitch} isTrialing={status === 'trialing'} />
       </div>
     </>
   )
