@@ -15,5 +15,12 @@ declare global {
       toggleWidget?: (open: boolean, view?: PlugWidgetView) => void
       onEvent?: (handler: (payload: { type: string }) => void) => void
     }
+
+    chrome?: {
+      runtime?: {
+        sendMessage: (extensionId: string, message: object, callback: (response: unknown) => void) => void
+        lastError?: { message?: string }
+      }
+    }
   }
 }
