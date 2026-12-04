@@ -8,15 +8,21 @@ import { Link } from '@/components/shared/link/link'
 import { defineStepper } from '@stepperize/react'
 import { Button } from '@repo/ui/button'
 import { Form } from '@repo/ui/form'
+import { useWatch } from 'react-hook-form'
 import { Sheet, SheetContent, SheetDescription } from '@repo/ui/sheet'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog'
+import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
 import { SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
 import Skeleton from '@/components/shared/skeleton/skeleton'
 import { StatusLine } from '@/components/shared/status-line/status-line'
 import { StepHeader } from '@/components/shared/step-header/step-header'
 import { useSurveyPreviewSender } from '@/components/shared/survey/survey-preview-handoff'
-import { initialQuestionnaireEmailPickerState, type QuestionnaireEmailPickerState } from '@/components/pages/protected/campaigns/questionnaire-email/questionnaire-email-template-picker'
+import {
+  initialQuestionnaireEmailPickerState,
+  questionnaireEmailBlockedReason,
+  type QuestionnaireEmailPickerState,
+} from '@/components/pages/protected/campaigns/questionnaire-email/questionnaire-email-template-picker'
 import { useNotification } from '@/hooks/useNotification'
 import { type TInternalPolicyDocument, useInternalPolicyDocumentsByIds } from '@/lib/graphql-hooks/internal-policy'
 import { getHrefForObjectType } from '@/utils/getHrefForObjectType'
@@ -115,6 +121,7 @@ const SendAcknowledgementRequestForm = ({ initialPolicies, onClose, onRequestClo
   const abortRef = useRef<AbortController | null>(null)
   const isSubmittingRef = useRef(false)
   const policies = form.watch('policies')
+  const emailTemplateID = useWatch({ control: form.control, name: 'emailTemplateID' })
   const { preparation, prefetchDocuments, prepareDocuments } = usePolicyDocumentPreparation(policies)
   const sendRequest = useSendAcknowledgementRequest()
   const createCampaign = useCreateAcknowledgementCampaign()
@@ -187,16 +194,8 @@ const SendAcknowledgementRequestForm = ({ initialPolicies, onClose, onRequestClo
     router.push(getHrefForObjectType('campaigns', { id: campaignId }))
   }
 
-  const hasEmailTemplate = () => {
-    if (form.getValues('emailTemplateID') && pickerState.source !== 'new') return true
-    form.setError('emailTemplateID', { message: 'Save the new email template, or choose an existing one.' })
-    stepper.goTo('email')
-    return false
-  }
-
   const validateAndSubmit = async (mode: TSubmitMode) => {
     if (!(await validateForSubmit(mode !== 'draft'))) return
-    if (mode === 'campaign' && !hasEmailTemplate()) return
 
     const { name, statement, recipients, dueDate } = form.getValues()
     const isSend = mode === 'send'
@@ -268,6 +267,7 @@ const SendAcknowledgementRequestForm = ({ initialPolicies, onClose, onRequestClo
     recipients: isCustomizing ? { label: 'Next', run: goToEmail } : { label: 'Create & send', run: () => submit('send') },
     email: { label: 'Preview Campaign', run: () => submit('campaign') },
   }[stepId]
+  const primaryBlockedReason = stepId === 'email' ? questionnaireEmailBlockedReason(emailTemplateID, pickerState) : undefined
 
   return (
     <>
@@ -287,9 +287,11 @@ const SendAcknowledgementRequestForm = ({ initialPolicies, onClose, onRequestClo
                   Back
                 </Button>
               )}
-              <Button type="button" variant="primary" onClick={() => void primaryAction.run()} disabled={isSubmitting} loading={isSubmitting}>
-                {primaryAction.label}
-              </Button>
+              <DisabledReasonTooltip reason={isSubmitting ? undefined : primaryBlockedReason}>
+                <Button type="button" variant="primary" onClick={() => void primaryAction.run()} disabled={isSubmitting || !!primaryBlockedReason} loading={isSubmitting}>
+                  {primaryAction.label}
+                </Button>
+              </DisabledReasonTooltip>
             </>
           }
         />

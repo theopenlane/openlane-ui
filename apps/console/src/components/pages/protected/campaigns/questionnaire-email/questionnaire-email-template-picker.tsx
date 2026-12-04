@@ -23,6 +23,9 @@ export const initialQuestionnaireEmailPickerState = ({ customize = false }: { cu
   draft: null,
 })
 
+export const questionnaireEmailBlockedReason = (value: string, { customize, source }: QuestionnaireEmailPickerState): string | undefined =>
+  customize && (!value || source === 'new') ? 'Save the new email template, or choose an existing one.' : undefined
+
 interface QuestionnaireEmailControlProps {
   value: string
   onChange: (emailTemplateID: string) => void
