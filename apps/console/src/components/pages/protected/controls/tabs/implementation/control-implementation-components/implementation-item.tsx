@@ -6,10 +6,13 @@ import { type ControlImplementationListFieldsFragment } from '@repo/codegen/src/
 import { ControlImplementationCard } from './control-implementation-card'
 import Menu from '@/components/shared/menu/menu'
 import { Button } from '@repo/ui/button'
-import { Link } from '@/components/shared/link/link'
-import { controlImplementationHref } from '@/utils/control-implementation'
+import ObjectSheetLink from '@/components/shared/object-sheet-link/object-sheet-link'
+import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
+import { useOpenObjectSheet } from '@/providers/sheet-navigation-provider'
+import { getControlImplementationTitle } from '@/utils/control-implementation'
 import { LinkControlsModal } from './link-controls-modal'
 import { hasOtherParentLinks } from '@/lib/graphql-hooks/control-association'
+import { ControlImplementationOwner } from './control-implementation-owner'
 
 type Props = {
   node: ControlImplementationListFieldsFragment
@@ -22,12 +25,18 @@ type Props = {
 
 export const ImplementationItem: React.FC<Props> = ({ node, canEdit, onEdit, onMarkVerified, onDelete, isUpdating }) => {
   const [associationsOpen, setAssociationsOpen] = React.useState(false)
+  const openObjectSheet = useOpenObjectSheet()
   const willUnlink = hasOtherParentLinks(node)
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <Link href={controlImplementationHref(node.id)}>View implementation</Link>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 space-y-1">
+          <h3 className="break-words text-base font-semibold">
+            <ObjectSheetLink id={node.id} kind={ObjectAssociationNodeEnum.CONTROL_IMPLEMENTATION} label={getControlImplementationTitle(node)} onOpenSheet={openObjectSheet} />
+          </h3>
+          <ControlImplementationOwner implementation={node} />
+        </div>
         {canEdit && (
           <Menu
             closeOnSelect

@@ -1873,6 +1873,13 @@ export interface UpdateBulkContactMutation {
   updateBulkContact: { updatedIDs: Array<string> | null; notUpdatedIDs: Array<string>; error: string | null }
 }
 
+export type ControlImplementationOwnerFieldsFragment = {
+  internalOwner: string | null
+  internalOwnerUser: { id: string; displayName: string; avatarRemoteURL: string | null } | null
+  internalOwnerGroup: { id: string; displayName: string } | null
+  internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
+}
+
 export type ControlImplementationFieldsFragment = {
   id: string
   title: string | null
@@ -1881,12 +1888,16 @@ export type ControlImplementationFieldsFragment = {
   implementationDate: any
   verified: boolean | null
   verificationDate: any
+  internalOwner: string | null
   controls: { edges: Array<{ node: { __typename: 'Control'; id: string; refCode: string; description: string | null; referenceFramework: string | null } | null } | null> | null }
   subcontrols: {
     edges: Array<{
       node: { __typename: 'Subcontrol'; id: string; refCode: string; referenceFramework: string | null; control: { refCode: string; description: string | null; id: string } } | null
     } | null> | null
   }
+  internalOwnerUser: { id: string; displayName: string; avatarRemoteURL: string | null } | null
+  internalOwnerGroup: { id: string; displayName: string } | null
+  internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
 }
 
 export type GetAllControlImplementationsQueryVariables = Exact<{
@@ -1909,12 +1920,16 @@ export interface GetAllControlImplementationsQuery {
         implementationDate: any
         verified: boolean | null
         verificationDate: any
+        internalOwner: string | null
         controls: { edges: Array<{ node: { __typename: 'Control'; id: string; refCode: string; description: string | null; referenceFramework: string | null } | null } | null> | null }
         subcontrols: {
           edges: Array<{
             node: { __typename: 'Subcontrol'; id: string; refCode: string; referenceFramework: string | null; control: { refCode: string; description: string | null; id: string } } | null
           } | null> | null
         }
+        internalOwnerUser: { id: string; displayName: string; avatarRemoteURL: string | null } | null
+        internalOwnerGroup: { id: string; displayName: string } | null
+        internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
       } | null
     } | null> | null
     pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
@@ -1929,8 +1944,12 @@ export type ControlImplementationListFieldsFragment = {
   implementationDate: any
   verified: boolean | null
   verificationDate: any
-  controls: { totalCount: number }
-  subcontrols: { totalCount: number }
+  internalOwner: string | null
+  controls: { totalCount: number; edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
+  subcontrols: { totalCount: number; edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
+  internalOwnerUser: { id: string; displayName: string; avatarRemoteURL: string | null } | null
+  internalOwnerGroup: { id: string; displayName: string } | null
+  internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
 }
 
 export type GetControlImplementationsListQueryVariables = Exact<{
@@ -1948,8 +1967,12 @@ export interface GetControlImplementationsListQuery {
         implementationDate: any
         verified: boolean | null
         verificationDate: any
-        controls: { totalCount: number }
-        subcontrols: { totalCount: number }
+        internalOwner: string | null
+        controls: { totalCount: number; edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
+        subcontrols: { totalCount: number; edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
+        internalOwnerUser: { id: string; displayName: string; avatarRemoteURL: string | null } | null
+        internalOwnerGroup: { id: string; displayName: string } | null
+        internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
       } | null
     } | null> | null
   }
@@ -1983,7 +2006,6 @@ export interface DeleteControlImplementationMutation {
 export type ControlImplementationSummaryFieldsFragment = {
   id: string
   title: string | null
-  internalOwner: string | null
   delegateName: string | null
   status: Types.ControlImplementationDocumentStatus | null
   implementationDate: any
@@ -1994,14 +2016,15 @@ export type ControlImplementationSummaryFieldsFragment = {
   createdBy: string | null
   updatedAt: any
   updatedBy: string | null
-  internalOwnerUser: { id: string; displayName: string } | null
-  internalOwnerGroup: { id: string; displayName: string } | null
-  internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
+  internalOwner: string | null
   delegateUser: { id: string; displayName: string } | null
   delegateGroup: { id: string; displayName: string } | null
   delegateIdentityHolder: { id: string; fullName: string; email: string } | null
   controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
   subcontrols: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
+  internalOwnerUser: { id: string; displayName: string; avatarRemoteURL: string | null } | null
+  internalOwnerGroup: { id: string; displayName: string } | null
+  internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
 }
 
 export type ControlImplementationsWithFilterQueryVariables = Exact<{
@@ -2021,7 +2044,6 @@ export interface ControlImplementationsWithFilterQuery {
       node: {
         id: string
         title: string | null
-        internalOwner: string | null
         delegateName: string | null
         status: Types.ControlImplementationDocumentStatus | null
         implementationDate: any
@@ -2032,14 +2054,15 @@ export interface ControlImplementationsWithFilterQuery {
         createdBy: string | null
         updatedAt: any
         updatedBy: string | null
-        internalOwnerUser: { id: string; displayName: string } | null
-        internalOwnerGroup: { id: string; displayName: string } | null
-        internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
+        internalOwner: string | null
         delegateUser: { id: string; displayName: string } | null
         delegateGroup: { id: string; displayName: string } | null
         delegateIdentityHolder: { id: string; fullName: string; email: string } | null
         controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
         subcontrols: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
+        internalOwnerUser: { id: string; displayName: string; avatarRemoteURL: string | null } | null
+        internalOwnerGroup: { id: string; displayName: string } | null
+        internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
       } | null
     } | null> | null
   }
@@ -2054,7 +2077,6 @@ export interface ControlImplementationQuery {
     details: string | null
     id: string
     title: string | null
-    internalOwner: string | null
     delegateName: string | null
     status: Types.ControlImplementationDocumentStatus | null
     implementationDate: any
@@ -2065,14 +2087,15 @@ export interface ControlImplementationQuery {
     createdBy: string | null
     updatedAt: any
     updatedBy: string | null
-    internalOwnerUser: { id: string; displayName: string } | null
-    internalOwnerGroup: { id: string; displayName: string } | null
-    internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
+    internalOwner: string | null
     delegateUser: { id: string; displayName: string } | null
     delegateGroup: { id: string; displayName: string } | null
     delegateIdentityHolder: { id: string; fullName: string; email: string } | null
     controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
     subcontrols: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
+    internalOwnerUser: { id: string; displayName: string; avatarRemoteURL: string | null } | null
+    internalOwnerGroup: { id: string; displayName: string } | null
+    internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
   }
 }
 
