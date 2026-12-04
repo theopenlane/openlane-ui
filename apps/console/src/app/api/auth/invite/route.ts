@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth/auth'
 import { setSessionCookie } from '@/lib/auth/utils/set-session-cookie'
+import { forwardTfaPendingCookie } from '@/lib/auth/utils/tfa-pending-cookie'
 import { serverSecureFetch } from '@/lib/server/core-fetch'
 
 export async function GET(request: NextRequest) {
@@ -32,13 +33,15 @@ export async function GET(request: NextRequest) {
   })
 
   const fetchedData = await fData.json()
+  const response = NextResponse.json(fetchedData, { status: fData.ok ? 200 : fData.status })
 
-  if (fData.ok) {
-    setSessionCookie(fetchedData.session)
-    return NextResponse.json(fetchedData, { status: 200 })
+  if (fData.ok && fetchedData.success && !fetchedData.needs_sso) {
+    if (fetchedData.tfa_required) {
+      forwardTfaPendingCookie(response.cookies, fData.headers, fetchedData.access_token)
+    } else if (fetchedData.session) {
+      await setSessionCookie(fetchedData.session)
+    }
   }
 
-  if (fData.status !== 201) {
-    return NextResponse.json(fetchedData, { status: fData.status })
-  }
+  return response
 }
