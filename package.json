@@ -68,7 +68,8 @@
     "uuid": "^14.0.3",
     "xmlbuilder2": "^4.0.3",
     "postcss-selector-parser": "^7.1.6",
-    "argparse": "^2.0.1"
+    "argparse": "^2.0.1",
+    "cross-spawn": "^7.1.0"
   },
   "resolutionsRationale": {
     "react": "DEDUPE. 240+ transitive peer ranges span ^16..^19 and some still cap at ^18 (emblor, its nested @radix-ui/react-dialog, cmdk). Without the pin bun installs a second React and hooks throw \"Invalid hook call\". Bump in lockstep with react-dom, @types/react and @types/react-dom.",
@@ -91,7 +92,8 @@
     "uuid": "DEDUPE across majors. gaxios requests ^9.0.1 and teeny-request ^9.0.0; both only use the v4 named export, which is unchanged through v14.",
     "xmlbuilder2": "FLOOR. @platejs/docx-io requests ^3.1.1, whose js-yaml dependency is the unmaintained 3.14 line. 4.x moves to js-yaml ^4.1.1, which is the line that still gets patches.",
     "postcss-selector-parser": "SECURITY FLOOR. @tailwindcss/typography (0.5.20, latest) pins exactly 6.0.10, which carries the flat-selector CPU exhaustion advisory (GHSA-rj75-hqrm-r3gf). Typography only uses astSync/selector/remove, unchanged in 7.x.",
-    "argparse": "SECURITY. mammoth (via @platejs/docx-io) requests ~1.0.3, which pulls sprintf-js 1.0.3 (GHSA-hp3w-g68c-fv3c, no patched release). mammoth only uses argparse in its CLI bin, never in lib/, and argparse 2 has no dependencies."
+    "argparse": "SECURITY. mammoth (via @platejs/docx-io) requests ~1.0.3, which pulls sprintf-js 1.0.3 (GHSA-hp3w-g68c-fv3c, no patched release). mammoth only uses argparse in its CLI bin, never in lib/, and argparse 2 has no dependencies.",
+    "cross-spawn": "SECURITY FLOOR. @ai-sdk/mcp, dotenv-cli and eslint (all at latest) request ^7.0.6, which leaves the lockfile on 7.0.6. 7.1.0 is the required minimum."
   },
   "peerDependencies": {
     "react": "19.3.1",
