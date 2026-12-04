@@ -2,7 +2,7 @@ import { type BillingInterval, type OpenlaneProductsResponse } from '@/types/str
 import { formatList } from '@/utils/strings'
 import { isOneOf } from '@/utils/type-guards'
 import { catalogProducts } from './product-catalog'
-import { currentAndFuturePhases, type TScheduleWithPhases } from './schedule-phases'
+import { currentAndNextPhase, phasesToSwitch, type TScheduleWithPhases } from './schedule-phases'
 
 type TIntervalSwap = { from: string; to: string }
 
@@ -28,7 +28,7 @@ export const oppositeInterval = (interval: BillingInterval): BillingInterval => 
 
 export const intervalAdjective = (interval: BillingInterval): string => INTERVAL_ADJECTIVE[interval]
 
-export const switchingPriceIds = (schedule: TScheduleWithPhases<TPhaseWithPrices>): string[] => currentAndFuturePhases(schedule).flatMap((phase) => phase.items.map((item) => item.price))
+export const switchingPriceIds = (schedule: TScheduleWithPhases<TPhaseWithPrices>): string[] => phasesToSwitch(schedule).flatMap((phase) => phase.items.map((item) => item.price))
 
 export const planIntervalSwitch = (catalog: OpenlaneProductsResponse, priceIds: Iterable<string>, target: BillingInterval): TIntervalSwitchPlan => {
   const products = catalogProducts(catalog)
@@ -95,4 +95,36 @@ export const intervalSwitchBlockedReason = ({ swaps, unswitchableProducts, unkno
   }
 
   return null
+}
+
+export const NO_COUNTERPART_PRICE_ERROR = "This product isn't available on your upcoming billing interval. Keep your current interval to add it, or contact support."
+
+export const counterpartPrice = (catalog: OpenlaneProductsResponse, priceId: string, interval: BillingInterval): string | null => {
+  const { swaps, unswitchableProducts, unknownPriceIds } = planIntervalSwitch(catalog, [priceId], interval)
+  if (unswitchableProducts.length > 0 || unknownPriceIds.length > 0) return null
+  return swaps[0]?.to ?? priceId
+}
+
+export const pricesInterval = (catalog: OpenlaneProductsResponse, priceIds: readonly string[]): BillingInterval | null => {
+  const wanted = new Set(priceIds)
+  const price = catalogProducts(catalog)
+    .flatMap((product) => product.billing.prices)
+    .find((candidate) => !!candidate.price_id && wanted.has(candidate.price_id))
+  return price?.interval ?? null
+}
+
+export type TPendingIntervalSwitch = { interval: BillingInterval; startsAt: number }
+
+export const pendingIntervalSwitch = (catalog: OpenlaneProductsResponse, schedule: TScheduleWithPhases<TPhaseWithPrices> | null | undefined): TPendingIntervalSwitch | null => {
+  const { current, next } = currentAndNextPhase(schedule)
+  if (!current || !next) return null
+  const currentInterval = pricesInterval(
+    catalog,
+    current.items.map((item) => item.price),
+  )
+  const nextInterval = pricesInterval(
+    catalog,
+    next.items.map((item) => item.price),
+  )
+  return currentInterval && nextInterval && currentInterval !== nextInterval ? { interval: nextInterval, startsAt: next.start_date } : null
 }

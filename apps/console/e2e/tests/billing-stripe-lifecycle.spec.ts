@@ -195,22 +195,26 @@ test.describe('billing — real Stripe lifecycle after the trial', () => {
       await expect(page.getByText('Past due', { exact: true })).toBeVisible()
     })
 
-    test('switching to annual and back changes only the current phase', async () => {
+    test('switching to annual starts it next period without prorating, and switching back cancels it', async () => {
       test.setTimeout(SCENARIO_TIMEOUT)
       const subscription = await postTrialSubscription({ paid: false })
-      const monthly = pricesOf(currentAndNextPhase(await schedule(subscription.scheduleId)).current)
+      const before = currentAndNextPhase(await schedule(subscription.scheduleId)).current
+      const monthly = pricesOf(before)
 
       await openLoadedBilling()
       await intervalButton(page, 'Annual (15% off)').click()
       await succeed('/api/stripe/schedules/switch', () => confirmDialog(page, 'Switch to annual billing?'))
-      const annual = await schedule(subscription.scheduleId)
-      for (const phase of currentAndFuturePhases(annual)) expect(pricesOf(phase).sort()).toEqual(monthly.map((price) => switchedPrice(fullCatalog, price, 'year')).sort())
+      const annual = currentAndNextPhase(await schedule(subscription.scheduleId))
+      expect(pricesOf(annual.current).sort()).toEqual([...monthly].sort())
+      expect(annual.next?.start_date).toBe(before?.end_date)
+      expect(pricesOf(annual.next).sort()).toEqual(monthly.map((price) => switchedPrice(fullCatalog, price, 'year')).sort())
+      expect((await stripe.invoiceItems.list({ customer: clockCustomer.customerId, pending: true })).data).toEqual([])
       expect((await stripe.subscriptions.retrieve(subscription.subscriptionId)).status).toBe('past_due')
 
       await openLoadedBilling()
       await intervalButton(page, 'Monthly').click()
-      await succeed('/api/stripe/schedules/switch', () => confirmDialog(page, 'Switch to monthly billing?'))
-      expect(pricesOf(currentAndNextPhase(await schedule(subscription.scheduleId)).current).sort()).toEqual([...monthly].sort())
+      await succeed('/api/stripe/schedules/switch', () => confirmDialog(page, 'Keep monthly billing?'))
+      for (const phase of currentAndFuturePhases(await schedule(subscription.scheduleId))) expect(pricesOf(phase).sort()).toEqual([...monthly].sort())
     })
 
     test('subscribing adds the price to the current and future phases', async () => {

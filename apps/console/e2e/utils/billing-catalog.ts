@@ -43,6 +43,11 @@ export const priceIdFor = (product: CatalogProduct, interval: BillingInterval): 
   return priceId
 }
 
+export const priceInterval = (catalog: BillingCatalog, priceId: string): BillingInterval | undefined =>
+  allProducts(catalog)
+    .flatMap((product) => product.billing.prices)
+    .find((price) => !!price.price_id && price.price_id === priceId)?.interval
+
 export const switchedPrice = (catalog: BillingCatalog, priceId: string, target: BillingInterval): string => {
   const owner = allProducts(catalog).find((product) => product.billing.prices.some((price) => price.price_id === priceId))
   return owner && isSwitchable(owner) ? priceIdFor(owner, target) : priceId

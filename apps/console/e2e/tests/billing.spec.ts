@@ -253,25 +253,48 @@ test.describe('billing — subscription state', () => {
   })
 
   test.describe('billing interval', () => {
-    for (const [from, to, label, title] of [
-      ['month', 'year', 'Annual (15% off)', 'Switch to annual billing?'],
-      ['year', 'month', 'Monthly', 'Switch to monthly billing?'],
+    for (const [from, to, label, title, adjective] of [
+      ['month', 'year', 'Annual (15% off)', 'Switch to annual billing?', 'annual'],
+      ['year', 'month', 'Monthly', 'Switch to monthly billing?', 'monthly'],
     ] as const) {
-      test(`switching from ${from} to ${to} sends only the target interval and refreshes the upcoming cost`, async ({ page }) => {
+      test(`switching from ${from} to ${to} schedules the target interval for the next period and refreshes the upcoming cost`, async ({ page }) => {
         await open(page, { interval: from })
 
         const body = await bodyOfRequest(page, '/api/stripe/schedules/switch', async () => {
           await intervalButton(page, label).click()
-          await confirmDialog(page, title, 'Confirm')
+          const dialog = page.getByRole('alertdialog', { name: title })
+          await expect(dialog).toContainText('Nothing changes before then.')
+          await expect(dialog).toContainText(`Your first ${adjective} charge is made on that date.`)
+          await dialog.getByRole('button', { name: 'Confirm', exact: true }).click()
         })
         const costRefetched = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/stripe/upcoming-invoice')
 
         expect(body).toEqual({ scheduleId: FAKE_SCHEDULE_ID, interval: to })
         await costRefetched
-        await expect(toast(page, 'Interval switched')).toBeVisible()
+        await expect(toast(page, 'Interval switch scheduled')).toBeVisible()
         await expect(intervalButton(page, label)).toHaveAttribute('aria-pressed', 'true')
+        await expect(page.getByText(new RegExp(`^Switches to ${adjective} billing on`))).toBeVisible()
       })
     }
+
+    test('switching back before the next period cancels the pending switch', async ({ page }) => {
+      await open(page, { interval: 'month' })
+      await intervalButton(page, 'Annual (15% off)').click()
+      await confirmDialog(page, 'Switch to annual billing?', 'Confirm')
+      await expect(page.getByText(/^Switches to annual billing on/)).toBeVisible()
+
+      const body = await bodyOfRequest(page, '/api/stripe/schedules/switch', async () => {
+        await intervalButton(page, 'Monthly').click()
+        const dialog = page.getByRole('alertdialog', { name: 'Keep monthly billing?' })
+        await expect(dialog).toContainText('is cancelled, and your subscription stays on monthly billing.')
+        await dialog.getByRole('button', { name: 'Confirm', exact: true }).click()
+      })
+
+      expect(body).toEqual({ scheduleId: FAKE_SCHEDULE_ID, interval: 'month' })
+      await expect(toast(page, 'Interval switch cancelled')).toBeVisible()
+      await expect(intervalButton(page, 'Monthly')).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.getByText(/^Switches to annual billing on/)).toHaveCount(0)
+    })
 
     test('a failed switch keeps the current interval', async ({ page }) => {
       await open(page, { failures: { 'schedules/switch': 'Failed to switch payment schedule' } })
@@ -305,7 +328,7 @@ test.describe('billing — subscription state', () => {
 
       await intervalButton(page, 'Annual (15% off)').click()
       const dialog = page.getByRole('alertdialog', { name: 'Switch to annual billing?' })
-      await expect(dialog).toContainText('The change applies now. Your trial continues, and your first annual charge is made when it ends.')
+      await expect(dialog).toContainText('Your trial continues, and your first annual charge is made when it ends.')
       await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
 
       await expect(intervalButton(page, 'Monthly')).toHaveAttribute('aria-pressed', 'true')
@@ -397,13 +420,13 @@ test.describe('billing — subscription state', () => {
           await productAction(page, secondary, 'Subscribe').click()
           await confirmDialog(page, `Add ${secondary.display_name}?`, 'Confirm')
         })
-        expect(added).toEqual({ scheduleId: FAKE_SCHEDULE_ID, priceId: priceIdFor(secondary, 'year'), quantity: 1, action: 'subscribe' })
+        expect(added).toEqual({ scheduleId: FAKE_SCHEDULE_ID, priceId: priceIdFor(secondary, 'month'), quantity: 1, action: 'subscribe' })
 
         const removed = await bodyOfRequest(page, '/api/stripe/schedules/update', async () => {
           await productAction(page, secondary, 'Unsubscribe').click()
           await confirmDialog(page, `Remove ${secondary.display_name}?`, 'Confirm')
         })
-        expect(removed).toEqual({ scheduleId: FAKE_SCHEDULE_ID, priceId: priceIdFor(secondary, 'year'), quantity: 1, action: 'unsubscribe' })
+        expect(removed).toEqual({ scheduleId: FAKE_SCHEDULE_ID, priceId: priceIdFor(secondary, 'month'), quantity: 1, action: 'unsubscribe' })
         await expect(productAction(page, secondary, 'Renew')).toBeVisible()
       })
     }

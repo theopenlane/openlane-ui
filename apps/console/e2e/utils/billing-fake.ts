@@ -18,7 +18,8 @@ import type { GetOrganizationBillingQuery } from '@repo/codegen/src/schema'
 
 import { currentAndFuturePhases } from '@/lib/billing/schedule-phases'
 
-import { switchedPrice, type BillingCatalog, type BillingInterval } from './billing-catalog'
+import { NO_COUNTERPART_PRICE_ERROR } from '@/lib/billing/interval-switch'
+import { priceInterval, switchedPrice, type BillingCatalog, type BillingInterval } from './billing-catalog'
 
 const PERIOD_SECONDS = 14 * 24 * 60 * 60 // 14 days
 const UNIT_AMOUNT = 45_000
@@ -130,20 +131,35 @@ export const installBillingFake = async (page: Page, scenario: BillingScenario):
     if (schedule.current_phase) schedule.phases = currentAndFuturePhases(schedule)
   }
 
-  const subscribe = (price: string): void => {
-    for (const phase of currentAndFuturePhases(schedule)) {
-      if (!phase.items.some((item) => item.price === price)) phase.items.push({ price, quantity: 1 })
-    }
+  const phaseInterval = (phase: FakePhase): BillingInterval | undefined => phase.items.map((item) => priceInterval(scenario.catalog, item.price)).find((found): found is BillingInterval => !!found)
+
+  const phasePriceFor = (price: string, phase: FakePhase): string | null => {
+    const target = phaseInterval(phase)
+    if (!target) return price
+    const counterpart = switchedPrice(scenario.catalog, price, target)
+    return priceInterval(scenario.catalog, counterpart) === target ? counterpart : null
+  }
+
+  const subscribe = (price: string): string | null => {
+    const phases = currentAndFuturePhases(schedule)
+    const phasePrices = phases.map((phase) => phasePriceFor(price, phase))
+    if (phasePrices.some((phasePrice) => !phasePrice)) return NO_COUNTERPART_PRICE_ERROR
+    phases.forEach((phase, index) => {
+      const phasePrice = phasePrices[index]
+      if (phasePrice && !phase.items.some((item) => item.price === phasePrice)) phase.items.push({ price: phasePrice, quantity: 1 })
+    })
     if (!subscription.items.data.some((item) => item.price.id === price)) subscription.items.data.push(subscriptionItem(price, interval))
+    return null
   }
 
   const unsubscribe = (price: string): void => {
-    const [current, next] = currentAndFuturePhases(schedule)
-    const items = (next ?? current).items.filter((item) => item.price !== price)
-    schedule.phases = [current, { start_date: periodEnd, end_date: periodEnd + PERIOD_SECONDS, items }]
+    const [current, ...future] = currentAndFuturePhases(schedule)
+    const productPrices = new Set([price, switchedPrice(scenario.catalog, price, 'month'), switchedPrice(scenario.catalog, price, 'year')])
+    const upcoming = future.length > 0 ? future : [{ start_date: periodEnd, end_date: periodEnd + PERIOD_SECONDS, items: current.items }]
+    schedule.phases = [current, ...upcoming.map((phase) => ({ ...phase, items: phase.items.filter((item) => !productPrices.has(item.price)) }))]
   }
 
-  const actions: Record<ScheduleAction, (route: Route) => void> = {
+  const actions: Record<ScheduleAction, (route: Route) => string | null | void> = {
     cancel: () => {
       schedule.end_behavior = 'cancel'
     },
@@ -152,15 +168,17 @@ export const installBillingFake = async (page: Page, scenario: BillingScenario):
     },
     update: (route) => {
       const { priceId, action } = route.request().postDataJSON() as { priceId: string; action: 'subscribe' | 'unsubscribe' }
-      if (action === 'subscribe') subscribe(priceId)
-      else unsubscribe(priceId)
+      return action === 'subscribe' ? subscribe(priceId) : unsubscribe(priceId)
     },
     switch: (route) => {
       const { interval: target } = route.request().postDataJSON() as { interval: BillingInterval }
-      for (const phase of currentAndFuturePhases(schedule)) {
-        phase.items = phase.items.map((item) => ({ ...item, price: switchedPrice(scenario.catalog, item.price, target) }))
+      const [current, ...future] = currentAndFuturePhases(schedule)
+      const switched = (items: FakePhase['items']) => items.map((item) => ({ ...item, price: switchedPrice(scenario.catalog, item.price, target) }))
+      if (future.length > 0) {
+        for (const phase of future) phase.items = switched(phase.items)
+      } else if (current) {
+        schedule.phases = [...schedule.phases, { start_date: current.end_date, end_date: current.end_date + PERIOD_SECONDS, trial: false, trial_end: null, items: switched(current.items) }]
       }
-      subscription.items.data = subscription.items.data.map(({ price }) => subscriptionItem(switchedPrice(scenario.catalog, price.id, target), target))
     },
   }
 
@@ -202,13 +220,13 @@ export const installBillingFake = async (page: Page, scenario: BillingScenario):
   await page.route('**/api/stripe/create-portal-session', (route) => respond(route, 'create-portal-session', () => ({ url: scenario.portalUrl })))
 
   for (const action of Object.keys(actions) as ScheduleAction[]) {
-    await page.route(`**/api/stripe/schedules/${action}`, (route) =>
-      respond(route, `schedules/${action}`, () => {
-        actions[action](route)
-        dropEndedPhases()
-        return schedule
-      }),
-    )
+    await page.route(`**/api/stripe/schedules/${action}`, (route) => {
+      if (failures[`schedules/${action}`]) return respond(route, `schedules/${action}`, () => schedule)
+      const conflict = actions[action](route)
+      if (conflict) return route.fulfill({ status: 409, json: { error: conflict } })
+      dropEndedPhases()
+      return route.fulfill({ json: schedule })
+    })
   }
 
   return fake

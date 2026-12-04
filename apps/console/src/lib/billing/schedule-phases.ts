@@ -14,3 +14,9 @@ export const currentAndNextPhase = <TPhase extends TPhaseWindow>(schedule: TSche
   const [current, next] = currentAndFuturePhases(schedule)
   return { current, next }
 }
+
+export const phasesToSwitch = <TPhase extends TPhaseWindow>(schedule: TScheduleWithPhases<TPhase> | null | undefined): TPhase[] => {
+  const [current, ...future] = currentAndFuturePhases(schedule)
+  if (future.length > 0) return future
+  return current ? [current] : []
+}

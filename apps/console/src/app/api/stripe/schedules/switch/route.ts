@@ -1,10 +1,11 @@
 import { billingResourceNotFound, stripeFailureResponse, withBillingCustomer } from '@/lib/server/billing-customer'
-import { getStripe, priceIdOf, retrieveCustomerSchedule } from '@/lib/stripe'
+import { getStripe, retrieveCustomerSchedule } from '@/lib/stripe'
 import { fetchCatalog } from '@/lib/server/fetch-catalog'
-import { editablePhases, toPhaseParams } from '@/lib/server/schedule-phase'
+import { editablePhases, phaseParamPriceIds, toPhaseParams, upcomingPhases } from '@/lib/server/schedule-phase'
 import { FULL_CATALOG } from '@/lib/billing/product-catalog'
-import { BILLING_INTERVALS, intervalSwitchBlockedReason, planIntervalSwitch, scheduleSwitchBlockedReason } from '@/lib/billing/interval-switch'
+import { BILLING_INTERVALS, intervalSwitchBlockedReason, planIntervalSwitch, pricesInterval, scheduleSwitchBlockedReason, SWITCH_UNAVAILABLE_REASON } from '@/lib/billing/interval-switch'
 import { NextResponse } from 'next/server'
+import type Stripe from 'stripe'
 import { z } from 'zod'
 
 const switchIntervalBody = z.object({
@@ -34,12 +35,13 @@ export const POST = withBillingCustomer(async (customerId, req) => {
       return conflict(scheduleBlockedReason)
     }
 
-    const switchingPhases = editablePhases(schedule)
-    const plan = planIntervalSwitch(
-      catalog,
-      switchingPhases.flatMap((phase) => phase.items.map((item) => priceIdOf(item.price))),
-      interval,
-    )
+    const [currentPhase, ...futurePhases] = editablePhases(schedule).map((phase) => toPhaseParams(phase))
+    if (!currentPhase) {
+      return conflict(SWITCH_UNAVAILABLE_REASON)
+    }
+
+    const switchingPhases = upcomingPhases(currentPhase, futurePhases)
+    const plan = planIntervalSwitch(catalog, switchingPhases.flatMap(phaseParamPriceIds), interval)
 
     const blockedReason = intervalSwitchBlockedReason(plan, interval)
     if (blockedReason) {
@@ -48,8 +50,17 @@ export const POST = withBillingCustomer(async (customerId, req) => {
     }
 
     const swapTargets = new Map(plan.swaps.map(({ from, to }) => [from, to]))
+    const changesInterval = pricesInterval(catalog, phaseParamPriceIds(currentPhase)) !== interval
+    const lastIndex = switchingPhases.length - 1
 
-    const phases = switchingPhases.map((phase) => toPhaseParams(phase, (priceId) => swapTargets.get(priceId) ?? priceId))
+    const switchedPhases = switchingPhases.map((phase, index): Stripe.SubscriptionScheduleUpdateParams.Phase => ({
+      ...phase,
+      items: phase.items?.map((item) => ({ ...item, price: item.price && (swapTargets.get(item.price) ?? item.price) })),
+      billing_cycle_anchor: index === 0 ? (changesInterval ? 'phase_start' : 'automatic') : phase.billing_cycle_anchor,
+      end_date: index === lastIndex ? undefined : phase.end_date,
+    }))
+
+    const phases = [currentPhase, ...switchedPhases]
 
     const updated = await getStripe().subscriptionSchedules.update(scheduleId, { phases })
 
