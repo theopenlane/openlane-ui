@@ -1,7 +1,7 @@
 import { billingResourceNotFound, withBillingCustomer } from '@/lib/server/billing-customer'
 import { getStripe, priceIdOf, retrieveCustomerSchedule } from '@/lib/stripe'
 import { fetchCatalog } from '@/lib/server/fetch-catalog'
-import { catalogPriceIds, PURCHASABLE_CATALOG } from '@/lib/billing/product-catalog'
+import { catalogPriceIds, FULL_CATALOG, PURCHASABLE_CATALOG } from '@/lib/billing/product-catalog'
 import { NextResponse } from 'next/server'
 import type Stripe from 'stripe'
 
@@ -34,7 +34,7 @@ export const POST = withBillingCustomer(async (customerId, req) => {
     const currentPhaseStart = schedule.current_phase?.start_date
     const onCurrentPhase = schedule.phases.some((phase) => phase.start_date === currentPhaseStart && phase.items.some((item) => priceIdOf(item.price) === priceId))
 
-    if (action === 'subscribe' && !onCurrentPhase && !catalogPriceIds(await fetchCatalog(PURCHASABLE_CATALOG)).has(priceId)) {
+    if (action === 'subscribe' && !catalogPriceIds(await fetchCatalog(onCurrentPhase ? FULL_CATALOG : PURCHASABLE_CATALOG)).has(priceId)) {
       return NextResponse.json({ error: 'This price is not available for purchase' }, { status: 400 })
     }
 
