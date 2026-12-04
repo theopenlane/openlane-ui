@@ -103,6 +103,7 @@ import { type RequestDocument } from 'graphql-request'
 import {
   type CreateTaskInput,
   type CreateControlImplementationInput,
+  type CreateEvidenceInput,
   type UpdateControlImplementationInput,
   type CreateRemediationInput,
   type CreateRiskInput,
@@ -542,7 +543,7 @@ export const OBJECT_QUERY_CONFIG: Record<ObjectTypeObjects, ObjectQueryConfig> =
 }
 
 export const invalidateCreateEdgeTargets = (
-  payload: CreateTaskInput | CreateRemediationInput | CreateRiskInput | CreateReviewInput | CreateControlImplementationInput,
+  payload: CreateTaskInput | CreateRemediationInput | CreateRiskInput | CreateReviewInput | CreateControlImplementationInput | CreateEvidenceInput,
   queryClient: ReturnType<typeof useQueryClient>,
 ) => {
   const fields = new Map(Object.entries(payload))
@@ -558,6 +559,15 @@ export const invalidateCreateEdgeTargets = (
 export const invalidateTaskAssociations = (payload: CreateTaskInput, queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: ['tasks'] })
   invalidateCreateEdgeTargets(payload, queryClient)
+}
+
+export const invalidateEdgeTargetsByInputName = (inputNames: readonly TObjectAssociationInputName[], queryClient: ReturnType<typeof useQueryClient>) => {
+  const names = new Set<string>(inputNames)
+  Object.values(OBJECT_QUERY_CONFIG).forEach(({ inputName, responseObjectKey }) => {
+    if (names.has(inputName)) {
+      queryClient.invalidateQueries({ queryKey: [responseObjectKey] })
+    }
+  })
 }
 
 export const invalidateEdgeUpdateTargets = (input: object, queryClient: ReturnType<typeof useQueryClient>) => {
@@ -1201,8 +1211,9 @@ export const CONTROL_ASSOCIATION_SECTIONS = [
   'remediations',
   'reviews',
   'vulnerabilities',
+  'evidences',
 ] as const
-export const SUBCONTROL_ASSOCIATION_SECTIONS = ['policies', 'procedures', 'tasks', 'risks', 'assets', 'entities', 'identityHolders', 'vulnerabilities', 'findings'] as const
+export const SUBCONTROL_ASSOCIATION_SECTIONS = ['policies', 'procedures', 'tasks', 'risks', 'assets', 'entities', 'identityHolders', 'vulnerabilities', 'findings', 'evidences'] as const
 export const POLICY_ASSOCIATION_SECTIONS = ['procedures', 'controls', 'subcontrols', 'controlObjectives', 'tasks', 'programs', 'risks', 'assets', 'entities', 'identityHolders'] as const
 export const PROCEDURE_ASSOCIATION_SECTIONS = ['policies', 'controls', 'subcontrols', 'risks', 'tasks', 'programs'] as const
 export const RISK_ASSOCIATION_SECTIONS = [

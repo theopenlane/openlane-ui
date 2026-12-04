@@ -28,6 +28,7 @@ import {
   DELETE_NOTE,
   BULK_DELETE_CONTROL,
   GET_CONTROL_ASSOCIATIONS_BY_ID,
+  GET_CONTROL_EVIDENCE_ASSOCIATIONS,
   GET_CONTROL_NOT_IMPLEMENTED_COUNT,
   INSERT_CONTROL_PLATE_COMMENT,
   GET_CONTROL_DISCUSSION_BY_ID,
@@ -90,6 +91,8 @@ import {
   type DeleteBulkControlMutationVariables,
   type GetControlAssociationsByIdQuery,
   type GetControlAssociationsByIdQueryVariables,
+  type GetControlEvidenceAssociationsQuery,
+  type GetControlEvidenceAssociationsQueryVariables,
   type GetNotImplementedControlCountQuery,
   type InsertControlPlateCommentMutation,
   type InsertControlPlateCommentMutationVariables,
@@ -117,6 +120,7 @@ import {
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { getNodes } from '@/lib/graphql-hooks/connection'
 import { useModuleGatedQuery } from '@/lib/graphql-hooks/use-module-gated-query'
+import { evidenceAssociationsQueryKey } from '@/lib/graphql-hooks/evidence-association-keys'
 import { type TPagination } from '@repo/ui/pagination-types'
 import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql.ts'
 import { ExportTooLargeError, fetchAllConnectionNodes } from '@/lib/graphql-hooks/fetch-all-connection-nodes'
@@ -282,6 +286,17 @@ export const useGetControlAssociationsById = (controlId?: string | null) => {
   return useQuery<GetControlAssociationsByIdQuery, unknown>({
     queryKey: ['controls', controlId, 'associations'],
     queryFn: async () => client.request<GetControlAssociationsByIdQuery, GetControlAssociationsByIdQueryVariables>(GET_CONTROL_ASSOCIATIONS_BY_ID, { controlId: controlId as string }),
+    enabled: !!controlId,
+  })
+}
+
+export const useGetControlEvidenceAssociations = (controlId?: string | null) => {
+  const { client } = useGraphQLClient()
+
+  return useModuleGatedQuery({
+    objectType: ObjectTypes.EVIDENCE,
+    queryKey: evidenceAssociationsQueryKey('controls', controlId),
+    queryFn: () => client.request<GetControlEvidenceAssociationsQuery, GetControlEvidenceAssociationsQueryVariables>(GET_CONTROL_EVIDENCE_ASSOCIATIONS, { controlId: controlId as string }),
     enabled: !!controlId,
   })
 }
