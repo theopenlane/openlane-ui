@@ -247,15 +247,16 @@ test.describe('billing — real Stripe sandbox', () => {
     expect(phasePriceIds(await schedule())).toEqual(phasePriceIds(before))
   })
 
-  test('switching to annual replaces every switchable price with its counterpart', async () => {
+  test('switching to annual keeps the trial phase and swaps every later phase to its counterpart', async () => {
     const fullCatalog = await fetchBillingCatalog(FULL_CATALOG)
-    const before = phasePriceIds(await schedule())
+    const [trialPhase, ...laterPhases] = phasePriceIds(await schedule())
+    expect(laterPhases.length).toBeGreaterThan(0)
 
     await openBilling(page)
     await intervalButton(page, 'Annual (15% off)').click()
     await succeed('/api/stripe/schedules/switch', () => confirmDialog(page, 'Switch to annual billing?'))
 
-    expect(phasePriceIds(await schedule())).toEqual(before.map((prices) => prices.map((price) => switchedPrice(fullCatalog, price, 'year'))))
+    expect(phasePriceIds(await schedule())).toEqual([trialPhase, ...laterPhases.map((prices) => prices.map((price) => switchedPrice(fullCatalog, price, 'year')))])
   })
 
   test('a cancelled trial keeps its end date and cannot be renewed', async () => {
