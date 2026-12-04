@@ -1,12 +1,8 @@
 import { billingResourceNotFound, withBillingCustomer } from '@/lib/server/billing-customer'
-import { getStripe, retrieveCustomerSchedule, retrieveCustomerSubscription } from '@/lib/stripe'
+import { getStripe, priceIdOf, retrieveCustomerSchedule, retrieveCustomerSubscription } from '@/lib/stripe'
 import { NextResponse } from 'next/server'
+import { editablePhases } from '@/lib/server/schedule-phase'
 import Stripe from 'stripe'
-
-const asPriceId = (price: string | Stripe.Price | Stripe.DeletedPrice): string => {
-  if (typeof price === 'string') return price
-  return price.id
-}
 
 const asPriceUnitAmount = (price: string | Stripe.Price | Stripe.DeletedPrice): number | null => {
   if (typeof price === 'string') return null
@@ -15,18 +11,8 @@ const asPriceUnitAmount = (price: string | Stripe.Price | Stripe.DeletedPrice): 
 }
 
 const pickTargetPhase = (schedule: Stripe.SubscriptionSchedule): Stripe.SubscriptionSchedule.Phase | null => {
-  const phases = schedule.phases ?? []
-  if (phases.length === 0) return null
-
-  if (!schedule.current_phase) return phases[0]
-
-  const currentIndex = phases.findIndex((phase) => phase.start_date === schedule.current_phase?.start_date && phase.end_date === schedule.current_phase?.end_date)
-
-  if (currentIndex >= 0) {
-    return phases[currentIndex + 1] ?? phases[currentIndex]
-  }
-
-  return phases[0]
+  const [currentPhase, nextPhase] = editablePhases(schedule)
+  return nextPhase ?? currentPhase ?? null
 }
 
 const resolveCoupon = async (couponRef: string | Stripe.Coupon | null): Promise<Stripe.Coupon | null> => {
@@ -93,7 +79,7 @@ const computeSubtotalCents = async (phase: Stripe.SubscriptionSchedule.Phase): P
   const missingPriceIds = new Set<string>()
 
   for (const item of phaseItems) {
-    const priceId = asPriceId(item.price)
+    const priceId = priceIdOf(item.price)
     const inlineUnitAmount = asPriceUnitAmount(item.price)
 
     if (inlineUnitAmount === null) {
@@ -117,7 +103,7 @@ const computeSubtotalCents = async (phase: Stripe.SubscriptionSchedule.Phase): P
   }
 
   return phaseItems.reduce((sum, item) => {
-    const priceId = asPriceId(item.price)
+    const priceId = priceIdOf(item.price)
     const quantity = item.quantity ?? 1
     return sum + (unitAmountByPriceId.get(priceId) ?? 0) * quantity
   }, 0)
@@ -193,7 +179,9 @@ export const GET = withBillingCustomer(async (customerId, req) => {
       return billingResourceNotFound()
     }
 
-    const previewParams: Stripe.InvoiceCreatePreviewParams = schedule ? { customer: customerId, schedule: schedule.id } : { customer: customerId, subscription: subscription?.id }
+    const releasedSubscriptionId = schedule?.status === 'released' ? schedule.released_subscription : null
+    const previewTarget = releasedSubscriptionId ? { subscription: releasedSubscriptionId } : schedule ? { schedule: schedule.id } : { subscription: subscription?.id }
+    const previewParams: Stripe.InvoiceCreatePreviewParams = { customer: customerId, ...previewTarget }
     const upcomingInvoice = await getStripe().invoices.createPreview(previewParams)
 
     const totalDiscount = (upcomingInvoice.total_discount_amounts ?? []).reduce((sum, discountAmount) => sum + discountAmount.amount, 0)

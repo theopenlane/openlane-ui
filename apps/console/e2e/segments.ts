@@ -106,7 +106,7 @@ export const SEGMENTS: Record<string, string[]> = {
     'user-management.spec.ts',
   ],
 
-  billing: ['billing-stripe-sandbox.spec.ts', 'billing.spec.ts'],
+  billing: ['billing-stripe-lifecycle.spec.ts', 'billing-stripe-sandbox.spec.ts', 'billing.spec.ts'],
 
   platform: [
     'bulk-import-and-pagination.spec.ts',

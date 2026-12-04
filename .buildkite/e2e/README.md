@@ -3,15 +3,15 @@
 Runs the console Playwright suite against a core stack the build starts
 itself. The stack is core's own compose files, this directory only adds the console layer.
 
-| File                         |                                                                                                                                                                                         |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pipeline.yaml`              | the pipeline: checkout of core + this repo, unit tests, console build, sharded e2e, HTML report, test summary, Slack                                                                    |
-| `docker-compose.yml`         | the console layer over core's compose files: the `e2e` runner, no host ports, riverboat and the api adjusted for CI                                                                     |
-| `docker-compose.billing.yml` | the `billing e2e` step only: puts core and the console on the Stripe sandbox and runs `billing-stripe-sandbox.spec.ts` alone through `playwright.stripe-sandbox.config.ts`              |
-| `run-shard.sh`               | runs inside `e2e`: unpacks the shared console build, serves it, runs one Playwright shard                                                                                               |
-| `../plugins/core-dev-config` | vendored plugin: checks core out at its newest release tag, copies core's dev configs into place (`config/.config.yaml`, riverboat's `.config.yaml`) as core's `ensure-config` tasks do |
-| `summarize.py`               | the `test summary` step: reads the JUnit artifacts and writes the unit and e2e annotations                                                                                              |
-| `console.env`                | console settings for the run; third-party features (AI, chat, analytics, billing) off                                                                                                   |
+| File                         |                                                                                                                                                                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pipeline.yaml`              | the pipeline: checkout of core + this repo, unit tests, console build, sharded e2e, HTML report, test summary, Slack                                                                                              |
+| `docker-compose.yml`         | the console layer over core's compose files: the `e2e` runner, no host ports, riverboat and the api adjusted for CI                                                                                               |
+| `docker-compose.billing.yml` | the `billing e2e` step only: puts core and the console on the Stripe sandbox and runs `billing-stripe-sandbox.spec.ts` and `billing-stripe-lifecycle.spec.ts` alone through `playwright.stripe-sandbox.config.ts` |
+| `run-shard.sh`               | runs inside `e2e`: unpacks the shared console build, serves it, runs one Playwright shard                                                                                                                         |
+| `../plugins/core-dev-config` | vendored plugin: checks core out at its newest release tag, copies core's dev configs into place (`config/.config.yaml`, riverboat's `.config.yaml`) as core's `ensure-config` tasks do                           |
+| `summarize.py`               | the `test summary` step: reads the JUnit artifacts and writes the unit and e2e annotations                                                                                                                        |
+| `console.env`                | console settings for the run; third-party features (AI, chat, analytics, billing) off                                                                                                                             |
 
 ## How a run works
 
@@ -36,15 +36,15 @@ itself. The stack is core's own compose files, this directory only adds the cons
    `localhost:3001` is the console, as on a laptop. Playwright's `--shard` splits the suite
    across the jobs; each writes a blob report and JUnit results as artifacts.
 
-4. **`billing e2e`** runs `billing-stripe-sandbox.spec.ts` once, against the Stripe sandbox,
+4. **`billing e2e`** runs `billing-stripe-sandbox.spec.ts` and `billing-stripe-lifecycle.spec.ts` once, against the Stripe sandbox,
    in its own stack: the same plugins as `console e2e`, plus `docker-compose.billing.yml`.
    That file sets `CORE_SUBSCRIPTION_ENABLED`, `CORE_SUBSCRIPTION_PRIVATESTRIPEKEY` and
    `CORE_ENTCONFIG_MODULES_USESANDBOX=true` / `_DEVMODE=false` on the api, and
    `STRIPE_SECRET_KEY` / `E2E_STRIPE_SECRET_KEY` on the runner, all from the one Buildkite
    secret `E2E_STRIPE_SECRET_KEY`. It is a separate step because core creates a Stripe customer
-   for every org it creates, so the shards above must never see the key: there the spec skips
+   for every org it creates, so the shards above must never see the key: there the specs skip
    itself. It runs through `apps/console/playwright.stripe-sandbox.config.ts`, which has no
-   global setup: the spec registers its own user and org, and the shared seed would leave two
+   global setup: each spec registers its own user and org, and the shared seed would leave two
    Stripe customers per run that nothing deletes. The step does not run for pull requests from forks, and fails at compose time if the
    secret is missing. Its blob report and JUnit file are named `billing`, so they merge
    into the same HTML report and summary, and the E2E summary goes red when the step fails
