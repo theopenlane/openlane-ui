@@ -23,8 +23,6 @@ type TExposureMapListProps = {
 
 const COLUMN_COUNT = 7
 
-const EMPTY_USER_MAP = {}
-
 const ExposureMapList: React.FC<TExposureMapListProps> = ({ groups, slaDefinitions, selectedIds, allSelected, onToggle, onToggleAll, canSelect }) => {
   return (
     <div className="overflow-hidden rounded-lg border">
@@ -76,13 +74,7 @@ const ExposureMapList: React.FC<TExposureMapListProps> = ({ groups, slaDefinitio
                     <ExposureDueCell row={row} slaDefinitions={slaDefinitions} />
                   </TableCell>
                   <TableCell>
-                    <ResponsibilityCell
-                      userMap={EMPTY_USER_MAP}
-                      user={row.report.assignedToUser}
-                      group={row.report.assignedToGroup}
-                      personnel={row.report.assignedToIdentityHolder}
-                      stringValue={row.report.assignedTo}
-                    />
+                    <ResponsibilityCell user={row.report.assignedToUser} group={row.report.assignedToGroup} personnel={row.report.assignedToIdentityHolder} stringValue={row.report.assignedTo} />
                   </TableCell>
                 </TableRow>
               ))}

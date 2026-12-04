@@ -9,6 +9,7 @@ import { RelatedControlsCell } from '@/components/shared/crud-base/columns/relat
 import { getControlImplementationTitle, sortByRefCode } from '@/utils/control-implementation'
 import { getHrefForObjectType } from '@/utils/getHrefForObjectType'
 import { ControlImplementationCard } from './control-implementation-card'
+import { ControlImplementationOwner } from './control-implementation-owner'
 import useFormSchema from './form/use-form-schema'
 
 type Props = {
@@ -51,6 +52,7 @@ const ControlImplementationDetailsSheet: React.FC<Props> = ({ queryParamKey = 'c
       overrideContent={
         node ? (
           <div className="mt-4 space-y-6">
+            <ControlImplementationOwner implementation={node} />
             <ControlImplementationCard obj={node} />
             <section className="space-y-2">
               <h3 className="text-sm font-medium">Linked Controls</h3>
