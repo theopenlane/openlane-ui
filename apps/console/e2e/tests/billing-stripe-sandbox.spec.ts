@@ -315,7 +315,7 @@ test.describe('billing — real Stripe sandbox', () => {
     })
 
     test('a change to a released schedule starts a new one', async () => {
-      const price = priceIdFor(product, 'year')
+      const price = priceIdFor(product, 'month')
       const response = await page.request.post('/api/stripe/schedules/update', { data: { scheduleId: releasedId, priceId: price, action: 'unsubscribe' } })
       expect(response.status(), await response.text()).toBe(200)
 

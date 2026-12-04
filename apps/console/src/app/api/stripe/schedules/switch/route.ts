@@ -41,7 +41,13 @@ export const POST = withBillingCustomer(async (customerId, req) => {
     }
 
     const switchingPhases = upcomingPhases(currentPhase, futurePhases)
-    const plan = planIntervalSwitch(catalog, switchingPhases.flatMap(phaseParamPriceIds), interval)
+    const switchingPriceIds = switchingPhases.flatMap(phaseParamPriceIds)
+    const plan = planIntervalSwitch(catalog, switchingPriceIds, interval)
+
+    const alreadyScheduled = plan.swaps.length === 0 && plan.unswitchableProducts.length === 0 && plan.unknownPriceIds.length === 0 && pricesInterval(catalog, switchingPriceIds) === interval
+    if (alreadyScheduled) {
+      return NextResponse.json({ scheduleId, interval, swaps: [], updated: schedule })
+    }
 
     const blockedReason = intervalSwitchBlockedReason(plan, interval)
     if (blockedReason) {

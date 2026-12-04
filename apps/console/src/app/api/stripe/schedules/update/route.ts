@@ -2,7 +2,7 @@ import { billingResourceNotFound, stripeFailureResponse, withBillingCustomer } f
 import { getStripe, priceIdOf, retrieveCustomerSchedule } from '@/lib/stripe'
 import { fetchCatalog } from '@/lib/server/fetch-catalog'
 import { editablePhases, phaseParamPriceIds, toPhaseParams, upcomingPhases } from '@/lib/server/schedule-phase'
-import { catalogPriceIds, FULL_CATALOG, productKeyOfPrice, PURCHASABLE_CATALOG } from '@/lib/billing/product-catalog'
+import { catalogPriceIds, FULL_CATALOG, isBaseModule, productKeyOfPrice, productOfPrice, PURCHASABLE_CATALOG } from '@/lib/billing/product-catalog'
 import { counterpartPrice, NO_COUNTERPART_PRICE_ERROR, pricesInterval } from '@/lib/billing/interval-switch'
 import { NextResponse } from 'next/server'
 import type Stripe from 'stripe'
@@ -32,6 +32,15 @@ export const POST = withBillingCustomer(async (customerId, req) => {
     let schedule = loadedSchedule
     if (!schedule) {
       return billingResourceNotFound()
+    }
+
+    if (schedule.status === 'active' && schedule.end_behavior === 'cancel') {
+      return NextResponse.json({ error: 'Renew your subscription to change its modules.' }, { status: 409 })
+    }
+
+    const product = productOfPrice(catalog, priceId)
+    if (action === 'unsubscribe' && product && isBaseModule(product)) {
+      return NextResponse.json({ error: "The base module can't be removed. Cancel your subscription instead." }, { status: 400 })
     }
 
     const [loadedCurrentPhase] = editablePhases(schedule)

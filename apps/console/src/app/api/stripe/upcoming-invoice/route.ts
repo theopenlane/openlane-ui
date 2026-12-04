@@ -179,7 +179,9 @@ export const GET = withBillingCustomer(async (customerId, req) => {
       return billingResourceNotFound()
     }
 
-    const previewParams: Stripe.InvoiceCreatePreviewParams = schedule ? { customer: customerId, schedule: schedule.id } : { customer: customerId, subscription: subscription?.id }
+    const releasedSubscriptionId = schedule?.status === 'released' ? schedule.released_subscription : null
+    const previewTarget = releasedSubscriptionId ? { subscription: releasedSubscriptionId } : schedule ? { schedule: schedule.id } : { subscription: subscription?.id }
+    const previewParams: Stripe.InvoiceCreatePreviewParams = { customer: customerId, ...previewTarget }
     const upcomingInvoice = await getStripe().invoices.createPreview(previewParams)
 
     const totalDiscount = (upcomingInvoice.total_discount_amounts ?? []).reduce((sum, discountAmount) => sum + discountAmount.amount, 0)
