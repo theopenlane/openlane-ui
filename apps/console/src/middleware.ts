@@ -8,8 +8,16 @@ import { clearTfaPendingCookie } from '@/lib/auth/utils/tfa-pending-cookie'
 import { isTfaEnrollmentToken } from '@/lib/auth/utils/token-claims'
 import type { NextAuthRequest } from 'next-auth'
 
+const OAUTH_CONSENT_PATH = '/oauth/consent'
+
 export default auth(async (req) => {
   const response = await handleRequest(req)
+
+  // the OAuth consent screen must never be framed, or another site could trick a user into approving an application
+  if (req.nextUrl.pathname === OAUTH_CONSENT_PATH) {
+    response.headers.set('X-Frame-Options', 'DENY')
+    response.headers.set('Content-Security-Policy', "frame-ancestors 'none'")
+  }
 
   // a signed in user should never still have a pending tfa login, clear any leftover cookie
   // so it cannot send them back to /tfa once they log out
