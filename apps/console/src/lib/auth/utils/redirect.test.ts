@@ -22,6 +22,13 @@ describe('sanitizeLoginRedirect — accepted targets', () => {
   test('normalises a traversal that stays on-site', () => {
     expect(sanitizeLoginRedirect('/controls/../policies')).toBe('/policies')
   })
+
+  test('keeps the CLI consent page with its request and organization', () => {
+    const consentPath = '/cli/authorize?request=abc:def&organization_id=01JABCDEFGHJKMNPQRSTVWXYZ0'
+
+    expect(sanitizeLoginRedirect(consentPath)).toBe(consentPath)
+    expect(buildLoginRedirect(consentPath)).toBe(`/login?redirect=${encodeURIComponent(consentPath)}`)
+  })
 })
 
 describe('sanitizeLoginRedirect — refusals', () => {
