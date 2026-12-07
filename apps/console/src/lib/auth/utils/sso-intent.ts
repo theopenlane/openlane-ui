@@ -1,11 +1,18 @@
 import { safeGetItem, safeRemoveItem, safeSetItem } from '@/lib/storage/safe-local-storage'
+import { sanitizeLoginRedirect } from '@/lib/auth/utils/redirect'
 
 const SSO_INTENT_STORAGE_KEY = 'sso_intent'
 const SSO_RETURN_PATH_STORAGE_KEY = 'sso_return_path'
-const SSO_INTENT_TTL_MS = 10 * 60 * 1000
+const SSO_INTENT_TTL_MS = 10 * 60 * 1000 // 10min
 
 export type SsoTokenType = 'api' | 'personal'
 export type SsoIntent = 'test' | SsoTokenType
+
+const isFreshStartedAt = (startedAtMs: number) => {
+  const ageMs = Date.now() - startedAtMs
+
+  return Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= SSO_INTENT_TTL_MS
+}
 
 const isSsoIntent = (value?: string): value is SsoIntent => value === 'test' || value === 'api' || value === 'personal'
 
@@ -14,23 +21,19 @@ export const readSsoIntent = (): SsoIntent | null => {
 
   if (!isSsoIntent(intent)) return null
 
-  const startedAtMs = Number(startedAt)
-
-  return Number.isFinite(startedAtMs) && Date.now() - startedAtMs <= SSO_INTENT_TTL_MS ? intent : null
+  return isFreshStartedAt(Number(startedAt)) ? intent : null
 }
 
 export const clearSsoIntent = () => {
   safeRemoveItem(SSO_INTENT_STORAGE_KEY)
 }
 
-// readSsoReturnPath returns the page the user was heading to when they started signing in with SSO
 export const readSsoReturnPath = (): string | null => {
   const stored = safeGetItem(SSO_RETURN_PATH_STORAGE_KEY) ?? ''
   const separator = stored.indexOf(':')
-  const startedAtMs = Number(stored.slice(0, separator))
-  const returnPath = stored.slice(separator + 1)
+  const returnPath = sanitizeLoginRedirect(stored.slice(separator + 1), '')
 
-  return separator > 0 && returnPath && Number.isFinite(startedAtMs) && Date.now() - startedAtMs <= SSO_INTENT_TTL_MS ? returnPath : null
+  return separator > 0 && returnPath && isFreshStartedAt(Number(stored.slice(0, separator))) ? returnPath : null
 }
 
 export const clearSsoReturnPath = () => {
@@ -46,8 +49,9 @@ export const startSsoRedirect = (redirectUri: string, intent?: SsoIntent, return
     clearSsoIntent()
   }
 
-  // a flow that declares no return path clears an abandoned one, the same way it does for the intent
-  if (!returnPath || !safeSetItem(SSO_RETURN_PATH_STORAGE_KEY, `${Date.now()}:${returnPath}`)) {
+  const safeReturnPath = sanitizeLoginRedirect(returnPath, '')
+
+  if (!safeReturnPath || !safeSetItem(SSO_RETURN_PATH_STORAGE_KEY, `${Date.now()}:${safeReturnPath}`)) {
     clearSsoReturnPath()
   }
 

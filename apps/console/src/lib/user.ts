@@ -208,9 +208,7 @@ export async function verifyAuthentication<T>(arg: AuthVerificationInput) {
 // this handles SSO redirect if required by the response
 //
 // The response from switchOrganization or similar auth functions
-//
-// returnPath is the page to send the user back to once they return from the identity provider
-export function handleSSORedirect(response: Pick<SwitchOrganizationResponse, 'needs_sso' | 'redirect_uri'>, returnPath?: string): boolean {
+export const handleSSORedirect = (response: Pick<SwitchOrganizationResponse, 'needs_sso' | 'redirect_uri'>, returnPath?: string): boolean => {
   if (response?.needs_sso && response?.redirect_uri) {
     startSsoRedirect(response.redirect_uri, undefined, returnPath)
     return true

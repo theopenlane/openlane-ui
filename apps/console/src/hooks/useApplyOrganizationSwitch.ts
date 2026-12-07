@@ -2,8 +2,6 @@ import { useSession } from 'next-auth/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { type SwitchOrganizationResponse } from '@/lib/user'
 
-// useApplyOrganizationSwitch returns a function that moves the signed-in session to the organization a switch
-// returned tokens for and drops the data cached for the previous one. It resolves false when there is no session to update
 export const useApplyOrganizationSwitch = () => {
   const { data: sessionData, update: updateSession } = useSession()
   const queryClient = useQueryClient()
@@ -23,9 +21,7 @@ export const useApplyOrganizationSwitch = () => {
     })
 
     queryClient.clear()
-    requestAnimationFrame(async () => {
-      await queryClient.invalidateQueries()
-    })
+    setTimeout(() => queryClient.invalidateQueries(), 0)
 
     return true
   }

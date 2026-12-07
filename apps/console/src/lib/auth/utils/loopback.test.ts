@@ -1,10 +1,5 @@
 import { isLoopbackUrl } from './loopback'
 
-/**
- * The CLI login result is delivered by navigating the browser to the URL the API returns.
- * This check is the console's own boundary: anything that is not plain http on this machine
- * must never be navigated to, whatever the API response says.
- */
 describe('isLoopbackUrl — accepted targets', () => {
   test('accepts the loopback address on any port', () => {
     expect(isLoopbackUrl('http://127.0.0.1:53124/?code=abc&state=xyz')).toBe(true)

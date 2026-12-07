@@ -20,6 +20,7 @@ import { passKeyProvider } from './providers/passkey'
 import { skipCSRFCheck } from '@auth/core'
 
 import { CredentialsSignin } from 'next-auth'
+import { DIRECT_OAUTH_COOKIE_NAME } from '@/lib/auth/utils/direct-oauth'
 
 export class InvalidLoginError extends CredentialsSignin {
   code = 'Invalid login'
@@ -134,7 +135,7 @@ export const config = {
         // This is also needed to rightfully know when a user is coming in via the login page
         // else we will be stuck in an endless loop for all sso verifications/login
         const cookieStore = await cookies()
-        const isDirectOAuth = cookieStore.has('direct_oauth')
+        const isDirectOAuth = cookieStore.has(DIRECT_OAUTH_COOKIE_NAME)
 
         const oauthUser = {
           ...user,

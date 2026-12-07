@@ -80,7 +80,7 @@ const SSOCallbackPage: React.FC = () => {
           }
 
           if (data.tfa_required || (data.tfa_enabled && !data.access_token)) {
-            const destination = intent ? getRedirectUrl(intent, undefined, true).split('?')[0] : sanitizeLoginRedirect(data.redirect_url ?? returnPath)
+            const destination = intent ? getRedirectUrl(intent, undefined, true).split('?')[0] : sanitizeLoginRedirect(returnPath ?? data.redirect_url)
             router.replace(buildTfaRedirect(destination))
             return
           }
@@ -108,7 +108,7 @@ const SSOCallbackPage: React.FC = () => {
             }
 
             const intentRedirect = getRedirectUrl(intent, undefined, true)
-            router.push(intent ? intentRedirect : sanitizeLoginRedirect(data.redirect_url ?? returnPath, intentRedirect))
+            router.push(intent ? intentRedirect : sanitizeLoginRedirect(returnPath ?? data.redirect_url, intentRedirect))
             return
           }
 
