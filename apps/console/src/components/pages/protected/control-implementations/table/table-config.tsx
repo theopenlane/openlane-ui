@@ -6,6 +6,7 @@ import { enumValuesToOptions } from '@/components/shared/enum-mapper/common-enum
 import { enumToSortFields } from '@/components/shared/crud-base/utils'
 import { buildCustomStandardFilterWhere, CUSTOM_STANDARD_FILTER_OPTION, CUSTOM_STANDARD_FILTER_VALUE } from '@/components/shared/table-filter/custom-standard-filter'
 import { identityFilterKey } from '@/components/shared/table-filter/where-generator'
+import { responsibilityFieldSchema } from '@/components/shared/crud-base/form-fields/responsibility-field-utils'
 import { CONTROL_IMPLEMENTATIONS_HREF, getVerifiedLabel } from '@/utils/control-implementation'
 
 export const breadcrumbs = [
@@ -56,10 +57,14 @@ export const getFilterFields = (standardOptions: { value: string; label: string 
   ])
 
 export const bulkEditFieldSchema = z.object({
+  internalOwner: responsibilityFieldSchema,
+  delegate: responsibilityFieldSchema,
   status: z.enum(ControlImplementationDocumentStatus).optional(),
   verified: z.boolean().optional(),
   implementationDate: z.date().optional(),
 })
+
+export const bulkEditFieldLabels = { internalOwner: 'Owner', delegate: 'Delegate' } satisfies Partial<Record<keyof typeof bulkEditFieldSchema.shape, string>>
 
 export const CONTROL_IMPLEMENTATION_SORT_FIELDS = enumToSortFields(ControlImplementationOrderField)
 

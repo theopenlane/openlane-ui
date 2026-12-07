@@ -15,11 +15,18 @@ import CreateControlImplementationSheet from '../../controls/tabs/implementation
 import useFormSchema from '../../controls/tabs/implementation/control-implementation-components/form/use-form-schema'
 import { getColumns } from './columns'
 import TableComponent from './table'
-import { breadcrumbs, bulkEditFieldSchema, getFilterFields, mapFilterKey, statusOptions, transformFilters, visibilityFields } from './table-config'
+import { breadcrumbs, bulkEditFieldLabels, bulkEditFieldSchema, getFilterFields, mapFilterKey, statusOptions, transformFilters, visibilityFields } from './table-config'
+import { ControlImplementationBulkResponsibilityPicker } from './bulk-responsibility-picker'
+import { CONTROL_IMPLEMENTATION_DELEGATE, CONTROL_IMPLEMENTATION_OWNER } from '../control-implementation-responsibility'
+import { type ResponsibilityFieldsMap } from '@/components/shared/crud-base/dialog/bulk-edit'
 import { type ControlImplementationTablePageConfig, defaultSorting, displayName, displayNamePlural, objectName, objectType, orderFieldEnum, tableKey } from './types'
 
 const VIEW_EDIT_MODE = { type: 'full-page', route: CONTROL_IMPLEMENTATIONS_HREF } as const
 const ENUM_OPTIONS = { statusOptions }
+const RESPONSIBILITY_FIELDS: ResponsibilityFieldsMap = {
+  internalOwner: { ...CONTROL_IMPLEMENTATION_OWNER, renderPicker: (props) => <ControlImplementationBulkResponsibilityPicker responsibility="owner" {...props} /> },
+  delegate: { ...CONTROL_IMPLEMENTATION_DELEGATE, renderPicker: (props) => <ControlImplementationBulkResponsibilityPicker responsibility="delegate" {...props} /> },
+}
 
 const ControlImplementationsPage: React.FC = () => {
   const router = useRouter()
@@ -65,6 +72,8 @@ const ControlImplementationsPage: React.FC = () => {
     onBulkDelete: async (ids: string[]) => (await bulkDelete({ ids })).deleteBulkControlImplementation,
     onBulkEdit: async (ids: string[], input: UpdateControlImplementationInput) => (await bulkEdit({ ids, input })).updateBulkControlImplementation,
     bulkEditFormSchema: bulkEditFieldSchema,
+    bulkEditFieldLabels,
+    responsibilityFields: RESPONSIBILITY_FIELDS,
     enumOpts: ENUM_OPTIONS,
   }
 
