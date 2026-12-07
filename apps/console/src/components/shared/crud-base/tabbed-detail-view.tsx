@@ -79,7 +79,7 @@ export function TabbedDetailView<TFormData extends FieldValues, TData, TUpdateIn
       setIsFormInitialized(false)
 
       if (isCreate) {
-        reset(createDefaultValues ?? ({} as TFormData), { keepDefaultValues: false })
+        reset((typeof createDefaultValues === 'function' ? createDefaultValues() : createDefaultValues) ?? ({} as TFormData), { keepDefaultValues: false })
       } else if (data) {
         const normalizedData = normalizeData ? normalizeData(data) : Object.fromEntries(Object.entries(data ?? {}).map(([key, value]) => [key, value === null ? undefined : value]))
         reset(normalizedData as TFormData, { keepDefaultValues: false, keepDirty: false })
