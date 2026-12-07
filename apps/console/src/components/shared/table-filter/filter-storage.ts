@@ -282,9 +282,6 @@ export const isBoolean = (value: unknown): value is boolean => {
 export const isNumber = (value: unknown): value is number => {
   return typeof value === 'number'
 }
-export const isString = (value: unknown): value is string => {
-  return typeof value === 'string'
-}
 export const isNumberRange = (value: unknown): value is TNumberRange => {
   if (typeof value !== 'object' || value === null) return false
   const range = value as { min?: unknown; max?: unknown }
