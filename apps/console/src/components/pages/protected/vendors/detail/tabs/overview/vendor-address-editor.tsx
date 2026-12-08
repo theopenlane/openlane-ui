@@ -38,14 +38,14 @@ export const VendorAddressEditor: React.FC = () => {
           </FormItem>
         )}
       />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2">
         {ADDRESS_DETAIL_FIELDS.map(({ part, label, placeholder }) => (
           <FormField
             key={part}
             control={control}
             name={`address.${part}`}
             render={({ field }) => (
-              <FormItem className={cn(part === 'line2' && 'sm:col-span-2')}>
+              <FormItem className={cn(part === 'line2' && '@sm:col-span-2')}>
                 <FormLabel>{label}</FormLabel>
                 <FormControl>
                   <Input {...field} value={field.value ?? ''} placeholder={placeholder} />
