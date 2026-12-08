@@ -124,7 +124,7 @@ const ControlDetailsTabs: React.FC<TabsProps> = (props) => {
   const isChecksCountResolving = !isSubcontrol && (checksCount.isPending || checksCount.isPlaceholderData)
   const hasChecks = !isSubcontrol && !checksCount.isPlaceholderData && (checksCount.data?.checkResults.totalCount ?? 0) > 0
 
-  const { hasData: hasImplementationData, isLoading: isImplementationDataLoading } = useHasImplementationData({ publicRepresentation: props.data?.publicRepresentation })
+  const { hasData: hasImplementationData, hasPublicRepresentation, isLoading: isImplementationDataLoading } = useHasImplementationData({ publicRepresentation: props.data?.publicRepresentation })
 
   const emptyTabs = useMemo(() => {
     const empty = new Set<ControlTabValue>()
@@ -154,7 +154,11 @@ const ControlDetailsTabs: React.FC<TabsProps> = (props) => {
     <DetailTabs state={tabs} badges={{ documentation: documentationAlertCount }}>
       {(hasImplementationData || isImplementationDataLoading) && (
         <TabsContent value="implementation" className="space-y-6">
-          {hasImplementationData ? <ImplementationTab isEditing={props.isEditing} data={props.data} canEdit={props.canEdit} /> : <SkeletonRows count={3} height={80} />}
+          {hasImplementationData ? (
+            <ImplementationTab isEditing={props.isEditing} data={props.data} canEdit={props.canEdit} hasPublicRepresentation={hasPublicRepresentation} />
+          ) : (
+            <SkeletonRows count={3} height={80} />
+          )}
         </TabsContent>
       )}
 

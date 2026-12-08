@@ -21,6 +21,7 @@ import { ObjectTypes } from '@repo/codegen/src/type-names'
 import MenuItem from '@/components/shared/menu/menu-item'
 import type { ControlByIdNode } from '@/lib/graphql-hooks/control'
 import type { SubcontrolByIdNode } from '@/lib/graphql-hooks/subcontrol'
+import { isPlateValueEmpty } from '@/components/shared/plate/plate-utils'
 
 const EDIT_RESTRICTED_IDS = new Set(['add-implementation', 'add-objective', 'create-subcontrol', 'map-control', 'add-public-representation'])
 
@@ -77,7 +78,8 @@ const ControlQuickActions: React.FC<QuickActionsProps> = (props) => {
     return { controlIDs: controlId ? [controlId] : [] }
   }, [isSubcontrol, controlId, subcontrolId])
 
-  const hasPublicRepresentation = !!(isSubcontrol ? subcontrolData?.publicRepresentation : controlData?.publicRepresentation)
+  const publicRepresentation = isSubcontrol ? subcontrolData?.publicRepresentation : controlData?.publicRepresentation
+  const hasPublicRepresentation = useMemo(() => !isPlateValueEmpty(publicRepresentation), [publicRepresentation])
 
   const actions = useMemo<QuickActionItem[]>(() => {
     const baseActions: QuickActionItem[] = [
