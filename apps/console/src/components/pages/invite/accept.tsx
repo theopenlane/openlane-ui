@@ -1,5 +1,6 @@
 'use client'
 
+import { useInsecureCookies } from '@repo/dally/auth'
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSearchParams, useRouter } from 'next/navigation'
@@ -52,7 +53,7 @@ export const InviteAccepter = () => {
 
     if (verified.needs_sso) {
       const expires = new Date(Date.now() + 5 * 60 * 1000).toUTCString()
-      document.cookie = `direct_oauth=true; path=/; expires=${expires}; SameSite=Lax`
+      document.cookie = `direct_oauth=true; path=/; expires=${expires}; SameSite=Lax${useInsecureCookies ? '' : '; Secure'}`
 
       const params = new URLSearchParams({ email: session.user?.email ?? '', organization_id: verified.joined_org_id })
       replace(`/login/sso/enforce?${params}`)
