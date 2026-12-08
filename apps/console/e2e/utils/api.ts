@@ -163,7 +163,11 @@ export const createGroup = (sess: ApiSession, name: string): Promise<string> => 
 
 export const createEvidence = (sess: ApiSession, name: string): Promise<string> => seedEntity(sess, 'createEvidence', 'CreateEvidenceInput', 'evidence', { name })
 
-export const createAsset = (sess: ApiSession, name: string): Promise<string> => seedEntity(sess, 'createAsset', 'CreateAssetInput', 'asset', { name })
+export const createAsset = (sess: ApiSession, name: string, extra: Record<string, unknown> = {}): Promise<string> => seedEntity(sess, 'createAsset', 'CreateAssetInput', 'asset', { name, ...extra })
+
+export const deleteAsset = async (sess: ApiSession, id: string): Promise<void> => {
+  await gql(sess, `mutation($id: ID!){ deleteAsset(id: $id){ deletedID } }`, { id })
+}
 
 export const createContact = (sess: ApiSession, fullName: string): Promise<string> => seedEntity(sess, 'createContact', 'CreateContactInput', 'contact', { fullName })
 

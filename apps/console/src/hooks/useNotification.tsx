@@ -1,65 +1,49 @@
 import { type GqlError } from '@/types'
 import { toast } from '@repo/ui/use-toast'
+import { type ToastActionElement } from '@repo/ui/toast'
 import type React from 'react'
 import { useCallback } from 'react'
 
 const defaultDuration = 5000
 
-type TSuccessProps = {
+type TNotificationVariant = 'default' | 'info' | 'info2' | 'warning' | 'error' | 'success'
+
+export type TSuccessProps = {
   title?: string
   description?: string | React.ReactNode
-  variant?: 'default' | 'info' | 'info2' | 'warning' | 'error' | 'success'
+  variant?: TNotificationVariant
   duration?: number
+  action?: ToastActionElement
 }
 
 export type TErrorProps = {
   title?: string
   description?: string
   gqlError?: GqlError
-  variant?: 'default' | 'info' | 'info2' | 'warning' | 'error' | 'success'
+  variant?: TNotificationVariant
   duration?: number
 }
 
+type TShowProps = Pick<TSuccessProps, 'title' | 'description' | 'duration' | 'action'>
+
 export function useNotification() {
-  const handleShowNotification = useCallback(
-    (title?: string, description?: string | React.ReactNode, variant: 'default' | 'info' | 'info2' | 'warning' | 'error' | 'success' = 'default', duration?: number) => {
-      toast({
-        variant,
-        duration,
-        ...(title ? { title } : {}),
-        ...(description ? { description } : {}),
-      })
-    },
-    [],
-  )
+  const handleShowNotification = useCallback((variant: TNotificationVariant, { title, description, duration, action }: TShowProps) => {
+    toast({
+      variant,
+      duration,
+      action,
+      ...(title ? { title } : {}),
+      ...(description ? { description } : {}),
+    })
+  }, [])
 
-  const handleSuccess = useCallback(
-    (props: TSuccessProps) => {
-      handleShowNotification(props.title ?? undefined, props.description ?? undefined, 'success', props.duration ?? defaultDuration)
-    },
-    [handleShowNotification],
-  )
+  const handleSuccess = useCallback((props: TSuccessProps) => handleShowNotification('success', { ...props, duration: props.duration ?? defaultDuration }), [handleShowNotification])
 
-  const handleWarning = useCallback(
-    (props: TSuccessProps) => {
-      handleShowNotification(props.title ?? undefined, props.description ?? undefined, 'warning', props.duration ?? defaultDuration)
-    },
-    [handleShowNotification],
-  )
+  const handleWarning = useCallback((props: TSuccessProps) => handleShowNotification('warning', { ...props, duration: props.duration ?? defaultDuration }), [handleShowNotification])
 
-  const handleInfo = useCallback(
-    (props: TSuccessProps) => {
-      handleShowNotification(props.title ?? undefined, props.description ?? undefined, 'info', props.duration ?? defaultDuration)
-    },
-    [handleShowNotification],
-  )
+  const handleInfo = useCallback((props: TSuccessProps) => handleShowNotification('info', { ...props, duration: props.duration ?? defaultDuration }), [handleShowNotification])
 
-  const handleInfo2 = useCallback(
-    (props: TSuccessProps) => {
-      handleShowNotification(props.title ?? undefined, props.description ?? undefined, 'info2', props.duration ?? defaultDuration)
-    },
-    [handleShowNotification],
-  )
+  const handleInfo2 = useCallback((props: TSuccessProps) => handleShowNotification('info2', { ...props, duration: props.duration ?? defaultDuration }), [handleShowNotification])
 
   const handleError = useCallback(
     (props: TErrorProps) => {
@@ -81,7 +65,7 @@ export function useNotification() {
         description = messages.join('\n')
       }
 
-      handleShowNotification(props.title, description, 'error')
+      handleShowNotification('error', { title: props.title, description, duration: props.duration })
     },
     [handleShowNotification],
   )

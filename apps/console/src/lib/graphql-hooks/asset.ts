@@ -35,6 +35,7 @@ import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql'
 import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
 import { fetchAllConnectionNodes } from './fetch-all-connection-nodes'
+import { useModuleGatedQuery } from './use-module-gated-query'
 import { type TPagination } from '@repo/ui/pagination-types'
 import { getNodes } from '@/lib/graphql-hooks/connection'
 import {
@@ -224,4 +225,17 @@ export const useAssetOptions = (where?: GetAssetOptionsQueryVariables['where']) 
   })
 
   return { ...queryResult, options: useMemo(() => getNodes(queryResult.data?.assets), [queryResult.data]) }
+}
+
+export const useGatedAssetOptions = (where: GetAssetOptionsQueryVariables['where'], enabled: boolean) => {
+  const { client } = useGraphQLClient()
+  const { data, isLoading } = useModuleGatedQuery({
+    objectType: ObjectTypes.ASSET,
+    queryKey: ['assets', 'options', where],
+    queryFn: () => client.request<GetAssetOptionsQuery, GetAssetOptionsQueryVariables>(GET_ASSET_OPTIONS, { where, first: MAX_CONNECTION_RESULTS }),
+    enabled,
+  })
+  const options = useMemo(() => getNodes(data?.assets), [data])
+
+  return { options, isLoading, isTruncated: options.length >= MAX_CONNECTION_RESULTS }
 }

@@ -1246,7 +1246,11 @@ export type GetAssetOptionsQueryVariables = Exact<{
 }>
 
 export interface GetAssetOptionsQuery {
-  assets: { edges: Array<{ node: { id: string; name: string; displayName: string | null; assetType: Types.AssetAssetType; assetSubtypeName: string | null } | null } | null> | null }
+  assets: {
+    edges: Array<{
+      node: { id: string; name: string; displayName: string | null; assetType: Types.AssetAssetType; assetSubtypeName: string | null; sourceIdentifier: string | null } | null
+    } | null> | null
+  }
 }
 
 export type GetAssociationPickerControlsQueryVariables = Exact<{

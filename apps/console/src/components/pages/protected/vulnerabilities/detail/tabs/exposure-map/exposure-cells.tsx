@@ -13,6 +13,7 @@ import { getVulnerabilityDueDate } from '@/utils/vulnerability-due-date'
 import { formatDate } from '@/utils/date'
 import { exposureAssetLabel } from '../../../../exposure/detail/exposure-asset-label'
 import { exposureStatusLabel, type TExposureRow } from './exposure-model'
+import { ExposureAssetSuggestion } from './exposure-asset-suggestion'
 
 export const ExposureDueCell: React.FC<{ row: TExposureRow; slaDefinitions: SlaDefinitionsNodeNonNull[] }> = ({ row, slaDefinitions }) => {
   if (!row.isOpen) return <span className="text-muted-foreground">—</span>
@@ -36,7 +37,11 @@ export const ExposureAssetCell: React.FC<{ row: TExposureRow; showReportLink?: b
       {row.asset ? (
         <ObjectSheetLink id={row.asset.id} kind={ObjectAssociationNodeEnum.ASSET} label={exposureAssetLabel(row.asset)} onOpenSheet={openObjectSheet} />
       ) : (
-        <span className="text-muted-foreground italic">{exposureAssetLabel(row.asset)}</span>
+        <ExposureAssetSuggestion
+          owner={row.report.externalOwnerID ?? ''}
+          reportIds={[row.report.id]}
+          fallback={<span className="text-muted-foreground italic">{exposureAssetLabel(row.asset)}</span>}
+        />
       )}
       {row.hiddenAssetCount > 0 && <span className="text-muted-foreground">+{pluralizeWithCount(row.hiddenAssetCount, 'more asset')}</span>}
       {row.isCurrent ? (

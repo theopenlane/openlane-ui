@@ -64,6 +64,7 @@ export type MergeableTypeName =
   | 'Notification'
   | 'NotificationPreference'
   | 'NotificationTemplate'
+  | 'OauthGrant'
   | 'OrgMembership'
   | 'Organization'
   | 'OrganizationBrandingSetting'
@@ -914,6 +915,12 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'uischema', kind: 'json', list: false, nonNull: false, listItemNonNull: false },
     { name: 'version', kind: 'number', list: false, nonNull: true, listItemNonNull: false },
     { name: 'workflowDefinitionID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
+  ],
+  OauthGrant: [
+    { name: 'isActive', kind: 'boolean', list: false, nonNull: true, listItemNonNull: false },
+    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'revokedReason', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
   ],
   OrgMembership: [
     { name: 'role', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'OrgMembershipRole' },
@@ -2075,6 +2082,7 @@ export const MERGEABLE_EDGES_BY_TYPE = {
   Notification: [],
   NotificationPreference: [],
   NotificationTemplate: [{ name: 'notifications', addKey: 'addNotificationIDs', removeKey: 'removeNotificationIDs', acl: false }],
+  OauthGrant: [],
   OrgMembership: [{ name: 'events', addKey: 'addEventIDs', removeKey: 'removeEventIDs', acl: false }],
   Organization: [
     { name: 'actionPlanCreators', addKey: 'addActionPlanCreatorIDs', removeKey: 'removeActionPlanCreatorIDs', acl: true },
@@ -2121,6 +2129,7 @@ export const MERGEABLE_EDGES_BY_TYPE = {
     { name: 'narrativeCreators', addKey: 'addNarrativeCreatorIDs', removeKey: 'removeNarrativeCreatorIDs', acl: true },
     { name: 'noteCreators', addKey: 'addNoteCreatorIDs', removeKey: 'removeNoteCreatorIDs', acl: true },
     { name: 'notificationTemplateCreators', addKey: 'addNotificationTemplateCreatorIDs', removeKey: 'removeNotificationTemplateCreatorIDs', acl: true },
+    { name: 'oauthGrantCreators', addKey: 'addOauthGrantCreatorIDs', removeKey: 'removeOauthGrantCreatorIDs', acl: true },
     { name: 'orgMembershipCreators', addKey: 'addOrgMembershipCreatorIDs', removeKey: 'removeOrgMembershipCreatorIDs', acl: true },
     { name: 'personalAccessTokens', addKey: 'addPersonalAccessTokenIDs', removeKey: 'removePersonalAccessTokenIDs', acl: false },
     { name: 'platformCreators', addKey: 'addPlatformCreatorIDs', removeKey: 'removePlatformCreatorIDs', acl: true },
@@ -2563,6 +2572,7 @@ export const SINGLE_RECORD_QUERY_FIELD_BY_TYPE = {
   Notification: null,
   NotificationPreference: 'notificationPreference',
   NotificationTemplate: 'notificationTemplate',
+  OauthGrant: 'oauthGrant',
   OrgMembership: 'orgMembership',
   Organization: 'organization',
   OrganizationBrandingSetting: 'organizationBrandingSetting',
