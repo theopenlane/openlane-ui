@@ -13,6 +13,8 @@ import { CampaignCampaignStatus, CampaignOrderField, OrderDirection } from '@rep
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { formatDate } from '@/utils/date'
 import { SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
+import { Link } from '@/components/shared/link/link'
+import { getHrefForObjectType } from '@/utils/getHrefForObjectType'
 
 interface LinkedCampaignsSheetProps {
   templateId: string
@@ -128,7 +130,9 @@ export const LinkedCampaignsSheet: React.FC<LinkedCampaignsSheetProps> = ({ temp
                 {linkedCampaigns.map((campaign) => (
                   <li key={campaign.id} className="flex items-center gap-3 rounded-md border border-border p-3">
                     <div className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm font-medium">{campaign.name}</span>
+                      <Link href={getHrefForObjectType('campaigns', { id: campaign.id })} prefetch={false} className="max-w-full self-start truncate text-sm font-medium">
+                        {campaign.name}
+                      </Link>
                       <span className="text-xs text-muted-foreground">Created {formatDate(campaign.createdAt)}</span>
                     </div>
                     <Badge variant="outline" className="shrink-0 text-xs">
