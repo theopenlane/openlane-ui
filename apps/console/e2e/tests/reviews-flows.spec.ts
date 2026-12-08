@@ -44,6 +44,7 @@ test.describe('exposure — review detail sheet', () => {
         .first()
         .click()
 
+      await sheet.getByRole('button', { name: 'More details' }).click()
       await sheet.getByLabel('Source', { exact: true }).fill(source)
       await sheet.getByLabel('Summary', { exact: true }).fill(summary)
       await sheet.getByRole('button', { name: /^Save( Changes)?$/ }).click()

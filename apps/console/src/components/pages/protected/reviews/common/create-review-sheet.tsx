@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef } from 'react'
+import React, { useMemo, useRef } from 'react'
 import useFormSchema from '@/components/pages/protected/reviews/hooks/use-form-schema'
 import { type ReviewDetailNode, useCreateReview } from '@/lib/graphql-hooks/review'
 import { GenericDetailsSheet } from '@/components/shared/crud-base/generic-sheet'
@@ -41,7 +41,8 @@ const CreateReviewSheet: React.FC<CreateReviewSheetProps> = ({ entityId, riskId,
   }
 
   const { enumOpts, enumCreateHandlers } = useReviewEnumOptions()
-  const createDefaultValues = useReviewCreateDefaults()
+  const seeds = useMemo(() => ({ controlIDs: controlId, entityIDs: entityId, riskIDs: riskId, programIDs: programId }), [controlId, entityId, riskId, programId])
+  const createDefaultValues = useReviewCreateDefaults(seeds)
 
   const getName = (d: ReviewDetailNode) => d?.title
 
@@ -60,7 +61,7 @@ const CreateReviewSheet: React.FC<CreateReviewSheetProps> = ({ entityId, riskId,
     isFetching: false,
     createMutation,
     createDefaultValues,
-    buildPayload: (formData) => buildReviewCreatePayload(formData, plateEditorHelper, { controlIDs: controlId, entityIDs: entityId, riskIDs: riskId, programIDs: programId }),
+    buildPayload: (formData) => buildReviewCreatePayload(formData, plateEditorHelper),
     getName,
     renderFields: (props: ReviewFieldProps) =>
       getFieldsToRender(props, {

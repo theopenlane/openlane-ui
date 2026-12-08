@@ -7,10 +7,6 @@ import { REVIEW_ASSOCIATION_CONFIG } from '@/components/shared/object-associatio
 import { REVIEW_DELEGATE, REVIEW_INTERNAL_OWNER, REVIEW_REVIEWER } from '../review-responsibility'
 import { type ReviewFormData } from '../hooks/use-form-schema'
 
-type TReviewAssociationKey = (typeof REVIEW_ASSOCIATION_CONFIG.associationKeys)[number]
-
-type TReviewAssociationSeeds = Partial<Record<TReviewAssociationKey, string>>
-
 const toISOString = (value: string | Date | null | undefined): string | undefined => {
   if (!value) return undefined
   if (value instanceof Date) return value.toISOString()
@@ -19,16 +15,7 @@ const toISOString = (value: string | Date | null | undefined): string | undefine
 
 const nonBlank = (value: string | null | undefined) => (isEmptyInputValue(value) ? undefined : (value ?? undefined))
 
-const withSeeds = (associations: Partial<Record<TReviewAssociationKey, string[]>>, seeds: TReviewAssociationSeeds) => {
-  const merged = { ...associations }
-  REVIEW_ASSOCIATION_CONFIG.associationKeys.forEach((key) => {
-    const seed = seeds[key]
-    if (seed) merged[key] = [...new Set([...(merged[key] ?? []), seed])]
-  })
-  return merged
-}
-
-export const buildReviewCreatePayload = async (formData: ReviewFormData, converter: TPlateHtmlConverter, seeds: TReviewAssociationSeeds = {}): Promise<CreateReviewInput> => {
+export const buildReviewCreatePayload = async (formData: ReviewFormData, converter: TPlateHtmlConverter): Promise<CreateReviewInput> => {
   const { fields, associations } = splitAssociationFields(formData, REVIEW_ASSOCIATION_CONFIG.associationKeys)
   const {
     internalOwner,
@@ -70,6 +57,6 @@ export const buildReviewCreatePayload = async (formData: ReviewFormData, convert
     ...buildResponsibilityCreatePayload(REVIEW_INTERNAL_OWNER, internalOwner),
     ...buildResponsibilityCreatePayload(REVIEW_DELEGATE, delegate),
     ...buildResponsibilityCreatePayload(REVIEW_REVIEWER, reviewedBy),
-    ...withSeeds(associations, seeds),
+    ...associations,
   }
 }

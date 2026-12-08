@@ -1,13 +1,13 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
-import { useFormContext, useFormState } from 'react-hook-form'
-import { isDeepEqual } from '@/utils/input-diff'
+import { useMemo } from 'react'
+import { useFormContext } from 'react-hook-form'
 import { useQueryClient } from '@tanstack/react-query'
 import AssociatedObjectsAccordion from '@/components/shared/object-association/associated-objects-accordion'
 import { type Section, type TBaseAssociatedNode, getObjectName } from '@/components/shared/object-association/types/object-association-types'
 import { ASSOCIATION_REMOVAL_CONFIG, type ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
 import { useAssociationRemoval } from '@/hooks/useAssociationRemoval'
+import { useSeedAssociationDefaults } from './use-seed-association-defaults'
 import { Panel, PanelHeader } from '@repo/ui/panel'
 import ObjectAssociation from '@/components/shared/object-association/object-association'
 import { type TAssociationUpdateInput, type TObjectAssociationMap } from '@/components/shared/object-association/types/TObjectAssociationMap'
@@ -99,24 +99,11 @@ export const AssociationSection = <TConfig extends AssociationEntityConfig>({
 
   const form = useFormContext<Record<string, string[]>>()
   const queryClient = useQueryClient()
-  const { register, resetField, getFieldState } = form
   const setAssociationValue = form.setValue as (name: string, value: string[], options?: { shouldDirty?: boolean }) => void
 
   const initialData = useMemo(() => buildInitialAssociationIds(config, associationsData) as TObjectAssociationMap<TFieldKey>, [config, associationsData])
 
-  const { defaultValues } = useFormState({ control: form.control })
-
-  useEffect(() => {
-    if (isCreate) return
-    const initialEntries = Object.entries(initialData) as [string, string[]][]
-    initialEntries
-      .filter(([key, ids]) => !isDeepEqual(defaultValues?.[key], ids))
-      .filter(([key]) => !getFieldState(key).isDirty)
-      .forEach(([key, ids]) => {
-        register(key)
-        resetField(key, { defaultValue: ids })
-      })
-  }, [initialData, defaultValues, isCreate, register, resetField, getFieldState])
+  useSeedAssociationDefaults(initialData, !isCreate)
 
   const sections: Section = useMemo(() => {
     if (!associationsData) return {}

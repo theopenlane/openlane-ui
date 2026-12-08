@@ -691,6 +691,7 @@ export type TableRow = {
   category?: string | null
   subcontrolCount?: number
   parentRefCode?: string | null
+  parentControlId?: string | null
   assetType?: string | null
   environmentName?: string | null
 }
@@ -744,6 +745,7 @@ export function extractTableRows(objectKey: QueryResponseMapKey | undefined, dat
         referenceFramework: item?.node?.referenceFramework ?? null,
         title: item?.node?.title ?? null,
         parentRefCode: item?.node?.control?.refCode ?? null,
+        parentControlId: item?.node?.control?.id ?? null,
       }))
     }
 

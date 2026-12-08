@@ -21,6 +21,29 @@ const buildInitialPagination = (pageSize: number, pinnedCount: number): TPaginat
   return { page: 1, pageSize, query: { first: firstPageGap } }
 }
 
+type TAssociationRowsByIdsArgs = {
+  client: ReturnType<typeof useGraphQLClient>['client']
+  objectType: ObjectTypeObjects | null
+  ids: readonly string[]
+  currentOrg: string
+  extraVariables?: Record<string, unknown>
+}
+
+export const associationRowsByIdsQuery = ({ client, objectType, ids, currentOrg, extraVariables }: TAssociationRowsByIdsArgs) => {
+  const config = objectType ? OBJECT_QUERY_CONFIG[objectType] : null
+  const orderBy = config?.defaultOrderBy
+  return {
+    queryKey: [config?.responseObjectKey, 'objectAssociation', 'pinned', extraVariables, orderBy, [...ids].sort().join(','), currentOrg],
+    queryFn: () =>
+      client.request<QueryResponse>(config?.queryDocument ?? '', {
+        where: { ...generateWhere(objectType, '', currentOrg), idIn: ids },
+        orderBy,
+        ...extraVariables,
+        first: ids.length,
+      }),
+  }
+}
+
 export const useAssociationRows = ({ objectType, search, linkedIds, pageSize, filterWheres = [], hideLinked = false, extraVariables }: TUseAssociationRowsArgs) => {
   const { client } = useGraphQLClient()
   const { data: session } = useSession()
@@ -33,7 +56,6 @@ export const useAssociationRows = ({ objectType, search, linkedIds, pageSize, fi
   const isUnfiltered = search === '' && filterWheres.length === 0
   const excludeLinked = linkedIds.length > 0 && (hideLinked || isUnfiltered)
   const pinnedActive = excludeLinked && !hideLinked
-  const pinnedIdsKey = [...linkedIds].sort().join(',')
 
   const searchWhere = {
     ...generateWhere(objectType, search, currentOrg),
@@ -76,14 +98,7 @@ export const useAssociationRows = ({ objectType, search, linkedIds, pageSize, fi
     isPlaceholderData: isPinnedPlaceholder,
     isError: isPinnedError,
   } = useQuery<QueryResponse>({
-    queryKey: [objectKey, 'objectAssociation', 'pinned', extraVariables, orderBy, pinnedIdsKey, currentOrg],
-    queryFn: () =>
-      client.request(config?.queryDocument ?? '', {
-        where: { ...generateWhere(objectType, '', currentOrg), idIn: linkedIds },
-        orderBy,
-        ...extraVariables,
-        first: linkedIds.length,
-      }),
+    ...associationRowsByIdsQuery({ client, objectType, ids: linkedIds, currentOrg, extraVariables }),
     enabled: !!config && pinnedActive,
     placeholderData: keepSameTypeRows,
   })
