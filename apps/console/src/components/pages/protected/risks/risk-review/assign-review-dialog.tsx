@@ -90,7 +90,7 @@ const AssignReviewDialog: React.FC<TAssignReviewDialogProps> = ({ risk, onClose 
               )}
             />
             <div className="grid gap-4 sm:grid-cols-2">
-              <ResponsibilityField name="internalOwner" {...REVIEW_INTERNAL_OWNER} label="Owner" {...sharedResponsibilityProps} />
+              <ResponsibilityField name="internalOwner" {...REVIEW_INTERNAL_OWNER} label="Owner" required {...sharedResponsibilityProps} />
               <ResponsibilityField name="delegate" {...REVIEW_DELEGATE} label="Delegate" {...sharedResponsibilityProps} />
             </div>
             <FormField

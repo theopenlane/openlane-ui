@@ -5,7 +5,7 @@ import { responsibilityFieldSchema } from '@/components/shared/crud-base/form-fi
 
 const assignReviewFormSchema = z.object({
   title: z.string().trim().min(1, { message: 'Title is required' }),
-  internalOwner: responsibilityFieldSchema,
+  internalOwner: responsibilityFieldSchema.refine((owner) => !!owner?.value, { message: 'Owner is required' }),
   delegate: responsibilityFieldSchema,
   note: z.string().optional(),
 })

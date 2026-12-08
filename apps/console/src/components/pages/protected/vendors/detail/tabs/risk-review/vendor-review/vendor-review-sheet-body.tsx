@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { ReviewDeleteDialog } from '@/components/pages/protected/reviews/common/review-delete-dialog'
 import { useSession } from 'next-auth/react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -45,9 +45,11 @@ type TVendorReviewSheetBodyProps = {
   review?: ReviewsNodeNonNull
   canEditVendor: boolean
   onClose: () => void
+  onDone?: () => void
+  onUnsavedChangesChange?: (hasUnsavedChanges: boolean) => void
 }
 
-const VendorReviewSheetBody: React.FC<TVendorReviewSheetBodyProps> = ({ vendor, review, canEditVendor, onClose }) => {
+const VendorReviewSheetBody: React.FC<TVendorReviewSheetBodyProps> = ({ vendor, review, canEditVendor, onClose, onDone = onClose, onUnsavedChangesChange }) => {
   const isCreate = !review
   const { data: session } = useSession()
   const queryClient = useQueryClient()
@@ -60,6 +62,7 @@ const VendorReviewSheetBody: React.FC<TVendorReviewSheetBodyProps> = ({ vendor, 
   const [createdReview, setCreatedReview] = useState<TStoredReviewState | null>(null)
 
   const stagedFilesRef = useRef<File[]>([])
+  const [hasStagedFiles, setHasStagedFiles] = useState(false)
   const existingFileIdsRef = useRef<string[]>([])
   const isSubmittingRef = useRef(false)
 
@@ -73,6 +76,12 @@ const VendorReviewSheetBody: React.FC<TVendorReviewSheetBodyProps> = ({ vendor, 
   const permissionRoles = useObjectPermissionRoles(ObjectTypes.REVIEW, review?.id)
   const editAllowed = canEdit(permissionRoles, session)
   const deleteAllowed = canDelete(permissionRoles)
+
+  const hasUnsavedChanges = isEditing && (form.formState.isDirty || hasStagedFiles)
+
+  useEffect(() => {
+    onUnsavedChangesChange?.(hasUnsavedChanges)
+  }, [hasUnsavedChanges, onUnsavedChangesChange])
 
   const { mutateAsync: createReview } = useCreateReview()
   const writableReviewClassification = useWritableEnumName(REVIEW_CLASSIFICATION_ENUM)
@@ -155,7 +164,7 @@ const VendorReviewSheetBody: React.FC<TVendorReviewSheetBodyProps> = ({ vendor, 
       successNotification(reviewActionNotification(action, didCreate))
 
       if (isCreate) {
-        onClose()
+        onDone()
       } else {
         setIsEditing(false)
       }
@@ -221,6 +230,7 @@ const VendorReviewSheetBody: React.FC<TVendorReviewSheetBodyProps> = ({ vendor, 
             summary={review?.summary}
             onStagedFilesChange={(files) => {
               stagedFilesRef.current = files
+              setHasStagedFiles(files.length > 0)
             }}
             onExistingFileIdsChange={(fileIds) => {
               existingFileIdsRef.current = fileIds
@@ -229,7 +239,7 @@ const VendorReviewSheetBody: React.FC<TVendorReviewSheetBodyProps> = ({ vendor, 
         </form>
       </Form>
 
-      <ReviewDeleteDialog review={review} open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen} onDeleted={onClose} />
+      <ReviewDeleteDialog review={review} open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen} onDeleted={onDone} />
     </>
   )
 }

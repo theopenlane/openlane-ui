@@ -1,9 +1,9 @@
 'use client'
 
-import React, { useState } from 'react'
+import React from 'react'
 import { Sheet, SheetContent } from '@repo/ui/sheet'
 import { useReview } from '@/lib/graphql-hooks/review'
-import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog'
+import { useDiscardGuard } from '@/hooks/useDiscardGuard'
 import { GenericDetailsSheetSkeleton } from '@/components/shared/crud-base/skeleton/details-sheet-skeleton'
 import RiskReviewSheetBody from './risk-review-sheet-body'
 import { type TRiskReviewRisk } from './risk-review-utils'
@@ -38,25 +38,16 @@ const RiskReviewSheetContent: React.FC<TRiskReviewSheetContentProps> = ({ risk, 
 }
 
 const RiskReviewSheet: React.FC<TRiskReviewSheetProps> = ({ onClose, ...props }) => {
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
-  const [isDiscardOpen, setIsDiscardOpen] = useState(false)
-  const requestClose = () => (hasUnsavedChanges ? setIsDiscardOpen(true) : onClose())
+  const { requestClose, close, setHasUnsavedChanges, discardDialog } = useDiscardGuard(onClose)
 
   return (
     <>
       <Sheet open onOpenChange={(next) => (next ? undefined : requestClose())}>
         <SheetContent minWidth={640} className="flex flex-col">
-          <RiskReviewSheetContent {...props} onRequestClose={requestClose} onDone={onClose} onUnsavedChangesChange={setHasUnsavedChanges} />
+          <RiskReviewSheetContent {...props} onRequestClose={requestClose} onDone={close} onUnsavedChangesChange={setHasUnsavedChanges} />
         </SheetContent>
       </Sheet>
-      <CancelDialog
-        isOpen={isDiscardOpen}
-        onConfirm={() => {
-          setIsDiscardOpen(false)
-          onClose()
-        }}
-        onCancel={() => setIsDiscardOpen(false)}
-      />
+      {discardDialog}
     </>
   )
 }

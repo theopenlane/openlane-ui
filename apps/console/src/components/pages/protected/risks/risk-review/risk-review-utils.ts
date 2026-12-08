@@ -10,7 +10,7 @@ export type TRiskReviewRisk = GetRiskByIdQuery['risk']
 
 export const RISK_FOLLOW_UP_TASK_KIND = 'Risk Follow-up'
 
-export const buildRiskReviewTitle = (risk: TRiskReviewRisk, now = new Date()) => `${risk.displayID} Review - ${now.getFullYear()}`
+export const buildRiskReviewTitle = (risk: TRiskReviewRisk, now = new Date()) => `${risk.name} Review - ${now.getFullYear()}`
 
 export const buildRiskReviewDefaults = (risk: TRiskReviewRisk, review?: ReviewDetailNode): RiskReviewFormData => ({
   title: review ? review.title : buildRiskReviewTitle(risk),

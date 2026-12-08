@@ -1,7 +1,7 @@
 'use client'
 
 import { activatable } from '@repo/ui/lib/a11y'
-import { FormField, FormItem, FormLabel, FormControl } from '@repo/ui/form'
+import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@repo/ui/form'
 import { useFormContext } from 'react-hook-form'
 import { type InternalEditingType } from '../generic-sheet'
 import { SystemTooltip } from '@repo/ui/system-tooltip'
@@ -29,7 +29,7 @@ import { PersonnelOptionItem } from './personnel-option-item'
 import { ResponsibilitySuggestionOptionItem, suggestionLabel } from './responsibility-suggestion-option-item'
 import { ResponsibilitySelectionLabel } from './responsibility-type-icon'
 import { cn } from '@repo/ui/lib/utils'
-import { fieldItemLayoutClassName, type TFieldLayout, fieldLabelLayoutClassName, fieldDisplayLayoutClassName } from './field-layout'
+import { fieldItemLayoutClassName, fieldMessageLayoutClassName, type TFieldLayout, fieldLabelLayoutClassName, fieldDisplayLayoutClassName } from './field-layout'
 import { InlineEditDisplay } from './inline-edit-display'
 
 interface ResponsibilityFieldProps {
@@ -53,6 +53,7 @@ interface ResponsibilityFieldProps {
   customValue?: TResponsibilityCustomValue
   suggestions?: TResponsibilitySuggestionOption[]
   suggestionsHeading?: string
+  required?: boolean
 }
 
 const SUGGESTION_SECTIONS = [
@@ -82,6 +83,7 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
   customValue = 'email',
   suggestions,
   suggestionsHeading = 'Suggested',
+  required = false,
 }) => {
   const { control } = useFormContext()
   const [open, setOpen] = useState(false)
@@ -190,7 +192,11 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
             {(label || icon || tooltipContent) && (
               <div className="flex items-center gap-2 shrink-0">
                 {icon}
-                {label && <FormLabel className={cn(fieldLabelLayoutClassName(layout), labelClassName)}>{label}</FormLabel>}
+                {label && (
+                  <FormLabel required={required && isEditAllowed} className={cn(fieldLabelLayoutClassName(layout), labelClassName)}>
+                    {label}
+                  </FormLabel>
+                )}
                 {tooltipContent && <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={tooltipContent} />}
               </div>
             )}
@@ -343,6 +349,7 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
                 {currentValue ? <ResponsibilitySelectionLabel selection={currentValue} /> : <span className="text-muted-foreground italic">Not set</span>}
               </InlineEditDisplay>
             )}
+            <FormMessage className={fieldMessageLayoutClassName(layout)} />
           </FormItem>
         )
       }}
