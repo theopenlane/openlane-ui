@@ -1,9 +1,12 @@
 'use client'
 
+import { useInsecureCookies } from '@repo/dally/auth'
 import { useEffect, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { Logo } from '@repo/ui/logo'
+import { buildTfaRedirect } from '@/lib/auth/utils/redirect'
 import { useAcceptOrganizationInvite } from '../../../lib/user'
 import Link from 'next/link'
 import { Button } from '@repo/ui/button'
@@ -12,7 +15,8 @@ export const InviteAccepter = () => {
   const searchParams = useSearchParams()
   const token = searchParams?.get('token')
   const { data: session, update, status } = useSession()
-  const { push } = useRouter()
+  const { push, replace } = useRouter()
+  const queryClient = useQueryClient()
 
   const hasUpdatedRef = useRef(false)
   const [enabled, setEnabled] = useState(false)
@@ -47,8 +51,19 @@ export const InviteAccepter = () => {
 
     hasUpdatedRef.current = true
 
-    const expires = new Date(Date.now() + 5 * 60 * 1000).toUTCString()
-    document.cookie = `direct_oauth=true; path=/; expires=${expires}; SameSite=Lax`
+    if (verified.needs_sso) {
+      const expires = new Date(Date.now() + 5 * 60 * 1000).toUTCString()
+      document.cookie = `direct_oauth=true; path=/; expires=${expires}; SameSite=Lax${useInsecureCookies ? '' : '; Secure'}`
+
+      const params = new URLSearchParams({ email: session.user?.email ?? '', organization_id: verified.joined_org_id })
+      replace(`/login/sso/enforce?${params}`)
+      return
+    }
+
+    if (verified.tfa_required) {
+      replace(buildTfaRedirect())
+      return
+    }
 
     update({
       ...session,
@@ -60,14 +75,10 @@ export const InviteAccepter = () => {
         isOnboarding: false,
       },
     }).then(() => {
-      let redirectURL = '/'
-      if (verified?.needs_sso) {
-        redirectURL = `/login/sso/enforce?email=${session.user?.email}&organization_id=${verified.joined_org_id}`
-      }
-
-      window.location.href = redirectURL
+      queryClient.clear()
+      replace('/')
     })
-  }, [verified, session, update])
+  }, [verified, session, update, queryClient, replace])
 
   const showError = verified && !verified.success
 

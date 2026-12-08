@@ -13,7 +13,7 @@ export default auth(async (req) => {
 
   // a signed in user should never still have a pending tfa login, clear any leftover cookie
   // so it cannot send them back to /tfa once they log out
-  if (req.auth?.user?.accessToken && req.cookies.get(TFA_PENDING_COOKIE_NAME)?.value) {
+  if (req.nextUrl.pathname !== '/tfa' && req.auth?.user?.accessToken && req.cookies.get(TFA_PENDING_COOKIE_NAME)?.value) {
     clearTfaPendingCookie(response.cookies)
   }
 

@@ -18,7 +18,7 @@ import { getPasskeySignInOptions, verifyAuthentication } from '@/lib/user'
 import { startAuthentication } from '@simplewebauthn/browser'
 import { setSessionCookie } from '@/lib/auth/utils/set-session-cookie'
 import Link from 'next/link'
-import { recaptchaSiteKey } from '@repo/dally/auth'
+import { recaptchaSiteKey, useInsecureCookies } from '@repo/dally/auth'
 import { useNotification } from '@/hooks/useNotification'
 import { isValidEmail } from '@/lib/validators'
 import LegalAgreement from '@/components/shared/legal-agreement/legal-agreement'
@@ -288,7 +288,7 @@ export const LoginPage = () => {
 
   const setDirectOAuthCookie = () => {
     const expires = new Date(Date.now() + 5 * 60 * 1000).toUTCString()
-    document.cookie = `direct_oauth=true; path=/; expires=${expires}; SameSite=Lax`
+    document.cookie = `direct_oauth=true; path=/; expires=${expires}; SameSite=Lax${useInsecureCookies ? '' : '; Secure'}`
   }
 
   const github = async () => {
