@@ -21,6 +21,18 @@ const NO_CONTROLS: ResponsibilitySourceNode[] = []
 
 const dismissalKey = (controlImplementationId: string, role: TResponsibilityRole) => `${controlImplementationId}:${role}`
 
+export const useResponsibilityUserMatches = (controls: ResponsibilitySourceNode[], enabled: boolean) => {
+  const groupNames = useMemo(() => {
+    const names = controls.flatMap(({ controlOwner, delegate }) => [controlOwner?.displayName, delegate?.displayName])
+    return [...new Set(names.filter((name): name is string => !!name?.trim()))].sort()
+  }, [controls])
+
+  return useGetOrgMemberNames({
+    where: { hasUserWith: [{ or: groupNames.map((name) => ({ displayNameEqualFold: name })) }] },
+    enabled: enabled && groupNames.length > 0,
+  })
+}
+
 type TUseResponsibilitySuggestionsArgs = {
   controlImplementationId: string
   enabled: boolean
@@ -33,15 +45,7 @@ export const useResponsibilitySuggestions = ({ controlImplementationId, enabled,
   const { data: controls = NO_CONTROLS, isPending } = useControlImplementationResponsibilitySources(controlImplementationId, { enabled })
   const totalControls = controls.length
 
-  const groupNames = useMemo(() => {
-    const names = controls.flatMap(({ controlOwner, delegate: controlDelegate }) => [controlOwner?.displayName, controlDelegate?.displayName])
-    return [...new Set(names.filter((name): name is string => !!name?.trim()))].sort()
-  }, [controls])
-
-  const { users, isLoading: isLoadingUsers } = useGetOrgMemberNames({
-    where: { hasUserWith: [{ or: groupNames.map((name) => ({ displayNameEqualFold: name })) }] },
-    enabled: enabled && groupNames.length > 0,
-  })
+  const { users, isLoading: isLoadingUsers } = useResponsibilityUserMatches(controls, enabled)
 
   const isReady = enabled && !isPending && !isLoadingUsers
 

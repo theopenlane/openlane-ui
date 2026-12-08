@@ -26,7 +26,8 @@ import {
   getResponsibilitySearchPlaceholder,
 } from './responsibility-field-utils'
 import { PersonnelOptionItem } from './personnel-option-item'
-import { ResponsibilitySelectionLabel, ResponsibilityTypeIcon } from './responsibility-type-icon'
+import { ResponsibilitySuggestionOptionItem, suggestionLabel } from './responsibility-suggestion-option-item'
+import { ResponsibilitySelectionLabel } from './responsibility-type-icon'
 import { cn } from '@repo/ui/lib/utils'
 import { fieldItemLayoutClassName, type TFieldLayout, fieldLabelLayoutClassName, fieldDisplayLayoutClassName } from './field-layout'
 import { InlineEditDisplay } from './inline-edit-display'
@@ -59,17 +60,6 @@ const SUGGESTION_SECTIONS = [
   { heading: 'Groups', type: 'group' },
   { heading: 'Personnel', type: 'personnel' },
 ] as const
-
-const SuggestionOptionItem = ({ option, isSelected, onSelect }: { option: TResponsibilitySuggestionOption; isSelected: boolean; onSelect: () => void }) => (
-  <CommandItem value={`suggested-${option.selection.type}-${option.selection.value}`} onSelect={onSelect}>
-    <ResponsibilityTypeIcon type={option.selection.type} className="mr-2 h-4 w-4 text-current" />
-    <span className="truncate" title={option.selection.displayName ?? option.selection.value}>
-      {option.selection.displayName ?? option.selection.value}
-    </span>
-    <span className="ml-auto shrink-0 pl-2 text-xs text-muted-foreground">{option.hint}</span>
-    {isSelected && <Check className="h-4 w-4 shrink-0" />}
-  </CommandItem>
-)
 
 export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
   name,
@@ -177,7 +167,7 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
 
   const suggestionSections = useMemo(() => {
     const visible = (suggestions ?? []).filter(
-      ({ selection }) => (selection.type !== 'user' || !groupOnly) && (selection.type !== 'group' || !userOnly) && (selection.displayName ?? '').toLowerCase().includes(normalizedSearchText),
+      (option) => (option.selection.type !== 'user' || !groupOnly) && (option.selection.type !== 'group' || !userOnly) && suggestionLabel(option).toLowerCase().includes(normalizedSearchText),
     )
     return SUGGESTION_SECTIONS.map(({ heading, type }) => ({ heading, options: visible.filter(({ selection }) => selection.type === type) })).filter(({ options }) => options.length > 0)
   }, [suggestions, normalizedSearchText, groupOnly, userOnly])
@@ -264,7 +254,7 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
                               }
                             >
                               {options.map((option) => (
-                                <SuggestionOptionItem
+                                <ResponsibilitySuggestionOptionItem
                                   key={`suggested-${option.selection.type}-${option.selection.value}`}
                                   option={option}
                                   isSelected={currentValue?.type === option.selection.type && currentValue.value === option.selection.value}

@@ -36,7 +36,17 @@ type TAssociationAddKey<TUpdateInput> = { [K in keyof TUpdateInput]-?: K extends
 
 export type TBulkEditAssociations<TUpdateInput> = Partial<Record<TAssociationAddKey<TUpdateInput>, ObjectTypeObjects>>
 
-export type ResponsibilityFieldsMap = Record<string, { fieldBaseName: string; allowPersonnel?: boolean; stringFieldName?: string }>
+export type TBulkResponsibilityPickerProps = {
+  selectedIds: string[]
+  allowPersonnel?: boolean
+  value: ResponsibilitySelection
+  onChange: (selection: ResponsibilitySelection) => void
+}
+
+export type ResponsibilityFieldsMap = Record<
+  string,
+  { fieldBaseName: string; allowPersonnel?: boolean; stringFieldName?: string; renderPicker?: (props: TBulkResponsibilityPickerProps) => React.ReactElement }
+>
 
 export interface BulkEditFieldOption {
   label: string
@@ -131,6 +141,7 @@ export function GenericBulkEditDialog<T extends { id: string }, TUpdateInput>({
   })
 
   const fieldShape = schema.shape
+  const selectedIds = useMemo(() => selectedItems.map((item) => item.id), [selectedItems])
   const fieldKeys = [...Object.keys(fieldShape), ...associationTypes.keys()]
 
   const { control, handleSubmit } = form
@@ -164,10 +175,9 @@ export function GenericBulkEditDialog<T extends { id: string }, TUpdateInput>({
   }, [open, append, replace])
 
   const onSubmit = async () => {
-    const ids = selectedItems.map((item) => item.id)
     const input: TUpdateInput = {} as TUpdateInput
 
-    if (watchedFields.length === 0 || ids.length === 0) return
+    if (watchedFields.length === 0 || selectedIds.length === 0) return
 
     watchedFields.forEach((field) => {
       const key = field.fieldKey
@@ -191,10 +201,10 @@ export function GenericBulkEditDialog<T extends { id: string }, TUpdateInput>({
     })
 
     try {
-      const result = await bulkEditMutation.mutateAsync({ ids, input })
+      const result = await bulkEditMutation.mutateAsync({ ids: selectedIds, input })
       if (
         !notifyBulkUpdate({
-          requestedCount: ids.length,
+          requestedCount: selectedIds.length,
           updatedIDs: result.updatedIDs,
           notUpdatedIDs: result.notUpdatedIDs,
           error: result.error,
@@ -249,7 +259,7 @@ export function GenericBulkEditDialog<T extends { id: string }, TUpdateInput>({
 
                 return (
                   <div key={item.id} className="flex flex-col gap-2 w-full">
-                    <div className="flex items-center gap-2 w-full">
+                    <div className="flex items-start gap-2 w-full">
                       <div className="flex flex-col items-start gap-2">
                         <Select
                           value={fieldKey || undefined}
@@ -278,17 +288,19 @@ export function GenericBulkEditDialog<T extends { id: string }, TUpdateInput>({
                         <Controller
                           control={control}
                           name={`fieldsArray.${index}.selectedResponsibility`}
-                          render={({ field }) => (
-                            <ResponsibilityPicker allowPersonnel={responsibilityFields[fieldKey].allowPersonnel} value={field.value as ResponsibilitySelection} onChange={field.onChange} />
-                          )}
+                          render={({ field }) => {
+                            const { allowPersonnel, renderPicker } = responsibilityFields[fieldKey]
+                            const pickerProps: TBulkResponsibilityPickerProps = { selectedIds, allowPersonnel, value: field.value, onChange: field.onChange }
+                            return renderPicker ? renderPicker(pickerProps) : <ResponsibilityPicker allowPersonnel={allowPersonnel} value={field.value} onChange={field.onChange} />
+                          }}
                         />
                       ) : fieldKey && innerZodType instanceof z.ZodArray && selectOptions ? (
                         <Controller
                           control={control}
                           name={`fieldsArray.${index}.selectedValue`}
                           render={({ field }) => {
-                            const selectedIds = Array.isArray(field.value) ? (field.value as string[]) : []
-                            const value: Option[] = selectedIds.map((id) => selectOptions.find((o) => o.value === id) ?? { value: id, label: id })
+                            const selectedOptionIds = Array.isArray(field.value) ? (field.value as string[]) : []
+                            const value: Option[] = selectedOptionIds.map((id) => selectOptions.find((o) => o.value === id) ?? { value: id, label: id })
                             return (
                               <MultipleSelector
                                 commandProps={{ className: 'w-60' }}
@@ -362,7 +374,7 @@ export function GenericBulkEditDialog<T extends { id: string }, TUpdateInput>({
                           )}
                         />
                       ) : null}
-                      <Button icon={<Trash2 />} iconPosition="center" variant="secondary" className={association ? 'ml-auto' : undefined} onClick={() => remove(index)}></Button>
+                      <Button icon={<Trash2 />} iconPosition="center" variant="secondary" className={association ? 'mt-1 ml-auto' : 'mt-1'} onClick={() => remove(index)}></Button>
                     </div>
                     {association && (
                       <BulkEditAssociationCollapsible
