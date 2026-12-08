@@ -197,11 +197,13 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
 
         return (
           <FormItem className={fieldItemLayoutClassName(layout)}>
-            <div className="flex items-center gap-2 shrink-0">
-              {icon}
-              <FormLabel className={cn(fieldLabelLayoutClassName(layout), labelClassName)}>{label}</FormLabel>
-              {tooltipContent && <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={tooltipContent} />}
-            </div>
+            {(label || icon || tooltipContent) && (
+              <div className="flex items-center gap-2 shrink-0">
+                {icon}
+                {label && <FormLabel className={cn(fieldLabelLayoutClassName(layout), labelClassName)}>{label}</FormLabel>}
+                {tooltipContent && <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={tooltipContent} />}
+              </div>
+            )}
             {isFieldEditing ? (
               <FormControl>
                 <div ref={triggerRef} className="w-full">
