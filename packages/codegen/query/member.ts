@@ -111,3 +111,19 @@ export const GET_ORG_MEMBERSHIPS_EXPORT = gql`
     }
   }
 `
+
+export const GET_ORG_MEMBER_NAMES = gql`
+  query GetOrgMemberNames($where: OrgMembershipWhereInput, $first: Int) {
+    orgMemberships(where: $where, first: $first) {
+      edges {
+        node {
+          id
+          user {
+            id
+            displayName
+          }
+        }
+      }
+    }
+  }
+`

@@ -452,3 +452,73 @@ export const UPDATE_CONTROL_IMPLEMENTATION_COMMENT = gql`
     }
   }
 `
+
+export const CONTROL_RESPONSIBILITY_SOURCE_FIELDS = gql`
+  fragment ControlResponsibilitySourceFields on Control {
+    id
+    refCode
+    status
+    updatedAt
+    controlOwner {
+      id
+      displayName
+    }
+    delegate {
+      id
+      displayName
+    }
+  }
+`
+
+export const SUBCONTROL_RESPONSIBILITY_SOURCE_FIELDS = gql`
+  fragment SubcontrolResponsibilitySourceFields on Subcontrol {
+    id
+    refCode
+    status
+    updatedAt
+    controlOwner {
+      id
+      displayName
+    }
+    delegate {
+      id
+      displayName
+    }
+  }
+`
+
+export const GET_CONTROL_RESPONSIBILITY_SOURCES = gql`
+  ${CONTROL_RESPONSIBILITY_SOURCE_FIELDS}
+
+  query GetControlResponsibilitySources($where: ControlWhereInput, $first: Int, $after: Cursor) {
+    controls(where: $where, first: $first, after: $after, orderBy: [{ field: updated_at, direction: DESC }]) {
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+      edges {
+        node {
+          ...ControlResponsibilitySourceFields
+        }
+      }
+    }
+  }
+`
+
+export const GET_SUBCONTROL_RESPONSIBILITY_SOURCES = gql`
+  ${SUBCONTROL_RESPONSIBILITY_SOURCE_FIELDS}
+
+  query GetSubcontrolResponsibilitySources($where: SubcontrolWhereInput, $first: Int, $after: Cursor) {
+    subcontrols(where: $where, first: $first, after: $after, orderBy: [{ field: updated_at, direction: DESC }]) {
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+      edges {
+        node {
+          ...SubcontrolResponsibilitySourceFields
+        }
+      }
+    }
+  }
+`

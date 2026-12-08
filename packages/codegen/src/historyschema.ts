@@ -2225,6 +2225,68 @@ export interface UpdateControlImplementationCommentMutation {
   updateControlImplementationComment: { controlImplementation: { id: string } }
 }
 
+export type ControlResponsibilitySourceFieldsFragment = {
+  id: string
+  refCode: string
+  status: Types.ControlControlStatus | null
+  updatedAt: any
+  controlOwner: { id: string; displayName: string } | null
+  delegate: { id: string; displayName: string } | null
+}
+
+export type SubcontrolResponsibilitySourceFieldsFragment = {
+  id: string
+  refCode: string
+  status: Types.SubcontrolControlStatus | null
+  updatedAt: any
+  controlOwner: { id: string; displayName: string } | null
+  delegate: { id: string; displayName: string } | null
+}
+
+export type GetControlResponsibilitySourcesQueryVariables = Exact<{
+  where?: Types.ControlWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
+
+export interface GetControlResponsibilitySourcesQuery {
+  controls: {
+    pageInfo: { endCursor: any; hasNextPage: boolean }
+    edges: Array<{
+      node: {
+        id: string
+        refCode: string
+        status: Types.ControlControlStatus | null
+        updatedAt: any
+        controlOwner: { id: string; displayName: string } | null
+        delegate: { id: string; displayName: string } | null
+      } | null
+    } | null> | null
+  }
+}
+
+export type GetSubcontrolResponsibilitySourcesQueryVariables = Exact<{
+  where?: Types.SubcontrolWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
+
+export interface GetSubcontrolResponsibilitySourcesQuery {
+  subcontrols: {
+    pageInfo: { endCursor: any; hasNextPage: boolean }
+    edges: Array<{
+      node: {
+        id: string
+        refCode: string
+        status: Types.SubcontrolControlStatus | null
+        updatedAt: any
+        controlOwner: { id: string; displayName: string } | null
+        delegate: { id: string; displayName: string } | null
+      } | null
+    } | null> | null
+  }
+}
+
 export type ControlObjectiveFieldsFragment = {
   id: string
   name: string
@@ -7159,6 +7221,15 @@ export interface OrgMembershipsExportQuery {
       } | null
     } | null> | null
   }
+}
+
+export type GetOrgMemberNamesQueryVariables = Exact<{
+  where?: Types.OrgMembershipWhereInput | null | undefined
+  first?: number | null | undefined
+}>
+
+export interface GetOrgMemberNamesQuery {
+  orgMemberships: { edges: Array<{ node: { id: string; user: { id: string; displayName: string } } | null } | null> | null }
 }
 
 export type NarrativesWithFilterQueryVariables = Exact<{
