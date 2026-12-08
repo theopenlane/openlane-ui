@@ -23,8 +23,7 @@ import { isAssetFieldsDialog, SetAssetFieldsDialog } from './set-asset-fields-di
 import { type TExposureItem } from './tabs/exposure/exposure-items'
 import { LinkExposureDialog } from './tabs/exposure/link-exposure-dialog'
 import { sessionReviewedByInput } from '@/components/pages/protected/reviews/review-responsibility'
-import { useWritableReviewEnumName } from '@/components/pages/protected/reviews/hooks/use-review-enum-options'
-import { REVIEW_KIND_ENUM } from '@/lib/graphql-hooks/custom-type-enum'
+import { REVIEW_KIND_ENUM, useWritableEnumName } from '@/lib/graphql-hooks/custom-type-enum'
 
 const ASSET_REVIEW_KIND = 'Asset Review'
 
@@ -43,7 +42,7 @@ const AssetDialogs: React.FC<TAssetDialogsProps> = ({ asset, exposure, dialog, o
   const { data: userData } = useGetCurrentUser(session?.user?.userId)
   const { successNotification, errorNotification } = useNotification()
   const { mutateAsync: createReview, isPending: isCreatingReview } = useCreateReview()
-  const writableReviewKind = useWritableReviewEnumName(REVIEW_KIND_ENUM)
+  const writableReviewKind = useWritableEnumName(REVIEW_KIND_ENUM)
   const { data: associationsData } = useGetAssetAssociations(asset.id)
   const title = getAssetTitle(asset)
   const isMarkingReviewedRef = useRef(false)

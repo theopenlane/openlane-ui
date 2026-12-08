@@ -2,13 +2,15 @@
 
 import React, { useMemo, useState } from 'react'
 import { Button } from '@repo/ui/button'
-import { CheckCircle2, UserRoundSearch, SlidersHorizontal, CheckCheck, ListCheck } from 'lucide-react'
+import { CheckCircle2, UserRoundSearch, SlidersHorizontal, CheckCheck, ListCheck, UserPlus } from 'lucide-react'
 import { CreateTaskDialog } from '@/components/pages/protected/tasks/create-task/dialog/create-task-dialog.tsx'
 import { ObjectTypeObjects } from '@/components/shared/object-association/object-association-config.ts'
 import Link from 'next/link'
 import type { TObjectAssociationMap } from '@/components/shared/object-association/types/TObjectAssociationMap.ts'
 import QuickActionsBar, { type QuickActionItem } from '@/components/shared/crud-base/quick-actions/quick-actions-bar'
-import CreateReviewSheet from '../../reviews/common/create-review-sheet'
+import RiskReviewSheet from '../risk-review/risk-review-sheet'
+import AssignReviewDialog from '../risk-review/assign-review-dialog'
+import { type TRiskReviewRisk } from '../risk-review/risk-review-utils'
 import { RiskRiskDecision, RiskRiskStatus, type UpdateRiskInput } from '@repo/codegen/src/schema'
 import { usePersistFormField, type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 import { type EditRisksFormData } from '../view/hooks/use-form-schema'
@@ -16,24 +18,25 @@ import { RiskDecisionDialog } from './decision-dialog'
 import { useSmartRouter } from '@/hooks/useSmartRouter'
 import MenuItem from '@/components/shared/menu/menu-item'
 
-const EDIT_RESTRICTED_IDS = new Set(['mark-as-remediated', 'add-review', 'set-risk-decision', 'add-action-plan'])
+const EDIT_RESTRICTED_IDS = new Set(['mark-as-remediated', 'add-review', 'assign-review', 'set-risk-decision', 'add-action-plan'])
 
 type RiskQuickActionsProps = {
-  riskId: string
+  risk: TRiskReviewRisk
   canEdit: boolean
   handleUpdate: (input: UpdateRiskInput, options?: TPersistOptions) => Promise<void>
 }
 
 const RiskQuickActions: React.FC<RiskQuickActionsProps> = (props) => {
   const [isCreateReviewOpen, setIsCreateReviewOpen] = useState(false)
+  const [isAssignReviewOpen, setIsAssignReviewOpen] = useState(false)
   const [isDecisionDialogOpen, setIsDecisionDialogOpen] = useState(false)
   const { replace } = useSmartRouter()
 
   const persistField = usePersistFormField<EditRisksFormData>()
 
   const taskInitialData = useMemo<TObjectAssociationMap>(() => {
-    return { riskIDs: props.riskId ? [props.riskId] : [] }
-  }, [props.riskId])
+    return { riskIDs: [props.risk.id] }
+  }, [props.risk.id])
 
   const actions = useMemo<QuickActionItem[]>(() => {
     const baseActions: QuickActionItem[] = [
@@ -48,6 +51,12 @@ const RiskQuickActions: React.FC<RiskQuickActionsProps> = (props) => {
         label: 'Start Review',
         icon: <UserRoundSearch size={16} />,
         onClick: () => setIsCreateReviewOpen(true),
+      },
+      {
+        id: 'assign-review',
+        label: 'Assign Review',
+        icon: <UserPlus size={16} />,
+        onClick: () => setIsAssignReviewOpen(true),
       },
       {
         id: 'set-risk-decision',
@@ -72,7 +81,7 @@ const RiskQuickActions: React.FC<RiskQuickActionsProps> = (props) => {
     ]
 
     return [...baseActions]
-  }, [setIsCreateReviewOpen, setIsDecisionDialogOpen, persistField, props, replace])
+  }, [persistField, props, replace])
 
   const filteredActions = useMemo(() => {
     if (props.canEdit) return actions
@@ -131,7 +140,8 @@ const RiskQuickActions: React.FC<RiskQuickActionsProps> = (props) => {
   return (
     <div className="space-y-3">
       <QuickActionsBar actions={filteredActions} renderAction={renderActionButton} />
-      {isCreateReviewOpen && <CreateReviewSheet riskId={props.riskId} onClose={() => setIsCreateReviewOpen(false)} />}
+      {isCreateReviewOpen && <RiskReviewSheet risk={props.risk} canEditRisk={props.canEdit} onClose={() => setIsCreateReviewOpen(false)} />}
+      {isAssignReviewOpen && <AssignReviewDialog risk={props.risk} onClose={() => setIsAssignReviewOpen(false)} />}
       {isDecisionDialogOpen && (
         <RiskDecisionDialog
           key="risk-decision-dialog"

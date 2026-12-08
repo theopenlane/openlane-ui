@@ -54,7 +54,7 @@ const RiskReviewTab: React.FC<RiskReviewTabProps> = ({ vendor, handleUpdateField
     where: { hasEntitiesWith: [{ id: vendor.id }], ...filterWhere, ...searchFields },
     enabled: filterWhere !== null,
   })
-  const reviewHistoryColumns = useReviewHistoryColumns(reviewsNodes)
+  const reviewHistoryColumns = useReviewHistoryColumns(reviewsNodes, 'vendor')
 
   const selectedReview = selectedRow ? (reviewsNodes.find((reviewNode) => reviewNode.id === selectedRow.id) ?? selectedRow) : null
   const isHighRisk = isHighRiskTier(vendor.tier)

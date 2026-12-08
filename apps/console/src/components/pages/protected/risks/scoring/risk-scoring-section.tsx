@@ -30,10 +30,10 @@ import { RiskScoreTile } from './risk-score-badge'
 import { RiskVendorRatings } from './risk-vendor-ratings'
 import { RiskScoringUnavailable } from './risk-scoring-unavailable'
 
-const SCORE_KINDS: TRiskScoreKind[] = ['inherent', 'residual']
-const isScoreKind = isOneOf(SCORE_KINDS)
+export const SCORE_KINDS: TRiskScoreKind[] = ['inherent', 'residual']
+export const isScoreKind = isOneOf(SCORE_KINDS)
 
-const SCORE_KIND_LABEL: Record<TRiskScoreKind, string> = { inherent: 'Inherent', residual: 'Residual' }
+export const SCORE_KIND_LABEL: Record<TRiskScoreKind, string> = { inherent: 'Inherent', residual: 'Residual' }
 
 type TRiskScoringSectionProps = {
   risk: GetRiskByIdQuery['risk']
@@ -48,7 +48,7 @@ type TScoreSummaryRowProps = {
   scoring: TRiskScoringModel
 }
 
-const ScoreSummaryRow = ({ label, score, scoring }: TScoreSummaryRowProps) => {
+export const ScoreSummaryRow = ({ label, score, scoring }: TScoreSummaryRowProps) => {
   const level = riskLevelForScore(score, scoring.bands)
   return (
     <div className="flex items-center gap-3">

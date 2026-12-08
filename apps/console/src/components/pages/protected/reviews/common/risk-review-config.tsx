@@ -3,7 +3,11 @@ import React from 'react'
 import { type ColumnDef, type VisibilityState } from '@repo/ui/table-types'
 import { Badge } from '@repo/ui/badge'
 import { type ReviewsNodeNonNull } from '@/lib/graphql-hooks/review'
+import { Check } from 'lucide-react'
 import { formatDate } from '@/utils/date'
+import { type AuthorMaps } from '@/lib/authors'
+import { ReviewTitleCell } from './review-title-cell'
+import { ReviewApprovedTooltip } from './review-approved-tooltip'
 import { DateCell } from '@/components/shared/crud-base/columns/date-cell'
 import { ResponsibilityCell } from '@/components/shared/crud-base/columns/responsibility-cell'
 import { TagsCell } from '@/components/shared/crud-base/columns/tags-cell'
@@ -13,7 +17,7 @@ import { enumToOptions, getEnumLabel } from '@/components/shared/enum-mapper/com
 import { ReviewStatusIconLabel } from '@/components/shared/enum-mapper/review-enum'
 import { getReviewedBySource } from '@/components/pages/protected/reviews/review-responsibility'
 import { TruncatedCell } from '@repo/ui/data-table'
-import { EntityVendorTier, type ReviewReviewStatus, type ReviewWhereInput, type User } from '@repo/codegen/src/schema'
+import { EntityVendorTier, ReviewReviewStatus, type ReviewWhereInput } from '@repo/codegen/src/schema'
 
 const TIER_COLORS: Record<string, string> = {
   critical: 'bg-rose-500/16 text-rose-400 border-rose-500/24',
@@ -45,11 +49,26 @@ export const DEFAULT_VISIBILITY: VisibilityState = {
   updatedAt: false,
 }
 
+export const RISK_REVIEW_DEFAULT_VISIBILITY: VisibilityState = {
+  ...DEFAULT_VISIBILITY,
+  reviewClassificationName: false,
+  summary: false,
+}
+
 export const REVIEW_FILTER_FIELDS = defineFilterFields<ReviewWhereInput>()([
   { key: 'reviewClassificationNameContainsFold', label: 'Risk Tier', type: 'text', icon: FilterIcons.Tier },
   { key: 'reviewKindNameContainsFold', label: 'Category', type: 'text', icon: FilterIcons.Category },
   { key: 'sourceContainsFold', label: 'Source', type: 'text', icon: FilterIcons.Source },
 ])
+
+export type TReviewHistoryVariant = 'vendor' | 'risk'
+
+const COLUMN_LABELS: Record<TReviewHistoryVariant, { reviewedBy: string; reviewedAt: string; classification: string }> = {
+  vendor: { reviewedBy: 'Reviewer', reviewedAt: 'Date', classification: 'Risk Tier' },
+  risk: { reviewedBy: 'Reviewed By', reviewedAt: 'Reviewed At', classification: 'Classification' },
+}
+
+export const RISK_REVIEW_FILTER_FIELDS = REVIEW_FILTER_FIELDS.map((field) => (field.key === 'reviewClassificationNameContainsFold' ? { ...field, label: COLUMN_LABELS.risk.classification } : field))
 
 export const reviewerSearchWhere = (term: string): ReviewWhereInput[] => [
   { reviewedByContainsFold: term },
@@ -58,30 +77,56 @@ export const reviewerSearchWhere = (term: string): ReviewWhereInput[] => [
   { hasReviewedByIdentityHolderWith: [{ fullNameContainsFold: term }] },
 ]
 
-export const getReviewHistoryColumns = (userMap: Record<string, User>): ColumnDef<ReviewsNodeNonNull>[] => [
+const EMPTY_CELL = <span className="text-sm">—</span>
+
+const ApprovedCell: React.FC<{ review: ReviewsNodeNonNull }> = ({ review }) =>
+  review.approved ? (
+    <ReviewApprovedTooltip approvedAt={review.approvedAt}>
+      <span className="inline-flex">
+        <Check size={16} className="text-success" aria-hidden />
+        <span className="sr-only">Approved</span>
+      </span>
+    </ReviewApprovedTooltip>
+  ) : (
+    EMPTY_CELL
+  )
+
+export const getReviewHistoryColumns = (authorMaps: AuthorMaps, variant: TReviewHistoryVariant): ColumnDef<ReviewsNodeNonNull>[] => [
   {
     accessorKey: 'title',
     header: 'Title',
-    size: 200,
-    cell: ({ row }) => <span className="block truncate">{row.original.title ?? '—'}</span>,
+    size: 220,
+    cell: ({ row }) => <ReviewTitleCell review={row.original} authorMaps={authorMaps} />,
+  },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    size: 130,
+    cell: ({ row }) => <ReviewStatusIconLabel status={row.original.status} />,
+  },
+  {
+    accessorKey: 'approved',
+    header: 'Approved',
+    size: 100,
+    cell: ({ row }) => <ApprovedCell review={row.original} />,
   },
   {
     accessorKey: 'reviewedBy',
-    header: 'Reviewer',
+    header: COLUMN_LABELS[variant].reviewedBy,
     size: 200,
-    cell: ({ row: { original: review } }) => <ResponsibilityCell userMap={userMap} {...getReviewedBySource(review)} />,
+    cell: ({ row: { original: review } }) => <ResponsibilityCell userMap={authorMaps.userMap ?? {}} {...getReviewedBySource(review)} />,
   },
   {
     accessorKey: 'reviewedAt',
-    header: 'Date',
+    header: COLUMN_LABELS[variant].reviewedAt,
     size: 150,
-    cell: ({ row }) => (row.original.reviewedAt ? formatDate(row.original.reviewedAt) : <span className="text-sm">—</span>),
+    cell: ({ row: { original: review } }) => (review.status === ReviewReviewStatus.COMPLETED && review.reviewedAt ? formatDate(review.reviewedAt) : EMPTY_CELL),
   },
   {
     accessorKey: 'reviewClassificationName',
-    header: 'Risk Tier',
+    header: COLUMN_LABELS[variant].classification,
     size: 150,
-    cell: ({ row }) => (row.original.reviewClassificationName ? <TierBadge tier={row.original.reviewClassificationName} /> : <span className="text-sm">—</span>),
+    cell: ({ row }) => (row.original.reviewClassificationName ? <TierBadge tier={row.original.reviewClassificationName} /> : EMPTY_CELL),
   },
   {
     accessorKey: 'summary',
@@ -100,12 +145,6 @@ export const getReviewHistoryColumns = (userMap: Record<string, User>): ColumnDe
     header: 'Source',
     size: 150,
     cell: ({ row }) => <span className="block truncate">{row.original.source ?? '—'}</span>,
-  },
-  {
-    accessorKey: 'status',
-    header: 'Status',
-    size: 130,
-    cell: ({ row }) => <ReviewStatusIconLabel status={row.original.status as ReviewReviewStatus | null} />,
   },
   {
     accessorKey: 'tags',
@@ -127,4 +166,6 @@ export const getReviewHistoryColumns = (userMap: Record<string, User>): ColumnDe
   },
 ]
 
-export const mappedReviewColumns = getMappedColumns(getReviewHistoryColumns({}))
+export const mappedReviewColumns = getMappedColumns(getReviewHistoryColumns({}, 'vendor'))
+
+export const mappedRiskReviewColumns = getMappedColumns(getReviewHistoryColumns({}, 'risk'))

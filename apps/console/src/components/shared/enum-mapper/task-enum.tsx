@@ -21,6 +21,8 @@ const TaskStatusRank: Record<TaskTaskStatus, number> = {
   [TaskTaskStatus.WONT_DO]: 4,
 }
 
+export const taskStatusRank = (status: TaskTaskStatus | null | undefined): number => TaskStatusRank[status ?? TaskTaskStatus.OPEN] ?? Number.MAX_SAFE_INTEGER
+
 export const TaskStatusOrder: readonly TaskTaskStatus[] = Object.values(TaskTaskStatus).sort((a, b) => TaskStatusRank[a] - TaskStatusRank[b])
 
 export enum TasksFilterIconName {

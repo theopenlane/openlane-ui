@@ -329,7 +329,7 @@ const RiskDetailPage: React.FC<RiskDetailPageProps> = ({ riskId }) => {
         )}
       </div>
 
-      <QuickActions riskId={riskId} handleUpdate={handleUpdateField} canEdit={canEditRisk} />
+      <QuickActions risk={risk} handleUpdate={handleUpdateField} canEdit={canEditRisk} />
 
       <RiskDetailTabs risk={risk} associations={associationsData} isEditing={isEditing} canEdit={canEditRisk} handleUpdateField={handleUpdateField} />
     </div>

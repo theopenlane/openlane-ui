@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { type InvalidateQueryFilters, useMutation, useQuery } from '@tanstack/react-query'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { useDeleteNote } from '@/lib/graphql-hooks/control'
 import { getNodes, type Connection } from '@/lib/graphql-hooks/connection'
@@ -38,6 +38,7 @@ type TEntityCommentRequests = {
   addComment: (client: TGraphQLClient, entityId: string, text: string, withCommentId: boolean) => Promise<string | void>
   editComment: (client: TGraphQLClient, commentId: string, text: string) => Promise<unknown>
   attachFiles?: (commentId: string, files: File[]) => Promise<unknown>
+  relatedQueries?: InvalidateQueryFilters
 }
 
 type TCommentsPage = { comments: TCommentNode[]; totalCount: number }
@@ -49,7 +50,7 @@ const requireEntityId = (entityId: string | null | undefined): string => {
   return entityId
 }
 
-export const useEntityComments = ({ queryKeyPrefix, entityId, fetchComments, addComment, editComment, attachFiles }: TEntityCommentRequests): TEntityComments => {
+export const useEntityComments = ({ queryKeyPrefix, entityId, fetchComments, addComment, editComment, attachFiles, relatedQueries }: TEntityCommentRequests): TEntityComments => {
   const { client, queryClient } = useGraphQLClient()
 
   const { data, isPending, error } = useQuery<TCommentsPage, Error>({
@@ -62,7 +63,13 @@ export const useEntityComments = ({ queryKeyPrefix, entityId, fetchComments, add
     placeholderData: undefined,
   })
 
-  const invalidate = useCallback((id: string) => queryClient.invalidateQueries({ queryKey: [queryKeyPrefix, id] }), [queryClient, queryKeyPrefix])
+  const invalidate = useCallback(
+    (id: string) => {
+      if (relatedQueries) void queryClient.invalidateQueries(relatedQueries)
+      return queryClient.invalidateQueries({ queryKey: [queryKeyPrefix, id] })
+    },
+    [queryClient, queryKeyPrefix, relatedQueries],
+  )
 
   const { mutateAsync: add } = useMutation({
     mutationFn: async ({ id, text, files }: { id: string; text: string; files: File[] }): Promise<TAddCommentOutcome> => {
