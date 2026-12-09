@@ -77,7 +77,7 @@ export const useGetCustomTagColumns = ({ onEdit, onDelete, userMap, tokenMap, ca
         header: 'Tag',
         cell: ({ row }) => (
           <Badge variant="outline" className="flex items-center gap-1 w-fit">
-            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: normalizeHexColor(row.original.color) ?? FALLBACK_COLOR }} />
+            <div className="size-2 shrink-0 rounded-full" style={{ backgroundColor: normalizeHexColor(row.original.color) ?? FALLBACK_COLOR }} />
             <span>{row.original.name}</span>
           </Badge>
         ),

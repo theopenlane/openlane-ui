@@ -9,7 +9,7 @@ const TagChip = ({ tag }: { tag: string }) => {
 
   return (
     <Badge variant="outline" className="flex items-center gap-1 w-fit">
-      <div className="w-2 h-2 rounded-full" style={{ backgroundColor: tagNode?.color ?? '#6B7280' }} />
+      <div className="size-2 shrink-0 rounded-full" style={{ backgroundColor: tagNode?.color ?? '#6B7280' }} />
       <span>{tag}</span>
     </Badge>
   )

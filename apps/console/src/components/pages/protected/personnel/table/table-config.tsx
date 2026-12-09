@@ -1,3 +1,4 @@
+import { SheetNamePropertiesRow } from '@/components/shared/crud-base/sheet-name-properties-row'
 import { defineFilterFields } from '@/types'
 import { FilterIcons } from '@/components/shared/enum-mapper/filter-icons'
 import { ObjectNames } from '@repo/codegen/src/type-names'
@@ -99,8 +100,8 @@ export const getFieldsToRender = (
 ) => {
   return (
     <div className="mr-6">
-      <div className="flex flex-row items-center mb-6">
-        <div className="min-w-[300px]">
+      <SheetNamePropertiesRow
+        name={
           <NameField
             isEditing={props.isEditing}
             isEditAllowed={props.isEditAllowed}
@@ -109,8 +110,8 @@ export const getFieldsToRender = (
             setInternalEditing={props.setInternalEditing}
             handleUpdateField={props.handleUpdateField}
           />
-        </div>
-        <div className="ml-20 mt-6">
+        }
+        properties={
           <Properties
             isEditing={props.isEditing}
             isEditAllowed={props.isEditAllowed}
@@ -119,8 +120,8 @@ export const getFieldsToRender = (
             setInternalEditing={props.setInternalEditing}
             handleUpdateField={props.handleUpdateField}
           />
-        </div>
-      </div>
+        }
+      />
       <AdditionalFields
         isEditing={props.isEditing}
         isEditAllowed={props.isEditAllowed}
