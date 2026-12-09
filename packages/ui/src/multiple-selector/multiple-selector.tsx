@@ -422,7 +422,11 @@ const MultipleSelector = ({
             return (
               <Badge
                 key={option.value}
-                className={cn('data-[disabled]:bg-muted-foreground  data-[disabled]:text-muted-foreground', 'data-[fixed]:bg-muted-foreground  data-[fixed]:text-muted-foreground', badgeClassName)}
+                className={cn(
+                  'max-w-full wrap-anywhere data-[disabled]:bg-muted-foreground  data-[disabled]:text-muted-foreground',
+                  'data-[fixed]:bg-muted-foreground  data-[fixed]:text-muted-foreground',
+                  badgeClassName,
+                )}
                 data-fixed={option.fixed}
                 data-disabled={disabled || undefined}
                 variant={'select'}
@@ -468,7 +472,7 @@ const MultipleSelector = ({
             }}
             placeholder={hidePlaceholderWhenSelected && selected.length !== 0 ? '' : placeholder}
             className={cn(
-              'p-0 text-sm flex-1 field-sizing-content max-w-full bg-input outline-hidden placeholder:text-muted-foreground border-none',
+              'p-0 text-sm flex-1 bg-input outline-hidden placeholder:text-muted-foreground border-none',
               {
                 'w-full': hidePlaceholderWhenSelected,
                 'ml-1': selected.length !== 0,
