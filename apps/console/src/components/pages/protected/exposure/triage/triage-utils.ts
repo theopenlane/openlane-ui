@@ -161,10 +161,12 @@ export const buildTriageCveGroups = (nodes: VulnerabilityTriageGroupNode[], slaD
 export const toCveGroupRailRow = (group: TriageCveGroup): TriageRailRow => {
   const reports = pluralizeWithCount(group.count, 'report')
   const pastDueSuffix = group.pastDueCount > 0 ? ` · ${group.pastDueCount} past due` : ''
+  const representativeName = group.representative.displayName?.trim()
+  const nameSuffix = representativeName && representativeName !== group.id ? ` · ${representativeName}` : ''
   return {
     id: group.id,
     title: group.id,
-    subline: `${reports}${pastDueSuffix} · ${getVulnerabilityTitle(group.representative)}`,
+    subline: `${reports}${pastDueSuffix}${nameSuffix}`,
     score: group.representative.score,
     severityLabel: getSeverityLabel(group.representative),
     pastDue: group.pastDueCount > 0,
