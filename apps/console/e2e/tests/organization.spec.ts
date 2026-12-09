@@ -13,7 +13,7 @@ test.describe('organization — switch (render-only, owner)', () => {
     await page.goto('/organization')
     await expect(page.getByRole('heading', { level: 2, name: /^Existing organizations$/ })).toBeVisible({ timeout: 15_000 })
 
-    await expect(page.getByText('OWNER', { exact: true }).first()).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('main').getByText('Owner', { exact: true }).first()).toBeVisible({ timeout: 15_000 })
   })
 })
 

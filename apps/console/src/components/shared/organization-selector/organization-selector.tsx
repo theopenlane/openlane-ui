@@ -14,8 +14,9 @@ import { switchOrganization, handleSSORedirect } from '@/lib/user'
 import { useNotification } from '@/hooks/useNotification'
 import { useOrganization } from '@/hooks/useOrganization'
 import { getCurrentUserOrgRole } from '@/lib/graphql-hooks/organization'
+import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { useQueryClient } from '@tanstack/react-query'
-import { type Organization } from '@repo/codegen/src/schema'
+import { type Organization, type OrgMembershipRole } from '@repo/codegen/src/schema'
 import { Avatar } from '../avatar/avatar'
 import { useParams, usePathname, useRouter } from 'next/navigation'
 
@@ -32,6 +33,8 @@ export const OrganizationSelector = ({ expanded }: { expanded: boolean }) => {
   const { currentOrgId, allOrgs: orgs, getOrganizationByID } = useOrganization()
   const currentOrg = getOrganizationByID(currentOrgId)?.node
   const fallbackRole = sessionData?.user.isImpersonation ? 'Support' : 'Unknown'
+  const roleLabel = (role?: OrgMembershipRole) => getEnumLabel(role) || fallbackRole
+  const currentRoleLabel = roleLabel(getCurrentUserOrgRole(currentOrg))
   const { allOrganizationsLink, popoverContent, searchWrapper } = organizationSelectorStyles()
   const filteredOrgs = orgs
     .filter((org) => {
@@ -115,7 +118,7 @@ export const OrganizationSelector = ({ expanded }: { expanded: boolean }) => {
                   <Avatar entity={currentOrg as Organization} className="shrink-0" />
                   <div className="flex flex-col justify-start min-w-0">
                     <span className="text-sm  text-start font-medium text-foreground truncate">{currentOrg?.displayName}</span>
-                    <span className="text-xs text-left text-muted-foreground uppercase self-start">{getCurrentUserOrgRole(currentOrg)?.toLowerCase() ?? ''}</span>
+                    <span className="text-xs text-left text-muted-foreground self-start">{currentRoleLabel}</span>
                   </div>
                 </div>
                 <ChevronsUpDown className="ml-2 shrink-0 text-muted-foreground" size={16} />
@@ -143,7 +146,7 @@ export const OrganizationSelector = ({ expanded }: { expanded: boolean }) => {
             </div>
             <div className="border-t border-boder my-2.5"></div>
             {currentOrg?.name.includes(orgData.organizationSearch) && (
-              <OrganizationItem org={currentOrg as Organization} isCurrent={true} role={getCurrentUserOrgRole(currentOrg) ?? fallbackRole} onClick={() => handleOrganizationSwitch(currentOrg?.id)} />
+              <OrganizationItem org={currentOrg as Organization} isCurrent={true} roleLabel={currentRoleLabel} onClick={() => handleOrganizationSwitch(currentOrg?.id)} />
             )}
 
             {filteredOrgs.map((org) => (
@@ -151,7 +154,7 @@ export const OrganizationSelector = ({ expanded }: { expanded: boolean }) => {
                 key={org?.node?.id}
                 org={org?.node as Organization}
                 isCurrent={false}
-                role={getCurrentUserOrgRole(org?.node) ?? fallbackRole}
+                roleLabel={roleLabel(getCurrentUserOrgRole(org?.node))}
                 onClick={() => handleOrganizationSwitch(org?.node?.id)}
               />
             ))}
@@ -171,18 +174,18 @@ export const OrganizationSelector = ({ expanded }: { expanded: boolean }) => {
   )
 }
 
-const OrganizationItem = ({ org, isCurrent, role, onClick }: { org: Organization; isCurrent: boolean; role: string; onClick: () => void }) => {
+const OrganizationItem = ({ org, isCurrent, roleLabel, onClick }: { org: Organization; isCurrent: boolean; roleLabel: string; onClick: () => void }) => {
   const { orgWrapper, orgInfo, orgTitle } = organizationSelectorStyles()
 
   return (
     <div key={org.id} className={`${orgWrapper()} group`} {...activatable(onClick)}>
       <div className={orgInfo()}>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 min-w-0">
           {isCurrent ? <Check size={16} /> : <Check size={16} className="opacity-0" />}
           <Avatar entity={org} />
           <div className={orgTitle()}>{org.displayName}</div>
         </div>
-        <Tag className="bg-transparent capitalize px-1.5 border rounded-lg text-sm">{role.toLowerCase()}</Tag>
+        <Tag className="bg-transparent px-1.5 border rounded-lg text-sm whitespace-nowrap shrink-0">{roleLabel}</Tag>
       </div>
     </div>
   )

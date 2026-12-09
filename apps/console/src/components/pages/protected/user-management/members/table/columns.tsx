@@ -75,12 +75,10 @@ export const InvitesColumns = () => {
       header: 'Role',
       cell: ({ cell }) => {
         const role = cell.getValue() as InviteRole
-        const formattedRole = role.charAt(0).toUpperCase() + role.slice(1).toLowerCase()
-
         return (
           <div className="flex gap-2 items-center">
             {UserRoleIconMapper[role]}
-            {formattedRole}
+            {getEnumLabel(role)}
           </div>
         )
       },

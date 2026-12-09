@@ -17,6 +17,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import { ExistingOrganizationsSkeleton } from './existing-organizations-skeleton'
+import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 
 export const ExistingOrganizations = () => {
   const [showLeaveConfirmation, setShowLeaveConfirmation] = useState<string | null>(null)
@@ -138,7 +139,7 @@ export const ExistingOrganizations = () => {
       <Panel>
         <PanelHeader heading="Existing organizations" />
         {orgs.map((org) => {
-          const role = getCurrentUserOrgRole(org?.node) ?? 'Owner'
+          const role = getCurrentUserOrgRole(org?.node) ?? OrgMembershipRole.OWNER
 
           return (
             <div key={org?.node?.id} className={`${orgWrapper()} group`}>
@@ -147,7 +148,7 @@ export const ExistingOrganizations = () => {
               </div>
               <div className={orgInfo()}>
                 <div className={orgTitle()}>{org?.node?.displayName}</div>
-                <Tag>{role}</Tag>
+                <Tag>{getEnumLabel(role)}</Tag>
               </div>
               <>
                 {currentOrg !== org?.node?.id && (
@@ -158,7 +159,7 @@ export const ExistingOrganizations = () => {
                   </div>
                 )}
 
-                {role.toUpperCase() !== OrgMembershipRole.OWNER && (
+                {role !== OrgMembershipRole.OWNER && (
                   <div className={orgSelect()}>
                     <Button variant="destructive" size="md" onClick={() => setShowLeaveConfirmation(org?.node?.id || null)}>
                       Leave
