@@ -346,7 +346,7 @@ const Properties: React.FC<PropertiesProps> = ({ isEditing, taskData, internalEd
             name="tags"
             control={control}
             render={({ field }) => (
-              <div className="w-[250px]" ref={triggerRef}>
+              <div className="min-w-0 flex-1" ref={triggerRef}>
                 <MultipleSelector
                   options={tagOptions}
                   hideClearAllButton

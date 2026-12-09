@@ -96,19 +96,14 @@ const Properties: React.FC<PropertiesProps> = ({ isEditing, data, internalEditin
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
         <Tag className="text-primary" size={16} />
-        <p
-          className="text-sm 'use client'
-"
-        >
-          Tags
-        </p>
+        <p className="text-sm w-[120px]">Tags</p>
 
         {isEditing || internalEditing === 'tags' ? (
           <Controller
             name="tags"
             control={control}
             render={({ field }) => (
-              <div className="w-62.5" ref={triggerRef}>
+              <div className="min-w-0 flex-1" ref={triggerRef}>
                 <MultipleSelector
                   options={tagOptions}
                   hideClearAllButton
