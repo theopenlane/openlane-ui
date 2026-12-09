@@ -9076,6 +9076,7 @@ export type ReviewsWithFilterQueryVariables = Exact<{
   after?: any
   last?: number | null | undefined
   before?: any
+  withLatestComment?: boolean | null | undefined
 }>
 
 export interface ReviewsWithFilterQuery {
@@ -9120,6 +9121,7 @@ export interface ReviewsWithFilterQuery {
         reviewedByIdentityHolder: { id: string; fullName: string; email: string } | null
         controls: { edges: Array<{ node: { __typename: 'Control'; id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
         subcontrols: { edges: Array<{ node: { __typename: 'Subcontrol'; id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
+        latestComments?: { totalCount: number; edges: Array<{ node: { id: string; text: string; createdBy: string | null; createdAt: any } | null } | null> | null }
       } | null
     } | null> | null
     pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
@@ -9171,8 +9173,19 @@ export interface ReviewQuery {
     delegateUser: { id: string; displayName: string } | null
     delegateGroup: { id: string; displayName: string } | null
     delegateIdentityHolder: { id: string; fullName: string; email: string } | null
-    controls: { edges: Array<{ node: { __typename: 'Control'; id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
-    subcontrols: { edges: Array<{ node: { __typename: 'Subcontrol'; id: string; controlID: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
+    controls: {
+      totalCount: number
+      edges: Array<{
+        node: { __typename: 'Control'; id: string; refCode: string; referenceFramework: string | null; title: string | null; status: Types.ControlControlStatus | null } | null
+      } | null> | null
+    }
+    subcontrols: {
+      totalCount: number
+      edges: Array<{
+        node: { __typename: 'Subcontrol'; id: string; controlID: string; refCode: string; referenceFramework: string | null; title: string | null; status: Types.SubcontrolControlStatus | null } | null
+      } | null> | null
+    }
+    riskEdges: { edges: Array<{ node: { id: string } | null } | null> | null }
     vendorEntities: { edges: Array<{ node: { id: string } | null } | null> | null }
     comments: { edges: Array<{ node: { id: string; displayID: string; text: string; createdAt: any; createdBy: string | null; updatedAt: any; updatedBy: string | null } | null } | null> | null }
   }
@@ -9301,6 +9314,47 @@ export type ReviewActivityQueryVariables = Exact<{
 
 export interface ReviewActivityQuery {
   reviews: { totalCount: number; edges: Array<{ node: { id: string; title: string; externalID: string | null; createdAt: any } | null } | null> | null }
+}
+
+export type GetReviewFollowUpsQueryVariables = Exact<{
+  reviewId: string
+}>
+
+export interface GetReviewFollowUpsQuery {
+  review: {
+    id: string
+    tasks: {
+      totalCount: number
+      edges: Array<{
+        node: {
+          id: string
+          displayID: string
+          title: string
+          status: Types.TaskTaskStatus
+          due: string | null
+          taskKindName: string | null
+          assignee: { id: string; displayName: string } | null
+        } | null
+      } | null> | null
+    }
+  }
+}
+
+export type GetReviewCommentsQueryVariables = Exact<{
+  reviewId: string
+}>
+
+export interface GetReviewCommentsQuery {
+  review: { id: string; comments: { totalCount: number; edges: Array<{ node: { id: string; createdAt: any; createdBy: string | null; text: string } | null } | null> | null } }
+}
+
+export type UpdateReviewCommentMutationVariables = Exact<{
+  updateReviewCommentId: string
+  input: Types.UpdateNoteInput
+}>
+
+export interface UpdateReviewCommentMutation {
+  updateReviewComment: { review: { id: string } }
 }
 
 export type RiskFieldsFragment = {

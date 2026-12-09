@@ -1,7 +1,7 @@
 import { gql } from 'graphql-request'
 
 export const GET_ALL_REVIEWS = gql`
-  query ReviewsWithFilter($where: ReviewWhereInput, $orderBy: [ReviewOrder!], $first: Int, $after: Cursor, $last: Int, $before: Cursor) {
+  query ReviewsWithFilter($where: ReviewWhereInput, $orderBy: [ReviewOrder!], $first: Int, $after: Cursor, $last: Int, $before: Cursor, $withLatestComment: Boolean = false) {
     reviews(where: $where, orderBy: $orderBy, first: $first, after: $after, last: $last, before: $before) {
       totalCount
       edges {
@@ -78,6 +78,17 @@ export const GET_ALL_REVIEWS = gql`
                 id
                 refCode
                 referenceFramework
+              }
+            }
+          }
+          latestComments: comments(first: 1, orderBy: [{ field: created_at, direction: DESC }]) @include(if: $withLatestComment) {
+            totalCount
+            edges {
+              node {
+                id
+                text
+                createdBy
+                createdAt
               }
             }
           }
@@ -166,16 +177,20 @@ export const REVIEW = gql`
       updatedAt
       updatedBy
       controls {
+        totalCount
         edges {
           node {
             __typename
             id
             refCode
             referenceFramework
+            title
+            status
           }
         }
       }
       subcontrols {
+        totalCount
         edges {
           node {
             __typename
@@ -183,6 +198,15 @@ export const REVIEW = gql`
             controlID
             refCode
             referenceFramework
+            title
+            status
+          }
+        }
+      }
+      riskEdges: risks(first: 1) {
+        edges {
+          node {
+            id
           }
         }
       }
@@ -450,6 +474,60 @@ export const GET_REVIEW_ACTIVITY = gql`
           externalID
           createdAt
         }
+      }
+    }
+  }
+`
+
+export const GET_REVIEW_FOLLOW_UPS = gql`
+  query GetReviewFollowUps($reviewId: ID!) {
+    review(id: $reviewId) {
+      id
+      tasks(first: 100, orderBy: [{ field: created_at, direction: ASC }]) {
+        totalCount
+        edges {
+          node {
+            id
+            displayID
+            title
+            status
+            due
+            taskKindName
+            assignee {
+              id
+              displayName
+            }
+          }
+        }
+      }
+    }
+  }
+`
+
+export const GET_REVIEW_COMMENTS = gql`
+  query GetReviewComments($reviewId: ID!) {
+    review(id: $reviewId) {
+      id
+      comments(first: 100, orderBy: [{ field: created_at, direction: DESC }]) {
+        totalCount
+        edges {
+          node {
+            id
+            createdAt
+            createdBy
+            text
+          }
+        }
+      }
+    }
+  }
+`
+
+export const UPDATE_REVIEW_COMMENT = gql`
+  mutation UpdateReviewComment($updateReviewCommentId: ID!, $input: UpdateNoteInput!) {
+    updateReviewComment(id: $updateReviewCommentId, input: $input) {
+      review {
+        id
       }
     }
   }

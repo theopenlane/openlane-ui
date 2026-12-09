@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient, type QueryClient, type UseQueryResult, type UseMutationResult } from '@tanstack/react-query'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { type Option } from '@repo/ui/multiple-selector'
@@ -288,4 +288,18 @@ export const useCreatableEnumOptions = ({ objectType, field, isEditAllowed }: { 
     : undefined
 
   return { enumOptions, onCreateOption, canCreate: resolvedEditAllowed, ...rest }
+}
+
+export const useWritableEnumName = (descriptor: Parameters<typeof useCreatableEnumOptions>[0]) => {
+  const { enumOptions, canCreate } = useCreatableEnumOptions(descriptor)
+
+  return useCallback(
+    (name: string | null | undefined) => {
+      if (!name) return undefined
+      const normalized = name.toLowerCase()
+      const existing = enumOptions.find((option) => option.value.toLowerCase() === normalized)
+      return existing?.value ?? (canCreate ? name : undefined)
+    },
+    [canCreate, enumOptions],
+  )
 }

@@ -1,16 +1,16 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { ReviewDeleteDialog } from '@/components/pages/protected/reviews/common/review-delete-dialog'
 import { useSession } from 'next-auth/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { SheetHeader } from '@repo/ui/sheet'
 import { Form } from '@repo/ui/form'
 import { Badge } from '@repo/ui/badge'
-import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { type ReviewQuery, type UpdateReviewInput, type ReviewReviewStatus } from '@repo/codegen/src/schema'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
-import { useReview, useUpdateReview, useBulkDeleteReview } from '@/lib/graphql-hooks/review'
+import { useReview, useUpdateReview } from '@/lib/graphql-hooks/review'
 import { useCreateFinding, useFindingsWithFilter } from '@/lib/graphql-hooks/finding'
 import { useCreateFindingControl } from '@/lib/graphql-hooks/finding-control'
 import { useObjectPermissionRoles } from '@/components/shared/crud-base/use-object-permission'
@@ -106,7 +106,6 @@ const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ contro
   })
 
   const { mutateAsync: updateReview } = useUpdateReview()
-  const { mutateAsync: deleteReviews, isPending: isDeleting } = useBulkDeleteReview()
   const { mutateAsync: createFinding } = useCreateFinding()
   const { mutateAsync: createFindingControl } = useCreateFindingControl()
 
@@ -210,27 +209,6 @@ const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ contro
     }
   }
 
-  const handleDelete = async () => {
-    if (!reviewId) {
-      return
-    }
-
-    try {
-      const result = await deleteReviews({ ids: [reviewId] })
-      const { notDeletedIDs, error } = result.deleteBulkReview
-      if (error || (notDeletedIDs?.length ?? 0) > 0) {
-        throw new Error(error || 'The review could not be deleted.')
-      }
-
-      queryClient.invalidateQueries({ queryKey: ['controls', controlId, 'associations'] })
-      successNotification({ title: 'Review deleted' })
-      setIsDeleteDialogOpen(false)
-      onClose()
-    } catch (error) {
-      errorNotification({ title: 'Error', description: parseErrorMessage(error) })
-    }
-  }
-
   const linkedChips = useMemo(() => [...getEdgeNodes(review?.controls?.edges), ...getEdgeNodes(review?.subcontrols?.edges)], [review])
 
   const canUseActions = !isLoading && !!review
@@ -318,18 +296,14 @@ const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ contro
 
       <CancelDialog isOpen={isDiscardEditOpen} onConfirm={confirmDiscardEdit} onCancel={() => setIsDiscardEditOpen(false)} />
 
-      <ConfirmationDialog
+      <ReviewDeleteDialog
+        review={review}
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
-        onConfirm={handleDelete}
-        confirmationText="Delete"
-        loading={isDeleting}
-        title="Delete Review"
-        description={
-          <>
-            This action cannot be undone. This will permanently remove <b>{review?.title}</b>.
-          </>
-        }
+        onDeleted={() => {
+          queryClient.invalidateQueries({ queryKey: ['controls', controlId, 'associations'] })
+          onClose()
+        }}
       />
     </>
   )

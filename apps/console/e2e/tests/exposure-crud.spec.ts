@@ -1,8 +1,8 @@
 import { test, expect } from '../fixtures/auth'
 import { RUN_ID } from '../utils/constants'
-import { createIdentityHolder, createRisk, createVulnerability, deleteVulnerability, type ApiSession, getOwnerApi } from '../utils/api'
+import { createIdentityHolder, createRisk, createVulnerability, deleteReview, deleteVulnerability, type ApiSession, getOwnerApi } from '../utils/api'
 import { uniqueName, uniqueRef } from '../utils/unique'
-import { expectMutationOk } from '../utils/mutations'
+import { expectMutationOk, readMutation, waitForMutation } from '../utils/mutations'
 import { responsibilityValue, setResponsibilityEmail, setResponsibilityOption } from '../utils/responsibility'
 
 let ownerApi: ApiSession
@@ -677,6 +677,64 @@ test.describe('exposure — vulnerability assignment (ISS-3013)', () => {
       await expect(responsibilityValue(rail, 'Assigned to')).not.toContainText('not-an-email')
     } finally {
       await deleteVulnerability(ownerApi, id)
+    }
+  })
+})
+
+test.describe('exposure — assign risk review (ISS-3715)', () => {
+  test('Assign Review defaults the title to the risk name, requires an Owner and sends it with the review', async ({ page }) => {
+    test.slow()
+    const riskName = uniqueRiskName()
+    const ownerEmail = `${uniqueRef('e2e-review-owner').toLowerCase()}@e2e-openlane.dev`
+    const riskId = await createRisk(ownerApi, riskName)
+    let reviewId: string | undefined
+
+    try {
+      await page.goto(`/exposure/risks/${riskId}?tab=risk-review`, { waitUntil: 'domcontentloaded', timeout: 180_000 })
+      await page.getByRole('button', { name: /^Assign Review$/ }).click({ timeout: 60_000 })
+
+      const dialog = page.getByRole('dialog')
+      await expect(dialog.getByRole('heading', { name: 'Assign Review' })).toBeVisible({ timeout: 30_000 })
+      const expectedTitle = `${riskName} Review - ${new Date().getFullYear()}`
+      await expect(dialog.getByRole('textbox').first()).toHaveValue(expectedTitle)
+
+      const submit = dialog.getByRole('button', { name: /^Assign Review$/ })
+      await expect(submit).toBeEnabled({ timeout: 30_000 })
+      await submit.click()
+      await expect(dialog.getByText('Owner is required', { exact: true })).toBeVisible({ timeout: 10_000 })
+      await expect(dialog).toBeVisible()
+
+      await dialog
+        .locator('label')
+        .filter({ hasText: /^Owner/ })
+        .first()
+        .locator('xpath=../following-sibling::*[1]')
+        .click()
+      const search = page.getByPlaceholder(/^Search/).last()
+      await search.fill(ownerEmail)
+      await page
+        .getByRole('option')
+        .filter({ hasText: `Use "${ownerEmail}" as custom email` })
+        .first()
+        .click({ timeout: 30_000 })
+      await expect(dialog.getByText('Owner is required', { exact: true })).toHaveCount(0)
+
+      const pending = waitForMutation(page, 'CreateReview')
+      await submit.click()
+      const response = await pending
+      const result = await readMutation(response)
+      expect(result.errors).toEqual([])
+
+      const input = response.request().postDataJSON().variables.input
+      expect(input.title).toBe(expectedTitle)
+      expect(input.riskIDs).toEqual([riskId])
+      expect(input.internalOwner).toBe(ownerEmail)
+      reviewId = ((await response.json()) as { data: { createReview: { review: { id: string } } } }).data.createReview.review.id
+
+      await expect(dialog).toBeHidden({ timeout: 30_000 })
+      await expect(page.getByRole('row').filter({ hasText: expectedTitle }).first()).toBeVisible({ timeout: 60_000 })
+    } finally {
+      if (reviewId) await deleteReview(ownerApi, reviewId)
     }
   })
 })
