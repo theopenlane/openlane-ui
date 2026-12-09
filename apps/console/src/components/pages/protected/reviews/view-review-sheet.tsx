@@ -7,9 +7,10 @@ import { type ReviewDetailNode, useReview, useBulkDeleteReview } from '@/lib/gra
 import { GenericDetailsSheet } from '@/components/shared/crud-base/generic-sheet'
 import { getFieldsToRender } from './table/table-config'
 import { type ReviewSheetConfig, type ReviewFieldProps, objectType } from './table/types'
-import { reviewFormMenuAction } from './common/see-all-fields-menu-actions'
+import { reviewFormMenuAction } from './common/review-menu-actions'
 import { useReviewEnumOptions } from './hooks/use-review-enum-options'
 import { useReviewStatusUpdate } from './hooks/use-review-status-update'
+import { type TReviewSubject, useIsReviewSubjectLinked } from './hooks/use-is-review-subject-linked'
 import { normalizeReviewData } from './review-responsibility'
 
 export type TReviewOverrideProps = {
@@ -20,18 +21,27 @@ type Props = {
   entityId: string | null
   onClose: () => void
   renderOverride?: (props: TReviewOverrideProps) => React.ReactNode
+  subject?: TReviewSubject
 }
 
-const ViewReviewSheet: React.FC<Props> = ({ entityId, onClose, renderOverride }) => {
+const ViewReviewSheet: React.FC<Props> = ({ entityId, onClose, renderOverride, subject }) => {
   const { form } = useFormSchema()
   const [isShowingAllFields, setIsShowingAllFields] = useState(false)
+  const [hasShownAllFields, setHasShownAllFields] = useState(false)
   const [shownEntityId, setShownEntityId] = useState(entityId)
   if (shownEntityId !== entityId) {
     setShownEntityId(entityId)
     setIsShowingAllFields(false)
+    setHasShownAllFields(false)
   }
 
-  const override = renderOverride?.({ onSeeAllFields: () => setIsShowingAllFields(true) })
+  const showAllFields = () => {
+    setIsShowingAllFields(true)
+    setHasShownAllFields(true)
+  }
+
+  const isSubjectLinked = useIsReviewSubjectLinked(entityId, subject, hasShownAllFields)
+  const override = isSubjectLinked ? renderOverride?.({ onSeeAllFields: showAllFields }) : undefined
   const overrideContent = isShowingAllFields ? undefined : override
   const { data, isLoading } = useReview(entityId || undefined)
   const review = entityId && data?.review?.id === entityId ? data.review : undefined
@@ -73,7 +83,7 @@ const ViewReviewSheet: React.FC<Props> = ({ entityId, onClose, renderOverride })
     <GenericDetailsSheet
       onClose={onClose}
       {...sheetConfig}
-      overrideHeader={overrideContent ? <></> : undefined}
+      overrideHeader={overrideContent ? null : undefined}
       overrideContent={overrideContent}
       extraMenuActions={isShowingAllFields && override ? [reviewFormMenuAction(() => setIsShowingAllFields(false))] : undefined}
     />

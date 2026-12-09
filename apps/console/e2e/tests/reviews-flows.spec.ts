@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 
 import { test, expect } from '../fixtures/auth'
-import { createControl, createReview, createRisk, createVendor, deleteControl, deleteReview, deleteRisk, getOwnerApi, type ApiSession } from '../utils/api'
+import { createControl, createReview, createRisk, createVendor, deleteControl, deleteReview, deleteRisk, getOwnerApi, gql, type ApiSession } from '../utils/api'
 import { readMutation, waitForMutation } from '../utils/mutations'
 import { uniqueName } from '../utils/unique'
 import { expectSlideoutMenuAction, slideoutClose, slideoutEdit, slideoutMenuAction, slideoutReady } from '../utils/slideout'
@@ -95,7 +95,7 @@ test.describe('exposure — a review resolves to the sheet its subject calls for
     try {
       const sheet = await openControlReview(page, reviewId)
       await expect(sheet.getByText(refCode, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
-      await expect(sheet.getByRole('button', { name: 'More actions' })).toHaveCount(0)
+      await expect(sheet.getByRole('heading', { name: 'Reviewing' })).toHaveCount(0)
     } finally {
       await deleteReview(ownerApi, reviewId)
       await deleteControl(ownerApi, controlId)
@@ -213,6 +213,101 @@ test.describe('exposure — risk review sheet: see all fields (ISS-3748)', () =>
     } finally {
       await deleteReview(ownerApi, reviewId)
       await deleteRisk(ownerApi, riskId)
+    }
+  })
+})
+
+test.describe('control and vendor review sheets: see all fields (ISS-3748)', () => {
+  const generalHeading = (sheet: Locator) => sheet.getByRole('heading', { name: 'Reviewing' })
+
+  const flipToAllFieldsAndBack = async (page: Page, sheet: Locator, expectSpecificForm: () => Promise<void>) => {
+    await expectSpecificForm()
+    await expect(generalHeading(sheet)).toHaveCount(0)
+
+    await slideoutMenuAction(page, sheet, /^See all fields$/)
+    await expect(generalHeading(sheet)).toBeVisible({ timeout: 30_000 })
+
+    await slideoutMenuAction(page, sheet, /^Back to review form$/)
+    await expectSpecificForm()
+    await expect(generalHeading(sheet)).toHaveCount(0)
+  }
+
+  const deleteVendor = async (id: string) => {
+    await gql(ownerApi, `mutation($id: ID!){ deleteEntity(id: $id){ deletedID } }`, { id })
+  }
+
+  test('a control review from the Reviews table flips to all fields and back', async ({ page }) => {
+    test.slow()
+    const refCode = uniqueName('E2E-REV-FLIP')
+    const controlId = await createControl(ownerApi, refCode)
+    const reviewId = await createReview(ownerApi, uniqueName('E2E Control Flip Review'), { controlIDs: [controlId] })
+
+    try {
+      const sheet = await openControlReview(page, reviewId)
+      await flipToAllFieldsAndBack(page, sheet, async () => {
+        await expect(sheet.getByText('Reviewed Controls', { exact: true })).toBeVisible({ timeout: 30_000 })
+      })
+    } finally {
+      await deleteReview(ownerApi, reviewId)
+      await deleteControl(ownerApi, controlId)
+    }
+  })
+
+  test('a control review opened from the control page flips to all fields and back', async ({ page }) => {
+    test.slow()
+    const refCode = uniqueName('E2E-REV-CTLPAGE')
+    const controlId = await createControl(ownerApi, refCode)
+    const reviewId = await createReview(ownerApi, uniqueName('E2E Control Page Review'), { controlIDs: [controlId] })
+
+    try {
+      await page.goto(`/controls/${controlId}?reviewId=${reviewId}`, { waitUntil: 'domcontentloaded', timeout: 180_000 })
+      const sheet = page.getByRole('dialog')
+      await expect(sheet).toBeVisible({ timeout: 60_000 })
+      await flipToAllFieldsAndBack(page, sheet, async () => {
+        await expect(sheet.getByText('Reviewed Controls', { exact: true })).toBeVisible({ timeout: 60_000 })
+      })
+    } finally {
+      await deleteReview(ownerApi, reviewId)
+      await deleteControl(ownerApi, controlId)
+    }
+  })
+
+  test('a vendor review from the Reviews table flips to all fields and back', async ({ page }) => {
+    test.slow()
+    const vendorId = await createVendor(ownerApi, uniqueName('E2E Flip Vendor'))
+    const reviewId = await createReview(ownerApi, uniqueName('E2E Vendor Flip Review'), { entityIDs: [vendorId] })
+
+    try {
+      const sheet = await openReview(page, reviewId)
+      await flipToAllFieldsAndBack(page, sheet, async () => {
+        await expect(sheet.getByText('Risk Tier', { exact: true }).first()).toBeVisible({ timeout: 60_000 })
+      })
+    } finally {
+      await deleteReview(ownerApi, reviewId)
+      await deleteVendor(vendorId)
+    }
+  })
+
+  test('a vendor review opened from the vendor Risk Review tab flips to all fields and back', async ({ page }) => {
+    test.slow()
+    const vendorId = await createVendor(ownerApi, uniqueName('E2E Flip Vendor Tab'))
+    const reviewTitle = uniqueName('E2E Vendor Tab Flip Review')
+    const reviewId = await createReview(ownerApi, reviewTitle, { entityIDs: [vendorId] })
+
+    try {
+      await page.goto(`/registry/vendors/${vendorId}?tab=risk-review`, { waitUntil: 'domcontentloaded', timeout: 180_000 })
+      await page
+        .getByRole('row', { name: new RegExp(escapeRegExp(reviewTitle)) })
+        .first()
+        .click({ timeout: 60_000 })
+      const sheet = page.getByRole('dialog')
+      await expect(sheet).toBeVisible({ timeout: 60_000 })
+      await flipToAllFieldsAndBack(page, sheet, async () => {
+        await expect(sheet.getByText('Risk Tier', { exact: true }).first()).toBeVisible({ timeout: 60_000 })
+      })
+    } finally {
+      await deleteReview(ownerApi, reviewId)
+      await deleteVendor(vendorId)
     }
   })
 })

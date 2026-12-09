@@ -16,7 +16,7 @@ import { riskRatingFromScore, vendorRiskRatingLevel, vendorRiskScoreInput, withR
 import { useVendorRiskThresholds } from '@/lib/graphql-hooks/vendor-scoring-config'
 import { SeverityChip } from '@/components/shared/severity/severity-chip'
 import { ReadOnlyField } from '@/components/shared/read-only-field/read-only-field'
-import { useReviewsWithFilter, type ReviewsNodeNonNull } from '@/lib/graphql-hooks/review'
+import { useReviewsWithFilter } from '@/lib/graphql-hooks/review'
 import { SelectField } from '@/components/shared/crud-base/form-fields/select-field'
 import { TextField } from '@/components/shared/crud-base/form-fields/text-field'
 import ColumnVisibilityMenu, { getInitialVisibility } from '@/components/shared/column-visibility-menu/column-visibility-menu'
@@ -41,7 +41,7 @@ interface RiskReviewTabProps {
 const RiskReviewTab: React.FC<RiskReviewTabProps> = ({ vendor, handleUpdateField, canEdit, isEditing }) => {
   const [now] = useState(() => Date.now())
   const [isCreateReviewOpen, setIsCreateReviewOpen] = useState(false)
-  const [selectedRow, setSelectedRow] = useState<ReviewsNodeNonNull | null>(null)
+  const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null)
   const [internalEditing, setInternalEditing] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => getInitialVisibility(TableKeyEnum.VENDOR_REVIEWS, { ...DEFAULT_VISIBILITY, summary: false }))
@@ -56,7 +56,6 @@ const RiskReviewTab: React.FC<RiskReviewTabProps> = ({ vendor, handleUpdateField
   })
   const reviewHistoryColumns = useReviewHistoryColumns(reviewsNodes, 'vendor')
 
-  const selectedReview = selectedRow ? (reviewsNodes.find((reviewNode) => reviewNode.id === selectedRow.id) ?? selectedRow) : null
   const isHighRisk = isHighRiskTier(vendor.tier)
   const { hasRecentReview, isLoading: isRecentReviewLoading } = useHasRecentReview({
     entityId: vendor.id,
@@ -164,7 +163,7 @@ const RiskReviewTab: React.FC<RiskReviewTabProps> = ({ vendor, handleUpdateField
         vendorRiskScore={vendor.riskScore}
         vendorRiskRating={vendor.riskRating}
         canEdit={canEdit}
-        onViewReview={setSelectedRow}
+        onViewReview={(review) => setSelectedReviewId(review.id)}
       />
 
       <div>
@@ -184,12 +183,12 @@ const RiskReviewTab: React.FC<RiskReviewTabProps> = ({ vendor, handleUpdateField
           columnVisibility={columnVisibility}
           setColumnVisibility={setColumnVisibility}
           noResultsText="No review history available."
-          onRowClick={(row) => setSelectedRow(row)}
+          onRowClick={(row) => setSelectedReviewId(row.id)}
         />
       </div>
 
       {isCreateReviewOpen && <VendorReviewSheet vendor={vendor} canEditVendor={canEdit} onClose={() => setIsCreateReviewOpen(false)} />}
-      {selectedReview && <VendorReviewSheet key={selectedReview.id} vendor={vendor} review={selectedReview} canEditVendor={canEdit} onClose={() => setSelectedRow(null)} />}
+      {selectedReviewId && <VendorReviewSheet key={selectedReviewId} vendor={vendor} reviewId={selectedReviewId} canEditVendor={canEdit} onClose={() => setSelectedReviewId(null)} />}
     </div>
   )
 }

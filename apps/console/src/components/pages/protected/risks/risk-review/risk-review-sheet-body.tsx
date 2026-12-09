@@ -11,11 +11,11 @@ import { ReviewReviewStatus } from '@repo/codegen/src/schema'
 import { useReviewComments, type ReviewDetailNode } from '@/lib/graphql-hooks/review'
 import { REVIEW_CLASSIFICATION_ENUM, REVIEW_KIND_ENUM } from '@/lib/graphql-hooks/custom-type-enum'
 import { useObjectPermissionRoles } from '@/components/shared/crud-base/use-object-permission'
-import { deleteMenuAction, SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
+import { SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
 import { CustomEnumChipCell } from '@/components/shared/crud-base/columns/custom-enum-chip-cell'
 import CommentsSection from '@/components/shared/comments/comments-section'
 import { canDelete, canEdit } from '@/lib/authz/utils'
-import { seeAllFieldsMenuAction } from '@/components/pages/protected/reviews/common/see-all-fields-menu-actions'
+import { buildReviewViewMenuActions } from '@/components/pages/protected/reviews/common/review-menu-actions'
 import ReviewApprovalFormActions from '@/components/pages/protected/reviews/common/review-approval-form-actions'
 import { ReviewApprovalBanner } from '@/components/pages/protected/reviews/common/review-approval-banner'
 import { ReviewDocumentsSection } from '@/components/pages/protected/reviews/create/form/fields/documents-section'
@@ -91,7 +91,6 @@ const RiskReviewSheetBody: React.FC<TRiskReviewSheetBodyProps> = ({ risk, review
   }
 
   const showViewActions = !isCreate && !isEditing
-  const viewMenuActions = [...(onSeeAllFields ? [seeAllFieldsMenuAction(onSeeAllFields)] : []), ...(deleteAllowed ? [deleteMenuAction(() => setIsDeleteDialogOpen(true))] : [])]
   const headerTitle = isCreate ? 'Create Review' : isEditing ? 'Edit Review' : review.title
   const isCompleted = review?.status === ReviewReviewStatus.COMPLETED
   const isAwaitingApproval = showViewActions && isCompleted && !review.approved && editAllowed
@@ -104,7 +103,7 @@ const RiskReviewSheetBody: React.FC<TRiskReviewSheetBodyProps> = ({ risk, review
           belowTitle={showViewActions ? <RiskReviewHeaderMeta review={review} canEdit={editAllowed} onStatusChange={actions.changeStatus} /> : undefined}
           onClose={onClose}
           onEdit={showViewActions && editAllowed ? startEditing : undefined}
-          menuActions={showViewActions ? viewMenuActions : []}
+          menuActions={showViewActions ? buildReviewViewMenuActions({ onSeeAllFields, onDelete: deleteAllowed ? () => setIsDeleteDialogOpen(true) : undefined }) : []}
           formActions={
             isEditing ? (
               <ReviewApprovalFormActions

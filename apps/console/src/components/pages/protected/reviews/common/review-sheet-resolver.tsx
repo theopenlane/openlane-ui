@@ -62,13 +62,13 @@ const ReviewSheetResolver: React.FC<TReviewSheetResolverProps> = ({ reviewId, on
       case 'vendor':
         if (isVendorError) return undefined
         if (!vendor || isLoadingVendorPermission) return <GenericDetailsSheetSkeleton />
-        return <VendorReviewSheetBody key={review.id} vendor={vendor} review={review} canEditVendor={canEdit(vendorRoles, session)} {...guardProps} />
+        return <VendorReviewSheetBody key={review.id} vendor={vendor} review={review} canEditVendor={canEdit(vendorRoles, session)} onSeeAllFields={onSeeAllFields} {...guardProps} />
       case 'risk':
         if (isRiskError) return undefined
         if (!risk || isLoadingRiskPermission) return <GenericDetailsSheetSkeleton />
         return <RiskReviewSheetBody key={review.id} risk={risk} review={review} canEditRisk={canEdit(riskRoles, session)} onSeeAllFields={onSeeAllFields} {...guardProps} />
       case 'control':
-        return <ControlReviewSheetBody controlId={target.id} reviewId={reviewId} onClose={requestClose} onUnsavedChangesChange={setHasUnsavedChanges} />
+        return <ControlReviewSheetBody controlId={target.id} reviewId={reviewId} onClose={requestClose} onUnsavedChangesChange={setHasUnsavedChanges} onSeeAllFields={onSeeAllFields} />
     }
   }
 
