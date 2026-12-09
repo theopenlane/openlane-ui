@@ -19,7 +19,7 @@ interface TToastProps extends React.ComponentPropsWithoutRef<typeof ToastPrimiti
   ref?: React.Ref<React.ElementRef<typeof ToastPrimitives.Root>>
 }
 
-const Toast = ({ className, variant = 'default', title, description, ref, ...props }: TToastProps) => {
+const Toast = ({ className, variant = 'default', title, description, ref, children, ...props }: TToastProps) => {
   const toastClass = toastStyles().toast({ variant }) // call the toast slot function
 
   const renderIcon = () => {
@@ -62,10 +62,11 @@ const Toast = ({ className, variant = 'default', title, description, ref, ...pro
   return (
     <ToastPrimitives.Root ref={ref} className={cn('flex items-start space-x-1', toastClass, className)} {...props}>
       {renderIcon()}
-      <div className="flex flex-col justify-center">
+      <div className="flex min-w-0 flex-1 flex-col justify-center">
         {title && <div className={titleSlot()}>{title}</div>}
         {description && <div className={descriptionSlot()}>{description}</div>}
       </div>
+      {children}
       <ToastClose />
     </ToastPrimitives.Root>
   )

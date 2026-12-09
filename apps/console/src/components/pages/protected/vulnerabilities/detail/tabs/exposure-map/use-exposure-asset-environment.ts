@@ -8,15 +8,15 @@ import { useOrganizationRoles } from '@/lib/query-hooks/permissions'
 import { hasPermission } from '@/lib/authz/utils'
 import { AccessEnum } from '@/lib/authz/enums/access-enum'
 import { type TSelectedReport } from './exposure-bulk-actions'
+import { distinctSourceOwners, rankOwnerMatches, sourceOwnerAssetWhere } from './source-owner-asset-match'
 
 const ASSET_SEARCH_LIMIT = 10
 const ASSET_SEARCH_PAGINATION = { page: 1, pageSize: ASSET_SEARCH_LIMIT, query: { first: ASSET_SEARCH_LIMIT } }
 
 const sharedSourceOwner = (reports: TSelectedReport[]): string | null => {
-  const owners = new Set(reports.map((report) => report.externalOwnerID?.trim() ?? ''))
-  if (owners.size !== 1) return null
-  const [owner] = [...owners]
-  return owner || null
+  if (reports.some((report) => !report.externalOwnerID?.trim())) return null
+  const owners = distinctSourceOwners(reports.map((report) => report.externalOwnerID))
+  return owners.length === 1 ? owners[0] : null
 }
 
 export const useExposureAssetEnvironment = (reports: TSelectedReport[]) => {
@@ -27,7 +27,7 @@ export const useExposureAssetEnvironment = (reports: TSelectedReport[]) => {
     () => (search.debouncedTerm ? { or: [{ nameContainsFold: search.debouncedTerm }, { displayNameContainsFold: search.debouncedTerm }] } : {}),
     [search.debouncedTerm],
   )
-  const ownerWhere = useMemo<AssetWhereInput>(() => ({ or: [{ nameEqualFold: owner ?? '' }, { sourceIdentifierEqualFold: owner ?? '' }] }), [owner])
+  const ownerWhere = useMemo(() => sourceOwnerAssetWhere(owner ? [owner] : []), [owner])
 
   const assets = useAssetsWithFilter({ where: searchWhere, pagination: ASSET_SEARCH_PAGINATION, enabled: search.canQuery })
   const ownerMatches = useAssetsWithFilter({ where: ownerWhere, pagination: ASSET_SEARCH_PAGINATION, enabled: !!owner })
@@ -36,7 +36,7 @@ export const useExposureAssetEnvironment = (reports: TSelectedReport[]) => {
   const { data: orgPermission } = useOrganizationRoles()
   const canCreateAsset = hasPermission(orgPermission?.roles, AccessEnum.CanCreateAsset, session)
 
-  const suggestedAssets = owner ? ownerMatches.assetsNodes : []
+  const suggestedAssets = owner ? rankOwnerMatches(owner, ownerMatches.assetsNodes) : []
   const suggestedIds = new Set(suggestedAssets.map((asset) => asset.id))
 
   return {

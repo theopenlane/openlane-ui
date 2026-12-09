@@ -651,6 +651,7 @@ export const GET_ASSET_OPTIONS = gql`
           displayName
           assetType
           assetSubtypeName
+          sourceIdentifier
         }
       }
     }
