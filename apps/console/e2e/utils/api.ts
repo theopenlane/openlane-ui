@@ -219,6 +219,10 @@ export const deleteReview = async (sess: ApiSession, id: string): Promise<void> 
   await gql(sess, `mutation($id: ID!){ deleteReview(id: $id){ deletedID } }`, { id })
 }
 
+export const deleteRisk = async (sess: ApiSession, id: string): Promise<void> => {
+  await gql(sess, `mutation($id: ID!){ deleteRisk(id: $id){ deletedID } }`, { id })
+}
+
 export const createTagDefinition = (sess: ApiSession, name: string): Promise<string> => seedEntity(sess, 'createTagDefinition', 'CreateTagDefinitionInput', 'tagDefinition', { name })
 
 export const deleteTagDefinition = async (sess: ApiSession, id: string): Promise<void> => {

@@ -43,6 +43,19 @@ export const buildReviewStatusChangeInput = (status: ReviewReviewStatus, stored:
   }
 }
 
+const STATUS_TRANSITION_FIELD_GROUPS: (keyof UpdateReviewInput)[][] = [['reviewedAt', 'clearReviewedAt'], ['approved'], ['approvedAt', 'clearApprovedAt']]
+
+export const withReviewStatusTransition = (input: UpdateReviewInput, stored: TStoredReviewState | null | undefined, now: string): UpdateReviewInput => {
+  if (!input.status || input.status === stored?.status) {
+    return input
+  }
+
+  const transition = buildReviewStatusChangeInput(input.status, stored, now)
+  STATUS_TRANSITION_FIELD_GROUPS.filter((group) => group.some((key) => key in input)).forEach((group) => group.forEach((key) => delete transition[key]))
+
+  return { ...transition, ...input }
+}
+
 export const buildReviewActionUpdateInput = (action: TReviewApprovalAction, stored: TStoredReviewState | null | undefined, now: string): UpdateReviewInput => {
   const nextStatus = STATUS_BY_ACTION[action]
 

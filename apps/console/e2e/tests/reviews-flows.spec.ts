@@ -1,9 +1,10 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { test, expect } from '../fixtures/auth'
-import { createControl, createReview, createVendor, deleteControl, deleteReview, getOwnerApi, type ApiSession } from '../utils/api'
+import { createControl, createReview, createRisk, createVendor, deleteControl, deleteReview, deleteRisk, getOwnerApi, type ApiSession } from '../utils/api'
+import { readMutation, waitForMutation } from '../utils/mutations'
 import { uniqueName } from '../utils/unique'
-import { expectSlideoutMenuAction, slideoutMenuAction, slideoutReady } from '../utils/slideout'
+import { expectSlideoutMenuAction, slideoutClose, slideoutEdit, slideoutMenuAction, slideoutReady } from '../utils/slideout'
 
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -130,6 +131,88 @@ test.describe('exposure — a review resolves to the sheet its subject calls for
     } finally {
       await deleteReview(ownerApi, reviewId)
       await deleteControl(ownerApi, controlId)
+    }
+  })
+})
+
+test.describe('exposure — risk review sheet: see all fields (ISS-3748)', () => {
+  const expectRiskReviewForm = async (sheet: Locator, riskName: string) => {
+    await expect(sheet.getByText(riskName, { exact: true }).first()).toBeVisible({ timeout: 60_000 })
+    await expect(sheet.getByRole('heading', { name: 'Reviewing' })).toHaveCount(0)
+  }
+
+  const seedRiskReview = async () => {
+    const riskName = uniqueName('E2E See All Fields Risk')
+    const riskId = await createRisk(ownerApi, riskName)
+    const reviewTitle = uniqueName('E2E See All Fields Review')
+    const reviewId = await createReview(ownerApi, reviewTitle, { riskIDs: [riskId] })
+    return { riskName, riskId, reviewId, reviewTitle }
+  }
+
+  test('completing a risk review from all fields stamps the review and the risk, then flips back', async ({ page }) => {
+    test.slow()
+    const { riskName, riskId, reviewId } = await seedRiskReview()
+
+    try {
+      const sheet = await openReview(page, reviewId)
+      await expectRiskReviewForm(sheet, riskName)
+
+      await slideoutMenuAction(page, sheet, /^See all fields$/)
+      await expect(sheet.getByRole('heading', { name: 'Reviewing' })).toBeVisible({ timeout: 30_000 })
+
+      await slideoutEdit(sheet).click()
+      await sheet.getByRole('combobox', { name: 'Status' }).click()
+      await page.getByRole('option', { name: /^Completed$/ }).click()
+
+      const reviewUpdate = waitForMutation(page, 'UpdateReview')
+      const riskUpdate = waitForMutation(page, 'UpdateRisk')
+      await sheet.getByRole('button', { name: /^Save$/ }).click()
+
+      const reviewResponse = await reviewUpdate
+      expect((await readMutation(reviewResponse)).errors).toEqual([])
+      const reviewInput = reviewResponse.request().postDataJSON().variables.input
+      expect(Object.keys(reviewInput).sort()).toEqual(['reviewedAt', 'status'])
+      expect(reviewInput.status).toBe('COMPLETED')
+
+      const riskResponse = await riskUpdate
+      expect((await readMutation(riskResponse)).errors).toEqual([])
+      const riskRequest = riskResponse.request().postDataJSON().variables
+      expect(riskRequest.updateRiskId).toBe(riskId)
+      expect(Object.keys(riskRequest.input)).toEqual(['lastReviewedAt'])
+
+      await slideoutMenuAction(page, sheet, /^Back to review form$/)
+      await expectRiskReviewForm(sheet, riskName)
+      await expect(sheet.getByText('Completed', { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+    } finally {
+      await deleteReview(ownerApi, reviewId)
+      await deleteRisk(ownerApi, riskId)
+    }
+  })
+
+  test('closing the sheet in all fields reopens the review on its risk form', async ({ page }) => {
+    test.slow()
+    const { riskName, riskId, reviewId, reviewTitle } = await seedRiskReview()
+
+    try {
+      const sheet = await openReview(page, reviewId)
+      await expectRiskReviewForm(sheet, riskName)
+      await slideoutMenuAction(page, sheet, /^See all fields$/)
+      await expect(sheet.getByRole('heading', { name: 'Reviewing' })).toBeVisible({ timeout: 30_000 })
+
+      await slideoutClose(sheet).click()
+      await expect(sheet).toBeHidden({ timeout: 30_000 })
+
+      await page.getByPlaceholder(/^Search$/).fill(reviewTitle)
+      await page
+        .getByRole('row', { name: new RegExp(escapeRegExp(reviewTitle)) })
+        .first()
+        .click()
+      const reopened = page.getByRole('dialog')
+      await expect(reopened).toBeVisible({ timeout: 60_000 })
+      await expectRiskReviewForm(reopened, riskName)
+    } finally {
+      await deleteReview(ownerApi, reviewId)
+      await deleteRisk(ownerApi, riskId)
     }
   })
 })

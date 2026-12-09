@@ -13,7 +13,7 @@ import { GenericDetailsSheetSkeleton } from '@/components/shared/crud-base/skele
 import ControlReviewSheetBody from '@/components/pages/protected/controls/control-review/control-review-sheet-body'
 import RiskReviewSheetBody from '@/components/pages/protected/risks/risk-review/risk-review-sheet-body'
 import VendorReviewSheetBody from '@/components/pages/protected/vendors/detail/tabs/risk-review/vendor-review/vendor-review-sheet-body'
-import ViewReviewSheet from '@/components/pages/protected/reviews/view-review-sheet'
+import ViewReviewSheet, { type TReviewOverrideProps } from '@/components/pages/protected/reviews/view-review-sheet'
 import { useDiscardGuard } from '@/hooks/useDiscardGuard'
 import { resolveReviewSheetTarget } from './review-sheet-target'
 
@@ -47,7 +47,7 @@ const ReviewSheetResolver: React.FC<TReviewSheetResolverProps> = ({ reviewId, on
   const risk = riskId && fetchedRisk?.id === riskId ? fetchedRisk : undefined
   const { roles: riskRoles, isLoading: isLoadingRiskPermission } = useObjectPermission(ObjectTypes.RISK, riskId)
 
-  const resolveContent = (): React.ReactNode => {
+  const renderContent = ({ onSeeAllFields }: TReviewOverrideProps): React.ReactNode => {
     if (!reviewId) {
       return undefined
     }
@@ -66,17 +66,15 @@ const ReviewSheetResolver: React.FC<TReviewSheetResolverProps> = ({ reviewId, on
       case 'risk':
         if (isRiskError) return undefined
         if (!risk || isLoadingRiskPermission) return <GenericDetailsSheetSkeleton />
-        return <RiskReviewSheetBody key={review.id} risk={risk} review={review} canEditRisk={canEdit(riskRoles, session)} {...guardProps} />
+        return <RiskReviewSheetBody key={review.id} risk={risk} review={review} canEditRisk={canEdit(riskRoles, session)} onSeeAllFields={onSeeAllFields} {...guardProps} />
       case 'control':
         return <ControlReviewSheetBody controlId={target.id} reviewId={reviewId} onClose={requestClose} onUnsavedChangesChange={setHasUnsavedChanges} />
     }
   }
 
-  const content = resolveContent()
-
   return (
     <>
-      <ViewReviewSheet entityId={reviewId} onClose={requestClose} overrideHeader={content ? <></> : undefined} overrideContent={content} />
+      <ViewReviewSheet entityId={reviewId} onClose={requestClose} renderOverride={renderContent} />
       {discardDialog}
     </>
   )

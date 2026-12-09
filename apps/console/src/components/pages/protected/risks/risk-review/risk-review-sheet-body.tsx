@@ -15,6 +15,7 @@ import { deleteMenuAction, SlideoutHeader } from '@/components/shared/crud-base/
 import { CustomEnumChipCell } from '@/components/shared/crud-base/columns/custom-enum-chip-cell'
 import CommentsSection from '@/components/shared/comments/comments-section'
 import { canDelete, canEdit } from '@/lib/authz/utils'
+import { seeAllFieldsMenuAction } from '@/components/pages/protected/reviews/common/see-all-fields-menu-actions'
 import ReviewApprovalFormActions from '@/components/pages/protected/reviews/common/review-approval-form-actions'
 import { ReviewApprovalBanner } from '@/components/pages/protected/reviews/common/review-approval-banner'
 import { ReviewDocumentsSection } from '@/components/pages/protected/reviews/create/form/fields/documents-section'
@@ -36,9 +37,10 @@ type TRiskReviewSheetBodyProps = {
   onClose: () => void
   onDone?: () => void
   onUnsavedChangesChange?: (hasUnsavedChanges: boolean) => void
+  onSeeAllFields?: () => void
 }
 
-const RiskReviewSheetBody: React.FC<TRiskReviewSheetBodyProps> = ({ risk, review, canEditRisk, onClose, onDone = onClose, onUnsavedChangesChange }) => {
+const RiskReviewSheetBody: React.FC<TRiskReviewSheetBodyProps> = ({ risk, review, canEditRisk, onClose, onDone = onClose, onUnsavedChangesChange, onSeeAllFields }) => {
   const isCreate = !review
   const { data: session } = useSession()
 
@@ -89,6 +91,7 @@ const RiskReviewSheetBody: React.FC<TRiskReviewSheetBodyProps> = ({ risk, review
   }
 
   const showViewActions = !isCreate && !isEditing
+  const viewMenuActions = [...(onSeeAllFields ? [seeAllFieldsMenuAction(onSeeAllFields)] : []), ...(deleteAllowed ? [deleteMenuAction(() => setIsDeleteDialogOpen(true))] : [])]
   const headerTitle = isCreate ? 'Create Review' : isEditing ? 'Edit Review' : review.title
   const isCompleted = review?.status === ReviewReviewStatus.COMPLETED
   const isAwaitingApproval = showViewActions && isCompleted && !review.approved && editAllowed
@@ -101,7 +104,7 @@ const RiskReviewSheetBody: React.FC<TRiskReviewSheetBodyProps> = ({ risk, review
           belowTitle={showViewActions ? <RiskReviewHeaderMeta review={review} canEdit={editAllowed} onStatusChange={actions.changeStatus} /> : undefined}
           onClose={onClose}
           onEdit={showViewActions && editAllowed ? startEditing : undefined}
-          menuActions={showViewActions && deleteAllowed ? [deleteMenuAction(() => setIsDeleteDialogOpen(true))] : []}
+          menuActions={showViewActions ? viewMenuActions : []}
           formActions={
             isEditing ? (
               <ReviewApprovalFormActions

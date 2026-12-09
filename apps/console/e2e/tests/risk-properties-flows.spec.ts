@@ -1,12 +1,8 @@
 import type { Page } from '@playwright/test'
 
 import { test, expect } from '../fixtures/auth'
-import { createCustomTypeEnum, createGroup, deleteCustomTypeEnum, getOwnerApi, gql, type ApiSession } from '../utils/api'
+import { createCustomTypeEnum, createGroup, deleteCustomTypeEnum, deleteRisk, getOwnerApi, gql, type ApiSession } from '../utils/api'
 import { uniqueName } from '../utils/unique'
-
-const deleteRisk = async (sess: ApiSession, id: string): Promise<void> => {
-  await gql(sess, `mutation($id: ID!){ deleteRisk(id: $id){ deletedID } }`, { id })
-}
 
 const openCreate = async (page: Page) => {
   await page.goto('/exposure/risks/create', { waitUntil: 'domcontentloaded', timeout: 180_000 })
