@@ -16629,6 +16629,51 @@ export interface CustomTypeEnumEdge {
   node?: Maybe<CustomTypeEnum>
 }
 
+/** CustomTypeEnumGroupByBucket is a group of customTypeEnums sharing the same value for the grouped field */
+export interface CustomTypeEnumGroupByBucket {
+  __typename?: 'CustomTypeEnumGroupByBucket'
+  /** The number of customTypeEnums in the group */
+  count: Scalars['Int']['output']
+  /** The customTypeEnums in the group */
+  customTypeEnums: CustomTypeEnumConnection
+  /** The grouped value, null when the rows have no value */
+  key?: Maybe<Scalars['String']['output']>
+}
+
+/** CustomTypeEnumGroupByBucket is a group of customTypeEnums sharing the same value for the grouped field */
+export interface CustomTypeEnumGroupByBucketCustomTypeEnumsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<CustomTypeEnumOrder>>
+}
+
+/** CustomTypeEnumGroupByConnection is a paginated list of CustomTypeEnum group by buckets */
+export interface CustomTypeEnumGroupByConnection {
+  __typename?: 'CustomTypeEnumGroupByConnection'
+  /** A list of edges */
+  edges: Array<CustomTypeEnumGroupByEdge>
+  /** Information to aid in pagination */
+  pageInfo: PageInfo
+  /** Identifies the total count of groups in the connection */
+  totalCount: Scalars['Int']['output']
+}
+
+/** CustomTypeEnumGroupByEdge is a CustomTypeEnum group by bucket with its pagination cursor */
+export interface CustomTypeEnumGroupByEdge {
+  __typename?: 'CustomTypeEnumGroupByEdge'
+  /** A cursor for use in pagination */
+  cursor: Scalars['Cursor']['output']
+  /** The bucket at the end of the edge */
+  node: CustomTypeEnumGroupByBucket
+}
+
+/** CustomTypeEnumGroupByField are the CustomTypeEnum fields that can be grouped on */
+export enum CustomTypeEnumGroupByField {
+  OBJECT_TYPE = 'OBJECT_TYPE',
+}
+
 /** Ordering options for CustomTypeEnum connections */
 export interface CustomTypeEnumOrder {
   /** The ordering direction. */
@@ -17520,6 +17565,51 @@ export interface DirectoryAccountEdge {
   node?: Maybe<DirectoryAccount>
 }
 
+/** DirectoryAccountGroupByBucket is a group of directoryAccounts sharing the same value for the grouped field */
+export interface DirectoryAccountGroupByBucket {
+  __typename?: 'DirectoryAccountGroupByBucket'
+  /** The number of directoryAccounts in the group */
+  count: Scalars['Int']['output']
+  /** The directoryAccounts in the group */
+  directoryAccounts: DirectoryAccountConnection
+  /** The grouped value, null when the rows have no value */
+  key?: Maybe<Scalars['String']['output']>
+}
+
+/** DirectoryAccountGroupByBucket is a group of directoryAccounts sharing the same value for the grouped field */
+export interface DirectoryAccountGroupByBucketDirectoryAccountsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<DirectoryAccountOrder>>
+}
+
+/** DirectoryAccountGroupByConnection is a paginated list of DirectoryAccount group by buckets */
+export interface DirectoryAccountGroupByConnection {
+  __typename?: 'DirectoryAccountGroupByConnection'
+  /** A list of edges */
+  edges: Array<DirectoryAccountGroupByEdge>
+  /** Information to aid in pagination */
+  pageInfo: PageInfo
+  /** Identifies the total count of groups in the connection */
+  totalCount: Scalars['Int']['output']
+}
+
+/** DirectoryAccountGroupByEdge is a DirectoryAccount group by bucket with its pagination cursor */
+export interface DirectoryAccountGroupByEdge {
+  __typename?: 'DirectoryAccountGroupByEdge'
+  /** A cursor for use in pagination */
+  cursor: Scalars['Cursor']['output']
+  /** The bucket at the end of the edge */
+  node: DirectoryAccountGroupByBucket
+}
+
+/** DirectoryAccountGroupByField are the DirectoryAccount fields that can be grouped on */
+export enum DirectoryAccountGroupByField {
+  DIRECTORY_NAME = 'DIRECTORY_NAME',
+}
+
 /** Ordering options for DirectoryAccount connections */
 export interface DirectoryAccountOrder {
   /** The ordering direction. */
@@ -18234,6 +18324,51 @@ export interface DirectoryGroupEdge {
   cursor: Scalars['Cursor']['output']
   /** The item at the end of the edge. */
   node?: Maybe<DirectoryGroup>
+}
+
+/** DirectoryGroupGroupByBucket is a group of directoryGroups sharing the same value for the grouped field */
+export interface DirectoryGroupGroupByBucket {
+  __typename?: 'DirectoryGroupGroupByBucket'
+  /** The number of directoryGroups in the group */
+  count: Scalars['Int']['output']
+  /** The directoryGroups in the group */
+  directoryGroups: DirectoryGroupConnection
+  /** The grouped value, null when the rows have no value */
+  key?: Maybe<Scalars['String']['output']>
+}
+
+/** DirectoryGroupGroupByBucket is a group of directoryGroups sharing the same value for the grouped field */
+export interface DirectoryGroupGroupByBucketDirectoryGroupsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<DirectoryGroupOrder>>
+}
+
+/** DirectoryGroupGroupByConnection is a paginated list of DirectoryGroup group by buckets */
+export interface DirectoryGroupGroupByConnection {
+  __typename?: 'DirectoryGroupGroupByConnection'
+  /** A list of edges */
+  edges: Array<DirectoryGroupGroupByEdge>
+  /** Information to aid in pagination */
+  pageInfo: PageInfo
+  /** Identifies the total count of groups in the connection */
+  totalCount: Scalars['Int']['output']
+}
+
+/** DirectoryGroupGroupByEdge is a DirectoryGroup group by bucket with its pagination cursor */
+export interface DirectoryGroupGroupByEdge {
+  __typename?: 'DirectoryGroupGroupByEdge'
+  /** A cursor for use in pagination */
+  cursor: Scalars['Cursor']['output']
+  /** The bucket at the end of the edge */
+  node: DirectoryGroupGroupByBucket
+}
+
+/** DirectoryGroupGroupByField are the DirectoryGroup fields that can be grouped on */
+export enum DirectoryGroupGroupByField {
+  DIRECTORY_NAME = 'DIRECTORY_NAME',
 }
 
 /** Ordering options for DirectoryGroup connections */
@@ -50668,12 +50803,18 @@ export interface Query {
   /** Search across CustomTypeEnum objects */
   customTypeEnumSearch?: Maybe<CustomTypeEnumConnection>
   customTypeEnums: CustomTypeEnumConnection
+  /** customTypeEnumsGroupBy groups customTypeEnums by a field and returns each group with its count and rows */
+  customTypeEnumsGroupBy: CustomTypeEnumGroupByConnection
   /** Look up directoryAccount by ID */
   directoryAccount: DirectoryAccount
   directoryAccounts: DirectoryAccountConnection
+  /** directoryAccountsGroupBy groups directoryAccounts by a field and returns each group with its count and rows */
+  directoryAccountsGroupBy: DirectoryAccountGroupByConnection
   /** Look up directoryGroup by ID */
   directoryGroup: DirectoryGroup
   directoryGroups: DirectoryGroupConnection
+  /** directoryGroupsGroupBy groups directoryGroups by a field and returns each group with its count and rows */
+  directoryGroupsGroupBy: DirectoryGroupGroupByConnection
   /** Look up directoryMembership by ID */
   directoryMembership: DirectoryMembership
   directoryMemberships: DirectoryMembershipConnection
@@ -50892,6 +51033,8 @@ export interface Query {
   /** Search across Review objects */
   reviewSearch?: Maybe<ReviewConnection>
   reviews: ReviewConnection
+  /** reviewsGroupBy groups reviews by a field and returns each group with its count and rows */
+  reviewsGroupBy: ReviewGroupByConnection
   /** Look up risk by ID */
   risk: Risk
   riskHistories: RiskHistoryConnection
@@ -50900,6 +51043,8 @@ export interface Query {
   /** Search across Risk objects */
   riskSearch?: Maybe<RiskConnection>
   risks: RiskConnection
+  /** risksGroupBy groups risks by a field and returns each group with its count and rows */
+  risksGroupBy: RiskGroupByConnection
   /** Look up scan by ID */
   scan: Scan
   /** Search across Scan objects */
@@ -51510,6 +51655,16 @@ export interface QueryCustomTypeEnumsArgs {
   where?: InputMaybe<CustomTypeEnumWhereInput>
 }
 
+export interface QueryCustomTypeEnumsGroupByArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  field: CustomTypeEnumGroupByField
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<GroupByOrder>
+  where?: InputMaybe<CustomTypeEnumWhereInput>
+}
+
 export interface QueryDirectoryAccountArgs {
   id: Scalars['ID']['input']
 }
@@ -51523,6 +51678,16 @@ export interface QueryDirectoryAccountsArgs {
   where?: InputMaybe<DirectoryAccountWhereInput>
 }
 
+export interface QueryDirectoryAccountsGroupByArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  field: DirectoryAccountGroupByField
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<GroupByOrder>
+  where?: InputMaybe<DirectoryAccountWhereInput>
+}
+
 export interface QueryDirectoryGroupArgs {
   id: Scalars['ID']['input']
 }
@@ -51533,6 +51698,16 @@ export interface QueryDirectoryGroupsArgs {
   first?: InputMaybe<Scalars['Int']['input']>
   last?: InputMaybe<Scalars['Int']['input']>
   orderBy?: InputMaybe<Array<DirectoryGroupOrder>>
+  where?: InputMaybe<DirectoryGroupWhereInput>
+}
+
+export interface QueryDirectoryGroupsGroupByArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  field: DirectoryGroupGroupByField
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<GroupByOrder>
   where?: InputMaybe<DirectoryGroupWhereInput>
 }
 
@@ -52563,6 +52738,16 @@ export interface QueryReviewsArgs {
   where?: InputMaybe<ReviewWhereInput>
 }
 
+export interface QueryReviewsGroupByArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  field: ReviewGroupByField
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<GroupByOrder>
+  where?: InputMaybe<ReviewWhereInput>
+}
+
 export interface QueryRiskArgs {
   id: Scalars['ID']['input']
 }
@@ -52590,6 +52775,16 @@ export interface QueryRisksArgs {
   first?: InputMaybe<Scalars['Int']['input']>
   last?: InputMaybe<Scalars['Int']['input']>
   orderBy?: InputMaybe<Array<RiskOrder>>
+  where?: InputMaybe<RiskWhereInput>
+}
+
+export interface QueryRisksGroupByArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  field: RiskGroupByField
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<GroupByOrder>
   where?: InputMaybe<RiskWhereInput>
 }
 
@@ -55904,6 +56099,52 @@ export interface ReviewEdge {
   node?: Maybe<Review>
 }
 
+/** ReviewGroupByBucket is a group of reviews sharing the same value for the grouped field */
+export interface ReviewGroupByBucket {
+  __typename?: 'ReviewGroupByBucket'
+  /** The number of reviews in the group */
+  count: Scalars['Int']['output']
+  /** The grouped value, null when the rows have no value */
+  key?: Maybe<Scalars['String']['output']>
+  /** The reviews in the group */
+  reviews: ReviewConnection
+}
+
+/** ReviewGroupByBucket is a group of reviews sharing the same value for the grouped field */
+export interface ReviewGroupByBucketReviewsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<ReviewOrder>>
+}
+
+/** ReviewGroupByConnection is a paginated list of Review group by buckets */
+export interface ReviewGroupByConnection {
+  __typename?: 'ReviewGroupByConnection'
+  /** A list of edges */
+  edges: Array<ReviewGroupByEdge>
+  /** Information to aid in pagination */
+  pageInfo: PageInfo
+  /** Identifies the total count of groups in the connection */
+  totalCount: Scalars['Int']['output']
+}
+
+/** ReviewGroupByEdge is a Review group by bucket with its pagination cursor */
+export interface ReviewGroupByEdge {
+  __typename?: 'ReviewGroupByEdge'
+  /** A cursor for use in pagination */
+  cursor: Scalars['Cursor']['output']
+  /** The bucket at the end of the edge */
+  node: ReviewGroupByBucket
+}
+
+/** ReviewGroupByField are the Review fields that can be grouped on */
+export enum ReviewGroupByField {
+  REVIEW_CLASSIFICATION_NAME = 'REVIEW_CLASSIFICATION_NAME',
+  REVIEW_KIND_NAME = 'REVIEW_KIND_NAME',
+}
+
 export interface ReviewHistory extends Node {
   __typename?: 'ReviewHistory'
   /** true when the review has been approved */
@@ -57434,6 +57675,52 @@ export enum RiskFrequency {
   QUARTERLY = 'QUARTERLY',
   TRIENNIALLY = 'TRIENNIALLY',
   YEARLY = 'YEARLY',
+}
+
+/** RiskGroupByBucket is a group of risks sharing the same value for the grouped field */
+export interface RiskGroupByBucket {
+  __typename?: 'RiskGroupByBucket'
+  /** The number of risks in the group */
+  count: Scalars['Int']['output']
+  /** The grouped value, null when the rows have no value */
+  key?: Maybe<Scalars['String']['output']>
+  /** The risks in the group */
+  risks: RiskConnection
+}
+
+/** RiskGroupByBucket is a group of risks sharing the same value for the grouped field */
+export interface RiskGroupByBucketRisksArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<RiskOrder>>
+}
+
+/** RiskGroupByConnection is a paginated list of Risk group by buckets */
+export interface RiskGroupByConnection {
+  __typename?: 'RiskGroupByConnection'
+  /** A list of edges */
+  edges: Array<RiskGroupByEdge>
+  /** Information to aid in pagination */
+  pageInfo: PageInfo
+  /** Identifies the total count of groups in the connection */
+  totalCount: Scalars['Int']['output']
+}
+
+/** RiskGroupByEdge is a Risk group by bucket with its pagination cursor */
+export interface RiskGroupByEdge {
+  __typename?: 'RiskGroupByEdge'
+  /** A cursor for use in pagination */
+  cursor: Scalars['Cursor']['output']
+  /** The bucket at the end of the edge */
+  node: RiskGroupByBucket
+}
+
+/** RiskGroupByField are the Risk fields that can be grouped on */
+export enum RiskGroupByField {
+  RISK_CATEGORY_NAME = 'RISK_CATEGORY_NAME',
+  RISK_KIND_NAME = 'RISK_KIND_NAME',
 }
 
 export interface RiskHistory extends Node {
