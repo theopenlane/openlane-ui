@@ -1,5 +1,6 @@
 'use client'
 
+import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import React, { useEffect, useState } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@repo/ui/avatar'
 import { DataTable } from '@repo/ui/data-table'
@@ -132,7 +133,7 @@ const GroupsMembersTable = () => {
             <SelectContent>
               {userRoleOptions.map((role) => (
                 <SelectItem key={role} value={role}>
-                  {role.charAt(0).toUpperCase() + role.slice(1).toLowerCase()}
+                  {getEnumLabel(role)}
                 </SelectItem>
               ))}
             </SelectContent>
