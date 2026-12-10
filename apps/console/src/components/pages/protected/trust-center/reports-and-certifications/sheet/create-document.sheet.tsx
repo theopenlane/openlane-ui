@@ -20,6 +20,7 @@ import { CategoryField } from '../../shared/category-field'
 import { VisibilityField } from './form-fields/visibility-field'
 import { TagsField } from './form-fields/tags-field'
 import { FileField } from './form-fields/file-field'
+import { pdfAcceptedFileTypes } from '@/components/shared/file-upload/file-upload-config'
 import { type TUploadedFile } from '@/components/pages/protected/evidence/upload/types/TUploadedFile'
 import { Label } from '@repo/ui/label'
 import { useAccountRoles } from '@/lib/query-hooks/permissions'
@@ -160,7 +161,7 @@ export const CreateDocumentSheet: React.FC = () => {
         })
         setIsEditing(false)
       } else {
-        if (!data.file) throw new Error('Please upload a PDF file.')
+        if (!data.file) throw new Error('Please upload a file.')
         await createDoc({
           input: {
             title: data.title,
@@ -314,6 +315,9 @@ export const CreateDocumentSheet: React.FC = () => {
                       setIsWatermarkEnabled(checked)
                     }}
                   />
+                  {isWatermarkEnabled && uploadedFile && !pdfAcceptedFileTypes.includes(uploadedFile.type) && (
+                    <p className="text-sm text-muted-foreground">Watermarks are only applied to PDF files. This file will be published without one.</p>
+                  )}
                 </div>
               )}
               {isEditMode && (
