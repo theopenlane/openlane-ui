@@ -85,6 +85,7 @@ type TPaginationState = {
 type TPageRestore = {
   where: object | null | undefined
   orderBy: object | null | undefined
+  groupBy?: { value: string; order: object } | null
   ready: boolean
 }
 
@@ -153,7 +154,7 @@ export const useOrgTablePagination = (fallback: TPagination, tableKey?: TableKey
   const [state, setState] = useState<TPaginationState>(() => readPaginationState(fallback, tableKey, currentOrgId, options))
   const { restorePage } = options
   const isRestorable = !!restorePage
-  const scope = restorePage?.ready ? JSON.stringify({ where: restorePage.where, orderBy: restorePage.orderBy }) : null
+  const scope = restorePage?.ready ? JSON.stringify({ where: restorePage.where, orderBy: restorePage.orderBy, groupBy: restorePage.groupBy }) : null
   const fallbackRef = useRef(fallback)
   const persistedPageSizeRef = useRef(state.pagination.pageSize)
 

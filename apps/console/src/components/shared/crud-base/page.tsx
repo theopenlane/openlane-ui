@@ -27,6 +27,9 @@ import { TabbedDetailView } from '@/components/shared/crud-base/tabbed-detail-vi
 import { StepDialog } from '@/components/shared/crud-base/step-dialog'
 import { GenericTableToolbar } from '@/components/shared/crud-base/table/table-toolbar'
 import { type ResponsibilityFieldsMap, type TBulkEditAssociations } from '@/components/shared/crud-base/dialog/bulk-edit'
+import { GROUP_BY_PARAM, type TGroupByControl } from '@/components/shared/crud-base/table/group-by-select'
+import { DEFAULT_GROUP_ORDER, type TGroupByConfig, type TGroupOrder } from '@/components/shared/crud-base/table/grouped-table'
+import { useSmartRouter } from '@/hooks/useSmartRouter'
 import { type TableKeyValue } from '@repo/ui/table-key'
 import { type TAccessRole, type TPermissionData } from '@/types/authz'
 import { type FilterField, type WhereInputKey } from '@/types'
@@ -129,6 +132,7 @@ interface GenericTablePageBaseConfig<TEntity extends { id: string }, TFormData e
     additionalActiveFilterCount?: number
     defaultFilterValues?: TFilterState
     quickFilters?: TQuickFilter[]
+    groupBy?: TGroupByControl
   }>
 
   // View/Create mode configuration
@@ -149,6 +153,7 @@ interface GenericTablePageBaseConfig<TEntity extends { id: string }, TFormData e
   hideCreate?: boolean
   createPermission?: TAccessRole
   hideBreadcrumbs?: boolean
+  groupBy?: TGroupByConfig<TWhereInput>
 }
 
 type TDetailViewConfig<TFormData extends FieldValues, TSheetEntity, TUpdateInput extends object, TUpdateData, TCreateInput, TCreateData> =
@@ -213,6 +218,10 @@ export function GenericTablePage<
   const searchParams = useSearchParams()
   const id = searchParams.get('id')
   const isCreate = searchParams.get('create') === 'true'
+  const { replace: replaceParams } = useSmartRouter()
+  const groupByParam = searchParams.get(GROUP_BY_PARAM)
+  const activeGroupBy = config.groupBy?.options.find((option) => option.value === groupByParam) ?? null
+  const [groupOrder, setGroupOrder] = useState<TGroupOrder>(DEFAULT_GROUP_ORDER)
 
   const [searchQuery, setSearchQuery] = useStorageSearch(objectType)
   const { setCrumbs } = React.use(BreadcrumbContext)
@@ -264,7 +273,7 @@ export function GenericTablePage<
   }, [orderBy])
 
   const [pagination, setPagination] = useOrgTablePagination(DEFAULT_PAGINATION, tableKey, {
-    restorePage: { where: whereFilter, orderBy: orderByFilter, ready: filtersInitialized },
+    restorePage: { where: whereFilter, orderBy: orderByFilter, groupBy: activeGroupBy && { value: activeGroupBy.value, order: groupOrder }, ready: filtersInitialized },
   })
 
   useEffect(() => {
@@ -314,6 +323,16 @@ export function GenericTablePage<
     setSelectedItems([])
   }
 
+  const groupByControl: TGroupByControl | undefined = config.groupBy && {
+    options: config.groupBy.options,
+    value: activeGroupBy?.value ?? null,
+    onChange: (value) => {
+      setSelectedItems([])
+      setGroupOrder(DEFAULT_GROUP_ORDER)
+      replaceParams({ [GROUP_BY_PARAM]: value })
+    },
+  }
+
   const handleFilterChange = useCallback((newFilters: TWhereInput | null) => {
     setFiltersInitialized(true)
     setFilters((prev) => (JSON.stringify(prev) !== JSON.stringify(newFilters) ? newFilters : prev))
@@ -349,6 +368,22 @@ export function GenericTablePage<
   useEffect(() => {
     if (id && !isCreate && fullPageRoute) router.replace(`${fullPageRoute}/${encodeURIComponent(id)}`)
   }, [id, isCreate, fullPageRoute, router])
+
+  const tableProps: TTableProps<TWhereInput> = {
+    orderByFilter,
+    pagination,
+    onPaginationChange: setPagination,
+    whereFilter,
+    onSortChange: handleSortChange,
+    columnVisibility: effectiveColumnVisibility,
+    setColumnVisibility,
+    selectedItems,
+    setSelectedItems,
+    canEdit,
+    defaultSorting,
+    permission,
+    rowHref,
+  }
 
   const renderDetailView = () => {
     if (renderCustomDetailView) {
@@ -437,25 +472,22 @@ export function GenericTablePage<
         createPermission={config.createPermission}
         additionalActiveFilterCount={additionalWhereFilter ? Object.values(additionalWhereFilter).filter((v) => v != null).length : 0}
         defaultFilterValues={defaultFilterValues}
+        groupBy={groupByControl}
       />
 
-      {filtersInitialized && (
-        <TableComponent
-          orderByFilter={orderByFilter}
-          pagination={pagination}
-          onPaginationChange={setPagination}
-          whereFilter={whereFilter}
-          onSortChange={handleSortChange}
-          columnVisibility={effectiveColumnVisibility}
-          setColumnVisibility={setColumnVisibility}
-          selectedItems={selectedItems}
-          setSelectedItems={setSelectedItems}
-          canEdit={canEdit}
-          defaultSorting={defaultSorting}
-          permission={permission}
-          rowHref={rowHref}
-        />
-      )}
+      {filtersInitialized &&
+        (activeGroupBy && config.groupBy ? (
+          <activeGroupBy.Table
+            key={activeGroupBy.value}
+            countLabel={config.groupBy.countLabel}
+            TableComponent={TableComponent}
+            groupOrder={groupOrder}
+            onGroupOrderChange={setGroupOrder}
+            {...tableProps}
+          />
+        ) : (
+          <TableComponent {...tableProps} />
+        ))}
 
       {renderDetailView()}
     </MergeModeProvider>

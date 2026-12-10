@@ -13,6 +13,7 @@ import {
   type ColumnSizingState,
   type Header,
   type OnChangeFn,
+  type ExpandedState,
   type TableFeatureSet,
   type Row,
   type RowData,
@@ -146,6 +147,7 @@ interface BaseDataTableProps<TData extends RowData> {
   tableKey: TableKeyValue | undefined
   sorting?: { field: string; direction?: OrderDirection }[] | undefined
   renderExpandedRow?: (row: Row<TData>) => React.ReactNode
+  expansion?: { expanded: ExpandedState; onExpandedChange: OnChangeFn<ExpandedState> }
   rowDragDrop?: RowDragDropConfig<TData>
   getRowId?: (row: TData) => string
 }
@@ -378,6 +380,7 @@ export function DataTable<TData extends RowData>({
   stickyHeader = false,
   stickyDialogHeader = false,
   renderExpandedRow,
+  expansion,
   rowDragDrop,
   getRowId,
 }: DataTableProps<TData>) {
@@ -546,6 +549,7 @@ export function DataTable<TData extends RowData>({
     onRowSelectionChange: setRowSelection,
     onColumnSizingChange: handleColumnSizingChange,
     getRowCanExpand: () => !!renderExpandedRow,
+    ...(expansion && { onExpandedChange: expansion.onExpandedChange, autoResetExpanded: false }),
     ...(getRowId && { getRowId: (row: TData) => getRowId(row) }),
     columnResizeMode,
     columnResizeDirection,
@@ -557,6 +561,7 @@ export function DataTable<TData extends RowData>({
       columnOrder: effectiveColumnOrder,
       rowSelection,
       columnSizing: columnSizes,
+      ...(expansion && { expanded: expansion.expanded }),
       pagination: {
         pageSize: pagination?.pageSize || 10,
         pageIndex: 0,

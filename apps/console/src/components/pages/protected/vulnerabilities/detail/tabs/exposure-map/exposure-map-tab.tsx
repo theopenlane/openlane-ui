@@ -38,10 +38,13 @@ export type TExposureMapState = {
   setView: (view: TExposureView) => void
 }
 
+type TExposureSubject = Pick<TVulnerabilityDetail, 'id' | 'cveID' | 'open' | 'displayName' | 'externalID' | 'displayID'>
+
 type TExposureMapTabProps = {
-  vulnerability: TVulnerabilityDetail
+  vulnerability: TExposureSubject
   canEdit: boolean
   state: TExposureMapState
+  markCurrent?: boolean
 }
 
 const LEGEND = [
@@ -52,10 +55,10 @@ const LEGEND = [
   { key: 'source-owner', swatch: <span className="size-3 rounded-sm border border-dashed border-muted-foreground" />, label: 'Source owner with no asset' },
 ]
 
-const ExposureMapTab: React.FC<TExposureMapTabProps> = ({ vulnerability, canEdit, state }) => {
+const ExposureMapTab: React.FC<TExposureMapTabProps> = ({ vulnerability, canEdit, state, markCurrent = true }) => {
   const { openOnly, setOpenOnly, view, setView } = state
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set())
-  const exposure = useVulnerabilityExposure({ vulnerabilityId: vulnerability.id, cveID: vulnerability.cveID, isOpen: vulnerability.open !== false, openOnly })
+  const exposure = useVulnerabilityExposure({ vulnerabilityId: vulnerability.id, cveID: vulnerability.cveID, isOpen: vulnerability.open !== false, openOnly, markCurrent })
 
   const assetLinks = useExposureAssetLinks(exposure.rows, canEdit)
   const [mapReportLimit, setMapReportLimit] = useState(MAP_REPORT_STEP)
@@ -159,7 +162,7 @@ const ExposureMapTab: React.FC<TExposureMapTabProps> = ({ vulnerability, canEdit
         <Callout variant="info">This vulnerability has no CVE ID, so other reports of the same issue cannot be grouped with it. Add a CVE ID to see where else you are affected.</Callout>
       )}
 
-      {exposure.currentIsHidden && <Callout variant="info">This record is closed, so it is hidden while Open only is selected.</Callout>}
+      {markCurrent && exposure.currentIsHidden && <Callout variant="info">This record is closed, so it is hidden while Open only is selected.</Callout>}
 
       {exposure.isPending ? (
         <ExposureRowsSkeleton />
