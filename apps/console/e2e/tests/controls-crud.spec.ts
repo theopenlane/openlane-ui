@@ -18,6 +18,7 @@ import {
   getOwnerApi,
 } from '../utils/api'
 import { confirmDestructive, expectImportPage, expectMutationOk } from '../utils/mutations'
+import { dataRows } from '../utils/tables'
 
 let ownerApi: ApiSession
 const uniqueRefCode = () => uniqueRef('E2E-CTLCRUD')
@@ -560,7 +561,7 @@ test.describe('controls — bulk delete applies', () => {
     await page.getByRole('button', { name: /^Bulk Delete/ }).click()
     await confirmDestructive(page, 'DeleteBulkControl')
 
-    await expect(page.getByRole('row').filter({ hasText: refCode })).toHaveCount(0, { timeout: 60_000 })
+    await expect(dataRows(page, refCode)).toHaveCount(0, { timeout: 60_000 })
   })
 })
 
