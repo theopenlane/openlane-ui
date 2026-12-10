@@ -1,13 +1,6 @@
 {
-<<<<<<< HEAD
-  "lockfileVersion": 1,
-  "configVersion": 0,
-||||||| f4d140772
-  "lockfileVersion": 1,
-=======
   "lockfileVersion": 2,
   "configVersion": 1,
->>>>>>> origin/main
   "workspaces": {
     "": {
       "name": "openlane-ui",
