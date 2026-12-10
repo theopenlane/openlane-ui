@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useState } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
 import { type VisibilityState } from '@repo/ui/table-types'
@@ -168,23 +170,25 @@ const RiskReviewTab: React.FC<RiskReviewTabProps> = ({ vendor, handleUpdateField
 
       <div>
         <h3 className="text-lg font-semibold mb-4">Review History</h3>
-        <div className="flex items-center gap-2 mb-3">
-          <Input icon={<SearchIcon size={16} />} placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.currentTarget.value)} variant="searchTable" />
-          <div className="grow flex flex-row items-center gap-2 justify-end">
-            <ColumnVisibilityMenu mappedColumns={mappedReviewColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.VENDOR_REVIEWS} />
-            <TableFilter filterFields={REVIEW_FILTER_FIELDS} onFilterChange={setFilterWhere} pageKey={TableKeyEnum.VENDOR_REVIEWS} />
+        <TableEmptyStateProvider noun="review" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
+          <div className="flex items-center gap-2 mb-3">
+            <Input icon={<SearchIcon size={16} />} placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.currentTarget.value)} variant="searchTable" />
+            <div className="grow flex flex-row items-center gap-2 justify-end">
+              <ColumnVisibilityMenu mappedColumns={mappedReviewColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.VENDOR_REVIEWS} />
+              <TableFilter filterFields={REVIEW_FILTER_FIELDS} onFilterChange={setFilterWhere} pageKey={TableKeyEnum.VENDOR_REVIEWS} />
+            </div>
           </div>
-        </div>
-        <DataTable
-          columns={reviewHistoryColumns}
-          data={reviewsNodes}
-          loading={isLoading}
-          tableKey={TableKeyEnum.VENDOR_REVIEWS}
-          columnVisibility={columnVisibility}
-          setColumnVisibility={setColumnVisibility}
-          noResultsText="No review history available."
-          onRowClick={(row) => setSelectedReviewId(row.id)}
-        />
+          <DataTable
+            columns={reviewHistoryColumns}
+            data={reviewsNodes}
+            loading={isLoading}
+            tableKey={TableKeyEnum.VENDOR_REVIEWS}
+            columnVisibility={columnVisibility}
+            setColumnVisibility={setColumnVisibility}
+            onRowClick={(row) => setSelectedReviewId(row.id)}
+            noDataMarkup={<TableEmptyState fallback="No review history available." />}
+          />
+        </TableEmptyStateProvider>
       </div>
 
       {isCreateReviewOpen && <VendorReviewSheet vendor={vendor} canEditVendor={canEdit} onClose={() => setIsCreateReviewOpen(false)} />}

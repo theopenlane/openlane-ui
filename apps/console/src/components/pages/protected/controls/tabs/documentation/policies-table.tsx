@@ -1,5 +1,6 @@
 'use client'
 
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import { activatable } from '@repo/ui/lib/a11y'
 import React, { useMemo, useState } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
@@ -195,39 +196,41 @@ const PoliciesTable: React.FC<PoliciesTableProps> = ({ controlId, subcontrolIds,
 
   return (
     <>
-      <AssociationSection
-        title="Internal Policies"
-        rows={rows}
-        columns={columns}
-        loading={isLoading}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        onRowClick={(row) => setSelectedPolicyId(row.id)}
-        searchBar={
-          <SearchFilterBar
-            placeholder="Search policies"
-            isSearching={search !== debouncedSearch}
-            searchValue={search}
-            onSearchChange={setSearch}
-            filterFields={filteredFields}
-            onFilterChange={setFilters}
-            actionButtons={
-              canEdit ? (
-                <SetControlAssociationDialog
-                  defaultSelectedObject={ObjectTypeObjects.INTERNAL_POLICY}
-                  allowedObjectTypes={[ObjectTypeObjects.INTERNAL_POLICY]}
-                  trigger={
-                    <Button type="button" icon={<Plus size={16} />} iconPosition="left" variant="secondary" size="md" className="size-fit py-1.5 px-2">
-                      Add Policy
-                    </Button>
-                  }
-                />
-              ) : undefined
-            }
-          />
-        }
-      />
+      <TableEmptyStateProvider noun="policy" searchTerm={search} onSearchChange={setSearch}>
+        <AssociationSection
+          title="Internal Policies"
+          rows={rows}
+          columns={columns}
+          loading={isLoading}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          onRowClick={(row) => setSelectedPolicyId(row.id)}
+          searchBar={
+            <SearchFilterBar
+              placeholder="Search policies"
+              isSearching={search !== debouncedSearch}
+              searchValue={search}
+              onSearchChange={setSearch}
+              filterFields={filteredFields}
+              onFilterChange={setFilters}
+              actionButtons={
+                canEdit ? (
+                  <SetControlAssociationDialog
+                    defaultSelectedObject={ObjectTypeObjects.INTERNAL_POLICY}
+                    allowedObjectTypes={[ObjectTypeObjects.INTERNAL_POLICY]}
+                    trigger={
+                      <Button type="button" icon={<Plus size={16} />} iconPosition="left" variant="secondary" size="md" className="size-fit py-1.5 px-2">
+                        Add Policy
+                      </Button>
+                    }
+                  />
+                ) : undefined
+              }
+            />
+          }
+        />
+      </TableEmptyStateProvider>
       <ViewPolicySheet policyId={selectedPolicyId} onClose={() => setSelectedPolicyId(null)} />
     </>
   )

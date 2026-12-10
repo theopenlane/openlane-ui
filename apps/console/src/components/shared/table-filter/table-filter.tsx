@@ -34,6 +34,7 @@ import { DropdownSearchField } from '../filter-components/dropdown-search-field'
 import { DropdownSearchMultiselect } from '../filter-components/dropdown-search-multiselect-field'
 import { useOrganization } from '@/hooks/useOrganization'
 import { useSession } from 'next-auth/react'
+import { useTableFilterReporter } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import { isNullFilterValue, NULL_FILTER_OPTIONS, type TNullState } from '@/components/shared/table-filter/null-filter.ts'
 
 type TTableFilterProps = {
@@ -76,17 +77,27 @@ const TableFilterComponent: React.FC<TTableFilterProps> = ({
   const activeFilterCount = useMemo(() => getActiveFilterCount(values, activeQuickFilters) + additionalActiveFilterCount, [values, activeQuickFilters, additionalActiveFilterCount])
   const storageEnabled = Boolean(pageKey)
 
-  const buildWhereCondition = useCallback((filterState: TFilterState, filterFields: FilterField[]): WhereCondition => {
-    return getWhereCondition(filterState, filterFields)
-  }, [])
+  const filterReporter = useTableFilterReporter()
 
-  const buildQuickFilterWhereCondition = useCallback((quickFilter: TQuickFilter): WhereCondition => {
-    return getQuickFiltersWhereCondition(quickFilter)
-  }, [])
+  const emitFilters = useCallback(
+    (filterState: TFilterState) => {
+      filterReporter?.reportFilterCount(getActiveFilterCount(filterState, []))
+      onFilterChange?.(getWhereCondition(filterState, filterFields))
+    },
+    [filterReporter, onFilterChange, filterFields],
+  )
+
+  const emitQuickFilter = useCallback(
+    (quickFilter: TQuickFilter) => {
+      filterReporter?.reportFilterCount(1)
+      onFilterChange?.(getQuickFiltersWhereCondition(quickFilter))
+    },
+    [filterReporter, onFilterChange],
+  )
 
   useEffect(() => {
     if (!storageEnabled || !pageKey) {
-      onFilterChange?.({})
+      emitFilters({})
       return
     }
 
@@ -123,24 +134,24 @@ const TableFilterComponent: React.FC<TTableFilterProps> = ({
         const isSame = JSON.stringify(prev) === JSON.stringify(updatedFilters)
         return isSame ? prev : updatedFilters
       })
-      onFilterChange?.(buildQuickFilterWhereCondition(savedQuickFilter))
+      emitQuickFilter(savedQuickFilter)
     } else if (saved && Object.keys(saved).length > 0) {
       const restored = withoutClearedDefaults(saved)
       setValues((prev) => {
         const isSame = JSON.stringify(prev) === JSON.stringify(restored)
         return isSame ? prev : restored
       })
-      onFilterChange?.(buildWhereCondition(restored, filterFields))
+      emitFilters(restored)
     } else if (defaultFilterValues && Object.keys(defaultFilterValues).length > 0) {
       setValues((prev) => {
         const isSame = JSON.stringify(prev) === JSON.stringify(defaultFilterValues)
         return isSame ? prev : defaultFilterValues
       })
-      onFilterChange?.(buildWhereCondition(defaultFilterValues, filterFields))
+      emitFilters(defaultFilterValues)
     } else {
-      onFilterChange?.({})
+      emitFilters({})
     }
-  }, [pageKey, filterFields, quickFilters, onFilterChange, buildWhereCondition, buildQuickFilterWhereCondition, storageEnabled, defaultFilterValues, currentOrgId, sessionStatus])
+  }, [pageKey, filterFields, quickFilters, emitFilters, emitQuickFilter, storageEnabled, defaultFilterValues, currentOrgId, sessionStatus])
 
   useEffect(() => {
     if (!storageEnabled || !pageKey) return
@@ -157,13 +168,13 @@ const TableFilterComponent: React.FC<TTableFilterProps> = ({
         const isSame = JSON.stringify(prev) === JSON.stringify(cleaned)
         return isSame ? prev : cleaned
       })
-      onFilterChange?.(buildWhereCondition(cleaned, filterFields))
+      emitFilters(cleaned)
     }
 
     const eventName = getFiltersUpdatedEvent(pageKey, currentOrgId)
     window.addEventListener(eventName, listener as EventListener)
     return () => window.removeEventListener(eventName, listener as EventListener)
-  }, [pageKey, filterFields, onFilterChange, buildWhereCondition, storageEnabled, currentOrgId])
+  }, [pageKey, filterFields, emitFilters, storageEnabled, currentOrgId])
 
   const getActiveQuickFilter = useCallback(() => activeQuickFilters.find((f) => f.isActive), [activeQuickFilters])
 
@@ -189,21 +200,35 @@ const TableFilterComponent: React.FC<TTableFilterProps> = ({
       clearFilters(pageKey, currentOrgId, restoredValues)
     } else {
       setValues(restoredValues)
-      onFilterChange?.(buildWhereCondition(restoredValues, filterFields))
+      emitFilters(restoredValues)
     }
     setOpen(false)
-  }, [defaultFilterValues, resetQuickFilters, storageEnabled, pageKey, currentOrgId, onFilterChange, buildWhereCondition, filterFields])
+  }, [defaultFilterValues, resetQuickFilters, storageEnabled, pageKey, currentOrgId, emitFilters])
+
+  const clearAllFilters = useCallback(() => {
+    userEditedRef.current = true
+    resetQuickFilters()
+    resetRegularFilters()
+    if (storageEnabled && pageKey) {
+      saveFilters(pageKey, markClearedDefaults({}, defaultFilterValues), currentOrgId)
+    }
+    emitFilters({})
+  }, [resetQuickFilters, resetRegularFilters, storageEnabled, pageKey, defaultFilterValues, currentOrgId, emitFilters])
+
+  useEffect(() => {
+    filterReporter?.registerClearFilters(clearAllFilters)
+  }, [filterReporter, clearAllFilters])
 
   const handleQuickFilterSave = useCallback(
     (quickFilter: TQuickFilter) => {
       if (storageEnabled && pageKey) {
         saveQuickFilters(pageKey, quickFilter, currentOrgId)
       }
-      onFilterChange?.(buildQuickFilterWhereCondition(quickFilter))
+      emitQuickFilter(quickFilter)
       resetRegularFilters()
       setOpen(false)
     },
-    [buildQuickFilterWhereCondition, onFilterChange, pageKey, resetRegularFilters, storageEnabled, currentOrgId],
+    [emitQuickFilter, pageKey, resetRegularFilters, storageEnabled, currentOrgId],
   )
 
   const toggleQuickFilter = useCallback(
@@ -255,11 +280,11 @@ const TableFilterComponent: React.FC<TTableFilterProps> = ({
       if (storageEnabled && pageKey) {
         saveFilters(pageKey, markClearedDefaults(values, defaultFilterValues), currentOrgId)
       }
-      onFilterChange?.(buildWhereCondition(values, filterFields))
+      emitFilters(values)
       resetQuickFilters()
     }
     setOpen(false)
-  }, [getActiveQuickFilter, handleQuickFilterSave, pageKey, values, defaultFilterValues, onFilterChange, buildWhereCondition, filterFields, resetQuickFilters, storageEnabled, currentOrgId])
+  }, [getActiveQuickFilter, handleQuickFilterSave, pageKey, values, defaultFilterValues, emitFilters, resetQuickFilters, storageEnabled, currentOrgId])
 
   const activeFilterKeys = filterFields
     .map((field) => field.key)

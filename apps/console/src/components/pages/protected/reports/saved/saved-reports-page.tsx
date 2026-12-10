@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { use, useCallback, useEffect, useMemo, useState } from 'react'
 import { LoaderCircle, Play, Plus, Search as SearchIcon } from 'lucide-react'
 import NextLink from 'next/link'
@@ -47,8 +49,8 @@ const SavedReportsPage: React.FC = () => {
     ])
   }, [setCrumbs])
 
-  const handleSearchChange: React.ChangeEventHandler<HTMLInputElement> = (event) => {
-    setSearchText(event.currentTarget.value)
+  const handleSearchChange = (value: string) => {
+    setSearchText(value)
     resetPagination()
   }
 
@@ -66,7 +68,6 @@ const SavedReportsPage: React.FC = () => {
   }
 
   const filters = useMemo(() => (filterState ? whereGenerator<ReportWhereInput>(filterState, mapSavedReportFilterKey) : null), [filterState])
-  const hasFilters = Object.keys(filters ?? {}).length > 0
 
   const { reports, paginationMeta, isPending, isFetching, error } = useGetSavedReports({
     search: debouncedTerm,
@@ -115,42 +116,46 @@ const SavedReportsPage: React.FC = () => {
   )
 
   const isSearching = getIsSearching(isFetching)
+  const emptyMessage = savedReportsEmptyMessage('', !!error)
 
   return (
     <div className="flex flex-col gap-4">
       <PageHeading heading="Saved Reports" />
 
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-2 flex-wrap">
-          <Input
-            icon={isSearching ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
-            placeholder="Search reports"
-            aria-label="Search reports"
-            value={searchText}
-            onChange={handleSearchChange}
-            variant="searchTable"
-          />
-          <TableFilter filterFields={filterFields} onFilterChange={handleFilterChange} pageKey={TableKeyEnum.SAVED_REPORTS} quickFilters={quickFilters} />
+      <TableEmptyStateProvider noun="saved report" searchTerm={searchText} onSearchChange={handleSearchChange}>
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Input
+              icon={isSearching ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
+              placeholder="Search reports"
+              aria-label="Search reports"
+              value={searchText}
+              onChange={(event) => handleSearchChange(event.currentTarget.value)}
+              variant="searchTable"
+            />
+            <TableFilter filterFields={filterFields} onFilterChange={handleFilterChange} pageKey={TableKeyEnum.SAVED_REPORTS} quickFilters={quickFilters} />
+          </div>
+          <Button asChild icon={<Plus size={16} />} iconPosition="left" {...tableActionAnchor(ObjectTypes.REPORT, 'create')}>
+            <NextLink href={CUSTOM_REPORT_HREF}>New report</NextLink>
+          </Button>
         </div>
-        <Button asChild icon={<Plus size={16} />} iconPosition="left" {...tableActionAnchor(ObjectTypes.REPORT, 'create')}>
-          <NextLink href={CUSTOM_REPORT_HREF}>New report</NextLink>
-        </Button>
-      </div>
 
-      <DataTable
-        columns={columns}
-        data={reports}
-        loading={isPending}
-        sortFields={SAVED_REPORTS_SORT_FIELDS}
-        sorting={orderBy}
-        onSortChange={handleSortChange}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        tableKey={TableKeyEnum.SAVED_REPORTS}
-        getRowId={(row) => row.id}
-        noResultsText={savedReportsEmptyMessage(debouncedTerm, !!error, hasFilters)}
-      />
+        <DataTable
+          columns={columns}
+          data={reports}
+          loading={isPending}
+          sortFields={SAVED_REPORTS_SORT_FIELDS}
+          sorting={orderBy}
+          onSortChange={handleSortChange}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          tableKey={TableKeyEnum.SAVED_REPORTS}
+          getRowId={(row) => row.id}
+          noResultsText={emptyMessage}
+          noDataMarkup={error ? undefined : <TableEmptyState fallback={emptyMessage} />}
+        />
+      </TableEmptyStateProvider>
 
       {dialogs}
     </div>

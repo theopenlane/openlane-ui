@@ -1,3 +1,5 @@
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useDebounce } from '@uidotdev/usehooks'
@@ -69,7 +71,7 @@ const ActivityTasksSection: React.FC<ActivityTasksSectionProps> = ({ association
 
   const orderBy = useMemo<TaskOrder[]>(() => [{ field: TaskOrderField.updated_at, direction: OrderDirection.DESC }], [])
 
-  const { tasks, paginationMeta, isLoading } = useDocumentationTasks({
+  const { tasks, paginationMeta, isLoading, isPlaceholderData } = useDocumentationTasks({
     where,
     orderBy,
     pagination,
@@ -91,35 +93,38 @@ const ActivityTasksSection: React.FC<ActivityTasksSectionProps> = ({ association
   )
 
   const columns = useMemo(() => getActivityTaskColumns(taskKindOptions ?? [], handleTaskOpen), [handleTaskOpen, taskKindOptions])
-  const hasSearchOrFilters = search.trim().length > 0 || Object.keys(filters).length > 0
+  const hasSearchOrFilters = search.trim().length > 0 || debouncedSearch.trim().length > 0 || Object.keys(filters).length > 0
 
   if (isLoading) {
     return <TableSkeleton />
   }
 
-  if (!hasSearchOrFilters && (tasks?.length ?? 0) === 0) {
+  if (!hasSearchOrFilters && !isPlaceholderData && (tasks?.length ?? 0) === 0) {
     return <EmptyTabState description={emptyDescription} />
   }
 
   return (
     <div className="space-y-3">
-      <SearchFilterBar
-        placeholder="Search tasks"
-        isSearching={search !== debouncedSearch}
-        searchValue={search}
-        onSearchChange={setSearch}
-        filterFields={filterFields}
-        onFilterChange={handleFilterChange}
-      />
-      <DataTable<ActivityTaskRow>
-        columns={columns}
-        data={(tasks ?? []) as ActivityTaskRow[]}
-        loading={isLoading}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        tableKey={undefined}
-      />
+      <TableEmptyStateProvider noun="task" searchTerm={search} onSearchChange={setSearch}>
+        <SearchFilterBar
+          placeholder="Search tasks"
+          isSearching={search !== debouncedSearch}
+          searchValue={search}
+          onSearchChange={setSearch}
+          filterFields={filterFields}
+          onFilterChange={handleFilterChange}
+        />
+        <DataTable<ActivityTaskRow>
+          columns={columns}
+          data={(tasks ?? []) as ActivityTaskRow[]}
+          loading={isLoading}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          tableKey={undefined}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </div>
   )
 }

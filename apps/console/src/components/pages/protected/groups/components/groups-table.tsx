@@ -1,5 +1,6 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 import { DataTable } from '@repo/ui/data-table'
 import { type ColumnDef } from '@repo/ui/table-types'
 import React, { useMemo } from 'react'
@@ -25,7 +26,7 @@ type TGroupsTableProps = {
 }
 
 const GroupsTable = ({ onSortChange, pagination, onPaginationChange, whereFilter, orderByFilter, columnVisibility, setColumnVisibility }: TGroupsTableProps) => {
-  const { groups, error, paginationMeta } = useGetAllGroups({
+  const { groups, error, isPending, paginationMeta } = useGetAllGroups({
     where: whereFilter,
     orderBy: orderByFilter,
     pagination: pagination,
@@ -66,8 +67,9 @@ const GroupsTable = ({ onSortChange, pagination, onPaginationChange, whereFilter
       paginationMeta={paginationMeta}
       columnVisibility={columnVisibility}
       setColumnVisibility={setColumnVisibility}
-      loading={fetchingUsers}
+      loading={isPending || fetchingUsers}
       tableKey={TableKeyEnum.GROUP}
+      noDataMarkup={<TableEmptyState />}
     />
   )
 }

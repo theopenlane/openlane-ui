@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useState } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
 import { type VisibilityState } from '@repo/ui/table-types'
@@ -103,23 +105,25 @@ const RiskReviewTab: React.FC<RiskReviewTabProps> = ({ risk, handleUpdateField, 
 
       <div>
         <h3 className="text-lg font-semibold mb-4">Review History</h3>
-        <div className="flex items-center gap-2 mb-3">
-          <Input icon={<SearchIcon size={16} />} placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.currentTarget.value)} variant="searchTable" />
-          <div className="grow flex flex-row items-center gap-2 justify-end">
-            <ColumnVisibilityMenu mappedColumns={mappedRiskReviewColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.RISK_REVIEWS} />
-            <TableFilter filterFields={RISK_REVIEW_FILTER_FIELDS} onFilterChange={setFilterWhere} pageKey={TableKeyEnum.RISK_REVIEWS} />
+        <TableEmptyStateProvider noun="review" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
+          <div className="flex items-center gap-2 mb-3">
+            <Input icon={<SearchIcon size={16} />} placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.currentTarget.value)} variant="searchTable" />
+            <div className="grow flex flex-row items-center gap-2 justify-end">
+              <ColumnVisibilityMenu mappedColumns={mappedRiskReviewColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.RISK_REVIEWS} />
+              <TableFilter filterFields={RISK_REVIEW_FILTER_FIELDS} onFilterChange={setFilterWhere} pageKey={TableKeyEnum.RISK_REVIEWS} />
+            </div>
           </div>
-        </div>
-        <DataTable
-          columns={reviewHistoryColumns}
-          data={reviewsNodes}
-          loading={isPending}
-          tableKey={TableKeyEnum.RISK_REVIEWS}
-          columnVisibility={columnVisibility}
-          setColumnVisibility={setColumnVisibility}
-          noResultsText="No review history available."
-          onRowClick={(row) => setSelectedReviewId(row.id)}
-        />
+          <DataTable
+            columns={reviewHistoryColumns}
+            data={reviewsNodes}
+            loading={isPending}
+            tableKey={TableKeyEnum.RISK_REVIEWS}
+            columnVisibility={columnVisibility}
+            setColumnVisibility={setColumnVisibility}
+            onRowClick={(row) => setSelectedReviewId(row.id)}
+            noDataMarkup={<TableEmptyState fallback="No review history available." />}
+          />
+        </TableEmptyStateProvider>
       </div>
 
       {isCreateReviewOpen && <RiskReviewSheet risk={risk} canEditRisk={canEdit} onClose={() => setIsCreateReviewOpen(false)} />}

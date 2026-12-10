@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
+import { toHumanLabel, toLowerLabel } from '@/utils/strings'
 import React, { useEffect, useMemo, useState, useCallback } from 'react'
 import { ExportExportFormat, type ExportExportType, OrderDirection } from '@repo/codegen/src/schema'
 import { type ZodObject, type ZodRawShape } from 'zod'
@@ -149,6 +151,7 @@ interface GenericTablePageBaseConfig<TEntity extends { id: string }, TFormData e
   hideCreate?: boolean
   createPermission?: TAccessRole
   hideBreadcrumbs?: boolean
+  emptyStateNouns?: { noun: string; pluralNoun: string }
 }
 
 type TDetailViewConfig<TFormData extends FieldValues, TSheetEntity, TUpdateInput extends object, TUpdateData, TCreateInput, TCreateData> =
@@ -331,6 +334,11 @@ export function GenericTablePage<
     [setOrderBy],
   )
 
+  const emptyStateNouns = config.emptyStateNouns ?? {
+    noun: toLowerLabel(displayName ?? toHumanLabel(objectType)),
+    pluralNoun: displayNamePlural && toLowerLabel(displayNamePlural),
+  }
+
   const ToolbarToUse = ToolbarComponent || GenericTableToolbar
 
   const resolvedViewMode = viewEditMode?.type ?? 'slideout'
@@ -405,57 +413,59 @@ export function GenericTablePage<
   return (
     <MergeModeProvider>
       {beforeTable}
-      <ToolbarToUse
-        entityType={objectType}
-        displayName={displayName}
-        displayNamePlural={displayNamePlural}
-        onFilterChange={handleFilterChange}
-        handleClearSelected={handleClearSelected}
-        handleExport={exportType ? handleExportFile : undefined}
-        mappedColumns={mappedColumns}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        filterFields={filterFields}
-        quickFilters={quickFilters}
-        searchTerm={searchQuery}
-        setSearchTerm={setSearchQuery}
-        searching={searching}
-        canEdit={canEdit}
-        permission={permission}
-        selectedItems={selectedItems}
-        setSelectedItems={setSelectedItems}
-        onBulkDelete={onBulkDelete}
-        onBulkEdit={onBulkEdit}
-        bulkEditFormSchema={config.bulkEditFormSchema}
-        bulkEditFieldLabels={config.bulkEditFieldLabels}
-        bulkEditAssociations={config.bulkEditAssociations}
-        enumOpts={config.enumOpts}
-        storageKey={tableKey}
-        responsibilityFields={config.responsibilityFields}
-        createMode={createMode}
-        hideCreate={config.hideCreate}
-        createPermission={config.createPermission}
-        additionalActiveFilterCount={additionalWhereFilter ? Object.values(additionalWhereFilter).filter((v) => v != null).length : 0}
-        defaultFilterValues={defaultFilterValues}
-      />
-
-      {filtersInitialized && (
-        <TableComponent
-          orderByFilter={orderByFilter}
-          pagination={pagination}
-          onPaginationChange={setPagination}
-          whereFilter={whereFilter}
-          onSortChange={handleSortChange}
-          columnVisibility={effectiveColumnVisibility}
+      <TableEmptyStateProvider {...emptyStateNouns} searchTerm={searchQuery} onSearchChange={setSearchQuery}>
+        <ToolbarToUse
+          entityType={objectType}
+          displayName={displayName}
+          displayNamePlural={displayNamePlural}
+          onFilterChange={handleFilterChange}
+          handleClearSelected={handleClearSelected}
+          handleExport={exportType ? handleExportFile : undefined}
+          mappedColumns={mappedColumns}
+          columnVisibility={columnVisibility}
           setColumnVisibility={setColumnVisibility}
+          filterFields={filterFields}
+          quickFilters={quickFilters}
+          searchTerm={searchQuery}
+          setSearchTerm={setSearchQuery}
+          searching={searching}
+          canEdit={canEdit}
+          permission={permission}
           selectedItems={selectedItems}
           setSelectedItems={setSelectedItems}
-          canEdit={canEdit}
-          defaultSorting={defaultSorting}
-          permission={permission}
-          rowHref={rowHref}
+          onBulkDelete={onBulkDelete}
+          onBulkEdit={onBulkEdit}
+          bulkEditFormSchema={config.bulkEditFormSchema}
+          bulkEditFieldLabels={config.bulkEditFieldLabels}
+          bulkEditAssociations={config.bulkEditAssociations}
+          enumOpts={config.enumOpts}
+          storageKey={tableKey}
+          responsibilityFields={config.responsibilityFields}
+          createMode={createMode}
+          hideCreate={config.hideCreate}
+          createPermission={config.createPermission}
+          additionalActiveFilterCount={additionalWhereFilter ? Object.values(additionalWhereFilter).filter((v) => v != null).length : 0}
+          defaultFilterValues={defaultFilterValues}
         />
-      )}
+
+        {filtersInitialized && (
+          <TableComponent
+            orderByFilter={orderByFilter}
+            pagination={pagination}
+            onPaginationChange={setPagination}
+            whereFilter={whereFilter}
+            onSortChange={handleSortChange}
+            columnVisibility={effectiveColumnVisibility}
+            setColumnVisibility={setColumnVisibility}
+            selectedItems={selectedItems}
+            setSelectedItems={setSelectedItems}
+            canEdit={canEdit}
+            defaultSorting={defaultSorting}
+            permission={permission}
+            rowHref={rowHref}
+          />
+        )}
+      </TableEmptyStateProvider>
 
       {renderDetailView()}
     </MergeModeProvider>

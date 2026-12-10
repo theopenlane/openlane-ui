@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import { useRouter } from 'next/navigation'
 import { DataTable } from '@repo/ui/data-table'
 import { useOrgTablePagination, useOrgTableSort } from '@/hooks/use-org-table-state'
@@ -172,42 +174,45 @@ export const ProceduresTable = () => {
 
   return (
     <>
-      <ProceduresTableToolbar
-        className="my-5"
-        searching={fetching}
-        handleCreateNew={handleCreateNew}
-        setFilters={setFilters}
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        handleExport={handleExportFile}
-        mappedColumns={mappedColumns}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        exportEnabled={hasExportableProcedures}
-        handleClearSelectedProcedures={handleClearSelectedProcedures}
-        selectedProcedures={selectedProcedures}
-        setSelectedProcedures={setSelectedProcedures}
-        canEdit={canEdit}
-        permission={permission}
-      />
+      <TableEmptyStateProvider noun="procedure" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
+        <ProceduresTableToolbar
+          className="my-5"
+          searching={fetching}
+          handleCreateNew={handleCreateNew}
+          setFilters={setFilters}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          handleExport={handleExportFile}
+          mappedColumns={mappedColumns}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          exportEnabled={hasExportableProcedures}
+          handleClearSelectedProcedures={handleClearSelectedProcedures}
+          selectedProcedures={selectedProcedures}
+          setSelectedProcedures={setSelectedProcedures}
+          canEdit={canEdit}
+          permission={permission}
+        />
 
-      {pdfExportDialog}
+        {pdfExportDialog}
 
-      <DataTable
-        sortFields={PROCEDURES_SORTABLE_FIELDS}
-        onSortChange={setOrderBy}
-        columns={columns}
-        data={procedures}
-        rowHref={(row) => `/procedures/${row.id}/view`}
-        loading={fetching}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        columnVisibility={effectiveColumnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        sorting={orderBy}
-        tableKey={TableKeyEnum.PROCEDURE}
-      />
+        <DataTable
+          sortFields={PROCEDURES_SORTABLE_FIELDS}
+          onSortChange={setOrderBy}
+          columns={columns}
+          data={procedures}
+          rowHref={(row) => `/procedures/${row.id}/view`}
+          loading={fetching}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          columnVisibility={effectiveColumnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          sorting={orderBy}
+          tableKey={TableKeyEnum.PROCEDURE}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </>
   )
 }

@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useMemo, useState } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
 import { type ColumnDef } from '@repo/ui/table-types'
@@ -143,19 +145,22 @@ const RecipientsTable: React.FC<RecipientsTableProps> = ({ campaignId, showDeliv
   return (
     <div>
       <h3 className="text-base font-semibold mb-2">Recipients</h3>
-      <div className="mb-3">
-        <SearchFilterBar placeholder="Search recipients" isSearching={search !== debouncedSearch} searchValue={search} onSearchChange={setSearch} filterFields={null} onFilterChange={() => {}} />
-      </div>
-      <DataTable
-        columns={columns}
-        data={recipients}
-        loading={isLoading}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        tableKey={TableKeyEnum.CAMPAIGN_RECIPIENTS}
-        noResultsText={isError ? 'Recipients could not be loaded' : 'No recipients found'}
-      />
+      <TableEmptyStateProvider noun="recipient" searchTerm={search} onSearchChange={setSearch}>
+        <div className="mb-3">
+          <SearchFilterBar placeholder="Search recipients" isSearching={search !== debouncedSearch} searchValue={search} onSearchChange={setSearch} filterFields={null} onFilterChange={() => {}} />
+        </div>
+        <DataTable
+          columns={columns}
+          data={recipients}
+          loading={isLoading}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          tableKey={TableKeyEnum.CAMPAIGN_RECIPIENTS}
+          noResultsText="Recipients could not be loaded"
+          noDataMarkup={isError ? undefined : <TableEmptyState fallback="No recipients found" />}
+        />
+      </TableEmptyStateProvider>
       <ConfirmationDialog
         open={!!pendingRemoval}
         onOpenChange={(nextOpen) => {
