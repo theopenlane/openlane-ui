@@ -5577,6 +5577,8 @@ export interface CloneControlInput {
   categories?: InputMaybe<Array<Scalars['String']['input']>>
   /** controlIDs are the ids of the control to clone. If standardID or standardShortName are passed, this is ignored */
   controlIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** optionally choose to import existing template mappings for the cloned controls */
+  importTemplateMappings?: InputMaybe<Scalars['Boolean']['input']>
   /** organization ID that the controls will be under */
   ownerID?: InputMaybe<Scalars['ID']['input']>
   /** optional program ID to associate to the controls */

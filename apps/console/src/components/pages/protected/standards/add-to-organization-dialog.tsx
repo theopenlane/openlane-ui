@@ -2,6 +2,7 @@
 
 import React, { useId, useMemo, useState } from 'react'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@repo/ui/dialog'
+import { Checkbox } from '@repo/ui/checkbox'
 import { Button } from '@repo/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/select'
 import { useCloneControls } from '@/lib/graphql-hooks/standard'
@@ -23,11 +24,15 @@ type AddToOrganizationDialogProps = {
 
 const AddToOrganizationDialog: React.FC<AddToOrganizationDialogProps> = ({ open, onOpenChange, selectedControls, standardId, standardName }) => {
   const [selectedProgram, setSelectedProgram] = useState<string | undefined>(undefined)
+  const [mappingsChecked, setMappingsChecked] = useState(true)
+
   const assignProgramId = useId()
+
   const { data: programsData } = useGetAllPrograms()
   const { mutateAsync: cloneControls, isPending } = useCloneControls()
   const { successNotification, errorNotification } = useNotification()
   const queryClient = useQueryClient()
+
   const controlIDs = useMemo(() => selectedControls?.map((c) => c.id) ?? [], [selectedControls])
   const programs = useMemo(() => {
     return programsData?.programs?.edges?.map((edge) => edge?.node) || []
@@ -37,6 +42,7 @@ const AddToOrganizationDialog: React.FC<AddToOrganizationDialogProps> = ({ open,
     try {
       await cloneControls({
         input: {
+          ...(mappingsChecked && { importTemplateMappings: true }),
           programID: selectedProgram,
           ...(standardId ? { standardID: standardId } : { controlIDs }),
         },
@@ -44,7 +50,10 @@ const AddToOrganizationDialog: React.FC<AddToOrganizationDialogProps> = ({ open,
 
       queryClient.invalidateQueries({ queryKey: ['controls'] })
 
-      successNotification({ title: 'Controls added to organization successfully!' })
+      successNotification({
+        title: `Controls added to organization successfully!${mappingsChecked ? ' We are importing your mappings.' : ''}`,
+      })
+
       onOpenChange(false)
     } catch (error) {
       const errorMessage = parseErrorMessage(error)
@@ -98,6 +107,13 @@ const AddToOrganizationDialog: React.FC<AddToOrganizationDialogProps> = ({ open,
               </SelectContent>
             </Select>
             <p className="text-sm mt-2">Assigning controls to a program helps you track ownership, testing, and evidence. You can skip this for now and assign it later.</p>
+          </div>
+
+          <div>
+            <label className="flex items-center gap-2">
+              <Checkbox checked={mappingsChecked} onCheckedChange={(value) => setMappingsChecked(value === true)} />
+              Import existing control mappings
+            </label>
           </div>
         </div>
 

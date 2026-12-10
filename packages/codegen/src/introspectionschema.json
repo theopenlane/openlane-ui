@@ -53158,6 +53158,18 @@
             "deprecationReason": null
           },
           {
+            "name": "importTemplateMappings",
+            "description": "optionally choose to import existing template mappings for the cloned controls",
+            "type": {
+              "kind": "SCALAR",
+              "name": "Boolean",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
             "name": "ownerID",
             "description": "organization ID that the controls will be under",
             "type": {
