@@ -13,7 +13,7 @@
     "@graphql-codegen/introspection": "7.0.0",
     "@graphql-codegen/schema-ast": "7.0.0",
     "@graphql-codegen/typescript": "7.0.1",
-    "@graphql-codegen/typescript-operations": "7.0.1"
+    "@graphql-codegen/typescript-operations": "7.0.3"
   },
   "scripts": {
     "codegen": "graphql-codegen --config graphql-codegen.yml"
