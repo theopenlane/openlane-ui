@@ -59,7 +59,7 @@
     "form-data": "^4.0.6",
     "postcss": "^8.5.33",
     "next": "16.4.6",
-    "effect": "^3.22.2",
+    "effect": "^4.0.0",
     "@effect/platform": "^0.97.3",
     "esbuild": "^0.28.2",
     "dompurify": "^3.4.18",
