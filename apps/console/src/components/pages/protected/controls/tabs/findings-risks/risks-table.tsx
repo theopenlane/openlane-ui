@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useMemo, useState } from 'react'
 import ObjectSheetLink from '@/components/shared/object-sheet-link/object-sheet-link'
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
@@ -89,19 +91,22 @@ const RisksTable: React.FC<RisksTableProps> = ({ controlId, subcontrolIds }) => 
   return (
     <div>
       <h3 className="text-base font-semibold mb-2">Risks</h3>
-      <div className="mb-3">
-        <SearchFilterBar placeholder="Search risks" isSearching={search !== debouncedSearch} searchValue={search} onSearchChange={setSearch} filterFields={null} onFilterChange={() => {}} />
-      </div>
-      <DataTable
-        columns={filteredColumns}
-        data={risks}
-        loading={isLoading}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        tableKey={TableKeyEnum.CONTROL_RISKS}
-        columnVisibility={HIDDEN_COLUMNS}
-      />
+      <TableEmptyStateProvider noun="risk" searchTerm={search} onSearchChange={setSearch}>
+        <div className="mb-3">
+          <SearchFilterBar placeholder="Search risks" isSearching={search !== debouncedSearch} searchValue={search} onSearchChange={setSearch} filterFields={null} onFilterChange={() => {}} />
+        </div>
+        <DataTable
+          columns={filteredColumns}
+          data={risks}
+          loading={isLoading}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          tableKey={TableKeyEnum.CONTROL_RISKS}
+          columnVisibility={HIDDEN_COLUMNS}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </div>
   )
 }

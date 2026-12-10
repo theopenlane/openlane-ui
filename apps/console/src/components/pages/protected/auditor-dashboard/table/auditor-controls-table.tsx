@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useCallback, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { DataTable } from '@repo/ui/data-table'
@@ -156,69 +158,72 @@ export const AuditorControlsTable: React.FC<AuditorControlsTableProps> = ({ prog
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <Input
-          value={searchTerm}
-          icon={isFetching ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
-          placeholder="Search"
-          className="max-w-xs"
-          onChange={(event) => setSearchTerm(event.currentTarget.value)}
-        />
-        <div className="flex items-center gap-2">
-          <Menu
-            closeOnSelect={true}
-            content={(close) => (
-              <>
-                <MenuItem
-                  icon={<Upload size={16} strokeWidth={2} />}
-                  onSelect={() => {
-                    close()
-                    openImport(IMPORT_ROUTES[ObjectTypes.EVIDENCE])
-                  }}
-                >
-                  Bulk Evidence Request
-                </MenuItem>
-                <ExportMenuItem label="Export Controls" onExport={handleExportControls} onSelected={close} isExporting={isExporting} disabled={rows.length === 0} />
-                <MenuItem
-                  icon={<Download size={16} strokeWidth={2} />}
-                  onSelect={() => {
-                    setIsBulkDownloadEvidenceOpen(true)
-                    close()
-                  }}
-                >
-                  Bulk Download Evidence
-                </MenuItem>
-              </>
-            )}
+      <TableEmptyStateProvider noun="control" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
+        <div className="flex items-center justify-between gap-4">
+          <Input
+            value={searchTerm}
+            icon={isFetching ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
+            placeholder="Search"
+            className="max-w-xs"
+            onChange={(event) => setSearchTerm(event.currentTarget.value)}
           />
-          <ExportEvidenceDialog filters={exportFilters} open={isBulkDownloadEvidenceOpen} onOpenChange={setIsBulkDownloadEvidenceOpen} />
-          <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.AUDITOR_DASHBOARD_CONTROLS} />
-          {filterFields && (
-            <TableFilter
-              filterFields={filterFields}
-              onFilterChange={onFiltersChange}
-              pageKey={TableKeyEnum.AUDITOR_DASHBOARD_CONTROLS}
-              quickFilters={quickFilters}
-              defaultFilterValues={AUDITOR_DASHBOARD_DEFAULT_FILTER_VALUES}
+          <div className="flex items-center gap-2">
+            <Menu
+              closeOnSelect={true}
+              content={(close) => (
+                <>
+                  <MenuItem
+                    icon={<Upload size={16} strokeWidth={2} />}
+                    onSelect={() => {
+                      close()
+                      openImport(IMPORT_ROUTES[ObjectTypes.EVIDENCE])
+                    }}
+                  >
+                    Bulk Evidence Request
+                  </MenuItem>
+                  <ExportMenuItem label="Export Controls" onExport={handleExportControls} onSelected={close} isExporting={isExporting} disabled={rows.length === 0} />
+                  <MenuItem
+                    icon={<Download size={16} strokeWidth={2} />}
+                    onSelect={() => {
+                      setIsBulkDownloadEvidenceOpen(true)
+                      close()
+                    }}
+                  >
+                    Bulk Download Evidence
+                  </MenuItem>
+                </>
+              )}
             />
-          )}
+            <ExportEvidenceDialog filters={exportFilters} open={isBulkDownloadEvidenceOpen} onOpenChange={setIsBulkDownloadEvidenceOpen} />
+            <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.AUDITOR_DASHBOARD_CONTROLS} />
+            {filterFields && (
+              <TableFilter
+                filterFields={filterFields}
+                onFilterChange={onFiltersChange}
+                pageKey={TableKeyEnum.AUDITOR_DASHBOARD_CONTROLS}
+                quickFilters={quickFilters}
+                defaultFilterValues={AUDITOR_DASHBOARD_DEFAULT_FILTER_VALUES}
+              />
+            )}
+          </div>
         </div>
-      </div>
 
-      <DataTable
-        columns={columns}
-        data={rows}
-        loading={isLoading}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        sorting={orderBy}
-        sortFields={AUDITOR_DASHBOARD_SORT_FIELDS}
-        onSortChange={setOrderBy}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        tableKey={TableKeyEnum.AUDITOR_DASHBOARD_CONTROLS}
-      />
+        <DataTable
+          columns={columns}
+          data={rows}
+          loading={isLoading}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          sorting={orderBy}
+          sortFields={AUDITOR_DASHBOARD_SORT_FIELDS}
+          onSortChange={setOrderBy}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          tableKey={TableKeyEnum.AUDITOR_DASHBOARD_CONTROLS}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
 
       <CreateControlReviewSheet open={!!startReviewControlId} onOpenChange={(next) => !next && handleReviewSheetClose()} controlId={startReviewControlId ?? ''} programId={programId} />
       <ControlReviewSheet controlId={openReview?.controlId ?? ''} reviewId={openReview?.reviewId ?? null} onClose={handleReviewSheetClose} />

@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import { DataTable } from '@repo/ui/data-table'
 import React, { use, useEffect, useMemo, useState } from 'react'
 import { ExportExportFormat, ExportExportType, InternalPolicyDocumentStatus, InternalPolicyOrderField, type InternalPolicyWhereInput, OrderDirection } from '@repo/codegen/src/schema'
@@ -171,40 +173,43 @@ export const PoliciesTable = () => {
 
   return (
     <>
-      <PoliciesTableToolbar
-        searching={fetching}
-        setFilters={setFilters}
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        handleExport={handleExportFile}
-        mappedColumns={mappedColumns}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        exportEnabled={hasExportablePolicies}
-        handleClearSelectedPolicies={handleClearSelectedPolicies}
-        selectedPolicies={selectedPolicies}
-        setSelectedPolicies={setSelectedPolicies}
-        canEdit={canEdit}
-        permission={permission}
-      />
+      <TableEmptyStateProvider noun="policy" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
+        <PoliciesTableToolbar
+          searching={fetching}
+          setFilters={setFilters}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          handleExport={handleExportFile}
+          mappedColumns={mappedColumns}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          exportEnabled={hasExportablePolicies}
+          handleClearSelectedPolicies={handleClearSelectedPolicies}
+          selectedPolicies={selectedPolicies}
+          setSelectedPolicies={setSelectedPolicies}
+          canEdit={canEdit}
+          permission={permission}
+        />
 
-      {pdfExportDialog}
+        {pdfExportDialog}
 
-      <DataTable
-        sortFields={INTERNAL_POLICIES_SORT_FIELDS}
-        onSortChange={setOrderBy}
-        sorting={orderBy}
-        columns={columns}
-        data={policies}
-        rowHref={(row) => `/policies/${row.id}/view`}
-        loading={fetching}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        columnVisibility={effectiveColumnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        tableKey={TableKeyEnum.INTERNAL_POLICY}
-      />
+        <DataTable
+          sortFields={INTERNAL_POLICIES_SORT_FIELDS}
+          onSortChange={setOrderBy}
+          sorting={orderBy}
+          columns={columns}
+          data={policies}
+          rowHref={(row) => `/policies/${row.id}/view`}
+          loading={fetching}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          columnVisibility={effectiveColumnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          tableKey={TableKeyEnum.INTERNAL_POLICY}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </>
   )
 }

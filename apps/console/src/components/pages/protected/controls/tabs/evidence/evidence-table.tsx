@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useCallback, useMemo, useState } from 'react'
 import { DataTable } from '@repo/ui/data-table'
 import { useDebounce } from '@uidotdev/usehooks'
@@ -166,6 +168,11 @@ const EvidenceTable = ({ control, subcontrolIds, mappedControlRefs = [], mappedS
     [evidences],
   )
 
+  const handleSearchChange = (value: string) => {
+    setSearch(value)
+    resetPagination()
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
@@ -182,19 +189,27 @@ const EvidenceTable = ({ control, subcontrolIds, mappedControlRefs = [], mappedS
         </div>
       </div>
 
-      <SearchFilterBar
-        placeholder="Search evidence"
-        isSearching={search !== debouncedSearch}
-        searchValue={search}
-        onSearchChange={(value) => {
-          setSearch(value)
-          resetPagination()
-        }}
-        filterFields={filterFields}
-        onFilterChange={handleFilterChange}
-      />
+      <TableEmptyStateProvider noun="evidence item" searchTerm={search} onSearchChange={handleSearchChange}>
+        <SearchFilterBar
+          placeholder="Search evidence"
+          isSearching={search !== debouncedSearch}
+          searchValue={search}
+          onSearchChange={handleSearchChange}
+          filterFields={filterFields}
+          onFilterChange={handleFilterChange}
+        />
 
-      <DataTable columns={columns} data={rows} loading={isLoading} pagination={pagination} onPaginationChange={setPagination} paginationMeta={paginationMeta} tableKey={undefined} />
+        <DataTable
+          columns={columns}
+          data={rows}
+          loading={isLoading}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          tableKey={undefined}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </div>
   )
 }

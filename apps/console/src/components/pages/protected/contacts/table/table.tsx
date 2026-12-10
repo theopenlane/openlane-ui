@@ -1,5 +1,6 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 import { DataTable } from '@repo/ui/data-table'
 import { useEffect, useMemo } from 'react'
 import { type ContactWhereInput, type ContactOrderField } from '@repo/codegen/src/schema'
@@ -115,6 +116,7 @@ const TableComponent = ({
         setColumnVisibility={setColumnVisibility}
         tableKey={tableKey}
         rowDragDrop={rowDragDrop}
+        noDataMarkup={<TableEmptyState />}
       />
       {mergeSheet}
     </>

@@ -1,5 +1,6 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 import React from 'react'
 import { type ColumnDef } from '@repo/ui/table-types'
 import { DataTable } from '@repo/ui/data-table'
@@ -77,6 +78,7 @@ export const AssociationSection = ({ title, rows, columns, loading, pagination, 
       paginationMeta={paginationMeta}
       tableKey={undefined}
       onRowClick={onRowClick}
+      noDataMarkup={<TableEmptyState />}
     />
   </div>
 )

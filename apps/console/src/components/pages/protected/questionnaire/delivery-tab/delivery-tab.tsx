@@ -1,5 +1,6 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { DataTable } from '@repo/ui/data-table'
 import { type VisibilityState } from '@repo/ui/table-types'
@@ -158,6 +159,7 @@ export const DeliveryTab = ({ assessmentId, jsonconfig, where, enabled = true, o
         loading={isLoading}
         tableKey={TableKeyEnum.QUESTIONNAIRE_DELIVERY}
         columnVisibility={hiddenColumns}
+        noDataMarkup={<TableEmptyState />}
       />
 
       <Dialog open={!!selectedResponse} onOpenChange={(open) => !open && setSelectedResponse(null)}>

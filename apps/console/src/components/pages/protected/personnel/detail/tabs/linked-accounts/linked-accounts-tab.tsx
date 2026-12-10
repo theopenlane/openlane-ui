@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { type ColumnDef, type VisibilityState } from '@repo/ui/table-types'
@@ -119,24 +121,27 @@ const LinkedAccountsTab: React.FC<LinkedAccountsTabProps> = ({ personnelId }) =>
 
   return (
     <div className="mt-5">
-      <div className="flex items-center gap-2 mb-3">
-        <Input icon={<SearchIcon size={16} />} placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.currentTarget.value)} variant="searchTable" />
-        <div className="grow flex flex-row items-center gap-2 justify-end">
-          <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.PERSONNEL_LINKED_ACCOUNTS} />
-          <TableFilter filterFields={MEMBERSHIP_FILTER_FIELDS} onFilterChange={setMembershipFilter} pageKey={TableKeyEnum.PERSONNEL_LINKED_ACCOUNTS} />
+      <TableEmptyStateProvider noun="linked account" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
+        <div className="flex items-center gap-2 mb-3">
+          <Input icon={<SearchIcon size={16} />} placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.currentTarget.value)} variant="searchTable" />
+          <div className="grow flex flex-row items-center gap-2 justify-end">
+            <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.PERSONNEL_LINKED_ACCOUNTS} />
+            <TableFilter filterFields={MEMBERSHIP_FILTER_FIELDS} onFilterChange={setMembershipFilter} pageKey={TableKeyEnum.PERSONNEL_LINKED_ACCOUNTS} />
+          </div>
         </div>
-      </div>
 
-      <DataTable
-        columns={columns}
-        data={rows}
-        loading={isLoading}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        tableKey={TableKeyEnum.PERSONNEL_LINKED_ACCOUNTS}
-        renderExpandedRow={renderExpandedRow}
-        getRowId={(row) => row.id}
-      />
+        <DataTable
+          columns={columns}
+          data={rows}
+          loading={isLoading}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          tableKey={TableKeyEnum.PERSONNEL_LINKED_ACCOUNTS}
+          renderExpandedRow={renderExpandedRow}
+          getRowId={(row) => row.id}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </div>
   )
 }

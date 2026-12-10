@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import { type InviteInviteStatus, InviteOrderField, type InviteRole, type InviteWhereInput, OrderDirection } from '@repo/codegen/src/schema'
 import { DataTable } from '@repo/ui/data-table'
 import { useOrgTablePagination, useOrgTableSort } from '@/hooks/use-org-table-state'
@@ -51,19 +53,22 @@ export const OrganizationInvitesTable = () => {
 
   return (
     <>
-      <OrganizationInvitesTableToolbar onFilterChange={setFilters} />
-      <DataTable
-        loading={isLoading}
-        sortFields={INVITES_SORT_FIELDS}
-        sorting={orderBy}
-        onSortChange={setOrderBy}
-        columns={columns}
-        data={invites}
-        pagination={pagination}
-        onPaginationChange={(pagination: TPagination) => setPagination(pagination)}
-        paginationMeta={{ totalCount: data?.invites.totalCount, pageInfo: data?.invites?.pageInfo, isLoading: isFetching }}
-        tableKey={TableKeyEnum.ORG_INVITE}
-      />
+      <TableEmptyStateProvider noun="invite">
+        <OrganizationInvitesTableToolbar onFilterChange={setFilters} />
+        <DataTable
+          loading={isLoading}
+          sortFields={INVITES_SORT_FIELDS}
+          sorting={orderBy}
+          onSortChange={setOrderBy}
+          columns={columns}
+          data={invites}
+          pagination={pagination}
+          onPaginationChange={(pagination: TPagination) => setPagination(pagination)}
+          paginationMeta={{ totalCount: data?.invites.totalCount, pageInfo: data?.invites?.pageInfo, isLoading: isFetching }}
+          tableKey={TableKeyEnum.ORG_INVITE}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </>
   )
 }

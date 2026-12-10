@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import { DataTable } from '@repo/ui/data-table'
 import React, { useCallback, use, useEffect, useMemo, useState } from 'react'
 import { getQuestionnaireColumns } from './columns'
@@ -246,36 +248,39 @@ export const QuestionnairesTable = () => {
   return (
     <>
       <div>
-        <QuestionnaireTableToolbar
-          handleExport={handleExport}
-          creating={fetching}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          setFilters={setFilters}
-          mappedColumns={mappedColumns}
-          columnVisibility={columnVisibility}
-          setColumnVisibility={setColumnVisibility}
-          exportEnabled={assessments && assessments.length > 0}
-          selectedQuestionnaires={selectedQuestionnaires}
-          setSelectedQuestionnaires={setSelectedQuestionnaires}
-          canEdit={canEdit}
-          handleClearSelectedQuestionnaires={handleClearSelectedQuestionnaires}
-        />
-        <DataTable
-          sortFields={QUESTIONNAIRE_SORT_FIELDS}
-          onSortChange={setOrderBy}
-          columns={columns}
-          data={assessments}
-          loading={fetching || fetchingUsers}
-          pagination={pagination}
-          onPaginationChange={setPagination}
-          paginationMeta={paginationMeta}
-          rowHref={(row) => `/automation/questionnaires/${row.id}`}
-          columnVisibility={columnVisibility}
-          setColumnVisibility={setColumnVisibility}
-          sorting={orderBy}
-          tableKey={TableKeyEnum.QUESTIONNAIRE}
-        />
+        <TableEmptyStateProvider noun="questionnaire" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
+          <QuestionnaireTableToolbar
+            handleExport={handleExport}
+            creating={fetching}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            setFilters={setFilters}
+            mappedColumns={mappedColumns}
+            columnVisibility={columnVisibility}
+            setColumnVisibility={setColumnVisibility}
+            exportEnabled={assessments && assessments.length > 0}
+            selectedQuestionnaires={selectedQuestionnaires}
+            setSelectedQuestionnaires={setSelectedQuestionnaires}
+            canEdit={canEdit}
+            handleClearSelectedQuestionnaires={handleClearSelectedQuestionnaires}
+          />
+          <DataTable
+            sortFields={QUESTIONNAIRE_SORT_FIELDS}
+            onSortChange={setOrderBy}
+            columns={columns}
+            data={assessments}
+            loading={fetching || fetchingUsers}
+            pagination={pagination}
+            onPaginationChange={setPagination}
+            paginationMeta={paginationMeta}
+            rowHref={(row) => `/automation/questionnaires/${row.id}`}
+            columnVisibility={columnVisibility}
+            setColumnVisibility={setColumnVisibility}
+            sorting={orderBy}
+            tableKey={TableKeyEnum.QUESTIONNAIRE}
+            noDataMarkup={<TableEmptyState />}
+          />
+        </TableEmptyStateProvider>
       </div>
 
       <SendQuestionnaireDialog
