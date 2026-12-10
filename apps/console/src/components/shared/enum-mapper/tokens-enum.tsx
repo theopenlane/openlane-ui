@@ -1,4 +1,4 @@
-import { CalendarClock, FileText, FolderPen, type LucideIcon } from 'lucide-react'
+import { Ban, CalendarClock, CalendarPlus, FileText, FolderPen, History, KeyRound, ShieldCheck, type LucideIcon } from 'lucide-react'
 import { OauthGrantOAuthAccessLevel, OauthGrantOAuthGrantKind } from '@repo/codegen/src/schema'
 
 export const OAUTH_GRANT_KIND_LABELS: Record<OauthGrantOAuthGrantKind, string> = {
@@ -10,6 +10,18 @@ export const OAUTH_ACCESS_LEVEL_LABELS: Record<OauthGrantOAuthAccessLevel, strin
   [OauthGrantOAuthAccessLevel.READ]: 'Read',
   [OauthGrantOAuthAccessLevel.WRITE]: 'Read & write',
 }
+
+export const OAUTH_GRANT_KIND_OPTIONS = Object.entries(OAUTH_GRANT_KIND_LABELS).map(([value, label]) => ({ value, label }))
+
+export const OAUTH_ACCESS_LEVEL_OPTIONS = Object.entries(OAUTH_ACCESS_LEVEL_LABELS).map(([value, label]) => ({ value, label }))
+
+export const OauthGrantFilterIcons = {
+  Type: KeyRound,
+  Access: ShieldCheck,
+  Status: Ban,
+  LastUsedAt: History,
+  CreatedAt: CalendarPlus,
+} satisfies Record<string, LucideIcon>
 
 export enum TokensFilterIconName {
   Name = 'Name',
