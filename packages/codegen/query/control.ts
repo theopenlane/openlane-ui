@@ -520,6 +520,24 @@ export const GET_CONTROL_ASSOCIATIONS_BY_ID = gql`
   }
 `
 
+export const GET_CONTROL_EVIDENCE_ASSOCIATIONS = gql`
+  query GetControlEvidenceAssociations($controlId: ID!) {
+    control(id: $controlId) {
+      evidences: evidence {
+        edges {
+          node {
+            id
+            name
+            displayID
+            description
+          }
+        }
+        totalCount
+      }
+    }
+  }
+`
+
 export const UPDATE_CONTROL = gql`
   mutation UpdateControl($updateControlId: ID!, $input: UpdateControlInput!) {
     updateControl(id: $updateControlId, input: $input) {

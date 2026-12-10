@@ -26,9 +26,8 @@ export const savedReportHref = (id: string, options?: { edit?: boolean }): strin
 
 export const savedReportUrl = (id: string): string => `${window.location.origin}/reports/${id}`
 
-export const savedReportsEmptyMessage = (search: string, hasError: boolean, hasFilters = false): string => {
+export const savedReportsEmptyMessage = (search: string, hasError: boolean): string => {
   if (hasError) return 'Saved reports could not be loaded. Please try again later.'
-  if (hasFilters) return 'No saved reports match your filters.'
 
   return search ? `No saved reports match "${search}".` : 'You have no saved reports yet. Build a report and select Save to keep it here.'
 }

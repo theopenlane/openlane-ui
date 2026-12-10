@@ -11,7 +11,7 @@ TOTAL="${BUILDKITE_PARALLEL_JOB_COUNT:-1}"
 REPORT_ID="${E2E_REPORT_ID:-${SHARD}}"
 
 apt-get update -qq && apt-get install -y -qq curl lsof >/dev/null
-npm install -g bun@1.3.13 >/dev/null
+npm install -g bun@1.4.4 >/dev/null
 
 for _ in $(seq 1 90); do
   curl -sf --max-time 2 http://localhost:17608/livez >/dev/null && break

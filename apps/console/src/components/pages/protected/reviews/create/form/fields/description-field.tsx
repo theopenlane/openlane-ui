@@ -25,13 +25,18 @@ const DescriptionField: React.FC<DescriptionFieldProps> = ({ isEditing, isCreate
       control={control}
       name="details"
       render={({ field }) => (
-        <FormItem className="w-full py-4">
+        <FormItem className="w-full">
           <div className="flex items-center">
-            <FormLabel>Details</FormLabel>
-            <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={<p>Provide detailed notes captured during the review</p>} />
+            <FormLabel>Description</FormLabel>
+            <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={<p>Describe what you checked, what you found, and any follow-up actions</p>} />
           </div>
           <FormControl>
-            <PlateEditor onChange={field.onChange} onHydrate={hydrate(field.name)} initialValue={initialValue ?? ''} placeholder="Write your review details" />
+            <PlateEditor
+              onChange={field.onChange}
+              onHydrate={hydrate(field.name)}
+              initialValue={initialValue ?? ''}
+              placeholder="Describe what you checked, what you found, and any follow-up actions..."
+            />
           </FormControl>
           <FormMessage error={formState.errors.details} />
         </FormItem>
@@ -40,16 +45,10 @@ const DescriptionField: React.FC<DescriptionFieldProps> = ({ isEditing, isCreate
   ) : (
     initialValue && (
       <div className="w-full">
-        <label htmlFor="details" className="block text-lg my-1 font-semibold">
-          Details
-        </label>
-        {initialValue ? (
-          <div className="min-h-5 pb-4">
-            <PlateEditor toolbarClassName="-mt-20" placeholder="No details set" key={JSON.stringify(initialValue)} initialValue={initialValue} readonly={true} variant="readonly" />
-          </div>
-        ) : (
-          <p className="text-muted-foreground italic pb-4">No details set</p>
-        )}
+        <p className="my-1 text-sm font-medium">Description</p>
+        <div className="min-h-5 pb-4">
+          <PlateEditor toolbarClassName="-mt-20" placeholder="No description set" key={JSON.stringify(initialValue)} initialValue={initialValue} readonly={true} variant="readonly" />
+        </div>
       </div>
     )
   )

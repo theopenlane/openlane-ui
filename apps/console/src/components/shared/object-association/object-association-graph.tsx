@@ -338,7 +338,7 @@ const ObjectAssociationGraph: React.FC<TObjectAssociationGraphProps> = ({
   }
 
   useEffect(() => {
-    if (!fgRef.current) return
+    if (!fgRef.current || selectedGroup) return
     const fg = fgRef.current
     const labelSpace = FONT_SIZE + LABEL_PADDING + 10
     const maxR = Math.min(dimensions.width, dimensions.height) / 4 - labelSpace - GROUP_NODE_RADIUS
@@ -380,7 +380,7 @@ const ObjectAssociationGraph: React.FC<TObjectAssociationGraphProps> = ({
       }
     }, 300)
     return () => clearTimeout(timer)
-  }, [centerNode.type, dimensions, graphData])
+  }, [centerNode.type, dimensions, graphData, selectedGroup])
 
   const getTooltipPosition = (x: number, y: number, tooltipEl: HTMLDivElement, isCenter: boolean) => {
     if (!fgRef.current || !tooltipEl || !containerRef.current) return { x: 0, y: 0 }

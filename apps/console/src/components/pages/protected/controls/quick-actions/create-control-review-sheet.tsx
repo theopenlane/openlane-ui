@@ -26,6 +26,8 @@ import { plateToHtmlOrNull } from '@/components/shared/plate/plate-utils'
 import { SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
 import { UploadedEvidenceSection } from './uploaded-evidence-section'
 import { sessionReviewedByInput } from '@/components/pages/protected/reviews/review-responsibility'
+import { REVIEW_KIND_NAMES } from '@/components/pages/protected/reviews/common/review-kinds'
+import { REVIEW_KIND_ENUM, useWritableEnumName } from '@/lib/graphql-hooks/custom-type-enum'
 
 type TCreateControlReviewSheetProps = {
   open: boolean
@@ -47,6 +49,7 @@ const CreateControlReviewSheet: React.FC<TCreateControlReviewSheetProps> = ({ op
   const { mutateAsync: createFinding } = useCreateFinding()
   const { mutateAsync: createFindingControl } = useCreateFindingControl()
   const plateEditorHelper = usePlateEditor()
+  const writableReviewKind = useWritableEnumName(REVIEW_KIND_ENUM)
 
   const [clearAuditorNotes, setClearAuditorNotes] = useState(false)
   const [pendingAction, setPendingAction] = useState<ReviewReviewStatus | null>(null)
@@ -86,6 +89,7 @@ const CreateControlReviewSheet: React.FC<TCreateControlReviewSheetProps> = ({ op
         const input: CreateReviewInput = {
           title: data.title,
           status,
+          reviewKindName: writableReviewKind(REVIEW_KIND_NAMES.controlTest),
           ...sessionReviewedByInput(session),
           reportedAt: new Date().toISOString(),
           ...(data.testApplied ? { details: data.testApplied } : {}),

@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from 'react'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import CampaignTableToolbar from '@/components/pages/protected/campaigns/table/campaigns-table-toolbar'
 import { CampaignOrderField, ExportExportFormat, ExportExportType, OrderDirection, type CampaignWhereInput } from '@repo/codegen/src/schema'
 import { getCampaignColumns } from '@/components/pages/protected/campaigns/table/columns'
@@ -33,6 +34,8 @@ import useFileExport from '@/components/shared/export/use-file-export.ts'
 const CampaignsPage: React.FC = () => {
   const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false)
   const [summaryScope, setSummaryScope] = useState<TCampaignSummaryScope | null>(null)
+  const summaryScopeFilterCount = summaryScope ? 1 : 0
+  const clearSummaryScope = useCallback(() => setSummaryScope(null), [])
   const [searchQuery, setSearchQuery] = useStorageSearch(ObjectTypes.CAMPAIGN)
   const [filters, setFilters] = useState<CampaignWhereInput | null>(null)
   const { setCrumbs } = React.use(BreadcrumbContext)
@@ -151,38 +154,40 @@ const CampaignsPage: React.FC = () => {
         ) : (
           <CampaignsSummary summary={summary} activeScope={summaryScope} onScopeChange={setSummaryScope} />
         ))}
-      <CampaignTableToolbar
-        onFilterChange={setFilters}
-        handleClearSelectedCampaigns={handleClearSelectedCampaigns}
-        handleExport={handleExportFile}
-        mappedColumns={mappedColumns}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        searchTerm={searchQuery}
-        setSearchTerm={setSearchQuery}
-        searching={searching}
-        exportEnabled={hasCampaigns}
-        canEdit={canEdit}
-        permission={permission}
-        selectedCampaigns={selectedCampaigns}
-        setSelectedCampaigns={setSelectedCampaigns}
-        additionalActiveFilterCount={summaryScope ? 1 : 0}
-      />
-      <CampaignsTable
-        orderByFilter={orderBy || undefined}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        whereFilter={whereFilter}
-        onSortChange={setOrderBy}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        onHasCampaignsChange={setHasCampaigns}
-        selectedCampaigns={selectedCampaigns}
-        setSelectedCampaigns={setSelectedCampaigns}
-        canEdit={canEdit}
-        defaultSorting={orderBy}
-        permission={permission}
-      />
+      <TableEmptyStateProvider noun="campaign" searchTerm={searchQuery} onSearchChange={setSearchQuery} extraFilterCount={summaryScopeFilterCount} onClearExtraFilters={clearSummaryScope}>
+        <CampaignTableToolbar
+          onFilterChange={setFilters}
+          handleClearSelectedCampaigns={handleClearSelectedCampaigns}
+          handleExport={handleExportFile}
+          mappedColumns={mappedColumns}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          searchTerm={searchQuery}
+          setSearchTerm={setSearchQuery}
+          searching={searching}
+          exportEnabled={hasCampaigns}
+          canEdit={canEdit}
+          permission={permission}
+          selectedCampaigns={selectedCampaigns}
+          setSelectedCampaigns={setSelectedCampaigns}
+          additionalActiveFilterCount={summaryScopeFilterCount}
+        />
+        <CampaignsTable
+          orderByFilter={orderBy || undefined}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          whereFilter={whereFilter}
+          onSortChange={setOrderBy}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          onHasCampaignsChange={setHasCampaigns}
+          selectedCampaigns={selectedCampaigns}
+          setSelectedCampaigns={setSelectedCampaigns}
+          canEdit={canEdit}
+          defaultSorting={orderBy}
+          permission={permission}
+        />
+      </TableEmptyStateProvider>
       <CreateCampaignSheet open={isCreateSheetOpen} onClose={() => setIsCreateSheetOpen(false)} />
     </>
   )

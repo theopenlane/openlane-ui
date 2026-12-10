@@ -24,7 +24,6 @@ import CreateRemediationSheet from '@/components/pages/protected/remediations/cr
 import { type TLinkActionPlanDialogProps } from './remediation-links'
 import { type TExposureRemediationContext } from './use-exposure-remediation-context'
 
-const EMPTY_USER_MAP = {}
 const REMEDIATION_SKELETON_SECTIONS = ['remediations', 'tasks', 'action-plans']
 
 type TRemediationWork = {
@@ -209,13 +208,7 @@ const RemediationWorkTab: React.FC<TRemediationWorkTabProps> = ({ entityName, wo
             <TableCell>{plan.title || plan.name}</TableCell>
             <TableCell>{plan.status ? getEnumLabel(plan.status) : '—'}</TableCell>
             <TableCell>
-              <ResponsibilityCell
-                userMap={EMPTY_USER_MAP}
-                user={plan.internalOwnerUser}
-                group={plan.internalOwnerGroup}
-                personnel={plan.internalOwnerIdentityHolder}
-                stringValue={plan.internalOwner}
-              />
+              <ResponsibilityCell user={plan.internalOwnerUser} group={plan.internalOwnerGroup} personnel={plan.internalOwnerIdentityHolder} stringValue={plan.internalOwner} />
             </TableCell>
             <TableCell>
               <DateCell value={plan.dueDate} />

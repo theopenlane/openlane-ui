@@ -47,5 +47,24 @@ export const policyImportAcceptedFileTypesShort = [...markdownAcceptedFileTypesS
 export const imageAcceptedFileTypes = ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp', 'image/gif']
 export const imageAcceptedFileTypesShort = ['PNG', 'JPG', 'SVG', 'WEBP', 'GIF']
 
+// trustCenterDocAcceptedFileTypes are the files a trust center document can be uploaded as, matching the trustCenterDocFile mime types the API accepts
+export const trustCenterDocAcceptedFileTypes = [
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/json',
+  'text/csv',
+  'text/markdown',
+  'text/x-markdown',
+  'text/plain',
+  '.md',
+  '.mdx',
+]
+export const trustCenterDocAcceptedFileTypesShort = ['PDF', 'DOCX', 'XLSX', 'PPTX', 'JPG', 'PNG', 'WEBP', 'JSON', 'CSV', 'MD', 'MDX', 'TXT']
+
 export const csvAcceptedFileTypes = ['text/csv', 'application/vnd.ms-excel']
 export const csvAcceptedFileTypesShort = ['CSV']

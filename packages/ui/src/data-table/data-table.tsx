@@ -454,6 +454,7 @@ export function DataTable<TData extends RowData>({
   const [hasVerticalScroll, setHasVerticalScroll] = useState(false)
   const [verticalScrollbarWidth, setVerticalScrollbarWidth] = useState(0)
   const [containerWidth, setContainerWidth] = useState(0)
+  const viewportVars: Record<string, string> = containerWidth > 0 ? { '--data-table-viewport-width': `${containerWidth}px` } : {}
 
   const checkScroll = () => {
     const scrollRefElement = scrollRef.current
@@ -776,6 +777,7 @@ export function DataTable<TData extends RowData>({
                 stickyDialogHeader={stickyDialogHeader}
                 style={{
                   ...columnSizeVars,
+                  ...viewportVars,
                   width: containerWidth > 0 ? Math.max(containerWidth, table.getTotalSize()) : undefined,
                 }}
               >
@@ -1042,7 +1044,9 @@ const NoData = <TData extends RowData>({ loading, columns, noDataMarkup, noResul
   return (
     <TableRow variant="data">
       <TableCell variant="data" colSpan={visibleCols.length || 100} className="p-0">
-        {noDataMarkup ? noDataMarkup : <div className="flex items-center justify-center w-full h-full p-5">{noResultsText}</div>}
+        <div className="sticky left-0 w-[var(--data-table-viewport-width,100%)]">
+          {noDataMarkup ? noDataMarkup : <div className="flex items-center justify-center w-full h-full p-5">{noResultsText}</div>}
+        </div>
       </TableCell>
     </TableRow>
   )

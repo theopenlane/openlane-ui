@@ -10,7 +10,6 @@ import EvidenceStatusChipSelect from './evidence-status-chip-select'
 type TEvidenceDetailHeaderProps = {
   evidenceId?: string
   status?: EvidenceEvidenceStatus | null
-  controlId?: string
   isEditing: boolean
   isAuditor: boolean
   editAllowed: boolean
@@ -31,7 +30,6 @@ type TEvidenceDetailHeaderProps = {
 const EvidenceDetailHeader: React.FC<TEvidenceDetailHeaderProps> = ({
   evidenceId,
   status,
-  controlId,
   isEditing,
   isAuditor,
   editAllowed,
@@ -85,7 +83,7 @@ const EvidenceDetailHeader: React.FC<TEvidenceDetailHeaderProps> = ({
         menuActions={menuActions}
         formActions={formActions}
       />
-      {evidenceId && !isAuditor && !isEditing && <EvidenceRenewDialog evidenceId={evidenceId} controlId={controlId} open={isRenewOpen} onOpenChange={setIsRenewOpen} />}
+      {evidenceId && !isAuditor && !isEditing && <EvidenceRenewDialog evidenceId={evidenceId} open={isRenewOpen} onOpenChange={setIsRenewOpen} />}
     </>
   )
 }

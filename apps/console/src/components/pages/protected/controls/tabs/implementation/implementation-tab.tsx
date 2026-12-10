@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useMemo } from 'react'
 import { useParams } from 'next/navigation'
 import { useGetControlImplementationsList } from '@/lib/graphql-hooks/control-implementation'
 import { useGetControlObjectivesList } from '@/lib/graphql-hooks/control-objective'
@@ -13,15 +13,17 @@ import PublicRepresentationField from '@/components/pages/protected/controls/for
 import type { ControlByIdNode } from '@/lib/graphql-hooks/control'
 import type { SubcontrolByIdNode } from '@/lib/graphql-hooks/subcontrol'
 import type { TDocsEvidenceControl } from '@/components/pages/protected/controls/example-evidence-requests'
+import { isPlateValueEmpty } from '@/components/shared/plate/plate-utils'
 
 type ImplementationTabProps = {
   isEditing: boolean
   data?: SubcontrolByIdNode | ControlByIdNode
   canEdit: boolean
+  hasPublicRepresentation: boolean
   docsControl?: TDocsEvidenceControl
 }
 
-const ImplementationTab: React.FC<ImplementationTabProps> = ({ isEditing, data, canEdit }) => {
+const ImplementationTab: React.FC<ImplementationTabProps> = ({ isEditing, data, canEdit, hasPublicRepresentation }) => {
   const { id, subcontrolId } = useParams<{ id: string; subcontrolId?: string }>()
 
   const { data: implementationsData, isLoading: isImplementationsLoading } = useGetControlImplementationsList({
@@ -47,7 +49,7 @@ const ImplementationTab: React.FC<ImplementationTabProps> = ({ isEditing, data, 
 
   return (
     <div className="space-y-6">
-      {(isEditing || !!data?.publicRepresentation) && <PublicRepresentationField isEditing={isEditing} initialValue={data?.publicRepresentation || ''} isEditAllowed={canEdit} />}
+      {(isEditing || hasPublicRepresentation) && <PublicRepresentationField isEditing={isEditing} initialValue={data?.publicRepresentation || ''} isEditAllowed={canEdit} />}
       {(implementationEdges?.length ?? 0) > 0 && <ControlImplementations edges={implementationEdges} />}
       {hasObjectives && <ControlObjectives edges={objectiveEdges} />}
     </div>
@@ -63,9 +65,11 @@ export const useHasImplementationData = ({ publicRepresentation }: { publicRepre
 
   const { data: implementationsData, isLoading: isImplementationsLoading } = useGetControlImplementationsList(association)
   const { data: objectivesData, isLoading: isObjectivesLoading } = useGetControlObjectivesList({ ...association, statusNEQ: ControlObjectiveObjectiveStatus.ARCHIVED })
+  const hasPublicRepresentation = useMemo(() => !isPlateValueEmpty(publicRepresentation), [publicRepresentation])
 
   return {
-    hasData: Boolean(publicRepresentation || implementationsData?.controlImplementations.edges?.length || objectivesData?.controlObjectives.edges?.length),
+    hasPublicRepresentation,
+    hasData: Boolean(hasPublicRepresentation || implementationsData?.controlImplementations.edges?.length || objectivesData?.controlObjectives.edges?.length),
     isLoading: isImplementationsLoading || isObjectivesLoading,
   }
 }

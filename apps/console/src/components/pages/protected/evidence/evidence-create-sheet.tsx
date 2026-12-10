@@ -15,7 +15,6 @@ import { ObjectTypeObjects } from '@/components/shared/object-association/object
 import { type TObjectAssociationMap } from '@/components/shared/object-association/types/TObjectAssociationMap'
 import { buildCreateEvidenceInput } from './hooks/build-evidence-input'
 import { Panel } from '@repo/ui/panel'
-import { useQueryClient } from '@tanstack/react-query'
 import { getNewFiles } from '@/components/shared/file-upload/file-selection'
 import { useSearchParams } from 'next/navigation'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
@@ -69,7 +68,6 @@ const EvidenceCreateSheet: React.FC<TEvidenceCreateSheetProps> = ({
   const { mutateAsync: createEvidence, isPending } = useCreateEvidence()
   const searchParams = useSearchParams()
   const programId = searchParams.get('programId')
-  const queryClient = useQueryClient()
   const openObjectSheet = useOpenObjectSheet()
   const [linkedPrograms, setLinkedPrograms] = useState<TLinkedProgram[]>([])
 
@@ -113,12 +111,6 @@ const EvidenceCreateSheet: React.FC<TEvidenceCreateSheetProps> = ({
 
     try {
       const res = await createEvidence(payload)
-      queryClient.invalidateQueries({
-        predicate: (query) => {
-          const key = query.queryKey[0]
-          return typeof key === 'string' && ['controls', 'programs', 'tasks', 'subcontrols', 'controlObjectives', 'evidences'].includes(key)
-        },
-      })
 
       if (onEvidenceCreateSuccess) {
         onEvidenceCreateSuccess()

@@ -79,7 +79,7 @@ export interface GenericDetailsSheetConfig<TFormData extends FieldValues, TData,
   buildPayload?: (data: TFormData) => Promise<TUpdateInput | TCreateInput>
   onSaved?: (params: { formData: TFormData; created: TCreateData | null; entityId: string | null }) => Promise<void>
   normalizeData?: (data: TData) => Partial<TFormData>
-  createDefaultValues?: NoInfer<DefaultValues<TFormData>>
+  createDefaultValues?: NoInfer<DefaultValues<TFormData> | (() => DefaultValues<TFormData>)>
   getName?: (data: TData) => string | null | undefined
 
   renderFields?: (props: RenderFieldsProps<TData, TUpdateInput>) => React.ReactNode
@@ -161,7 +161,7 @@ export function GenericDetailsSheet<TFormData extends FieldValues, TData, TUpdat
       setIsFormInitialized(false)
 
       if (isCreate) {
-        reset(createDefaultValues ?? ({} as TFormData), { keepDefaultValues: false })
+        reset((typeof createDefaultValues === 'function' ? createDefaultValues() : createDefaultValues) ?? ({} as TFormData), { keepDefaultValues: false })
       } else if (data) {
         const normalizedData = normalizeData ? normalizeData(data) : Object.fromEntries(Object.entries(data ?? {}).map(([key, value]) => [key, value === null ? undefined : value]))
         reset(normalizedData as TFormData, { keepDefaultValues: false, keepDirty: false })
@@ -376,7 +376,7 @@ export function GenericDetailsSheet<TFormData extends FieldValues, TData, TUpdat
           minWidth={minWidthOverride ?? '40vw'}
           initialWidth={initialWidthOverride ?? '60vw'}
           header={
-            overrideHeader ? (
+            overrideHeader !== undefined ? (
               overrideHeader
             ) : renderHeader ? (
               renderHeader({ close: handleSheetClose })

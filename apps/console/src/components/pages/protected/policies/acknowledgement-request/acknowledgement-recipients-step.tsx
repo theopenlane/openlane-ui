@@ -1,25 +1,28 @@
 'use client'
 
-import { type UseFormReturn } from 'react-hook-form'
+import { type UseFormReturn, useWatch } from 'react-hook-form'
 import { ClipboardList, ExternalLink } from 'lucide-react'
 import { Button } from '@repo/ui/button'
 import { startOfToday } from 'date-fns'
 import { CalendarPopover } from '@repo/ui/calendar-popover'
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@repo/ui/form'
-import { Callout } from '@/components/shared/callout/callout'
+import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@repo/ui/form'
 import ObjectsChip from '@/components/shared/objects-chip/objects-chip'
 import { ReadOnlyField } from '@/components/shared/read-only-field/read-only-field'
 import { AssessmentRecipientSelect } from '@/components/shared/assessment-recipient-select/assessment-recipient-select'
+import { QuestionnaireEmailModeOptions, type QuestionnaireEmailPickerState } from '@/components/pages/protected/campaigns/questionnaire-email/questionnaire-email-template-picker'
 import { AcknowledgementSection, AcknowledgementSections } from './acknowledgement-section'
 import { type TAcknowledgementRequestFormData } from './use-acknowledgement-request-form-schema'
 
 type TAcknowledgementRecipientsStepProps = {
   form: UseFormReturn<TAcknowledgementRequestFormData>
   onPreview: () => void
+  pickerState: QuestionnaireEmailPickerState
+  onPickerStateChange: React.Dispatch<React.SetStateAction<QuestionnaireEmailPickerState>>
 }
 
-export const AcknowledgementRecipientsStep = ({ form, onPreview }: TAcknowledgementRecipientsStepProps) => {
+export const AcknowledgementRecipientsStep = ({ form, onPreview, pickerState, onPickerStateChange }: TAcknowledgementRecipientsStepProps) => {
   const { policies, name, statement } = form.getValues()
+  const emailTemplateID = useWatch({ control: form.control, name: 'emailTemplateID' })
 
   return (
     <AcknowledgementSections>
@@ -50,7 +53,8 @@ export const AcknowledgementRecipientsStep = ({ form, onPreview }: TAcknowledgem
           name="recipients"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-sm text-muted-foreground">Personnel or email addresses (required to send)</FormLabel>
+              <FormLabel className="sr-only">Recipients</FormLabel>
+              <FormDescription>Each recipient gets a unique link to sign, so group addresses like team@yourcompany.com are not supported.</FormDescription>
               <FormControl>
                 <AssessmentRecipientSelect value={field.value} onChange={field.onChange} />
               </FormControl>
@@ -76,7 +80,16 @@ export const AcknowledgementRecipientsStep = ({ form, onPreview }: TAcknowledgem
         />
       </AcknowledgementSection>
 
-      <Callout variant="plain">Every recipient gets an email with a link to the acknowledgment when you select Create &amp; send.</Callout>
+      <AcknowledgementSection title="Email">
+        <QuestionnaireEmailModeOptions
+          value={emailTemplateID}
+          onChange={(id) => form.setValue('emailTemplateID', id, { shouldDirty: true })}
+          state={pickerState}
+          onStateChange={onPickerStateChange}
+          systemDescription="Recipients receive the default acknowledgment email when you select Create & send."
+          customizeDescription="Choose or create an email template. The request is set up as a campaign you can preview before launching."
+        />
+      </AcknowledgementSection>
     </AcknowledgementSections>
   )
 }

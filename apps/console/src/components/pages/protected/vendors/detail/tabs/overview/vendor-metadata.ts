@@ -22,6 +22,11 @@ export const vendorMetadataKeyError = (entries: TVendorMetadataEntry[], index: n
   return entries.some((other, otherIndex) => otherIndex !== index && other.key.trim() === key) ? 'Key must be unique' : undefined
 }
 
+export const unusedVendorMetadataKeys = (knownKeys: string[], entries: TVendorMetadataEntry[]): string[] => {
+  const usedKeys = new Set(entries.map(({ key }) => key.trim()))
+  return knownKeys.filter((key) => !usedKeys.has(key))
+}
+
 export const vendorMetadataError = (entries: TVendorMetadataEntry[] | null | undefined): string | undefined => {
   const message = (entries ?? []).map((_, index) => vendorMetadataKeyError(entries ?? [], index)).find(Boolean)
   return message && `Additional Info: ${message}`

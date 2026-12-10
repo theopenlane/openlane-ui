@@ -264,13 +264,7 @@ const ApplyWatermarkSheet = ({ watermarkConfig }: ApplyWatermarkSheetProps) => {
               {selected === WatermarkTypeEnum.FILE && (
                 <div className="flex gap-7 w-full">
                   <div className="w-full">
-                    <FileUpload
-                      acceptedFileTypes={['image/jpeg', 'image/png', 'image/svg+xml']}
-                      onFileUpload={handleUpload}
-                      acceptedFileTypesShort={['PNG', 'JPG', 'SVG']}
-                      maxFileSizeInMb={5}
-                      multipleFiles={false}
-                    />
+                    <FileUpload acceptedFileTypes={['image/jpeg', 'image/png']} onFileUpload={handleUpload} acceptedFileTypesShort={['PNG', 'JPG']} maxFileSizeInMb={5} multipleFiles={false} />
                   </div>
                 </div>
               )}

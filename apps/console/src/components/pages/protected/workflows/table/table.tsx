@@ -1,5 +1,6 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 import { DataTable } from '@repo/ui/data-table'
 import { useMemo, useState } from 'react'
 import { type WorkflowDefinitionWhereInput, type WorkflowDefinitionOrderField } from '@repo/codegen/src/schema'
@@ -109,7 +110,7 @@ const TableComponent = ({
         columnVisibility={columnVisibility}
         setColumnVisibility={setColumnVisibility}
         tableKey={tableKey}
-        noResultsText="No workflow definitions yet."
+        noDataMarkup={<TableEmptyState fallback="No workflow definitions yet." />}
       />
 
       <ConfirmationDialog

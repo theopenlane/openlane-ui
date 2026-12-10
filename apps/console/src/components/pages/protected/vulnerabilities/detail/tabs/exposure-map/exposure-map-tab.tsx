@@ -17,6 +17,7 @@ import ExposureBulkActions, { type TSelectedReport } from './exposure-bulk-actio
 import { ExposureSelectionContext } from './exposure-report-node'
 import { groupExposureRows, limitRowsByReports } from './exposure-model'
 import { ExposureReportCounts } from './exposure-report-counts'
+import { ExposureAssetLinkContext, useExposureAssetLinks } from './use-exposure-asset-links'
 
 const ExposureRowsSkeleton = () => (
   <div className="space-y-2">
@@ -56,6 +57,7 @@ const ExposureMapTab: React.FC<TExposureMapTabProps> = ({ vulnerability, canEdit
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set())
   const exposure = useVulnerabilityExposure({ vulnerabilityId: vulnerability.id, cveID: vulnerability.cveID, isOpen: vulnerability.open !== false, openOnly })
 
+  const assetLinks = useExposureAssetLinks(exposure.rows, canEdit)
   const [mapReportLimit, setMapReportLimit] = useState(MAP_REPORT_STEP)
   const reportsById = useMemo(() => {
     const byId = new Map<string, TSelectedReport>()
@@ -165,20 +167,24 @@ const ExposureMapTab: React.FC<TExposureMapTabProps> = ({ vulnerability, canEdit
         <EmptyTabState description="Reports for this CVE could not be loaded." />
       ) : exposure.rows.length === 0 ? (
         <EmptyTabState description={openOnly ? 'No open reports for this CVE.' : 'No reports found for this CVE.'} />
-      ) : view === 'map' ? (
-        <ExposureSelectionContext value={selectionContext}>
-          <ExposureMapGraph groups={mapGroups} slaDefinitions={exposure.slaDefinitions} footer={mapFooter} />
-        </ExposureSelectionContext>
       ) : (
-        <ExposureMapList
-          groups={exposure.groups}
-          slaDefinitions={exposure.slaDefinitions}
-          selectedIds={selectedIds}
-          allSelected={allSelected}
-          onToggle={toggle}
-          onToggleAll={(isSelected) => setSelectedIds(isSelected ? new Set(reportsById.keys()) : new Set())}
-          canSelect={canEdit}
-        />
+        <ExposureAssetLinkContext value={assetLinks}>
+          {view === 'map' ? (
+            <ExposureSelectionContext value={selectionContext}>
+              <ExposureMapGraph groups={mapGroups} slaDefinitions={exposure.slaDefinitions} footer={mapFooter} />
+            </ExposureSelectionContext>
+          ) : (
+            <ExposureMapList
+              groups={exposure.groups}
+              slaDefinitions={exposure.slaDefinitions}
+              selectedIds={selectedIds}
+              allSelected={allSelected}
+              onToggle={toggle}
+              onToggleAll={(isSelected) => setSelectedIds(isSelected ? new Set(reportsById.keys()) : new Set())}
+              canSelect={canEdit}
+            />
+          )}
+        </ExposureAssetLinkContext>
       )}
 
       {canEdit && selected.length > 0 && (

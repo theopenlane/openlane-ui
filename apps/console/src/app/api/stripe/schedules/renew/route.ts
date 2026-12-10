@@ -1,7 +1,7 @@
-import { billingResourceNotFound, withBillingCustomer } from '@/lib/server/billing-customer'
+import { billingResourceNotFound, stripeFailureResponse, withBillingCustomer } from '@/lib/server/billing-customer'
 import { getStripe, retrieveCustomerSchedule, retrieveCustomerSubscription } from '@/lib/stripe'
+import { editablePhases, toPhaseParams } from '@/lib/server/schedule-phase'
 import { NextResponse } from 'next/server'
-import type Stripe from 'stripe'
 
 export const POST = withBillingCustomer(async (customerId, req) => {
   try {
@@ -21,34 +21,26 @@ export const POST = withBillingCustomer(async (customerId, req) => {
       return NextResponse.json({ error: 'Trial subscriptions cannot be renewed' }, { status: 409 })
     }
 
-    if (!schedule.phases?.length) {
+    const phases = editablePhases(schedule)
+    const lastPhase = phases.at(-1)
+    if (!lastPhase) {
       return NextResponse.json({ error: 'No phases found in schedule' }, { status: 404 })
     }
 
-    const lastPhase = schedule.phases.at(-1)
-
-    const firstItem = lastPhase?.items[0]
-    if (!firstItem) {
+    if (!lastPhase.items.length) {
       return NextResponse.json({ error: 'No items in last phase' }, { status: 404 })
     }
 
-    const updated: Stripe.SubscriptionSchedule = await getStripe().subscriptionSchedules.update(scheduleId, {
+    const updated = await getStripe().subscriptionSchedules.update(scheduleId, {
       end_behavior: 'release',
-      phases: [
-        ...schedule.phases.map((p) => ({
-          items: p.items.map((i) => ({
-            price: i.price as string,
-            quantity: i.quantity ?? 1,
-          })),
-          start_date: p.start_date,
-          end_date: p.end_date,
-        })),
-      ],
+      phases: phases.map((phase) => toPhaseParams(phase)),
     })
 
     return NextResponse.json(updated)
   } catch (err: unknown) {
-    console.error('❌ Renew subscription failed:', err)
-    return NextResponse.json({ error: 'Failed to renew subscription' }, { status: 500 })
+    return stripeFailureResponse('Renew subscription', err, {
+      rejected: "Your subscription couldn't be renewed. Contact support to renew it.",
+      failed: 'Failed to renew subscription',
+    })
   }
 })

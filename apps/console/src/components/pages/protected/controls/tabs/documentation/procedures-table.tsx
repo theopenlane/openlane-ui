@@ -1,5 +1,6 @@
 'use client'
 
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import { activatable } from '@repo/ui/lib/a11y'
 import React, { useMemo, useState } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
@@ -195,39 +196,41 @@ const ProceduresTable: React.FC<ProceduresTableProps> = ({ controlId, subcontrol
 
   return (
     <>
-      <AssociationSection
-        title="Procedures"
-        rows={rows}
-        columns={columns}
-        loading={isLoading}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        onRowClick={(row) => setSelectedProcedureId(row.id)}
-        searchBar={
-          <SearchFilterBar
-            placeholder="Search procedures"
-            isSearching={search !== debouncedSearch}
-            searchValue={search}
-            onSearchChange={setSearch}
-            filterFields={filteredFields}
-            onFilterChange={setFilters}
-            actionButtons={
-              canEdit ? (
-                <SetControlAssociationDialog
-                  defaultSelectedObject={ObjectTypeObjects.PROCEDURE}
-                  allowedObjectTypes={[ObjectTypeObjects.PROCEDURE]}
-                  trigger={
-                    <Button type="button" icon={<Plus size={16} />} iconPosition="left" variant="secondary" size="md" className="size-fit py-1.5 px-2">
-                      Add Procedure
-                    </Button>
-                  }
-                />
-              ) : undefined
-            }
-          />
-        }
-      />
+      <TableEmptyStateProvider noun="procedure" searchTerm={search} onSearchChange={setSearch}>
+        <AssociationSection
+          title="Procedures"
+          rows={rows}
+          columns={columns}
+          loading={isLoading}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          onRowClick={(row) => setSelectedProcedureId(row.id)}
+          searchBar={
+            <SearchFilterBar
+              placeholder="Search procedures"
+              isSearching={search !== debouncedSearch}
+              searchValue={search}
+              onSearchChange={setSearch}
+              filterFields={filteredFields}
+              onFilterChange={setFilters}
+              actionButtons={
+                canEdit ? (
+                  <SetControlAssociationDialog
+                    defaultSelectedObject={ObjectTypeObjects.PROCEDURE}
+                    allowedObjectTypes={[ObjectTypeObjects.PROCEDURE]}
+                    trigger={
+                      <Button type="button" icon={<Plus size={16} />} iconPosition="left" variant="secondary" size="md" className="size-fit py-1.5 px-2">
+                        Add Procedure
+                      </Button>
+                    }
+                  />
+                ) : undefined
+              }
+            />
+          }
+        />
+      </TableEmptyStateProvider>
       <ViewProcedureSheet procedureId={selectedProcedureId} onClose={() => setSelectedProcedureId(null)} />
     </>
   )

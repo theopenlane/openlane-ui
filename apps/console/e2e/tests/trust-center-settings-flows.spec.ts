@@ -5,6 +5,7 @@ import { createSubprocessor, createTrustCenterSubprocessor, getDemoApi, getTrust
 import { expectMutationOk, toast } from '../utils/mutations'
 import { isGetTrustCenter, stubDefaultDomainEnabled } from '../utils/trust-center'
 import { uniqueName } from '../utils/unique'
+import { dataRows } from '../utils/tables'
 
 const openTrustCenterPage = async (page: Page, route: string) => {
   await page.goto(route, { waitUntil: 'domcontentloaded', timeout: 180_000 })
@@ -148,7 +149,7 @@ test.describe('trust-center — subprocessor search (ISS-3049)', () => {
       const search = page.getByPlaceholder('Search subprocessors...')
       await expect(search).toBeVisible({ timeout: 30_000 })
 
-      const row = page.getByRole('row').filter({ hasText: name })
+      const row = dataRows(page, name)
       await search.fill(name)
       await expect(row).toHaveCount(1, { timeout: 30_000 })
       await expect(page.getByRole('row').filter({ hasText: 'E2E' }).filter({ hasNotText: name })).toHaveCount(0)

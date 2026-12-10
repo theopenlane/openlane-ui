@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useDebounce } from '@uidotdev/usehooks'
@@ -89,43 +91,45 @@ const ProgramWorkView = ({ programId }: TProgramWorkViewProps) => {
         isLoading={isLoading}
       />
 
-      <ProgramWorkToolbar
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        searchTerm={searchTerm}
-        onSearchTermChange={handleSearchTermChange}
-        searching={searching}
-        onFilterChange={handleFilterChange}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        objectTypes={availableObjectTypes}
-        currentUserId={session?.user?.userId}
-      />
-
-      {isError && <p className="text-sm text-destructive">Some work items could not be loaded. Try refreshing the page.</p>}
-
-      {isTruncated && !isLoading && (
-        <p className="text-sm text-muted-foreground">
-          Showing {items.length} of {filteredCount} matching items, up to {PROGRAM_WORK_FETCH_LIMIT} per object type. Narrow the filters to see the rest.
-        </p>
-      )}
-
-      {viewMode === 'table' ? (
-        <DataTable
-          columns={PROGRAM_WORK_COLUMNS}
-          data={pagedItems}
-          loading={isLoading}
-          tableKey={TableKeyEnum.PROGRAM_WORK}
+      <TableEmptyStateProvider noun="work item" searchTerm={searchTerm} onSearchChange={handleSearchTermChange}>
+        <ProgramWorkToolbar
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          searchTerm={searchTerm}
+          onSearchTermChange={handleSearchTermChange}
+          searching={searching}
+          onFilterChange={handleFilterChange}
           columnVisibility={columnVisibility}
           setColumnVisibility={setColumnVisibility}
-          pagination={pagination}
-          onPaginationChange={setPagination}
-          paginationMeta={{ totalCount: items.length, isLoading: isFetching }}
-          noResultsText="No outstanding work for this program"
+          objectTypes={availableObjectTypes}
+          currentUserId={session?.user?.userId}
         />
-      ) : (
-        <ProgramWorkBoard items={items} statuses={filters.workStatusIn} isLoading={isLoading} />
-      )}
+
+        {isError && <p className="text-sm text-destructive">Some work items could not be loaded. Try refreshing the page.</p>}
+
+        {isTruncated && !isLoading && (
+          <p className="text-sm text-muted-foreground">
+            Showing {items.length} of {filteredCount} matching items, up to {PROGRAM_WORK_FETCH_LIMIT} per object type. Narrow the filters to see the rest.
+          </p>
+        )}
+
+        {viewMode === 'table' ? (
+          <DataTable
+            columns={PROGRAM_WORK_COLUMNS}
+            data={pagedItems}
+            loading={isLoading}
+            tableKey={TableKeyEnum.PROGRAM_WORK}
+            columnVisibility={columnVisibility}
+            setColumnVisibility={setColumnVisibility}
+            pagination={pagination}
+            onPaginationChange={setPagination}
+            paginationMeta={{ totalCount: items.length, isLoading: isFetching }}
+            noDataMarkup={<TableEmptyState fallback="No outstanding work for this program" />}
+          />
+        ) : (
+          <ProgramWorkBoard items={items} statuses={filters.workStatusIn} isLoading={isLoading} />
+        )}
+      </TableEmptyStateProvider>
     </div>
   )
 }

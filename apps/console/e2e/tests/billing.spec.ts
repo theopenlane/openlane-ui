@@ -1,12 +1,17 @@
 import type { Page, Request } from '@playwright/test'
 
+import { FULL_CATALOG } from '@/lib/billing/product-catalog'
+import { SWITCH_CANCELED_REASON, intervalSwitchBlockedReason } from '@/lib/billing/interval-switch'
+import type { OpenlaneProductsResponse } from '@/types/stripe'
 import { formatDate } from '@/utils/date'
 
 import { test, expect } from '../fixtures/auth'
 import { fetchBillingCatalog, pickProducts, priceIdFor, type BillingCatalog, type CatalogProduct } from '../utils/billing-catalog'
 import { FAKE_SCHEDULE_ID, VISA, fakeInvoice, installBillingFake, type BillingFake, type BillingScenario } from '../utils/billing-fake'
-import { BILLING_PATH, confirmDialog, intervalButton, openBilling, productAction } from '../utils/billing-page'
+import { BILLING_PATH, confirmDialog, disabledReason, intervalButton, openBilling, productAction } from '../utils/billing-page'
 import { toast } from '../utils/mutations'
+
+const PRICE_OUTSIDE_CATALOG = 'price_e2e_not_in_catalog'
 
 const TEN_DAYS_SECONDS = 10 * 24 * 60 * 60 // 10 days
 
@@ -67,17 +72,18 @@ test.describe('billing — access control', () => {
 
 test.describe('billing — subscription state', () => {
   let catalog: BillingCatalog
+  let fullCatalog: BillingCatalog
   let primary: CatalogProduct
   let secondary: CatalogProduct
   let fake: BillingFake | undefined
 
   const open = async (page: Page, scenario: Partial<BillingScenario> = {}): Promise<BillingFake> => {
-    fake = await openFakeBilling(page, { priceIds: [priceIdFor(primary, scenario.interval ?? 'month')], ...scenario })
+    fake = await openFakeBilling(page, { catalog: fullCatalog, priceIds: [priceIdFor(primary, scenario.interval ?? 'month')], ...scenario })
     return fake
   }
 
   test.beforeAll(async () => {
-    catalog = await fetchBillingCatalog()
+    ;[catalog, fullCatalog] = await Promise.all([fetchBillingCatalog(), fetchBillingCatalog(FULL_CATALOG)])
     ;[primary, secondary] = pickProducts(catalog.modules, 2, 'modules')
   })
 
@@ -203,6 +209,39 @@ test.describe('billing — subscription state', () => {
       await expect(productAction(page, secondary, 'Unsubscribe')).toBeEnabled()
     })
 
+    test('a private module the org already has is listed and can be removed', async ({ page }) => {
+      const [owned, notOwned] = pickProducts(
+        fullCatalog.modules.filter((module) => module.audience !== 'public'),
+        2,
+        'private modules',
+      )
+      await open(page, { priceIds: [priceIdFor(primary, 'month'), priceIdFor(owned, 'month')] })
+      await expect(page.getByText(VISA.last4, { exact: true })).toBeVisible()
+
+      await expect(productAction(page, notOwned, 'Subscribe')).toHaveCount(0)
+      const removed = await bodyOfRequest(page, '/api/stripe/schedules/update', async () => {
+        await productAction(page, owned, 'Unsubscribe').click()
+        await confirmDialog(page, `Remove ${owned.display_name}?`, 'Confirm')
+      })
+      expect(removed).toEqual({ scheduleId: FAKE_SCHEDULE_ID, priceId: priceIdFor(owned, 'month'), quantity: 1, action: 'unsubscribe' })
+      await expect(productAction(page, owned, 'Renew')).toBeVisible()
+    })
+
+    test('a product without a Stripe price is not offered', async ({ page }) => {
+      await page.route('**/v1/products**', async (route) => {
+        const response = await route.fetch()
+        const json = (await response.json()) as OpenlaneProductsResponse
+        const unpriced = Object.values(json.modules ?? {}).find((module) => module.lookup_key === secondary.lookup_key)
+        if (unpriced) unpriced.billing.prices = unpriced.billing.prices.map((price) => ({ ...price, price_id: undefined }))
+        await route.fulfill({ response, json })
+      })
+      await open(page)
+
+      await expect(productAction(page, primary, 'Unsubscribe')).toBeVisible()
+      await expect(productAction(page, secondary, 'Subscribe')).toHaveCount(0)
+      await page.unrouteAll({ behavior: 'wait' })
+    })
+
     test('a rejected change surfaces the reason', async ({ page }) => {
       await open(page, { failures: { 'schedules/update': 'This price is not available for purchase' } })
       await expect(page.getByText(VISA.last4, { exact: true })).toBeVisible()
@@ -214,33 +253,86 @@ test.describe('billing — subscription state', () => {
   })
 
   test.describe('billing interval', () => {
-    for (const [from, to, label, title] of [
-      ['month', 'year', 'Annual (15% off)', 'Switch to annual billing?'],
-      ['year', 'month', 'Monthly', 'Switch to monthly billing?'],
+    for (const [from, to, label, title, adjective] of [
+      ['month', 'year', 'Annual (15% off)', 'Switch to annual billing?', 'annual'],
+      ['year', 'month', 'Monthly', 'Switch to monthly billing?', 'monthly'],
     ] as const) {
-      test(`switching from ${from} to ${to} swaps only the subscribed products`, async ({ page }) => {
-        await open(page, { interval: from, priceIds: [priceIdFor(primary, from), priceIdFor(secondary, from)] })
-        const expected = [primary, secondary].map((product) => ({ from: priceIdFor(product, from), to: priceIdFor(product, to) }))
+      test(`switching from ${from} to ${to} schedules the target interval for the next period and refreshes the upcoming cost`, async ({ page }) => {
+        await open(page, { interval: from })
 
-        const body = (await bodyOfRequest(page, '/api/stripe/schedules/switch', async () => {
+        const body = await bodyOfRequest(page, '/api/stripe/schedules/switch', async () => {
           await intervalButton(page, label).click()
-          await confirmDialog(page, title, 'Confirm')
-        })) as { scheduleId: string; swaps: typeof expected }
+          const dialog = page.getByRole('alertdialog', { name: title })
+          await expect(dialog).toContainText('Nothing changes before then.')
+          await expect(dialog).toContainText(`Your first ${adjective} charge is made on that date.`)
+          await dialog.getByRole('button', { name: 'Confirm', exact: true }).click()
+        })
+        const costRefetched = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/stripe/upcoming-invoice')
 
-        expect(body.scheduleId).toBe(FAKE_SCHEDULE_ID)
-        expect(body.swaps).toHaveLength(expected.length)
-        expect(body.swaps).toEqual(expect.arrayContaining(expected))
-        await expect(toast(page, 'Interval switched')).toBeVisible()
+        expect(body).toEqual({ scheduleId: FAKE_SCHEDULE_ID, interval: to })
+        await costRefetched
+        await expect(toast(page, 'Interval switch scheduled')).toBeVisible()
         await expect(intervalButton(page, label)).toHaveAttribute('aria-pressed', 'true')
+        await expect(page.getByText(new RegExp(`^Switches to ${adjective} billing on`))).toBeVisible()
       })
     }
+
+    test('switching back before the next period cancels the pending switch', async ({ page }) => {
+      await open(page, { interval: 'month' })
+      await intervalButton(page, 'Annual (15% off)').click()
+      await confirmDialog(page, 'Switch to annual billing?', 'Confirm')
+      await expect(page.getByText(/^Switches to annual billing on/)).toBeVisible()
+
+      const body = await bodyOfRequest(page, '/api/stripe/schedules/switch', async () => {
+        await intervalButton(page, 'Monthly').click()
+        const dialog = page.getByRole('alertdialog', { name: 'Keep monthly billing?' })
+        await expect(dialog).toContainText('is cancelled, and your subscription stays on monthly billing.')
+        await dialog.getByRole('button', { name: 'Confirm', exact: true }).click()
+      })
+
+      expect(body).toEqual({ scheduleId: FAKE_SCHEDULE_ID, interval: 'month' })
+      await expect(toast(page, 'Interval switch cancelled')).toBeVisible()
+      await expect(intervalButton(page, 'Monthly')).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.getByText(/^Switches to annual billing on/)).toHaveCount(0)
+    })
 
     test('a failed switch keeps the current interval', async ({ page }) => {
       await open(page, { failures: { 'schedules/switch': 'Failed to switch payment schedule' } })
       await intervalButton(page, 'Annual (15% off)').click()
       await confirmDialog(page, 'Switch to annual billing?', 'Confirm')
       await expect(toast(page, 'Switch failed')).toBeVisible()
+      await expect(toast(page, 'Failed to switch payment schedule')).toBeVisible()
       await expect(intervalButton(page, 'Monthly')).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    test('an item outside the catalog blocks the switch, says why and sends nothing', async ({ page }) => {
+      const switches: Request[] = []
+      page.on('request', (request) => {
+        if (request.url().endsWith('/api/stripe/schedules/switch')) switches.push(request)
+      })
+      await open(page, { priceIds: [priceIdFor(primary, 'month'), PRICE_OUTSIDE_CATALOG] })
+
+      const annual = intervalButton(page, 'Annual (15% off)')
+      await expect(annual).toBeDisabled()
+      const reason = intervalSwitchBlockedReason({ swaps: [], unswitchableProducts: [], unknownPriceIds: [PRICE_OUTSIDE_CATALOG] }, 'year')
+      await expect(await disabledReason(page, annual)).toHaveText(reason ?? '')
+      expect(switches).toHaveLength(0)
+    })
+
+    test('during a trial the confirmation says the trial continues', async ({ page }) => {
+      const switches: Request[] = []
+      page.on('request', (request) => {
+        if (request.url().endsWith('/api/stripe/schedules/switch')) switches.push(request)
+      })
+      await open(page, { status: 'trialing', trial: true })
+
+      await intervalButton(page, 'Annual (15% off)').click()
+      const dialog = page.getByRole('alertdialog', { name: 'Switch to annual billing?' })
+      await expect(dialog).toContainText('Your trial continues, and your first annual charge is made when it ends.')
+      await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+
+      await expect(intervalButton(page, 'Monthly')).toHaveAttribute('aria-pressed', 'true')
+      expect(switches).toHaveLength(0)
     })
   })
 
@@ -254,6 +346,8 @@ test.describe('billing — subscription state', () => {
       expect(cancelled).toEqual({ scheduleId: FAKE_SCHEDULE_ID })
       await expect(toast(page, 'Subscription cancelled')).toBeVisible()
       await expect(intervalButton(page, 'Annual (15% off)')).toBeDisabled()
+      await expect(await disabledReason(page, intervalButton(page, 'Annual (15% off)'))).toHaveText(SWITCH_CANCELED_REASON)
+      await page.mouse.move(0, 0)
       await expect(productAction(page, secondary, 'Subscribe')).toBeDisabled()
 
       await page.getByRole('button', { name: 'Renew subscription', exact: true }).click()
@@ -286,6 +380,61 @@ test.describe('billing — subscription state', () => {
     test('an ended subscription is reported as expired', async ({ page }) => {
       await open(page, { schedule: { status: 'canceled' } })
       await expect(page.getByText('Your subscription has expired.')).toBeVisible()
+    })
+  })
+
+  test.describe('after the trial ended', () => {
+    test('a module removed at period end is marked as ending', async ({ page }) => {
+      await open(page, { trialEnded: true, priceIds: [priceIdFor(primary, 'month'), priceIdFor(secondary, 'month')], nextPhasePriceIds: [priceIdFor(primary, 'month')] })
+      await expect(page.getByText(VISA.last4, { exact: true })).toBeVisible()
+
+      await expect(productAction(page, secondary, 'Renew')).toBeVisible()
+      await expect(productAction(page, primary, 'Unsubscribe')).toBeVisible()
+    })
+
+    test('a paid subscription cancelled after the trial can be renewed', async ({ page }) => {
+      await open(page, { trialEnded: true, schedule: { end_behavior: 'cancel' } })
+
+      await expect(page.getByRole('button', { name: 'Renew subscription', exact: true })).toBeVisible()
+      await expect(page.getByText('Your trial subscription was cancelled and cannot be renewed.')).toHaveCount(0)
+    })
+
+    for (const [status, label] of [
+      ['active', 'Active'],
+      ['past_due', 'Past due'],
+      ['unpaid', 'Unpaid'],
+    ] as const) {
+      test(`a subscription that is ${status} can switch interval and add or remove modules`, async ({ page }) => {
+        await open(page, { status, trialEnded: true })
+        await expect(page.getByText(label, { exact: true })).toBeVisible()
+        await expect(page.getByText(VISA.last4, { exact: true })).toBeVisible()
+
+        const switched = await bodyOfRequest(page, '/api/stripe/schedules/switch', async () => {
+          await intervalButton(page, 'Annual (15% off)').click()
+          await confirmDialog(page, 'Switch to annual billing?', 'Confirm')
+        })
+        expect(switched).toEqual({ scheduleId: FAKE_SCHEDULE_ID, interval: 'year' })
+        await expect(intervalButton(page, 'Annual (15% off)')).toHaveAttribute('aria-pressed', 'true')
+
+        const added = await bodyOfRequest(page, '/api/stripe/schedules/update', async () => {
+          await productAction(page, secondary, 'Subscribe').click()
+          await confirmDialog(page, `Add ${secondary.display_name}?`, 'Confirm')
+        })
+        expect(added).toEqual({ scheduleId: FAKE_SCHEDULE_ID, priceId: priceIdFor(secondary, 'month'), quantity: 1, action: 'subscribe' })
+
+        const removed = await bodyOfRequest(page, '/api/stripe/schedules/update', async () => {
+          await productAction(page, secondary, 'Unsubscribe').click()
+          await confirmDialog(page, `Remove ${secondary.display_name}?`, 'Confirm')
+        })
+        expect(removed).toEqual({ scheduleId: FAKE_SCHEDULE_ID, priceId: priceIdFor(secondary, 'month'), quantity: 1, action: 'unsubscribe' })
+        await expect(productAction(page, secondary, 'Renew')).toBeVisible()
+      })
+    }
+
+    test('a released schedule still keeps the last module', async ({ page }) => {
+      await open(page, { schedule: { status: 'released', current_phase: null, released_subscription: 'sub_e2e_fake' } })
+      await expect(page.getByText(VISA.last4, { exact: true })).toBeVisible()
+      await expect(productAction(page, primary, 'Unsubscribe')).toBeDisabled()
     })
   })
 

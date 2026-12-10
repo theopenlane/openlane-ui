@@ -60,6 +60,20 @@ const ORG_COVERAGE_SEVERITY_RANK: Record<ControlControlStatus, number> = {
 
 export const getOrgCoverageSeverityRank = (status: ControlControlStatus): number => ORG_COVERAGE_SEVERITY_RANK[status] ?? UNKNOWN_ORG_COVERAGE_SEVERITY_RANK
 
+const CONTROL_STATUS_MATURITY_RANK = {
+  [ControlControlStatus.APPROVED]: 0,
+  [ControlControlStatus.NEEDS_APPROVAL]: 1,
+  [ControlControlStatus.CHANGES_REQUESTED]: 2,
+  [ControlControlStatus.PREPARING]: 3,
+  [ControlControlStatus.DRAFT]: 4,
+  [ControlControlStatus.NOT_IMPLEMENTED]: 5,
+  [ControlControlStatus.NOT_APPLICABLE]: 6,
+  [ControlControlStatus.ARCHIVED]: 7,
+} satisfies Record<ControlControlStatus, number> & Record<SubcontrolControlStatus, number>
+
+export const getControlStatusMaturityRank = (status: ControlControlStatus | SubcontrolControlStatus | null | undefined): number =>
+  (status ? CONTROL_STATUS_MATURITY_RANK[status] : undefined) ?? Number.MAX_SAFE_INTEGER
+
 const CONTROL_STATUS_COLORS: Record<ControlControlStatus | SubcontrolControlStatus, string> = {
   [ControlControlStatus.DRAFT]: 'var(--color-draft)',
   [ControlControlStatus.CHANGES_REQUESTED]: 'var(--color-changes-requested)',

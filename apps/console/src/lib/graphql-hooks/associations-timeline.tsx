@@ -1,5 +1,6 @@
 'use client'
 
+import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import React from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
@@ -238,7 +239,7 @@ export const extractIdentityHolderTimelineNodes = (data: GetIdentityHolderAssoci
       if (!m) continue
       const groupName = m.directoryGroup?.displayName ?? 'group'
       const addedAt = m.addedAt
-      const roleLabel = m.role ? m.role.toLowerCase() : 'member'
+      const roleLabel = m.role ? getEnumLabel(m.role).toLowerCase() : 'member'
       const sourceEl: React.ReactNode = integrationEl ? (
         <>
           {roleLabel} in {integrationEl}

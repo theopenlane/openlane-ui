@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { getNodes } from '@/lib/graphql-hooks/connection'
 import { useModuleGatedQuery } from '@/lib/graphql-hooks/use-module-gated-query'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { type InvalidateQueryFilters, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { isRecord } from '@/utils/type-guards'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import {
   type ReviewsWithFilterQuery,
@@ -25,7 +26,14 @@ import {
   type InputMaybe,
   type ReviewActivityQuery,
   type ReviewActivityQueryVariables,
+  type GetReviewFollowUpsQuery,
+  type GetReviewFollowUpsQueryVariables,
+  type GetReviewCommentsQuery,
+  type GetReviewCommentsQueryVariables,
+  type UpdateReviewCommentMutation,
+  type UpdateReviewCommentMutationVariables,
 } from '@repo/codegen/src/schema'
+import { useEntityComments } from '@/lib/graphql-hooks/entity-comments'
 
 import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql'
 import { useModuleAccess } from '@/lib/subscription-plan/hooks/use-module-access'
@@ -43,6 +51,9 @@ import {
   GET_REVIEW_FILES_PAGINATED,
   GET_PROGRAM_REVIEW_STATS,
   GET_REVIEW_ACTIVITY,
+  GET_REVIEW_FOLLOW_UPS,
+  GET_REVIEW_COMMENTS,
+  UPDATE_REVIEW_COMMENT,
 } from '@repo/codegen/query/review'
 
 type GetAllReviewsArgs = {
@@ -50,6 +61,7 @@ type GetAllReviewsArgs = {
   orderBy?: ReviewsWithFilterQueryVariables['orderBy']
   pagination?: TPagination
   enabled?: boolean
+  withLatestComment?: boolean
 }
 
 export type ReviewsNode = NonNullable<NonNullable<NonNullable<ReviewsWithFilterQuery['reviews']>['edges']>[number]>['node']
@@ -58,12 +70,12 @@ export type ReviewsNodeNonNull = NonNullable<ReviewsNode>
 
 export type ReviewDetailNode = NonNullable<ReviewQuery['review']>
 
-export const useReviewsWithFilter = ({ where, orderBy, pagination, enabled = true }: GetAllReviewsArgs) => {
+export const useReviewsWithFilter = ({ where, orderBy, pagination, enabled = true, withLatestComment = false }: GetAllReviewsArgs) => {
   const { client } = useGraphQLClient()
   const queryResult = useQuery<ReviewsWithFilterQuery, unknown>({
-    queryKey: ['reviews', where, orderBy, pagination?.page, pagination?.pageSize],
+    queryKey: ['reviews', where, orderBy, pagination?.page, pagination?.pageSize, { withLatestComment }],
     queryFn: async (): Promise<ReviewsWithFilterQuery> => {
-      const result = await client.request<ReviewsWithFilterQuery>(GET_ALL_REVIEWS, { where, orderBy, ...pagination?.query })
+      const result = await client.request<ReviewsWithFilterQuery>(GET_ALL_REVIEWS, { where, orderBy, withLatestComment, ...pagination?.query })
       return result
     },
     enabled,
@@ -109,13 +121,18 @@ export const useCreateReview = () => {
   })
 }
 
+const REVIEW_COMMENTS_KEY = 'reviewComments'
+
 export const useUpdateReview = () => {
   const { client } = useGraphQLClient()
   const queryClient = useQueryClient()
   return useMutation<UpdateReviewMutation, unknown, UpdateReviewMutationVariables>({
     mutationFn: async (variables) => client.request(UPDATE_REVIEW, variables),
-    onSuccess: (_, { input }) => {
+    onSuccess: (_, { updateReviewId, input }) => {
       queryClient.invalidateQueries({ queryKey: ['reviews'] })
+      if (input.addComment) {
+        queryClient.invalidateQueries({ queryKey: [REVIEW_COMMENTS_KEY, updateReviewId] })
+      }
       invalidateEdgeUpdateTargets(input, queryClient)
     },
   })
@@ -234,3 +251,37 @@ export const useReviewActivity = ({ enabled, ...variables }: ReviewActivityQuery
 
   return { reviews, totalCount: data?.reviews?.totalCount ?? 0, isLoading }
 }
+
+export type ReviewFollowUpNode = NonNullable<NonNullable<NonNullable<GetReviewFollowUpsQuery['review']['tasks']['edges']>[number]>['node']>
+
+export const useReviewFollowUps = (reviewId: string | null | undefined) => {
+  const { client } = useGraphQLClient()
+  const queryResult = useQuery<GetReviewFollowUpsQuery>({
+    queryKey: ['tasks', 'reviewFollowUps', reviewId],
+    queryFn: () => client.request<GetReviewFollowUpsQuery, GetReviewFollowUpsQueryVariables>(GET_REVIEW_FOLLOW_UPS, { reviewId: reviewId as string }),
+    enabled: !!reviewId,
+  })
+  const followUps = useMemo(() => getNodes(queryResult.data?.review?.tasks), [queryResult.data])
+
+  return { ...queryResult, followUps, totalCount: queryResult.data?.review?.tasks?.totalCount ?? 0 }
+}
+
+const REVIEW_LISTS_WITH_LATEST_COMMENT: InvalidateQueryFilters = {
+  queryKey: ['reviews'],
+  predicate: ({ queryKey }) => {
+    return queryKey.some((part) => isRecord(part) && part.withLatestComment === true)
+  },
+}
+
+export const useReviewComments = (reviewId: string | null | undefined) =>
+  useEntityComments({
+    queryKeyPrefix: REVIEW_COMMENTS_KEY,
+    relatedQueries: REVIEW_LISTS_WITH_LATEST_COMMENT,
+    entityId: reviewId,
+    fetchComments: async (client, id) => (await client.request<GetReviewCommentsQuery, GetReviewCommentsQueryVariables>(GET_REVIEW_COMMENTS, { reviewId: id })).review.comments,
+    addComment: async (client, id, text) => {
+      await client.request<UpdateReviewMutation, UpdateReviewMutationVariables>(UPDATE_REVIEW, { updateReviewId: id, input: { addComment: { text } } })
+    },
+    editComment: (client, commentId, text) =>
+      client.request<UpdateReviewCommentMutation, UpdateReviewCommentMutationVariables>(UPDATE_REVIEW_COMMENT, { updateReviewCommentId: commentId, input: { text } }),
+  })

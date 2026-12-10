@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { DataTable } from '@repo/ui/data-table'
 import { useOrgTablePagination } from '@/hooks/use-org-table-state'
@@ -262,29 +264,32 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
         }
         confirmationText="Revoke access"
       />
-      <NdaRequestsTableToolbar
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        searchTerm={searchTerm}
-        setSearchTerm={handleSearchTermChange}
-        onFilterChange={handleFilterChange}
-        onApproveAllRequest={() => setApproveAllDialogOpen(true)}
-        approveAllLoading={approveAllLoading}
-        approveAllDisabled={requests.length === 0}
-        requireApproval={requireApproval}
-        selectedCount={selectedRows.length}
-        onRevokeAccessRequest={() => setRevokeDialogOpen(true)}
-        revokeLoading={revokeLoading}
-      />
-      <DataTable
-        columns={columns}
-        data={tableData}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        loading={isFetching}
-        tableKey={TableKeyEnum.TRUST_CENTER_NDA_REQUESTS}
-      />
+      <TableEmptyStateProvider noun="NDA request" pluralNoun="NDA requests" searchTerm={searchTerm} onSearchChange={handleSearchTermChange}>
+        <NdaRequestsTableToolbar
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          searchTerm={searchTerm}
+          setSearchTerm={handleSearchTermChange}
+          onFilterChange={handleFilterChange}
+          onApproveAllRequest={() => setApproveAllDialogOpen(true)}
+          approveAllLoading={approveAllLoading}
+          approveAllDisabled={requests.length === 0}
+          requireApproval={requireApproval}
+          selectedCount={selectedRows.length}
+          onRevokeAccessRequest={() => setRevokeDialogOpen(true)}
+          revokeLoading={revokeLoading}
+        />
+        <DataTable
+          columns={columns}
+          data={tableData}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          loading={isFetching}
+          tableKey={TableKeyEnum.TRUST_CENTER_NDA_REQUESTS}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </div>
   )
 }

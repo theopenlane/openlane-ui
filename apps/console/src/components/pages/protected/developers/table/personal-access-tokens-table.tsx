@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import {
   type GetApiTokensQuery,
   type GetApiTokensQueryVariables,
@@ -389,19 +391,22 @@ export const PersonalAccessTokenTable = () => {
 
   return (
     <>
-      <TokensTableToolbar onFilterChange={setFilters} />
-      <DataTable
-        sorting={orderBy}
-        loading={isFetching}
-        columns={columns}
-        data={tokens}
-        sortFields={TOKEN_SORT_FIELDS}
-        onSortChange={setOrderBy}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        tableKey={tableKey}
-      />
+      <TableEmptyStateProvider noun="token">
+        <TokensTableToolbar onFilterChange={setFilters} />
+        <DataTable
+          sorting={orderBy}
+          loading={isFetching}
+          columns={columns}
+          data={tokens}
+          sortFields={TOKEN_SORT_FIELDS}
+          onSortChange={setOrderBy}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          tableKey={tableKey}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </>
   )
 }

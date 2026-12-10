@@ -16,6 +16,8 @@ export type ResponsibilityChoice = z.infer<typeof responsibilityChoiceSchema>
 
 export type TResponsibilityCustomValue = 'email' | 'text'
 
+export type TResponsibilitySuggestionOption = { selection: ResponsibilityChoice; hint: string; reason: string }
+
 type TResponsibilityCustomValueRule = {
   noun: string
   inputHint: string

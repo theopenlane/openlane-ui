@@ -5,6 +5,7 @@ import { Button } from '@repo/ui/button'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { signIn } from 'next-auth/react'
 import { Logo } from '@repo/ui/logo'
+import { buildTfaRedirect } from '@/lib/auth/utils/redirect'
 import { useVerifyUser } from '@/lib/user'
 import { verificationStyles } from './page.styles'
 import { buttonVariants } from '@repo/ui/components/ui/button.tsx'
@@ -16,21 +17,25 @@ export const TokenVerifier = () => {
   const searchParams = useSearchParams()
   const token = searchParams?.get('token')
 
-  const { isLoading, verified, error } = useVerifyUser(token ?? null)
+  const { isLoading, verified } = useVerifyUser(token ?? null)
 
   useEffect(() => {
-    if (verified) {
-      const accessToken = verified?.access_token
-      const refreshToken = verified?.refresh_token
-
-      signIn('credentials', {
-        callbackUrl: '/',
-        accessToken,
-        refreshToken,
-        session: verified.session,
-      })
+    if (!verified?.success) {
+      return
     }
-  }, [verified, error])
+
+    if (verified.tfa_required) {
+      router.replace(buildTfaRedirect())
+      return
+    }
+
+    signIn('credentials', {
+      callbackUrl: '/',
+      accessToken: verified.access_token,
+      refreshToken: verified.refresh_token,
+      session: verified.session,
+    })
+  }, [router, verified])
 
   return (
     <main className={content()}>

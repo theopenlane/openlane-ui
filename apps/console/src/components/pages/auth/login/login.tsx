@@ -24,6 +24,7 @@ import { isValidEmail } from '@/lib/validators'
 import LegalAgreement from '@/components/shared/legal-agreement/legal-agreement'
 import { cn } from '@repo/ui/lib/utils'
 import { buildTfaRedirect, sanitizeLoginRedirect } from '@/lib/auth/utils/redirect'
+import { setDirectOAuthCookie } from '@/lib/auth/utils/direct-oauth'
 import Github from '@/assets/Github'
 import { recordLastLoginMethod, getLastLoginMethod } from '@/lib/auth/utils/last-login-method'
 import { LastUsedBadge } from './last-used-badge'
@@ -123,7 +124,7 @@ export const LoginPage = () => {
 
       if (response.ok && data.success && data.redirect_uri) {
         recordLastLoginMethod(UserAuthProvider.OIDC)
-        startSsoRedirect(data.redirect_uri)
+        startSsoRedirect(data.redirect_uri, undefined, redirect)
         return true
       }
 
@@ -142,7 +143,7 @@ export const LoginPage = () => {
       setSignInErrorMessage('An error occurred during SSO login.')
       return false
     }
-  }, [ssoMethod, email, errorNotification])
+  }, [ssoMethod, email, errorNotification, redirect])
 
   const checkLoginMethods = useCallback(async (email: string) => {
     if (!isValidEmail(email)) {
@@ -286,13 +287,8 @@ export const LoginPage = () => {
     }
   }
 
-  const setDirectOAuthCookie = () => {
-    const expires = new Date(Date.now() + 5 * 60 * 1000).toUTCString()
-    document.cookie = `direct_oauth=true; path=/; expires=${expires}; SameSite=Lax`
-  }
-
   const github = async () => {
-    setDirectOAuthCookie()
+    setDirectOAuthCookie(redirectUrl)
     recordLastLoginMethod(UserAuthProvider.GITHUB)
 
     await signIn('github', {
@@ -301,7 +297,7 @@ export const LoginPage = () => {
   }
 
   const google = async () => {
-    setDirectOAuthCookie()
+    setDirectOAuthCookie(redirectUrl)
     recordLastLoginMethod(UserAuthProvider.GOOGLE)
 
     await signIn('google', {
@@ -341,7 +337,7 @@ export const LoginPage = () => {
           return
         }
 
-        setDirectOAuthCookie()
+        setDirectOAuthCookie(redirectUrl)
         recordLastLoginMethod(UserAuthProvider.WEBAUTHN)
         await signIn('passkey', {
           callbackUrl: redirectUrl,

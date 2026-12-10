@@ -2,6 +2,26 @@ import { gql } from 'graphql-request'
 import { LINKED_CONTROL_FIELDS } from './control'
 import { LINKED_SUBCONTROL_FIELDS } from './subcontrol'
 
+export const CONTROL_IMPLEMENTATION_OWNER_FIELDS = gql`
+  fragment ControlImplementationOwnerFields on ControlImplementation {
+    internalOwner
+    internalOwnerUser {
+      id
+      displayName
+      avatarRemoteURL
+    }
+    internalOwnerGroup {
+      id
+      displayName
+    }
+    internalOwnerIdentityHolder {
+      id
+      fullName
+      email
+    }
+  }
+`
+
 export const CONTROL_IMPLEMENTATION_FIELDS = gql`
   fragment ControlImplementationFields on ControlImplementation {
     id
@@ -11,6 +31,7 @@ export const CONTROL_IMPLEMENTATION_FIELDS = gql`
     implementationDate
     verified
     verificationDate
+    ...ControlImplementationOwnerFields
     controls {
       edges {
         node {
@@ -40,6 +61,7 @@ export const CONTROL_IMPLEMENTATION_FIELDS = gql`
   }
 `
 export const GET_ALL_CONTROL_IMPLEMENTATIONS = gql`
+  ${CONTROL_IMPLEMENTATION_OWNER_FIELDS}
   ${CONTROL_IMPLEMENTATION_FIELDS}
 
   query GetAllControlImplementations($where: ControlImplementationWhereInput, $first: Int, $after: Cursor, $last: Int, $before: Cursor) {
@@ -69,16 +91,32 @@ export const CONTROL_IMPLEMENTATION_LIST_FIELDS = gql`
     implementationDate
     verified
     verificationDate
-    controls {
+    ...ControlImplementationOwnerFields
+    controls(first: 1, orderBy: [{ field: ref_code, direction: ASC }]) {
       totalCount
+      edges {
+        node {
+          id
+          refCode
+          referenceFramework
+        }
+      }
     }
-    subcontrols {
+    subcontrols(first: 1, orderBy: [{ field: ref_code, direction: ASC }]) {
       totalCount
+      edges {
+        node {
+          id
+          refCode
+          referenceFramework
+        }
+      }
     }
   }
 `
 
 export const GET_CONTROL_IMPLEMENTATIONS_LIST = gql`
+  ${CONTROL_IMPLEMENTATION_OWNER_FIELDS}
   ${CONTROL_IMPLEMENTATION_LIST_FIELDS}
 
   query GetControlImplementationsList($where: ControlImplementationWhereInput) {
@@ -124,20 +162,7 @@ export const CONTROL_IMPLEMENTATION_SUMMARY_FIELDS = gql`
   fragment ControlImplementationSummaryFields on ControlImplementation {
     id
     title
-    internalOwner
-    internalOwnerUser {
-      id
-      displayName
-    }
-    internalOwnerGroup {
-      id
-      displayName
-    }
-    internalOwnerIdentityHolder {
-      id
-      fullName
-      email
-    }
+    ...ControlImplementationOwnerFields
     delegateName
     delegateUser {
       id
@@ -184,6 +209,7 @@ export const CONTROL_IMPLEMENTATION_SUMMARY_FIELDS = gql`
 `
 
 export const CONTROL_IMPLEMENTATIONS_WITH_FILTER = gql`
+  ${CONTROL_IMPLEMENTATION_OWNER_FIELDS}
   ${CONTROL_IMPLEMENTATION_SUMMARY_FIELDS}
 
   query ControlImplementationsWithFilter($where: ControlImplementationWhereInput, $orderBy: [ControlImplementationOrder!], $first: Int, $after: Cursor, $last: Int, $before: Cursor) {
@@ -205,6 +231,7 @@ export const CONTROL_IMPLEMENTATIONS_WITH_FILTER = gql`
 `
 
 export const CONTROL_IMPLEMENTATION = gql`
+  ${CONTROL_IMPLEMENTATION_OWNER_FIELDS}
   ${CONTROL_IMPLEMENTATION_SUMMARY_FIELDS}
 
   query ControlImplementation($controlImplementationId: ID!) {
@@ -421,6 +448,76 @@ export const UPDATE_CONTROL_IMPLEMENTATION_COMMENT = gql`
     updateControlImplementationComment(id: $updateControlImplementationCommentId, input: $input) {
       controlImplementation {
         id
+      }
+    }
+  }
+`
+
+export const CONTROL_RESPONSIBILITY_SOURCE_FIELDS = gql`
+  fragment ControlResponsibilitySourceFields on Control {
+    id
+    refCode
+    status
+    updatedAt
+    controlOwner {
+      id
+      displayName
+    }
+    delegate {
+      id
+      displayName
+    }
+  }
+`
+
+export const SUBCONTROL_RESPONSIBILITY_SOURCE_FIELDS = gql`
+  fragment SubcontrolResponsibilitySourceFields on Subcontrol {
+    id
+    refCode
+    status
+    updatedAt
+    controlOwner {
+      id
+      displayName
+    }
+    delegate {
+      id
+      displayName
+    }
+  }
+`
+
+export const GET_CONTROL_RESPONSIBILITY_SOURCES = gql`
+  ${CONTROL_RESPONSIBILITY_SOURCE_FIELDS}
+
+  query GetControlResponsibilitySources($where: ControlWhereInput, $first: Int, $after: Cursor) {
+    controls(where: $where, first: $first, after: $after, orderBy: [{ field: updated_at, direction: DESC }]) {
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+      edges {
+        node {
+          ...ControlResponsibilitySourceFields
+        }
+      }
+    }
+  }
+`
+
+export const GET_SUBCONTROL_RESPONSIBILITY_SOURCES = gql`
+  ${SUBCONTROL_RESPONSIBILITY_SOURCE_FIELDS}
+
+  query GetSubcontrolResponsibilitySources($where: SubcontrolWhereInput, $first: Int, $after: Cursor) {
+    subcontrols(where: $where, first: $first, after: $after, orderBy: [{ field: updated_at, direction: DESC }]) {
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+      edges {
+        node {
+          ...SubcontrolResponsibilitySourceFields
+        }
       }
     }
   }

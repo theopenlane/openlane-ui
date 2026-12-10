@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useMemo, useRef } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
 import { Button } from '@repo/ui/button'
 import { Callout } from '@/components/shared/callout/callout'
@@ -21,6 +21,7 @@ export type InlineEmailTemplateDraft = { name: string; configData: Record<string
 interface InlineEmailTemplateCreatorProps {
   type: EmailTemplateType
   draft: InlineEmailTemplateDraft | null
+  defaultDraft?: InlineEmailTemplateDraft
   onDraftChange: (draft: InlineEmailTemplateDraft) => void
   onCreated: (emailTemplateID: string) => void
   onCancel: () => void
@@ -47,8 +48,9 @@ export const InlineEmailTemplateCreator: React.FC<InlineEmailTemplateCreatorProp
 
 type InlineEmailTemplateFormProps = InlineEmailTemplateCreatorProps & { entry: EmailTemplateCatalogEntryNode }
 
-const InlineEmailTemplateForm: React.FC<InlineEmailTemplateFormProps> = ({ type, entry, draft, onDraftChange, onCreated, onCancel }) => {
-  const { name, configData } = draft ?? { name: '', configData: entry.exampleValues ?? {} }
+const InlineEmailTemplateForm: React.FC<InlineEmailTemplateFormProps> = ({ type, entry, draft, defaultDraft, onDraftChange, onCreated, onCancel }) => {
+  const initialDraft = useMemo(() => ({ name: defaultDraft?.name ?? '', configData: { ...entry.exampleValues, ...defaultDraft?.configData } }), [defaultDraft, entry.exampleValues])
+  const { name, configData } = draft ?? initialDraft
   const setName = (nextName: string) => onDraftChange({ name: nextName, configData })
   const setConfigData = (nextConfigData: Record<string, unknown>) => onDraftChange({ name, configData: nextConfigData })
   const savingRef = useRef(false)
@@ -88,11 +90,21 @@ const InlineEmailTemplateForm: React.FC<InlineEmailTemplateFormProps> = ({ type,
 
   return (
     <div className="flex flex-col gap-4 rounded-md border border-border p-4">
-      <div className="flex flex-col gap-1">
-        <span className="text-sm font-semibold">New {getEnumLabel(type).toLowerCase()} email template</span>
-        <span className="text-xs text-muted-foreground">
-          Prefilled with the default wording.{type === EmailTemplateType.QUESTIONNAIRE && ' The questionnaire access button is always added by the system.'}
-        </span>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="text-sm font-semibold">New {getEnumLabel(type).toLowerCase()} email template</span>
+          <span className="text-xs text-muted-foreground">
+            Prefilled with the default wording.{type === EmailTemplateType.QUESTIONNAIRE && ' The questionnaire access button is always added by the system.'}
+          </span>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <Button variant="secondary" type="button" onClick={onCancel} disabled={isPending}>
+            Cancel
+          </Button>
+          <DisabledReasonTooltip reason={saveBlockedReason}>
+            <SaveButton type="button" title="Save template" onClick={handleSave} disabled={!canSave} isSaving={isPending} loading={isPending} />
+          </DisabledReasonTooltip>
+        </div>
       </div>
 
       <EmailTemplateNameField name={name} onNameChange={setName} placeholder="e.g. Policy sign-off email" />
@@ -102,15 +114,6 @@ const InlineEmailTemplateForm: React.FC<InlineEmailTemplateFormProps> = ({ type,
       <div className="flex flex-col gap-2">
         <span className="text-sm font-semibold">Preview</span>
         <EmailTemplatePreview previewHtml={previewHtml} isFetching={isFetching} errorMessage={errorMessage} isCatalogDrift={false} selectedKey={entry.key} />
-      </div>
-
-      <div className="flex items-center justify-end gap-2">
-        <Button variant="secondary" type="button" onClick={onCancel} disabled={isPending}>
-          Cancel
-        </Button>
-        <DisabledReasonTooltip reason={saveBlockedReason}>
-          <SaveButton type="button" title="Save template" onClick={handleSave} disabled={!canSave} isSaving={isPending} loading={isPending} />
-        </DisabledReasonTooltip>
       </div>
     </div>
   )

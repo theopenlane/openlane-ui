@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { type ReviewQuery } from '@repo/codegen/src/schema'
+import ReviewSectionCard from './review-section-card'
 import ReviewCommentList, { hasReviewComments } from '@/components/pages/protected/reviews/common/review-comment-list'
 
 type ReviewCommentsSectionProps = {
@@ -15,9 +16,8 @@ export const ReviewCommentsSection: React.FC<ReviewCommentsSectionProps> = ({ da
   }
 
   return (
-    <div className="mt-6">
-      <p className="text-lg font-medium mb-2">Comments</p>
+    <ReviewSectionCard title="Comments">
       <ReviewCommentList comments={data?.comments} />
-    </div>
+    </ReviewSectionCard>
   )
 }

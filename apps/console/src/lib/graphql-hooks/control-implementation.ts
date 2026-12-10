@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { type QueryClient, useMutation, useQuery } from '@tanstack/react-query'
 import { type TPagination } from '@repo/ui/pagination-types'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
@@ -19,6 +20,8 @@ import {
   GET_CONTROL_IMPLEMENTATION_ASSOCIATIONS,
   GET_CONTROL_IMPLEMENTATION_COMMENTS,
   GET_CONTROL_IMPLEMENTATION_LINKED_CONTROLS,
+  GET_CONTROL_RESPONSIBILITY_SOURCES,
+  GET_SUBCONTROL_RESPONSIBILITY_SOURCES,
   UPDATE_CONTROL_IMPLEMENTATION,
   UPDATE_CONTROL_IMPLEMENTATION_COMMENT,
 } from '@repo/codegen/query/control-implementation'
@@ -43,6 +46,13 @@ import {
   type UpdateControlImplementationCommentMutationVariables,
   type GetControlImplementationLinkedControlsQuery,
   type GetControlImplementationLinkedControlsQueryVariables,
+  type ControlImplementationWhereInput,
+  type ControlResponsibilitySourceFieldsFragment,
+  type GetControlResponsibilitySourcesQuery,
+  type GetControlResponsibilitySourcesQueryVariables,
+  type GetSubcontrolResponsibilitySourcesQuery,
+  type GetSubcontrolResponsibilitySourcesQueryVariables,
+  type SubcontrolResponsibilitySourceFieldsFragment,
   type UpdateBulkControlImplementationMutation,
   type UpdateBulkControlImplementationMutationVariables,
   type UpdateControlImplementationInput,
@@ -50,6 +60,8 @@ import {
   type UpdateControlImplementationMutationVariables,
 } from '@repo/codegen/src/schema'
 import { useEntityComments } from '@/lib/graphql-hooks/entity-comments'
+import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
+import { fetchAllConnectionNodes } from '@/lib/graphql-hooks/fetch-all-connection-nodes'
 
 const CONTROL_IMPLEMENTATIONS_KEY = 'controlImplementations'
 
@@ -156,6 +168,62 @@ export const useControlImplementationLinkedControls = (controlImplementationId: 
       }),
     enabled: !!controlImplementationId,
     placeholderData: keepPreviousForSameEntity(controlImplementationId),
+    staleTime: 0,
+  })
+}
+
+const RESPONSIBILITY_SOURCES_SECTION = 'responsibilitySources'
+
+const RESPONSIBILITY_SOURCES_RELATED_SECTIONS = {
+  controls: [RESPONSIBILITY_SOURCES_SECTION],
+  subcontrols: [RESPONSIBILITY_SOURCES_SECTION],
+  groups: [RESPONSIBILITY_SOURCES_SECTION],
+} as const satisfies Readonly<Record<string, readonly string[]>>
+
+export type ResponsibilitySourceNode = ControlResponsibilitySourceFieldsFragment | SubcontrolResponsibilitySourceFieldsFragment
+
+const fetchResponsibilitySources = async (client: ReturnType<typeof useGraphQLClient>['client'], linkedTo: ControlImplementationWhereInput[]): Promise<ResponsibilitySourceNode[]> => {
+  const { controlWhere, subcontrolWhere } = linkedControlsWhere(false)
+  const [controls, subcontrols] = await Promise.all([
+    fetchAllConnectionNodes<ControlResponsibilitySourceFieldsFragment>(async (after) => {
+      const result = await client.request<GetControlResponsibilitySourcesQuery, GetControlResponsibilitySourcesQueryVariables>(GET_CONTROL_RESPONSIBILITY_SOURCES, {
+        where: { ...controlWhere, hasControlImplementationsWith: linkedTo },
+        first: MAX_CONNECTION_RESULTS,
+        after,
+      })
+      return result.controls
+    }),
+    fetchAllConnectionNodes<SubcontrolResponsibilitySourceFieldsFragment>(async (after) => {
+      const result = await client.request<GetSubcontrolResponsibilitySourcesQuery, GetSubcontrolResponsibilitySourcesQueryVariables>(GET_SUBCONTROL_RESPONSIBILITY_SOURCES, {
+        where: { ...subcontrolWhere, hasControlImplementationsWith: linkedTo },
+        first: MAX_CONNECTION_RESULTS,
+        after,
+      })
+      return result.subcontrols
+    }),
+  ])
+  return [...controls, ...subcontrols]
+}
+
+export const useControlImplementationResponsibilitySources = (controlImplementationId: string, { enabled }: { enabled: boolean }) => {
+  const { client } = useGraphQLClient()
+  useRefreshOnRelatedChange(CONTROL_IMPLEMENTATIONS_KEY, enabled ? controlImplementationId : undefined, RESPONSIBILITY_SOURCES_RELATED_SECTIONS)
+  return useQuery<ResponsibilitySourceNode[]>({
+    queryKey: [CONTROL_IMPLEMENTATIONS_KEY, controlImplementationId, RESPONSIBILITY_SOURCES_SECTION],
+    queryFn: () => fetchResponsibilitySources(client, [{ id: controlImplementationId }]),
+    enabled: enabled && !!controlImplementationId,
+    placeholderData: keepPreviousForSameEntity(controlImplementationId),
+    staleTime: 0,
+  })
+}
+
+export const useBulkControlImplementationResponsibilitySources = (controlImplementationIds: string[]) => {
+  const { client } = useGraphQLClient()
+  const ids = useMemo(() => [...new Set(controlImplementationIds)].sort(), [controlImplementationIds])
+  return useQuery<ResponsibilitySourceNode[]>({
+    queryKey: [CONTROL_IMPLEMENTATIONS_KEY, 'bulk', ids, RESPONSIBILITY_SOURCES_SECTION],
+    queryFn: () => fetchResponsibilitySources(client, [{ idIn: ids }]),
+    enabled: ids.length > 0,
     staleTime: 0,
   })
 }

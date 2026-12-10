@@ -4,7 +4,7 @@ import { UserCell } from './user-cell'
 import { Users, IdCardLanyard } from 'lucide-react'
 
 type ResponsibilityCellProps = {
-  userMap: Record<string, AuthorUser>
+  userMap?: Record<string, AuthorUser>
   user?: { id: string; displayName?: string | null } | null
   group?: { id: string; displayName?: string | null } | null
   personnel?: { id: string; fullName?: string | null; email?: string | null } | null
@@ -13,7 +13,7 @@ type ResponsibilityCellProps = {
 
 export const ResponsibilityCell = ({ userMap, user, group, personnel, stringValue }: ResponsibilityCellProps) => {
   if (user?.id) {
-    return <UserCell user={userMap[user.id] ?? user} />
+    return <UserCell user={userMap?.[user.id] ?? user} />
   }
 
   if (group?.id) {

@@ -152,6 +152,7 @@ const PersonnelPage: React.FC = () => {
     objectName,
     displayName,
     displayNamePlural,
+    emptyStateNouns: { noun: 'person', pluralNoun: 'personnel' },
     tableKey,
     exportType,
     orderFieldEnum,

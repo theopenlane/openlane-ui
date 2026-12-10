@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import { OrderDirection, type OrgMembership, OrgMembershipOrderField, type OrgMembershipRole, type OrgMembershipWhereInput, type User, UserAuthProvider } from '@repo/codegen/src/schema'
 import { pageStyles } from './page.styles'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
@@ -290,40 +292,45 @@ export const MembersTable = () => {
     ...(canManageMembers ? [actionsColumn] : []),
   ]
 
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value)
+    resetPagination()
+  }
+
   return (
     <div>
-      <div className="flex items-center gap-2">
-        <div className="grow">
-          <MembersTableToolbar
-            searching={isLoading}
-            setFilters={setFilters}
-            searchTerm={searchTerm}
-            setSearchTerm={(inputVal) => {
-              setSearchTerm(inputVal)
-              resetPagination()
-            }}
-            hideFilter={canManageMembers && selectedMembers.length > 0}
-            onExport={exportMembers}
-            isExporting={isExporting}
-            exportDisabled={!filters}
-          />
+      <TableEmptyStateProvider noun="member" searchTerm={searchTerm} onSearchChange={handleSearchChange}>
+        <div className="flex items-center gap-2">
+          <div className="grow">
+            <MembersTableToolbar
+              searching={isLoading}
+              setFilters={setFilters}
+              searchTerm={searchTerm}
+              setSearchTerm={handleSearchChange}
+              hideFilter={canManageMembers && selectedMembers.length > 0}
+              onExport={exportMembers}
+              isExporting={isExporting}
+              exportDisabled={!filters}
+            />
+          </div>
+          {canManageMembers && selectedMembers.length > 0 && <MembersBulkActions selectedMembers={selectedMembers} onClear={() => setSelectedIds([])} />}
         </div>
-        {canManageMembers && selectedMembers.length > 0 && <MembersBulkActions selectedMembers={selectedMembers} onClear={() => setSelectedIds([])} />}
-      </div>
 
-      <DataTable
-        loading={isLoading}
-        columns={columns}
-        sortFields={MEMBERS_SORT_FIELDS}
-        sorting={orderBy}
-        onSortChange={setOrderBy}
-        data={sortedMembers}
-        getRowClass={(member) => (member.isDeleted ? 'grayscale text-muted-foreground opacity-75' : undefined)}
-        pagination={pagination}
-        onPaginationChange={(pagination: TPagination) => setPagination(pagination)}
-        paginationMeta={paginationMeta}
-        tableKey={TableKeyEnum.MEMBER}
-      />
+        <DataTable
+          loading={isLoading}
+          columns={columns}
+          sortFields={MEMBERS_SORT_FIELDS}
+          sorting={orderBy}
+          onSortChange={setOrderBy}
+          data={sortedMembers}
+          getRowClass={(member) => (member.isDeleted ? 'grayscale text-muted-foreground opacity-75' : undefined)}
+          pagination={pagination}
+          onPaginationChange={(pagination: TPagination) => setPagination(pagination)}
+          paginationMeta={paginationMeta}
+          tableKey={TableKeyEnum.MEMBER}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </div>
   )
 }

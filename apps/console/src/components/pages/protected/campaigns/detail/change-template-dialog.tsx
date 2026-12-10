@@ -6,8 +6,14 @@ import { Select, SelectTrigger, SelectValue } from '@repo/ui/select'
 import { EmailTemplateSelectContent } from '../shared/email-template-select-content'
 import { Button } from '@repo/ui/button'
 import { cn } from '@repo/ui/lib/utils'
+import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
 import { EmailTemplateType } from '@/lib/email-template-type'
-import { initialQuestionnaireEmailPickerState, QuestionnaireEmailTemplatePicker, type QuestionnaireEmailPickerState } from '../questionnaire-email/questionnaire-email-template-picker'
+import {
+  initialQuestionnaireEmailPickerState,
+  questionnaireEmailBlockedReason,
+  QuestionnaireEmailTemplatePicker,
+  type QuestionnaireEmailPickerState,
+} from '../questionnaire-email/questionnaire-email-template-picker'
 
 interface ChangeTemplateDialogProps {
   open: boolean
@@ -34,7 +40,8 @@ const ChangeTemplateForm: React.FC<ChangeTemplateFormProps> = ({ templateType, o
   const [selected, setSelected] = useState<string>(value ?? '')
   const [pickerState, setPickerState] = useState<QuestionnaireEmailPickerState>(() => initialQuestionnaireEmailPickerState({ customize: true }))
   const isQuestionnaire = templateType === EmailTemplateType.QUESTIONNAIRE
-  const canSave = isQuestionnaire ? selected !== (value ?? '') : !!selected
+  const blockedReason = isQuestionnaire ? questionnaireEmailBlockedReason(selected, pickerState) : undefined
+  const canSave = isQuestionnaire ? selected !== (value ?? '') && !blockedReason : !!selected
 
   return (
     <>
@@ -60,9 +67,11 @@ const ChangeTemplateForm: React.FC<ChangeTemplateFormProps> = ({ templateType, o
         <Button variant="secondary" type="button" onClick={onCancel} disabled={isPending}>
           Cancel
         </Button>
-        <Button variant="primary" type="button" onClick={() => onSave(selected)} disabled={isPending || !canSave}>
-          {isPending ? 'Saving...' : 'Save'}
-        </Button>
+        <DisabledReasonTooltip reason={isPending ? undefined : blockedReason}>
+          <Button variant="primary" type="button" onClick={() => onSave(selected)} disabled={isPending || !canSave}>
+            {isPending ? 'Saving...' : 'Save'}
+          </Button>
+        </DisabledReasonTooltip>
       </div>
     </>
   )

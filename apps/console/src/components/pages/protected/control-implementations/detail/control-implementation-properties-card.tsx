@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import { BadgeCheck, CalendarClock, CircleArrowRight, CircleUser, Tag, UserRound, UserRoundPen } from 'lucide-react'
 import { type UpdateControlImplementationInput } from '@repo/codegen/src/schema'
 import { ResponsibilityField } from '@/components/shared/crud-base/form-fields/responsibility-field'
-import { Controller, useFormContext } from 'react-hook-form'
+import { Controller, useFormContext, useWatch } from 'react-hook-form'
 import { Card } from '@repo/ui/cardpanel'
 import MultipleSelector from '@repo/ui/multiple-selector'
 import { TagsCell } from '@/components/shared/crud-base/columns/tags-cell'
@@ -16,9 +16,19 @@ import { type ControlImplementationDetailNode } from '@/lib/graphql-hooks/contro
 import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
 import { formatDate, formatDateTime, formatTimeSince } from '@/utils/date'
 import { type TFormData } from '../../controls/tabs/implementation/control-implementation-components/form/use-form-schema'
+import { type ResponsibilityChoice, type ResponsibilitySelection, type ResponsibilityTarget, responsibilityInput } from '@/components/shared/crud-base/form-fields/responsibility-field-utils'
+import { usePersistFormField } from '@/components/shared/crud-base/persist-form-field'
 import { CONTROL_IMPLEMENTATION_DELEGATE, CONTROL_IMPLEMENTATION_OWNER } from '../control-implementation-responsibility'
+import { useResponsibilitySuggestions } from '../responsibility-suggestions/use-responsibility-suggestions'
+import { ResponsibilitySuggestionCard } from '../responsibility-suggestions/responsibility-suggestion-card'
+import { type TResponsibilityRole, type TResponsibilitySuggestion } from '../responsibility-suggestions/rank-responsibility-suggestions'
 
 const iconClass = 'h-4 w-4'
+
+const RESPONSIBILITY_FIELDS = [
+  { role: 'owner', name: 'internalOwner', label: 'Owner', target: CONTROL_IMPLEMENTATION_OWNER, icon: <CircleUser className={iconClass} /> },
+  { role: 'delegate', name: 'delegate', label: 'Delegate', target: CONTROL_IMPLEMENTATION_DELEGATE, icon: <CircleArrowRight className={iconClass} /> },
+] as const satisfies readonly { role: TResponsibilityRole; name: keyof TFormData; label: string; target: ResponsibilityTarget<UpdateControlImplementationInput>; icon: React.ReactNode }[]
 
 type TControlImplementationPropertiesCardProps = {
   implementation: ControlImplementationDetailNode
@@ -28,10 +38,18 @@ type TControlImplementationPropertiesCardProps = {
 }
 
 const ControlImplementationPropertiesCard: React.FC<TControlImplementationPropertiesCardProps> = ({ implementation, isEditing, canEdit, handleUpdate }) => {
-  const { control, resetField } = useFormContext<TFormData>()
+  const { control, getValues, resetField, setValue } = useFormContext<TFormData>()
+  const persistField = usePersistFormField<TFormData>()
   const [internalEditing, setInternalEditing] = useState<string | null>(null)
   const { tagOptions } = useGetTags()
   const { userMap, tokenMap, isLoading } = useAuthorMaps([implementation.createdBy, implementation.updatedBy])
+  const [owner, delegate] = useWatch({ control, name: ['internalOwner', 'delegate'] })
+  const [isAccepting, setIsAccepting] = useState(false)
+  const { owners, delegates, isDismissed, dismiss } = useResponsibilitySuggestions({ controlImplementationId: implementation.id, enabled: canEdit, owner, delegate })
+  const fieldState: Record<TResponsibilityRole, { value: ResponsibilitySelection; suggestions: TResponsibilitySuggestion[] }> = {
+    owner: { value: owner, suggestions: owners },
+    delegate: { value: delegate, suggestions: delegates },
+  }
 
   const responsibilityProps = {
     isEditing,
@@ -43,11 +61,15 @@ const ControlImplementationPropertiesCard: React.FC<TControlImplementationProper
   }
 
   const saveResponsibility = (name: 'internalOwner' | 'delegate') => async (input: UpdateControlImplementationInput) => {
-    try {
-      await handleUpdate(input, { throwOnError: true })
-    } catch {
-      resetField(name)
-    }
+    const saved = await persistField(name, getValues(name), (options) => handleUpdate(input, options))
+    if (!saved) resetField(name)
+  }
+
+  const acceptSuggestion = async ({ name, target }: (typeof RESPONSIBILITY_FIELDS)[number], selection: ResponsibilityChoice) => {
+    setIsAccepting(true)
+    setValue(name, selection, { shouldDirty: true })
+    await saveResponsibility(name)(responsibilityInput(target)(selection))
+    setIsAccepting(false)
   }
 
   const renderAuthor = (id?: string | null) => (isLoading ? <Skeleton height={20} className="w-24 rounded-md" /> : <AuthorCell id={id} userMap={userMap} tokenMap={tokenMap} emptyLabel="-" />)
@@ -56,24 +78,33 @@ const ControlImplementationPropertiesCard: React.FC<TControlImplementationProper
     <Card className="rounded-xl bg-card p-4 shadow-xs">
       <h3 className="mb-4 text-lg font-medium">Properties</h3>
       <div className="flex flex-col gap-3 [&>:last-child]:border-b-0 [&>:last-child]:pb-0">
-        <ResponsibilityField
-          name="internalOwner"
-          label="Owner"
-          fieldBaseName={CONTROL_IMPLEMENTATION_OWNER.fieldBaseName}
-          stringFieldName={CONTROL_IMPLEMENTATION_OWNER.stringFieldName}
-          icon={<CircleUser className={iconClass} />}
-          handleUpdate={saveResponsibility('internalOwner')}
-          {...responsibilityProps}
-        />
-        <ResponsibilityField
-          name="delegate"
-          label="Delegate"
-          fieldBaseName={CONTROL_IMPLEMENTATION_DELEGATE.fieldBaseName}
-          stringFieldName={CONTROL_IMPLEMENTATION_DELEGATE.stringFieldName}
-          icon={<CircleArrowRight className={iconClass} />}
-          handleUpdate={saveResponsibility('delegate')}
-          {...responsibilityProps}
-        />
+        {RESPONSIBILITY_FIELDS.map((config) => {
+          const { value, suggestions } = fieldState[config.role]
+          return (
+            <React.Fragment key={config.name}>
+              <ResponsibilityField
+                name={config.name}
+                label={config.label}
+                fieldBaseName={config.target.fieldBaseName}
+                stringFieldName={config.target.stringFieldName}
+                icon={config.icon}
+                handleUpdate={saveResponsibility(config.name)}
+                suggestions={suggestions}
+                suggestionsHeading="Suggested from controls"
+                {...responsibilityProps}
+              />
+              {canEdit && !isEditing && !value && !isDismissed(config.role) && (
+                <ResponsibilitySuggestionCard
+                  label={config.label}
+                  suggestions={suggestions}
+                  disabled={isAccepting}
+                  onAccept={(selection) => void acceptSuggestion(config, selection)}
+                  onDismiss={() => dismiss(config.role)}
+                />
+              )}
+            </React.Fragment>
+          )
+        })}
         <PropertyRow icon={<BadgeCheck className={iconClass} />} label="Verified On">
           {formatDate(implementation.verificationDate)}
         </PropertyRow>

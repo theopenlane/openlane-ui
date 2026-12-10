@@ -1,3 +1,5 @@
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useEffect, useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@radix-ui/react-collapsible'
@@ -128,29 +130,31 @@ const MappedControlsTable: React.FC<MappedControlsTableProps> = ({ title, rows, 
 
         <CollapsibleContent>
           <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <div className="flex-1">
-                <SearchFilterBar
-                  placeholder={searchPlaceholder}
-                  isSearching={searchQuery !== debouncedSearch}
-                  searchValue={searchQuery}
-                  onSearchChange={setSearchQuery}
-                  filterFields={filterFields}
-                  onFilterChange={setFilters}
-                />
+            <TableEmptyStateProvider noun="control" searchTerm={searchQuery} onSearchChange={setSearchQuery}>
+              <div className="flex items-center gap-2">
+                <div className="flex-1">
+                  <SearchFilterBar
+                    placeholder={searchPlaceholder}
+                    isSearching={searchQuery !== debouncedSearch}
+                    searchValue={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    filterFields={filterFields}
+                    onFilterChange={setFilters}
+                  />
+                </div>
+                {action}
               </div>
-              {action}
-            </div>
 
-            <DataTable
-              columns={columns}
-              data={pagedRows}
-              pagination={pagination}
-              onPaginationChange={setPagination}
-              paginationMeta={{ totalCount: filteredRows.length }}
-              noResultsText="No mapped controls found."
-              tableKey={undefined}
-            />
+              <DataTable
+                columns={columns}
+                data={pagedRows}
+                pagination={pagination}
+                onPaginationChange={setPagination}
+                paginationMeta={{ totalCount: filteredRows.length }}
+                tableKey={undefined}
+                noDataMarkup={<TableEmptyState fallback="No mapped controls found." />}
+              />
+            </TableEmptyStateProvider>
           </div>
         </CollapsibleContent>
       </Card>

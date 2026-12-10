@@ -1,3 +1,4 @@
+import { SheetNamePropertiesRow } from '@/components/shared/crud-base/sheet-name-properties-row'
 import { defineFilterFields } from '@/types'
 import { ObjectNames } from '@repo/codegen/src/type-names'
 import React from 'react'
@@ -203,8 +204,8 @@ export const visibilityFields = {
 export const getFieldsToRender = (props: AssetFieldProps, enumOptions: EnumOptions, enumCreateHandlers?: EnumCreateHandlers) => {
   return (
     <div className="mr-6">
-      <div className="flex flex-row items-center mb-6">
-        <div className="min-w-[300px]">
+      <SheetNamePropertiesRow
+        name={
           <NameField
             isEditing={props.isEditing}
             isEditAllowed={props.isEditAllowed}
@@ -213,8 +214,8 @@ export const getFieldsToRender = (props: AssetFieldProps, enumOptions: EnumOptio
             setInternalEditing={props.setInternalEditing}
             handleUpdateField={props.handleUpdateField}
           />
-        </div>
-        <div className="ml-20 mt-6">
+        }
+        properties={
           <Properties
             isEditing={props.isEditing}
             isEditAllowed={props.isEditAllowed}
@@ -223,8 +224,8 @@ export const getFieldsToRender = (props: AssetFieldProps, enumOptions: EnumOptio
             setInternalEditing={props.setInternalEditing}
             handleUpdateField={props.handleUpdateField}
           />
-        </div>
-      </div>
+        }
+      />
       <DescriptionField
         key={props.isCreate ? 'create-description' : `${props.data?.id}-description`}
         isEditing={props.isEditing}

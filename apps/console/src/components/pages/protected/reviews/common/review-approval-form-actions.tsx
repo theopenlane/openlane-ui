@@ -5,20 +5,21 @@ import { Check } from 'lucide-react'
 import { Button } from '@repo/ui/button'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 import { SaveButton } from '@/components/shared/save-button/save-button'
+import { type TReviewApprovalAction } from './review-approval-actions'
 
-export type TVendorReviewAction = 'draft' | 'save' | 'complete' | 'completeAndApprove' | 'approve'
-
-type TVendorReviewFormActionsProps = {
-  pendingAction: TVendorReviewAction | null
+type TReviewApprovalFormActionsProps = {
+  pendingAction: TReviewApprovalAction | null
   isCreate: boolean
   isCompleted: boolean
   isApproved: boolean
+  isDisabled?: boolean
   onCancel?: () => void
-  onSubmit: (action: TVendorReviewAction) => void
+  onSubmit: (action: TReviewApprovalAction) => void
 }
 
-const VendorReviewFormActions: React.FC<TVendorReviewFormActionsProps> = ({ pendingAction, isCreate, isCompleted, isApproved, onCancel, onSubmit }) => {
+const ReviewApprovalFormActions: React.FC<TReviewApprovalFormActionsProps> = ({ pendingAction, isCreate, isCompleted, isApproved, isDisabled = false, onCancel, onSubmit }) => {
   const isBusy = pendingAction !== null
+  const isSubmitDisabled = isBusy || isDisabled
 
   return (
     <>
@@ -26,8 +27,8 @@ const VendorReviewFormActions: React.FC<TVendorReviewFormActionsProps> = ({ pend
 
       {isCreate ? (
         <>
-          <SaveButton type="button" variant="secondary" onClick={() => onSubmit('draft')} loading={pendingAction === 'draft'} disabled={isBusy} title="Save as Draft" />
-          <Button type="button" onClick={() => onSubmit('complete')} loading={pendingAction === 'complete'} disabled={isBusy}>
+          <SaveButton type="button" variant="secondary" onClick={() => onSubmit('draft')} loading={pendingAction === 'draft'} disabled={isSubmitDisabled} title="Save as Draft" />
+          <Button type="button" onClick={() => onSubmit('complete')} loading={pendingAction === 'complete'} disabled={isSubmitDisabled}>
             Complete
           </Button>
           <Button
@@ -37,7 +38,7 @@ const VendorReviewFormActions: React.FC<TVendorReviewFormActionsProps> = ({ pend
             iconPosition="left"
             onClick={() => onSubmit('completeAndApprove')}
             loading={pendingAction === 'completeAndApprove'}
-            disabled={isBusy}
+            disabled={isSubmitDisabled}
           >
             Complete and Approve
           </Button>
@@ -45,14 +46,22 @@ const VendorReviewFormActions: React.FC<TVendorReviewFormActionsProps> = ({ pend
       ) : (
         <>
           {!isCompleted && (
-            <Button type="button" variant="secondary" onClick={() => onSubmit('complete')} loading={pendingAction === 'complete'} disabled={isBusy}>
+            <Button type="button" variant="secondary" onClick={() => onSubmit('complete')} loading={pendingAction === 'complete'} disabled={isSubmitDisabled}>
               Complete
             </Button>
           )}
-          <SaveButton type="button" onClick={() => onSubmit('save')} loading={pendingAction === 'save'} disabled={isBusy} title="Save Changes" />
+          <SaveButton type="button" onClick={() => onSubmit('save')} loading={pendingAction === 'save'} disabled={isSubmitDisabled} title="Save Changes" />
           {!isApproved &&
             (isCompleted ? (
-              <Button type="button" variant="approve" icon={<Check size={16} />} iconPosition="left" onClick={() => onSubmit('approve')} loading={pendingAction === 'approve'} disabled={isBusy}>
+              <Button
+                type="button"
+                variant="approve"
+                icon={<Check size={16} />}
+                iconPosition="left"
+                onClick={() => onSubmit('approve')}
+                loading={pendingAction === 'approve'}
+                disabled={isSubmitDisabled}
+              >
                 Approve
               </Button>
             ) : (
@@ -63,7 +72,7 @@ const VendorReviewFormActions: React.FC<TVendorReviewFormActionsProps> = ({ pend
                 iconPosition="left"
                 onClick={() => onSubmit('completeAndApprove')}
                 loading={pendingAction === 'completeAndApprove'}
-                disabled={isBusy}
+                disabled={isSubmitDisabled}
               >
                 Complete and Approve
               </Button>
@@ -74,4 +83,4 @@ const VendorReviewFormActions: React.FC<TVendorReviewFormActionsProps> = ({ pend
   )
 }
 
-export default VendorReviewFormActions
+export default ReviewApprovalFormActions

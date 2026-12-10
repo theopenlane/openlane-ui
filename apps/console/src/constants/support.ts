@@ -11,4 +11,4 @@ export const supportUser = (): AuthorUser => ({
   avatarFile: null,
 })
 
-export const SUPPORT_BLOCKED_PAGES = ['/user-settings/profile', '/developers/personal-access-tokens']
+export const SUPPORT_BLOCKED_PAGES = ['/user-settings/profile', '/developers/personal-access-tokens', '/cli/authorize']

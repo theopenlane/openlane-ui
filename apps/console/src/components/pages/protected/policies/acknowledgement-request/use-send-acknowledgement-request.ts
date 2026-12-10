@@ -23,6 +23,8 @@ type TAcknowledgementRequestOptions = {
   onPhase: (phase: TAcknowledgementRequestPhase) => void
 }
 
+export const toAcknowledgementDueDate = (dueDate: Date | null) => (dueDate ? endOfDay(dueDate).toISOString() : null)
+
 export type TAcknowledgementRequestResult = { assessmentId: string; sendResult: TSendAssessmentResult | null }
 
 export const useSendAcknowledgementRequest = () => {
@@ -46,7 +48,7 @@ export const useSendAcknowledgementRequest = () => {
       signal.throwIfAborted()
       onPhase('sending')
 
-      const sendResult = await sendAssessment({ assessmentId, recipients, dueDate: dueDate ? endOfDay(dueDate).toISOString() : null })
+      const sendResult = await sendAssessment({ assessmentId, recipients, dueDate: toAcknowledgementDueDate(dueDate) })
       return { assessmentId, sendResult }
     },
     [createAssessment, sendAssessment],

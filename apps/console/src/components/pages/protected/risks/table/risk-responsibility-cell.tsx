@@ -55,6 +55,7 @@ const RiskResponsibilityCell: React.FC<TRiskResponsibilityCellProps> = ({ risk, 
           fieldBaseName={target.fieldBaseName}
           stringFieldName={target.stringFieldName}
           label=""
+          layout="cell"
           isEditing={false}
           isEditAllowed={isEditAllowed}
           internalEditing={internalEditing}

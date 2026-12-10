@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useState } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
 import { type VisibilityState } from '@repo/ui/table-types'
@@ -16,7 +18,7 @@ import { riskRatingFromScore, vendorRiskRatingLevel, vendorRiskScoreInput, withR
 import { useVendorRiskThresholds } from '@/lib/graphql-hooks/vendor-scoring-config'
 import { SeverityChip } from '@/components/shared/severity/severity-chip'
 import { ReadOnlyField } from '@/components/shared/read-only-field/read-only-field'
-import { useReviewsWithFilter, type ReviewsNodeNonNull } from '@/lib/graphql-hooks/review'
+import { useReviewsWithFilter } from '@/lib/graphql-hooks/review'
 import { SelectField } from '@/components/shared/crud-base/form-fields/select-field'
 import { TextField } from '@/components/shared/crud-base/form-fields/text-field'
 import ColumnVisibilityMenu, { getInitialVisibility } from '@/components/shared/column-visibility-menu/column-visibility-menu'
@@ -41,7 +43,7 @@ interface RiskReviewTabProps {
 const RiskReviewTab: React.FC<RiskReviewTabProps> = ({ vendor, handleUpdateField, canEdit, isEditing }) => {
   const [now] = useState(() => Date.now())
   const [isCreateReviewOpen, setIsCreateReviewOpen] = useState(false)
-  const [selectedRow, setSelectedRow] = useState<ReviewsNodeNonNull | null>(null)
+  const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null)
   const [internalEditing, setInternalEditing] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => getInitialVisibility(TableKeyEnum.VENDOR_REVIEWS, { ...DEFAULT_VISIBILITY, summary: false }))
@@ -54,9 +56,8 @@ const RiskReviewTab: React.FC<RiskReviewTabProps> = ({ vendor, handleUpdateField
     where: { hasEntitiesWith: [{ id: vendor.id }], ...filterWhere, ...searchFields },
     enabled: filterWhere !== null,
   })
-  const reviewHistoryColumns = useReviewHistoryColumns(reviewsNodes)
+  const reviewHistoryColumns = useReviewHistoryColumns(reviewsNodes, 'vendor')
 
-  const selectedReview = selectedRow ? (reviewsNodes.find((reviewNode) => reviewNode.id === selectedRow.id) ?? selectedRow) : null
   const isHighRisk = isHighRiskTier(vendor.tier)
   const { hasRecentReview, isLoading: isRecentReviewLoading } = useHasRecentReview({
     entityId: vendor.id,
@@ -164,32 +165,34 @@ const RiskReviewTab: React.FC<RiskReviewTabProps> = ({ vendor, handleUpdateField
         vendorRiskScore={vendor.riskScore}
         vendorRiskRating={vendor.riskRating}
         canEdit={canEdit}
-        onViewReview={setSelectedRow}
+        onViewReview={(review) => setSelectedReviewId(review.id)}
       />
 
       <div>
         <h3 className="text-lg font-semibold mb-4">Review History</h3>
-        <div className="flex items-center gap-2 mb-3">
-          <Input icon={<SearchIcon size={16} />} placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.currentTarget.value)} variant="searchTable" />
-          <div className="grow flex flex-row items-center gap-2 justify-end">
-            <ColumnVisibilityMenu mappedColumns={mappedReviewColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.VENDOR_REVIEWS} />
-            <TableFilter filterFields={REVIEW_FILTER_FIELDS} onFilterChange={setFilterWhere} pageKey={TableKeyEnum.VENDOR_REVIEWS} />
+        <TableEmptyStateProvider noun="review" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
+          <div className="flex items-center gap-2 mb-3">
+            <Input icon={<SearchIcon size={16} />} placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.currentTarget.value)} variant="searchTable" />
+            <div className="grow flex flex-row items-center gap-2 justify-end">
+              <ColumnVisibilityMenu mappedColumns={mappedReviewColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.VENDOR_REVIEWS} />
+              <TableFilter filterFields={REVIEW_FILTER_FIELDS} onFilterChange={setFilterWhere} pageKey={TableKeyEnum.VENDOR_REVIEWS} />
+            </div>
           </div>
-        </div>
-        <DataTable
-          columns={reviewHistoryColumns}
-          data={reviewsNodes}
-          loading={isLoading}
-          tableKey={TableKeyEnum.VENDOR_REVIEWS}
-          columnVisibility={columnVisibility}
-          setColumnVisibility={setColumnVisibility}
-          noResultsText="No review history available."
-          onRowClick={(row) => setSelectedRow(row)}
-        />
+          <DataTable
+            columns={reviewHistoryColumns}
+            data={reviewsNodes}
+            loading={isLoading}
+            tableKey={TableKeyEnum.VENDOR_REVIEWS}
+            columnVisibility={columnVisibility}
+            setColumnVisibility={setColumnVisibility}
+            onRowClick={(row) => setSelectedReviewId(row.id)}
+            noDataMarkup={<TableEmptyState fallback="No review history available." />}
+          />
+        </TableEmptyStateProvider>
       </div>
 
       {isCreateReviewOpen && <VendorReviewSheet vendor={vendor} canEditVendor={canEdit} onClose={() => setIsCreateReviewOpen(false)} />}
-      {selectedReview && <VendorReviewSheet key={selectedReview.id} vendor={vendor} review={selectedReview} canEditVendor={canEdit} onClose={() => setSelectedRow(null)} />}
+      {selectedReviewId && <VendorReviewSheet key={selectedReviewId} vendor={vendor} reviewId={selectedReviewId} canEditVendor={canEdit} onClose={() => setSelectedReviewId(null)} />}
     </div>
   )
 }

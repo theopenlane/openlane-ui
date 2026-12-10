@@ -1,15 +1,14 @@
 import { defineFilterFields } from '@/types'
 import { ObjectNames } from '@repo/codegen/src/type-names'
 import React from 'react'
-import NameField from '../create/form/fields/name-field'
-import { type ReviewQuery, ReviewOrderField, type ReviewWhereInput } from '@repo/codegen/src/schema'
-import DescriptionField from '../create/form/fields/description-field'
-import { AdditionalFields } from '../create/form/fields/additional-fields'
-import Properties from '../create/form/fields/properties'
+import { ReviewOrderField, type ReviewWhereInput } from '@repo/codegen/src/schema'
 import { FilterIcons } from '@/components/shared/enum-mapper/filter-icons'
 import { type ReviewFieldProps, type EnumCreateHandlers, type EnumOptions } from './types'
 import { enumToSortFields } from '@/components/shared/crud-base/utils'
-import { ReviewAssociationSection } from '../create/form/fields/association-section'
+import { ReviewReviewingSection } from '../create/form/fields/reviewing-section'
+import ReviewApprovalBanner from '../create/form/fields/review-approval-banner'
+import { ReviewFieldsCard, ReviewMoreDetailsCard, ReviewResponsibilityCard } from '../create/form/fields/review-field-cards'
+import { Card } from '@repo/ui/cardpanel'
 import { ReviewDocumentsSection } from '../create/form/fields/documents-section'
 import { ReviewCommentsSection } from '../create/form/fields/comments-section'
 import { getEnvironmentFilterField, getScopeFilterField } from '@/components/shared/table-filter/scope-environment-filter-fields'
@@ -147,56 +146,26 @@ type TReviewFieldsOptions = {
 }
 
 export const getFieldsToRender = (props: ReviewFieldProps, { enumOptions, enumCreateHandlers, onStagedFilesChange, onExistingFileIdsChange }: TReviewFieldsOptions) => {
+  const review = props.isCreate ? undefined : props.data
+  const cardProps = { ...props, data: review }
+
   return (
-    <div className="mr-6">
-      <div className="flex flex-row items-center mb-6">
-        <div className="min-w-[300px]">
-          <NameField
-            isEditing={props.isEditing}
-            isEditAllowed={props.isEditAllowed}
-            initialValue={props.isCreate ? '' : ((props.data as ReviewQuery['review'])?.title ?? '')}
-            internalEditing={props.internalEditing}
-            setInternalEditing={props.setInternalEditing}
-            handleUpdateField={props.handleUpdateField}
-          />
-        </div>
-        <div className="ml-20 mt-6">
-          <Properties
-            isEditing={props.isEditing}
-            isEditAllowed={props.isEditAllowed ?? false}
-            data={props.data as ReviewQuery['review'] | undefined}
-            internalEditing={props.internalEditing}
-            setInternalEditing={props.setInternalEditing}
-            handleUpdateField={props.handleUpdateField}
-          />
-        </div>
-      </div>
-      <DescriptionField
-        key={props.isCreate ? 'create-details' : `${(props.data as ReviewQuery['review'])?.id}-details`}
-        isEditing={props.isEditing}
-        isCreate={props.isCreate}
-        initialValue={props.isCreate ? '' : ((props.data as ReviewQuery['review'])?.details ?? '')}
-      />
-      <AdditionalFields
-        isEditing={props.isEditing}
-        isEditAllowed={props.isEditAllowed}
-        isCreate={props.isCreate}
-        data={props.data}
-        internalEditing={props.internalEditing}
-        setInternalEditing={props.setInternalEditing}
-        handleUpdateField={props.handleUpdateField}
-        enumOptions={enumOptions}
-        enumCreateHandlers={enumCreateHandlers}
-      />
-      <ReviewDocumentsSection
-        reviewId={(props.data as ReviewQuery['review'])?.id}
-        isEditAllowed={props.isEditAllowed ?? false}
-        isCreate={props.isCreate ?? false}
-        onStagedFilesChange={onStagedFilesChange}
-        onExistingFileIdsChange={onExistingFileIdsChange}
-      />
-      <ReviewAssociationSection data={props.data} isEditing={props.isEditing} isCreate={props.isCreate} isEditAllowed={props.isEditAllowed} />
-      <ReviewCommentsSection data={props.data as ReviewQuery['review'] | undefined} isCreate={props.isCreate} />
+    <div className="mr-6 flex flex-col gap-4">
+      {review && !props.isEditing && props.isEditAllowed && <ReviewApprovalBanner review={review} handleUpdateField={props.handleUpdateField} />}
+      <ReviewReviewingSection review={review} isCreate={props.isCreate} isEditing={props.isEditing} isEditAllowed={props.isEditAllowed} />
+      <ReviewFieldsCard {...cardProps} enumOptions={enumOptions} enumCreateHandlers={enumCreateHandlers} />
+      <ReviewResponsibilityCard {...cardProps} />
+      <Card className="px-4 pb-4">
+        <ReviewDocumentsSection
+          reviewId={review?.id}
+          isEditAllowed={props.isEditAllowed}
+          isCreate={props.isCreate}
+          onStagedFilesChange={onStagedFilesChange}
+          onExistingFileIdsChange={onExistingFileIdsChange}
+        />
+      </Card>
+      <ReviewMoreDetailsCard {...cardProps} enumOptions={enumOptions} />
+      <ReviewCommentsSection data={review} isCreate={props.isCreate} />
     </div>
   )
 }

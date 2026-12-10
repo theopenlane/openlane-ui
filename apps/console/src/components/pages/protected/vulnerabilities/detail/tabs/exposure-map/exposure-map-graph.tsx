@@ -16,9 +16,13 @@ import ObjectSheetLink from '@/components/shared/object-sheet-link/object-sheet-
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
 import { useOpenObjectSheet } from '@/providers/sheet-navigation-provider'
 import { ExposureReportCard, type TExposureReportCardProps } from './exposure-report-node'
+import { ExposureAssetSuggestion } from './exposure-asset-suggestion'
+
+const NOT_LINKED_LABEL = 'Not linked to an asset'
 
 type TExposureNodeData =
-  | { kind: 'environment' | 'source' | 'owner'; title: string; subtitle?: string }
+  | { kind: 'environment' | 'source'; title: string; subtitle?: string }
+  | { kind: 'owner'; title: string; reportIds: string[] }
   | { kind: 'asset'; title: string; subtitle?: string; assetId: string | null }
   | ({ kind: 'report' } & TExposureReportCardProps)
 
@@ -56,7 +60,11 @@ const ExposureNode = ({ data }: NodeProps<TExposureNode>) => {
         <div className={cn('truncate text-sm font-medium', data.kind === 'owner' && 'font-mono', assetId && 'nodrag nopan')}>
           {assetId ? <ObjectSheetLink id={assetId} kind={ObjectAssociationNodeEnum.ASSET} label={data.title} onOpenSheet={openObjectSheet} /> : data.title}
         </div>
-        {data.subtitle && <div className="truncate text-xs text-muted-foreground">{data.subtitle}</div>}
+        {data.kind === 'owner' ? (
+          <ExposureAssetSuggestion owner={data.title} reportIds={data.reportIds} className="text-xs" fallback={<div className="truncate text-xs text-muted-foreground">{NOT_LINKED_LABEL}</div>} />
+        ) : (
+          data.subtitle && <div className="truncate text-xs text-muted-foreground">{data.subtitle}</div>
+        )}
       </div>
     )
 
@@ -124,6 +132,7 @@ const buildGraph = (groups: TEnvironmentGroup[], slaDefinitions: SlaDefinitionsN
     const sources = new Map<string, TColumnEntry<{ label: string }>>()
     const assets = new Map<string, TColumnEntry<{ label: string; isOwner: boolean; assetId: string | null }>>()
     const reportYs = new Map<string, number>()
+    const ownerReportIds = new Map<string, Set<string>>()
 
     group.rows.forEach((row) => {
       const reportId = `report:${group.environment}:${row.report.id}`
@@ -162,6 +171,7 @@ const buildGraph = (groups: TEnvironmentGroup[], slaDefinitions: SlaDefinitionsN
       }
 
       collect(assets, nodeId, reportY, { label: assetLabel, isOwner, assetId })
+      if (isOwner) ownerReportIds.set(nodeId, (ownerReportIds.get(nodeId) ?? new Set<string>()).add(row.report.id))
       addEdge(reportId, nodeId, row.isOpen)
     })
 
@@ -181,10 +191,10 @@ const buildGraph = (groups: TEnvironmentGroup[], slaDefinitions: SlaDefinitionsN
         id,
         type: 'exposure',
         position: { x: COLUMN_X.asset, y },
-        data: isOwner ? { kind: 'owner', title: label, subtitle: 'Not linked to an asset' } : { kind: 'asset', title: label, subtitle: pluralizeWithCount(count, 'report'), assetId },
+        data: isOwner ? { kind: 'owner', title: label, reportIds: [...(ownerReportIds.get(id) ?? [])] } : { kind: 'asset', title: label, subtitle: pluralizeWithCount(count, 'report'), assetId },
         draggable: false,
         selectable: false,
-        style: assetId ? INTERACTIVE_NODE_STYLE : undefined,
+        style: assetId || isOwner ? INTERACTIVE_NODE_STYLE : undefined,
       }),
     )
     const columnBottom = Math.max(...[...placedSources, ...placedAssets].map((entry) => entry.y + ROW_HEIGHT), rowIndex * ROW_HEIGHT + HEADER_OFFSET)

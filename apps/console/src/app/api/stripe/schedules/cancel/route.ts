@@ -1,6 +1,6 @@
-import { billingResourceNotFound, withBillingCustomer } from '@/lib/server/billing-customer'
+import { billingResourceNotFound, stripeFailureResponse, withBillingCustomer } from '@/lib/server/billing-customer'
 import { getStripe, retrieveCustomerSchedule } from '@/lib/stripe'
-import { type ExtendedPhase } from '@/types/stripe'
+import { editablePhases, toPhaseParams } from '@/lib/server/schedule-phase'
 import { NextResponse } from 'next/server'
 
 export const POST = withBillingCustomer(async (customerId, req) => {
@@ -15,29 +15,21 @@ export const POST = withBillingCustomer(async (customerId, req) => {
     if (!schedule) {
       return billingResourceNotFound()
     }
-    const currentPhase: ExtendedPhase = schedule.phases?.[0]
+    const [currentPhase] = editablePhases(schedule)
     if (!currentPhase) {
       return NextResponse.json({ error: 'No active phase found' }, { status: 404 })
     }
 
     const updated = await getStripe().subscriptionSchedules.update(scheduleId, {
       end_behavior: 'cancel',
-      phases: [
-        {
-          items: currentPhase.items.map((i) => ({
-            price: i.price as string,
-            quantity: i.quantity ?? 1,
-          })),
-          start_date: currentPhase.start_date,
-          end_date: currentPhase.end_date,
-          trial: currentPhase.trial,
-        },
-      ],
+      phases: [toPhaseParams(currentPhase)],
     })
 
     return NextResponse.json(updated)
   } catch (err: unknown) {
-    console.error('❌ Cancel subscription failed:', err)
-    return NextResponse.json({ error: 'Failed to cancel subscription' }, { status: 500 })
+    return stripeFailureResponse('Cancel subscription', err, {
+      rejected: "Your subscription couldn't be cancelled. Contact support to cancel it.",
+      failed: 'Failed to cancel subscription',
+    })
   }
 })

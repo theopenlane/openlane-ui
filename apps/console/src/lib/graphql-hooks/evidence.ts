@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
-import { invalidateEdgeUpdateTargets } from '@/components/shared/object-association/object-association-config'
-import { type InfiniteData, type QueryKey, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type InfiniteData, type QueryClient, type QueryKey, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { EVIDENCE_REQUESTED_OR_MISSING_STATUSES } from '@/lib/enums/evidence'
 import {
@@ -29,6 +28,7 @@ import {
 import {
   type CreateEvidenceMutation,
   type CreateEvidenceMutationVariables,
+  type CreateEvidenceInput,
   type EvidenceWhereInput,
   type FileOrder,
   type GetAllEvidencesQuery,
@@ -69,15 +69,28 @@ import { PROGRAM_SUBMITTED_EVIDENCE_COUNT_KEY } from '@/lib/graphql-hooks/progra
 import { type TPagination } from '@repo/ui/pagination-types'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { useObjectTypeAccess } from '@/lib/subscription-plan/hooks/use-module-access'
+import { isEvidenceAssociationsQuery } from '@/lib/graphql-hooks/evidence-association-keys'
+import { invalidateCreateEdgeTargets, invalidateEdgeTargetsByInputName, invalidateEdgeUpdateTargets } from '@/components/shared/object-association/object-association-config'
 
-type TInvalidateClient = { invalidateQueries: (args: { queryKey: unknown[] }) => void }
+const EVIDENCE_EDGE_INPUT_NAMES = [
+  'controlIDs',
+  'subcontrolIDs',
+  'controlObjectiveIDs',
+  'controlImplementationIDs',
+  'programIDs',
+  'taskIDs',
+  'internalPolicyIDs',
+  'procedureIDs',
+  'scanIDs',
+] as const satisfies readonly (keyof CreateEvidenceInput)[]
 
-const invalidateEvidenceQueries = (queryClient: TInvalidateClient) => {
+const invalidateEvidenceQueries = (queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey: ['evidences'] })
-  queryClient.invalidateQueries({ queryKey: PROGRAM_SUBMITTED_EVIDENCE_COUNT_KEY })
+  queryClient.invalidateQueries({ predicate: isEvidenceAssociationsQuery }, { cancelRefetch: false })
+  queryClient.invalidateQueries({ queryKey: PROGRAM_SUBMITTED_EVIDENCE_COUNT_KEY }, { cancelRefetch: false })
 }
 
-const invalidateEvidenceFileQueries = (queryClient: TInvalidateClient) => {
+const invalidateEvidenceFileQueries = (queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey: ['evidenceFiles'] })
   queryClient.invalidateQueries({ queryKey: ['getFiles'] })
   invalidateEvidenceQueries(queryClient)
@@ -87,7 +100,8 @@ export const useCreateEvidence = () => {
   const { queryClient } = useGraphQLClient()
   return useMutation<CreateEvidenceMutation, unknown, CreateEvidenceMutationVariables>({
     mutationFn: async (variables) => fetchGraphQLWithUpload({ query: CREATE_EVIDENCE, variables }),
-    onSuccess: () => {
+    onSuccess: (_, { input }) => {
+      invalidateCreateEdgeTargets(input, queryClient)
       invalidateEvidenceFileQueries(queryClient)
     },
   })
@@ -197,7 +211,8 @@ export const useUploadEvidenceFiles = () => {
 
   return useMutation<UpdateEvidenceMutation, unknown, UpdateEvidenceMutationVariables>({
     mutationFn: async (variables) => fetchGraphQLWithUpload({ query: UPDATE_EVIDENCE, variables }),
-    onSuccess: () => {
+    onSuccess: (_, { input }) => {
+      invalidateEdgeUpdateTargets(input, queryClient)
       invalidateEvidenceFileQueries(queryClient)
     },
   })
@@ -210,6 +225,7 @@ export const useDeleteEvidence = () => {
   return useMutation<DeleteEvidenceMutation, unknown, DeleteEvidenceMutationVariables>({
     mutationFn: (variables) => client.request(DELETE_EVIDENCE, variables),
     onSuccess: () => {
+      invalidateEdgeTargetsByInputName(EVIDENCE_EDGE_INPUT_NAMES, queryClient)
       invalidateEvidenceQueries(queryClient)
     },
   })
@@ -416,6 +432,7 @@ export const useCreateBulkCSVEvidence = () => {
   return useMutation<CreateBulkCsvEvidenceMutation, unknown, CreateBulkCsvEvidenceMutationVariables>({
     mutationFn: async (variables) => fetchGraphQLWithUpload({ query: CREATE_CSV_BULK_EVIDENCE, variables }),
     onSuccess: () => {
+      invalidateEdgeTargetsByInputName(EVIDENCE_EDGE_INPUT_NAMES, queryClient)
       invalidateEvidenceQueries(queryClient)
     },
   })
@@ -427,6 +444,7 @@ export const useBulkDeleteEvidence = () => {
   return useMutation<DeleteBulkEvidenceMutation, unknown, DeleteBulkEvidenceMutationVariables>({
     mutationFn: async (variables) => client.request(BULK_DELETE_EVIDENCE, variables),
     onSuccess: () => {
+      invalidateEdgeTargetsByInputName(EVIDENCE_EDGE_INPUT_NAMES, queryClient)
       invalidateEvidenceQueries(queryClient)
     },
   })
@@ -437,7 +455,8 @@ export const useBulkEditEvidence = () => {
 
   return useMutation<UpdateBulkEvidenceMutation, unknown, UpdateBulkEvidenceMutationVariables>({
     mutationFn: async (variables) => client.request(BULK_EDIT_EVIDENCE, variables),
-    onSuccess: () => {
+    onSuccess: (_, { input }) => {
+      invalidateEdgeUpdateTargets(input, queryClient)
       invalidateEvidenceQueries(queryClient)
     },
   })

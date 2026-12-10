@@ -6,6 +6,7 @@ export type TBaseAssociatedNode = TObjectNameSource & {
   desiredOutcome?: string | null
   details?: string | null
   identityHolderType?: string | null
+  controlID?: string | null
   __typename?: string
 }
 

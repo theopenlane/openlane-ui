@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useCallback, use, useEffect, useMemo, useState } from 'react'
 import { DataTable } from '@repo/ui/data-table'
 import { useOrgTablePagination } from '@/hooks/use-org-table-state'
@@ -41,7 +43,7 @@ const ReportsAndCertificationsPage = () => {
     return { ...base, ...result }
   }, [filters])
 
-  const { docs, paginationMeta, isLoading } = useGetTrustCenterDocs({
+  const { docs, paginationMeta, isLoading, isPlaceholderData } = useGetTrustCenterDocs({
     where: {
       ...(searchTerm ? { titleContainsFold: searchTerm } : {}),
       ...whereFilter,
@@ -94,7 +96,7 @@ const ReportsAndCertificationsPage = () => {
   if (isLoading) return <Loading />
 
   const areFiltersAndSearchTurnedOff = !searchTerm && filters && !Object.keys(filters).length
-  const showCreatePanel = areFiltersAndSearchTurnedOff && tableData.length === 0
+  const showCreatePanel = !isPlaceholderData && areFiltersAndSearchTurnedOff && tableData.length === 0
 
   return (
     <>
@@ -130,28 +132,31 @@ const ReportsAndCertificationsPage = () => {
           <h2 className="text-xl font-semibold">Documents</h2>
         </div>
 
-        <DocumentsTableToolbar
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          mappedColumns={mappedColumns}
-          columnVisibility={columnVisibility}
-          setColumnVisibility={setColumnVisibility}
-          handleFilterChange={handleFilterChange}
-          selectedDocs={selectedDocs}
-          setSelectedDocs={setSelectedDocs}
-        />
+        <TableEmptyStateProvider noun="document" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
+          <DocumentsTableToolbar
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            mappedColumns={mappedColumns}
+            columnVisibility={columnVisibility}
+            setColumnVisibility={setColumnVisibility}
+            handleFilterChange={handleFilterChange}
+            selectedDocs={selectedDocs}
+            setSelectedDocs={setSelectedDocs}
+          />
 
-        <DataTable
-          columns={columns}
-          data={tableData}
-          pagination={pagination}
-          onPaginationChange={setPagination}
-          paginationMeta={paginationMeta}
-          loading={isLoading}
-          columnVisibility={columnVisibility}
-          rowHref={(row) => `/trust-center/reports-and-certifications?id=${row.id}`}
-          tableKey={TableKeyEnum.TRUST_CENTER_REPORTS_AND_CERTS}
-        />
+          <DataTable
+            columns={columns}
+            data={tableData}
+            pagination={pagination}
+            onPaginationChange={setPagination}
+            paginationMeta={paginationMeta}
+            loading={isLoading}
+            columnVisibility={columnVisibility}
+            rowHref={(row) => `/trust-center/reports-and-certifications?id=${row.id}`}
+            tableKey={TableKeyEnum.TRUST_CENTER_REPORTS_AND_CERTS}
+            noDataMarkup={<TableEmptyState />}
+          />
+        </TableEmptyStateProvider>
 
         <FilePreviewDialog file={previewFile} open={!!previewFile} onOpenChange={(open) => !open && setPreviewFile(null)} />
       </div>

@@ -1,13 +1,13 @@
 'use client'
 
 import { activatable } from '@repo/ui/lib/a11y'
-import { FormField, FormItem, FormLabel, FormControl } from '@repo/ui/form'
+import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@repo/ui/form'
 import { useFormContext } from 'react-hook-form'
 import { type InternalEditingType } from '../generic-sheet'
 import { SystemTooltip } from '@repo/ui/system-tooltip'
-import { InfoIcon, User, Users, Type, Check, X, ChevronDown } from 'lucide-react'
+import { InfoIcon, User, Users, Type, Check, X, ChevronDown, Sparkles } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/popover'
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@repo/ui/command'
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '@repo/ui/command'
 import { useMemo, useRef, useState } from 'react'
 import useClickOutsideWithPortal from '@/hooks/useClickOutsideWithPortal'
 import useEscapeKey from '@/hooks/useEscapeKey'
@@ -19,15 +19,17 @@ import { useAsyncCommandSearch } from '@/hooks/useAsyncCommandSearch'
 import {
   type ResponsibilitySelection,
   type TResponsibilityCustomValue,
+  type TResponsibilitySuggestionOption,
   buildResponsibilityInlineUpdate,
   getCustomValueError,
   getCustomValueLabel,
   getResponsibilitySearchPlaceholder,
 } from './responsibility-field-utils'
 import { PersonnelOptionItem } from './personnel-option-item'
+import { ResponsibilitySuggestionOptionItem, suggestionLabel } from './responsibility-suggestion-option-item'
 import { ResponsibilitySelectionLabel } from './responsibility-type-icon'
 import { cn } from '@repo/ui/lib/utils'
-import { fieldItemLayoutClassName, type TFieldLayout, fieldLabelLayoutClassName, fieldDisplayLayoutClassName } from './field-layout'
+import { fieldItemLayoutClassName, fieldMessageLayoutClassName, type TFieldLayout, fieldLabelLayoutClassName, fieldDisplayLayoutClassName } from './field-layout'
 import { InlineEditDisplay } from './inline-edit-display'
 
 interface ResponsibilityFieldProps {
@@ -49,7 +51,16 @@ interface ResponsibilityFieldProps {
   allowPersonnel?: boolean
   stringFieldName?: string
   customValue?: TResponsibilityCustomValue
+  suggestions?: TResponsibilitySuggestionOption[]
+  suggestionsHeading?: string
+  required?: boolean
 }
+
+const SUGGESTION_SECTIONS = [
+  { heading: 'Users', type: 'user' },
+  { heading: 'Groups', type: 'group' },
+  { heading: 'Personnel', type: 'personnel' },
+] as const
 
 export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
   name,
@@ -70,6 +81,9 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
   allowPersonnel = true,
   stringFieldName,
   customValue = 'email',
+  suggestions,
+  suggestionsHeading = 'Suggested',
+  required = false,
 }) => {
   const { control } = useFormContext()
   const [open, setOpen] = useState(false)
@@ -153,6 +167,13 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
 
   const filteredGroups = useMemo(() => groupOptions.filter((g) => g.label.toLowerCase().includes(normalizedSearchText)), [groupOptions, normalizedSearchText])
 
+  const suggestionSections = useMemo(() => {
+    const visible = (suggestions ?? []).filter(
+      (option) => (option.selection.type !== 'user' || !groupOnly) && (option.selection.type !== 'group' || !userOnly) && suggestionLabel(option).toLowerCase().includes(normalizedSearchText),
+    )
+    return SUGGESTION_SECTIONS.map(({ heading, type }) => ({ heading, options: visible.filter(({ selection }) => selection.type === type) })).filter(({ options }) => options.length > 0)
+  }, [suggestions, normalizedSearchText, groupOnly, userOnly])
+
   const hasExactMatch = useMemo(
     () => filteredUsers.some((u) => u.label.toLowerCase() === normalizedSearchText) || filteredGroups.some((g) => g.label.toLowerCase() === normalizedSearchText),
     [filteredUsers, filteredGroups, normalizedSearchText],
@@ -168,11 +189,17 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
 
         return (
           <FormItem className={fieldItemLayoutClassName(layout)}>
-            <div className="flex items-center gap-2 shrink-0">
-              {icon}
-              <FormLabel className={cn(fieldLabelLayoutClassName(layout), labelClassName)}>{label}</FormLabel>
-              {tooltipContent && <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={tooltipContent} />}
-            </div>
+            {(label || icon || tooltipContent) && (
+              <div className="flex items-center gap-2 shrink-0">
+                {icon}
+                {label && (
+                  <FormLabel required={required && isEditAllowed} className={cn(fieldLabelLayoutClassName(layout), labelClassName)}>
+                    {label}
+                  </FormLabel>
+                )}
+                {tooltipContent && <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={tooltipContent} />}
+              </div>
+            )}
             {isFieldEditing ? (
               <FormControl>
                 <div ref={triggerRef} className="w-full">
@@ -185,7 +212,10 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
                     </PopoverTrigger>
                     <PopoverContent
                       ref={popoverRef}
-                      className="p-0 bg-input! border w-(--radix-popover-trigger-width) min-w-(--radix-popover-trigger-width) max-h-(--radix-popover-content-available-height)"
+                      className={cn(
+                        'p-0 bg-input! border w-(--radix-popover-trigger-width) min-w-(--radix-popover-trigger-width) max-h-(--radix-popover-content-available-height)',
+                        !!suggestions?.length && 'min-w-[max(var(--radix-popover-trigger-width),18rem)]',
+                      )}
                       side="bottom"
                       align="start"
                       sideOffset={4}
@@ -214,6 +244,32 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
                               </CommandItem>
                             </CommandGroup>
                           )}
+                          {suggestionSections.map(({ heading, options }, index) => (
+                            <CommandGroup
+                              key={heading}
+                              heading={
+                                <>
+                                  {index === 0 && (
+                                    <span className="mb-1 flex items-center gap-1 text-primary">
+                                      <Sparkles className="h-3 w-3" />
+                                      {suggestionsHeading}
+                                    </span>
+                                  )}
+                                  <span>{heading}</span>
+                                </>
+                              }
+                            >
+                              {options.map((option) => (
+                                <ResponsibilitySuggestionOptionItem
+                                  key={`suggested-${option.selection.type}-${option.selection.value}`}
+                                  option={option}
+                                  isSelected={currentValue?.type === option.selection.type && currentValue.value === option.selection.value}
+                                  onSelect={() => handleSelect(option.selection, field)}
+                                />
+                              ))}
+                            </CommandGroup>
+                          ))}
+                          {suggestionSections.length > 0 && <CommandSeparator />}
                           {!groupOnly && filteredUsers.length > 0 && (
                             <CommandGroup heading="Users">
                               {filteredUsers.map((option) => (
@@ -293,6 +349,7 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
                 {currentValue ? <ResponsibilitySelectionLabel selection={currentValue} /> : <span className="text-muted-foreground italic">Not set</span>}
               </InlineEditDisplay>
             )}
+            <FormMessage className={fieldMessageLayoutClassName(layout)} />
           </FormItem>
         )
       }}

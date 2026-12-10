@@ -1,5 +1,6 @@
 'use client'
 
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { PageHeading } from '@repo/ui/page-heading'
@@ -322,49 +323,51 @@ const QuestionnaireDetailPage = () => {
         <AISummaryCard jsonconfig={assessment.jsonconfig} responses={responseRows} />
       </div>
 
-      <Tabs value={activeTab} onValueChange={handleTabChange} className="mt-6">
-        <div className="flex items-center justify-between pb-1 mb-1">
-          <TabsList className="w-fit flex justify-start">
-            <TabsTrigger value="delivery" className="inline-flex flex-none items-center text-muted-foreground data-[state=active]:text-foreground">
-              <Send className="mr-2 h-4 w-4" />
-              <span>Delivery</span>
-            </TabsTrigger>
-            <TabsTrigger value="responses" className="inline-flex flex-none items-center text-muted-foreground data-[state=active]:text-foreground">
-              <FileText className="mr-2 h-4 w-4" />
-              <span>Responses</span>
-            </TabsTrigger>
-          </TabsList>
-          {activeTab === 'delivery' && (
-            <div className="flex items-center gap-2">
-              <TableFilter filterFields={deliveryFilterFields} onFilterChange={handleDeliveryFilterChange} pageKey={TableKeyEnum.QUESTIONNAIRE_DELIVERY} />
-              <Button variant="secondary" onClick={handleExportDelivery} disabled={isExportingDelivery || !deliveryTotalCount}>
-                <Download className="mr-2 h-4 w-4" />
-                {isExportingDelivery ? 'Exporting...' : 'Export'}
+      <TableEmptyStateProvider noun="recipient">
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="mt-6">
+          <div className="flex items-center justify-between pb-1 mb-1">
+            <TabsList className="w-fit flex justify-start">
+              <TabsTrigger value="delivery" className="inline-flex flex-none items-center text-muted-foreground data-[state=active]:text-foreground">
+                <Send className="mr-2 h-4 w-4" />
+                <span>Delivery</span>
+              </TabsTrigger>
+              <TabsTrigger value="responses" className="inline-flex flex-none items-center text-muted-foreground data-[state=active]:text-foreground">
+                <FileText className="mr-2 h-4 w-4" />
+                <span>Responses</span>
+              </TabsTrigger>
+            </TabsList>
+            {activeTab === 'delivery' && (
+              <div className="flex items-center gap-2">
+                <TableFilter filterFields={deliveryFilterFields} onFilterChange={handleDeliveryFilterChange} pageKey={TableKeyEnum.QUESTIONNAIRE_DELIVERY} />
+                <Button variant="secondary" onClick={handleExportDelivery} disabled={isExportingDelivery || !deliveryTotalCount}>
+                  <Download className="mr-2 h-4 w-4" />
+                  {isExportingDelivery ? 'Exporting...' : 'Export'}
+                </Button>
+              </div>
+            )}
+            {activeTab === 'responses' && (
+              <Button variant="secondary" icon={<Download />} iconPosition="left" onClick={handleExportResponses} disabled={!completedResponses || isExporting(id)} loading={isExporting(id)}>
+                Export
               </Button>
-            </div>
-          )}
-          {activeTab === 'responses' && (
-            <Button variant="secondary" icon={<Download />} iconPosition="left" onClick={handleExportResponses} disabled={!completedResponses || isExporting(id)} loading={isExporting(id)}>
-              Export
-            </Button>
-          )}
-        </div>
-        <TabsContent value="delivery" className="mt-6">
-          <DeliveryTab
-            assessmentId={id}
-            jsonconfig={assessment.jsonconfig}
-            where={deliveryWhereFilter}
-            enabled={deliveryFilters !== null}
-            onTotalCountChange={handleDeliveryTotalCountChange}
-            responseDueDuration={assessment?.responseDueDuration}
-            canSend={canSend}
-            canDelete={hasDeletePermission}
-          />
-        </TabsContent>
-        <TabsContent value="responses" className="mt-6">
-          <ResponsesTab responses={responseRows} jsonconfig={assessment.jsonconfig} />
-        </TabsContent>
-      </Tabs>
+            )}
+          </div>
+          <TabsContent value="delivery" className="mt-6">
+            <DeliveryTab
+              assessmentId={id}
+              jsonconfig={assessment.jsonconfig}
+              where={deliveryWhereFilter}
+              enabled={deliveryFilters !== null}
+              onTotalCountChange={handleDeliveryTotalCountChange}
+              responseDueDuration={assessment?.responseDueDuration}
+              canSend={canSend}
+              canDelete={hasDeletePermission}
+            />
+          </TabsContent>
+          <TabsContent value="responses" className="mt-6">
+            <ResponsesTab responses={responseRows} jsonconfig={assessment.jsonconfig} />
+          </TabsContent>
+        </Tabs>
+      </TableEmptyStateProvider>
 
       <SendQuestionnaireDialog open={isSendDialogOpen} onOpenChange={setIsSendDialogOpen} assessmentId={id} assessmentName={assessment?.name} responseDueDuration={assessment?.responseDueDuration} />
 

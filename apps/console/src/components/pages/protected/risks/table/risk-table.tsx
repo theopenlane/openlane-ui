@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { use, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { getRiskColumns } from '@/components/pages/protected/risks/table/columns.tsx'
@@ -152,38 +154,41 @@ const RiskTable: React.FC = () => {
     <>
       <PageHeading heading="Risks" />
 
-      <RisksTableToolbar
-        handleCreateNew={handleCreateNew}
-        searchTerm={searchQuery}
-        setSearchTerm={setSearchQuery}
-        searching={searching}
-        onFilterChange={setFilters}
-        handleExport={handleExportFile}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        mappedColumns={mappedColumns}
-        exportEnabled={(risks?.length ?? 0) > 0}
-        handleClearSelectedControls={handleClearSelectedControls}
-        selectedRisks={selectedRisks}
-        setSelectedRisks={setSelectedRisks}
-        canEdit={canEdit}
-        permission={permission}
-      />
-      <DataTable
-        sortFields={RISKS_SORT_FIELDS}
-        onSortChange={setOrderBy}
-        columns={columns}
-        data={risks || []}
-        rowHref={(row) => `/exposure/risks/${row.id}`}
-        loading={fetchingUsers || (!risks && !isError)}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        columnVisibility={effectiveColumnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        sorting={orderBy}
-        tableKey={TableKeyEnum.RISK}
-      />
+      <TableEmptyStateProvider noun="risk" searchTerm={searchQuery} onSearchChange={setSearchQuery}>
+        <RisksTableToolbar
+          handleCreateNew={handleCreateNew}
+          searchTerm={searchQuery}
+          setSearchTerm={setSearchQuery}
+          searching={searching}
+          onFilterChange={setFilters}
+          handleExport={handleExportFile}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          mappedColumns={mappedColumns}
+          exportEnabled={(risks?.length ?? 0) > 0}
+          handleClearSelectedControls={handleClearSelectedControls}
+          selectedRisks={selectedRisks}
+          setSelectedRisks={setSelectedRisks}
+          canEdit={canEdit}
+          permission={permission}
+        />
+        <DataTable
+          sortFields={RISKS_SORT_FIELDS}
+          onSortChange={setOrderBy}
+          columns={columns}
+          data={risks || []}
+          rowHref={(row) => `/exposure/risks/${row.id}`}
+          loading={fetchingUsers || (!risks && !isError)}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          columnVisibility={effectiveColumnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          sorting={orderBy}
+          tableKey={TableKeyEnum.RISK}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </>
   )
 }

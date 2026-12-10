@@ -14,7 +14,7 @@ steps:
       size: small
     plugins:
       - docker#v5.14.0:
-          image: oven/bun:1.3.13
+          image: oven/bun:1.4.4
           environment:
             - CI=1
           command:
@@ -34,7 +34,7 @@ steps:
     timeout_in_minutes: 30
     plugins:
       - docker#v5.14.0:
-          image: mcr.microsoft.com/playwright:v1.64.0-noble
+          image: mcr.microsoft.com/playwright:v1.65.2-noble
           env-file:
             - .buildkite/e2e/console.env
           environment:
@@ -46,7 +46,7 @@ steps:
             - |
               set -euo pipefail
               trap 'chown -R "$$(stat -c %u:%g /workdir)" /workdir' EXIT
-              npm install -g bun@1.3.13 >/dev/null
+              npm install -g bun@1.4.4 >/dev/null
               bun install --frozen-lockfile
               cd apps/console
               bun run build
@@ -132,7 +132,7 @@ steps:
       - artifacts#v1.11.0:
           download: 'console/apps/console/e2e/blob-report/*.zip'
       - docker#v5.14.0:
-          image: mcr.microsoft.com/playwright:v1.64.0-noble
+          image: mcr.microsoft.com/playwright:v1.65.2-noble
           environment:
             - PLAYWRIGHT_HTML_OUTPUT_DIR=playwright-report
             - PLAYWRIGHT_HTML_OPEN=never
@@ -142,7 +142,7 @@ steps:
             - |
               set -euo pipefail
               trap 'chown -R "$$(stat -c %u:%g /workdir)" /workdir' EXIT
-              npx -y playwright@1.64.0 merge-reports --reporter html console/apps/console/e2e/blob-report
+              npx -y playwright@1.65.2 merge-reports --reporter html console/apps/console/e2e/blob-report
     artifact_paths:
       - 'playwright-report/**/*'
 

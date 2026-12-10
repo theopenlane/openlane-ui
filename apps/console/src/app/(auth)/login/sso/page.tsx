@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { signIn, useSession } from 'next-auth/react'
 import { getCookie } from '@/lib/auth/utils/getCookie'
 import { buildTfaRedirect, sanitizeLoginRedirect } from '@/lib/auth/utils/redirect'
-import { clearSsoIntent, readSsoIntent, type SsoIntent } from '@/lib/auth/utils/sso-intent'
+import { clearSsoIntent, clearSsoReturnPath, readSsoIntent, readSsoReturnPath, type SsoIntent } from '@/lib/auth/utils/sso-intent'
 
 const ORG_SETTINGS_URL = '/organization-settings/authentication'
 const LOGIN_URL = '/login'
@@ -37,6 +37,7 @@ const SSOCallbackPage: React.FC = () => {
   useEffect(() => {
     const handleSSOCallback = async () => {
       const intent = readSsoIntent()
+      const returnPath = readSsoReturnPath()
 
       try {
         const state = searchParams?.get('state')
@@ -79,7 +80,7 @@ const SSOCallbackPage: React.FC = () => {
           }
 
           if (data.tfa_required || (data.tfa_enabled && !data.access_token)) {
-            const destination = intent ? getRedirectUrl(intent, undefined, true).split('?')[0] : sanitizeLoginRedirect(data.redirect_url)
+            const destination = intent ? getRedirectUrl(intent, undefined, true).split('?')[0] : sanitizeLoginRedirect(returnPath ?? data.redirect_url)
             router.replace(buildTfaRedirect(destination))
             return
           }
@@ -107,7 +108,7 @@ const SSOCallbackPage: React.FC = () => {
             }
 
             const intentRedirect = getRedirectUrl(intent, undefined, true)
-            router.push(intent ? intentRedirect : sanitizeLoginRedirect(data.redirect_url, intentRedirect))
+            router.push(intent ? intentRedirect : sanitizeLoginRedirect(returnPath ?? data.redirect_url, intentRedirect))
             return
           }
 
@@ -122,6 +123,7 @@ const SSOCallbackPage: React.FC = () => {
         router.push(getRedirectUrl(intent, 'sso_callback_error'))
       } finally {
         clearSsoIntent()
+        clearSsoReturnPath()
       }
     }
 

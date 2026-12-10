@@ -5,7 +5,7 @@ import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { useSession } from 'next-auth/react'
 import { OPENLANE_SUPPORT_USER_ID, supportUser } from '@/constants/support'
 
-import { UPDATE_USER_ROLE_IN_ORG, REMOVE_USER_FROM_ORG, GET_ORG_MEMBERSHIPS, GET_ORG_MEMBERSHIPS_EXPORT, GET_ORG_USER_LIST } from '@repo/codegen/query/member'
+import { UPDATE_USER_ROLE_IN_ORG, REMOVE_USER_FROM_ORG, GET_ORG_MEMBERSHIPS, GET_ORG_MEMBERSHIPS_EXPORT, GET_ORG_USER_LIST, GET_ORG_MEMBER_NAMES } from '@repo/codegen/query/member'
 
 import {
   type UpdateUserRoleInOrgMutation,
@@ -13,6 +13,8 @@ import {
   type RemoveUserFromOrgMutation,
   type RemoveUserFromOrgMutationVariables,
   type OrgMembershipsQuery,
+  type GetOrgMemberNamesQuery,
+  type GetOrgMemberNamesQueryVariables,
   type OrgMembershipsQueryVariables,
   type OrgMembershipWhereInput,
   type OrgMembership,
@@ -22,7 +24,8 @@ import {
   OrgMembershipRole,
 } from '@repo/codegen/src/schema'
 import { type TPagination } from '@repo/ui/pagination-types'
-import { EXPORT_PAGE_SIZE } from '@/constants/pagination'
+import { EXPORT_PAGE_SIZE, MAX_CONNECTION_RESULTS } from '@/constants/pagination'
+import { getNodes } from '@/lib/graphql-hooks/connection'
 import { fetchAllConnectionNodes } from '@/lib/graphql-hooks/fetch-all-connection-nodes'
 
 export const useUpdateUserRoleInOrg = () => {
@@ -71,6 +74,20 @@ export const useGetOrgMemberships = ({ where, pagination, enabled, orderBy }: TU
     paginationMeta,
     isLoading: queryResult.isPending,
   }
+}
+
+export const useGetOrgMemberNames = ({ where, enabled = true }: { where?: OrgMembershipWhereInput; enabled?: boolean }) => {
+  const { client } = useGraphQLClient()
+
+  const queryResult = useQuery<GetOrgMemberNamesQuery>({
+    queryKey: ['memberships', 'names', where],
+    queryFn: () => client.request<GetOrgMemberNamesQuery, GetOrgMemberNamesQueryVariables>(GET_ORG_MEMBER_NAMES, { where, first: MAX_CONNECTION_RESULTS }),
+    enabled,
+  })
+
+  const users = useMemo(() => getNodes(queryResult.data?.orgMemberships).map(({ user }) => user), [queryResult.data])
+
+  return { ...queryResult, users, isLoading: enabled && (queryResult.isPending || queryResult.isPlaceholderData) }
 }
 
 export const useCurrentUserRole = () => {

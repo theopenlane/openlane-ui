@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { use, useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { DataTable } from '@repo/ui/data-table'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
@@ -108,6 +110,11 @@ const SubscribersPage = () => {
     ])
   }, [setCrumbs])
 
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value)
+    resetPagination()
+  }
+
   return (
     <div className="p-4">
       <div className="flex items-center justify-between mb-4">
@@ -139,49 +146,49 @@ const SubscribersPage = () => {
         </CardContent>
       </Card>
 
-      <div className="flex items-center gap-2 my-2">
-        <div className="grow flex flex-row items-center gap-2">
-          <Input
-            icon={searching ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
-            placeholder="Search"
-            value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value)
-              resetPagination()
-            }}
-            variant="searchTable"
-          />
+      <TableEmptyStateProvider noun="subscriber" searchTerm={searchTerm} onSearchChange={handleSearchChange}>
+        <div className="flex items-center gap-2 my-2">
+          <div className="grow flex flex-row items-center gap-2">
+            <Input
+              icon={searching ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
+              placeholder="Search"
+              value={searchTerm}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              variant="searchTable"
+            />
+          </div>
+          {canEdit && trustCenterID && (
+            <Menu
+              closeOnSelect={true}
+              content={(close) => (
+                <DisabledReasonTooltip side="left" reason={allowSubscribers ? undefined : 'Turn on Allow new subscribers to import subscribers.'}>
+                  <MenuItem
+                    icon={<Upload size={16} strokeWidth={2} />}
+                    disabled={!allowSubscribers}
+                    onSelect={() => {
+                      close()
+                      openImport(trustCenterSubscribersImportRoute(trustCenterID))
+                    }}
+                  >
+                    Bulk Upload
+                  </MenuItem>
+                </DisabledReasonTooltip>
+              )}
+            />
+          )}
         </div>
-        {canEdit && trustCenterID && (
-          <Menu
-            closeOnSelect={true}
-            content={(close) => (
-              <DisabledReasonTooltip side="left" reason={allowSubscribers ? undefined : 'Turn on Allow new subscribers to import subscribers.'}>
-                <MenuItem
-                  icon={<Upload size={16} strokeWidth={2} />}
-                  disabled={!allowSubscribers}
-                  onSelect={() => {
-                    close()
-                    openImport(trustCenterSubscribersImportRoute(trustCenterID))
-                  }}
-                >
-                  Bulk Upload
-                </MenuItem>
-              </DisabledReasonTooltip>
-            )}
-          />
-        )}
-      </div>
 
-      <DataTable
-        columns={columns}
-        data={subscribers}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        loading={isLoading}
-        tableKey={TableKeyEnum.TRUST_CENTER_SUBSCRIBERS}
-      />
+        <DataTable
+          columns={columns}
+          data={subscribers}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          loading={isLoading}
+          tableKey={TableKeyEnum.TRUST_CENTER_SUBSCRIBERS}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
 
       <ConfirmationDialog
         open={Boolean(deleteEmail)}

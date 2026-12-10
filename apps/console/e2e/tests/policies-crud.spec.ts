@@ -6,6 +6,7 @@ import { createInternalPolicy, createControl, createProcedure, linkControlPolicy
 import { uniqueName } from '../utils/unique'
 import { bulkEditAndSave, confirmDestructive, selectFirstMatchingRow } from '../utils/mutations'
 import { deleteFirstComment, editFirstComment, postComment } from '../utils/comments'
+import { dataRows } from '../utils/tables'
 
 let ownerApi: ApiSession
 const uniquePolicyName = () => uniqueName('E2E PolCRUD')
@@ -351,7 +352,7 @@ test.describe('policies — bulk actions apply', () => {
     await page.getByRole('button', { name: /^Bulk Delete/ }).click()
     await confirmDestructive(page, 'DeleteBulkInternalPolicy')
 
-    await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(0, { timeout: 60_000 })
+    await expect(dataRows(page, name)).toHaveCount(0, { timeout: 60_000 })
   })
 })
 

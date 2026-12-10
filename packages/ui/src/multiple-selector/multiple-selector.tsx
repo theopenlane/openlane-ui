@@ -422,7 +422,11 @@ const MultipleSelector = ({
             return (
               <Badge
                 key={option.value}
-                className={cn('data-[disabled]:bg-muted-foreground  data-[disabled]:text-muted-foreground', 'data-[fixed]:bg-muted-foreground  data-[fixed]:text-muted-foreground', badgeClassName)}
+                className={cn(
+                  'max-w-full wrap-anywhere data-[disabled]:bg-muted-foreground  data-[disabled]:text-muted-foreground',
+                  'data-[fixed]:bg-muted-foreground  data-[fixed]:text-muted-foreground',
+                  badgeClassName,
+                )}
                 data-fixed={option.fixed}
                 data-disabled={disabled || undefined}
                 variant={'select'}
