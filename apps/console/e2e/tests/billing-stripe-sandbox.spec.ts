@@ -2,23 +2,19 @@ import { test, expect, type Page } from '@playwright/test'
 import type Stripe from 'stripe'
 
 import type { InvoicesResponse, PaymentMethodsResponse, Subscription, SubscriptionSchedulesResponse, UpcomingInvoiceResponse } from '@/types/stripe'
+import { FULL_CATALOG } from '@/lib/billing/product-catalog'
 
 import { createSharedOrg, getSelf, gqlData, loginViaApi, setDefaultOrg, type ApiSession } from '../utils/api'
-import { allProducts, fetchBillingCatalog, isSwitchable, pickProducts, priceIdFor, type BillingCatalog, type CatalogProduct } from '../utils/billing-catalog'
+import { fetchBillingCatalog, pickProducts, priceIdFor, switchedPrice, type BillingCatalog, type CatalogProduct } from '../utils/billing-catalog'
 import { confirmDialog, intervalButton, openBilling, productAction } from '../utils/billing-page'
 import { PASSWORD } from '../utils/constants'
 import { loginViaForm } from '../utils/login'
 import { registerAndVerify } from '../utils/registerUser'
-import { STRIPE_SANDBOX_KEY_ENV, attachTestCard, createTrialCustomer, deleteCustomers, findActiveSchedule, phasePriceIds, stripeSandboxFromEnv } from '../utils/stripe-sandbox'
+import { STRIPE_SANDBOX_KEY_ENV, attachTestCard, createTrialCustomer, deleteCustomers, findActiveSchedule, phasePriceIds, stripeCustomerOf, stripeSandboxFromEnv } from '../utils/stripe-sandbox'
 import { uniqueRef } from '../utils/unique'
 
 const PROVISIONING_TIMEOUT = 60_000 // 1min
 const SETUP_TIMEOUT = 5 * 60 * 1000 // 5min
-
-const stripeCustomerOf = async (sess: ApiSession, id: string): Promise<string | null> => {
-  const { organization } = await gqlData<{ organization: { stripeCustomerID: string | null } }>(sess, 'stripeCustomerID', `query($id: ID!){ organization(id: $id){ stripeCustomerID } }`, { id })
-  return organization.stripeCustomerID
-}
 
 const personalOrgIds = async (sess: ApiSession): Promise<string[]> => {
   const { self } = await gqlData<{ self: { organizations: { edges: Array<{ node: { id: string; personalOrg: boolean } }> } } }>(
@@ -106,7 +102,7 @@ test.describe('billing — real Stripe sandbox', () => {
     await attachTestCard(stripe, customerId)
 
     const subscribed = new Set(phasePriceIds(await schedule()).flat())
-    const available = [...catalog.modules, ...catalog.addons].filter((candidate) => !candidate.billing.prices.some(({ price_id }) => subscribed.has(price_id)))
+    const available = [...catalog.modules, ...catalog.addons].filter((candidate) => !candidate.billing.prices.some(({ price_id }) => !!price_id && subscribed.has(price_id)))
     ;[product] = pickProducts(available, 1, 'unsubscribed products')
 
     page = await browser.newPage({ baseURL: test.info().project.use.baseURL })
@@ -193,7 +189,7 @@ test.describe('billing — real Stripe sandbox', () => {
       await page.request.post('/api/stripe/schedules/cancel', { data: body }),
       await page.request.post('/api/stripe/schedules/renew', { data: body }),
       await page.request.post('/api/stripe/schedules/update', { data: { ...body, priceId: price, action: 'unsubscribe' } }),
-      await page.request.post('/api/stripe/schedules/switch', { data: { ...body, swaps: [{ from: price, to: priceIdFor(product, 'year') }] } }),
+      await page.request.post('/api/stripe/schedules/switch', { data: { ...body, interval: 'year' } }),
     ]
     for (const response of responses) {
       expect(response.status(), response.url()).toBe(404)
@@ -244,19 +240,23 @@ test.describe('billing — real Stripe sandbox', () => {
     })
   }
 
-  test('switching to annual replaces every switchable price with its counterpart', async () => {
-    const counterpart = new Map(
-      allProducts(catalog)
-        .filter(isSwitchable)
-        .map((candidate) => [priceIdFor(candidate, 'month'), priceIdFor(candidate, 'year')]),
-    )
-    const before = phasePriceIds(await schedule())
+  test('the switch refuses an unknown interval and leaves Stripe untouched', async () => {
+    const before = await schedule()
+    const response = await page.request.post('/api/stripe/schedules/switch', { data: { scheduleId: before.id, interval: 'decade' } })
+    expect(response.status()).toBe(400)
+    expect(phasePriceIds(await schedule())).toEqual(phasePriceIds(before))
+  })
+
+  test('switching to annual keeps the trial phase and swaps every later phase to its counterpart', async () => {
+    const fullCatalog = await fetchBillingCatalog(FULL_CATALOG)
+    const [trialPhase, ...laterPhases] = phasePriceIds(await schedule())
+    expect(laterPhases.length).toBeGreaterThan(0)
 
     await openBilling(page)
     await intervalButton(page, 'Annual (15% off)').click()
     await succeed('/api/stripe/schedules/switch', () => confirmDialog(page, 'Switch to annual billing?'))
 
-    expect(phasePriceIds(await schedule())).toEqual(before.map((prices) => prices.map((price) => counterpart.get(price) ?? price)))
+    expect(phasePriceIds(await schedule())).toEqual([trialPhase, ...laterPhases.map((prices) => prices.map((price) => switchedPrice(fullCatalog, price, 'year')))])
   })
 
   test('a cancelled trial keeps its end date and cannot be renewed', async () => {
@@ -315,7 +315,7 @@ test.describe('billing — real Stripe sandbox', () => {
     })
 
     test('a change to a released schedule starts a new one', async () => {
-      const price = priceIdFor(product, 'year')
+      const price = priceIdFor(product, 'month')
       const response = await page.request.post('/api/stripe/schedules/update', { data: { scheduleId: releasedId, priceId: price, action: 'unsubscribe' } })
       expect(response.status(), await response.text()).toBe(200)
 

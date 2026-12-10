@@ -11,6 +11,7 @@ import { useNotification } from '@/hooks/useNotification'
 import { useOpenBillingPortal } from '@/hooks/useBillingPortal'
 import { findManageableSchedule, useCancelSubscriptionMutation, useRenewSubscriptionMutation, useSchedulesQuery } from '@/lib/query-hooks/stripe'
 import { formatDate } from '@/utils/date'
+import { currentAndNextPhase } from '@/lib/billing/schedule-phases'
 import { billingSettingsStyles } from './billing-settings.styles'
 import { Link } from '@/components/shared/link/link'
 
@@ -44,7 +45,8 @@ const CancelSubscriptionSection = ({ stripeCustomerId, hasSubscription }: Cancel
   const scheduleStateUnknown = !!stripeCustomerId && !schedules
 
   const isCanceled = schedule?.end_behavior === 'cancel'
-  const isTrialing = !!schedule?.phases?.[0]?.trial
+  const { current: currentPhase } = currentAndNextPhase(schedule)
+  const isTrialing = !!currentPhase?.trial
   const hasEnded = schedule?.status === 'canceled' || schedule?.status === 'completed'
   const endDate = useMemo(() => (schedule?.current_phase?.end_date ? fromUnixTime(schedule.current_phase.end_date) : null), [schedule])
   const updating = canceling || renewing
