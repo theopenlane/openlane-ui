@@ -1,4 +1,5 @@
 'use client'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useEffect, useMemo, useState } from 'react'
 import TaskTableToolbar from '@/components/pages/protected/tasks/table/task-table-toolbar'
 import { useTaskStore } from '@/components/pages/protected/tasks/hooks/useTaskStore'
@@ -150,44 +151,46 @@ const TasksPage: React.FC = () => {
 
   return (
     <>
-      <TaskTableToolbar
-        onFilterChange={setFilters}
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        handleClearSelectedTasks={handleClearSelectedTasks}
-        handleExport={handleExportFile}
-        mappedColumns={mappedColumns}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        searchTerm={searchQuery}
-        setSearchTerm={setSearchQuery}
-        searching={searching}
-        exportEnabled={hasTasks}
-        canEdit={canEdit}
-        permission={permission}
-        selectedTasks={selectedTasks}
-        setSelectedTasks={setSelectedTasks}
-        showMyTasks={showMyTasks}
-      />
-      {activeTab === 'table' ? (
-        <TasksTable
-          orderByFilter={orderByFilter}
-          pagination={pagination}
-          onPaginationChange={setPagination}
-          whereFilter={whereFilter}
-          onSortChange={setOrderBy}
+      <TableEmptyStateProvider noun="task" searchTerm={searchQuery} onSearchChange={setSearchQuery}>
+        <TaskTableToolbar
+          onFilterChange={setFilters}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          handleClearSelectedTasks={handleClearSelectedTasks}
+          handleExport={handleExportFile}
+          mappedColumns={mappedColumns}
           columnVisibility={columnVisibility}
           setColumnVisibility={setColumnVisibility}
-          onHasTasksChange={setHasTasks}
+          searchTerm={searchQuery}
+          setSearchTerm={setSearchQuery}
+          searching={searching}
+          exportEnabled={hasTasks}
+          canEdit={canEdit}
+          permission={permission}
           selectedTasks={selectedTasks}
           setSelectedTasks={setSelectedTasks}
-          canEdit={canEdit}
-          defaultSorting={orderBy}
-          permission={permission}
+          showMyTasks={showMyTasks}
         />
-      ) : (
-        <TaskBoard whereFilter={whereFilter} orderByFilter={orderByFilter} onHasTasksChange={setHasTasks} />
-      )}
+        {activeTab === 'table' ? (
+          <TasksTable
+            orderByFilter={orderByFilter}
+            pagination={pagination}
+            onPaginationChange={setPagination}
+            whereFilter={whereFilter}
+            onSortChange={setOrderBy}
+            columnVisibility={columnVisibility}
+            setColumnVisibility={setColumnVisibility}
+            onHasTasksChange={setHasTasks}
+            selectedTasks={selectedTasks}
+            setSelectedTasks={setSelectedTasks}
+            canEdit={canEdit}
+            defaultSorting={orderBy}
+            permission={permission}
+          />
+        ) : (
+          <TaskBoard whereFilter={whereFilter} orderByFilter={orderByFilter} onHasTasksChange={setHasTasks} />
+        )}
+      </TableEmptyStateProvider>
     </>
   )
 }

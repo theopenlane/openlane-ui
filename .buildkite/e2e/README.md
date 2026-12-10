@@ -62,12 +62,12 @@ Console server logs from each job are in `console/e2e-logs/` in that job's artif
 
 ## Settings
 
-| Setting                 | Where                                 | Default           |                                                                                                                                                   |
-| ----------------------- | ------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `E2E_CORE_REF`          | build env                             | newest `vX.Y.Z`   | core tag the compose files, dev configs and api image (`ghcr.io/theopenlane/core:<tag>`) come from; fails if that tag's image isn't published yet |
-| `RIVERBOAT_TAG`         | `pipeline.yaml` env                   | `amd64-latest`    | core's riverboat file defaults to `arm64-latest`                                                                                                  |
-| bun image               | `pipeline.yaml`                       | `oven/bun:1.3.13` | keep in step with `packageManager` in `package.json`                                                                                              |
-| `E2E_STRIPE_SECRET_KEY` | Buildkite secret                      | none              | Stripe **sandbox** test-mode key for the `billing e2e` step; never a live key                                                                     |
-| `parallelism`           | `pipeline.yaml`                       | `6`               | number of shards                                                                                                                                  |
-| `E2E_WORKERS`           | `pipeline.yaml` env                   | `4`               | Playwright workers per shard                                                                                                                      |
-| Playwright image        | `docker-compose.yml`, `pipeline.yaml` | `v1.64.0-noble`   | must match `@playwright/test` in `bun.lock`                                                                                                       |
+| Setting                 | Where                                 | Default          |                                                                                                                                                   |
+| ----------------------- | ------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `E2E_CORE_REF`          | build env                             | newest `vX.Y.Z`  | core tag the compose files, dev configs and api image (`ghcr.io/theopenlane/core:<tag>`) come from; fails if that tag's image isn't published yet |
+| `RIVERBOAT_TAG`         | `pipeline.yaml` env                   | `amd64-latest`   | core's riverboat file defaults to `arm64-latest`                                                                                                  |
+| bun image               | `pipeline.yaml`                       | `oven/bun:1.4.4` | keep in step with `packageManager` in `package.json`                                                                                              |
+| `E2E_STRIPE_SECRET_KEY` | Buildkite secret                      | none             | Stripe **sandbox** test-mode key for the `billing e2e` step; never a live key                                                                     |
+| `parallelism`           | `pipeline.yaml`                       | `6`              | number of shards                                                                                                                                  |
+| `E2E_WORKERS`           | `pipeline.yaml` env                   | `4`              | Playwright workers per shard                                                                                                                      |
+| Playwright image        | `docker-compose.yml`, `pipeline.yaml` | `v1.65.2-noble`  | must match `@playwright/test` in `bun.lock`                                                                                                       |

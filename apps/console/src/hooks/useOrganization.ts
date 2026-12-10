@@ -5,7 +5,7 @@ export const useOrganization = () => {
   const { data: sessionData } = useSession()
   const currentOrgId: string | undefined = sessionData?.user?.activeOrganizationId
 
-  const { data } = useGetOrganizationsForCurrentUser()
+  const { data, isLoadingOrganizations } = useGetOrganizationsForCurrentUser()
   const organizations = data?.organizations.edges || []
 
   const getOrganizationByID = (organizationID: string | undefined) => {
@@ -13,5 +13,5 @@ export const useOrganization = () => {
     return organizations.find((item) => item?.node?.id === organizationID)
   }
 
-  return { currentOrgId, allOrgs: organizations, getOrganizationByID }
+  return { currentOrgId, allOrgs: organizations, getOrganizationByID, isLoadingOrganizations }
 }

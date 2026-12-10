@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useMemo, useState } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
 import { type ColumnDef } from '@repo/ui/table-types'
@@ -106,19 +108,22 @@ const ReviewsTable: React.FC<ReviewsTableProps> = ({ controlId, subcontrolIds })
   return (
     <div>
       <h3 className="text-base font-semibold mb-2">Reviews</h3>
-      <div className="mb-3">
-        <SearchFilterBar placeholder="Search reviews" isSearching={search !== debouncedSearch} searchValue={search} onSearchChange={setSearch} filterFields={null} onFilterChange={() => {}} />
-      </div>
-      <DataTable
-        columns={columns}
-        data={reviewsNodes}
-        loading={isLoading}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        tableKey={TableKeyEnum.CONTROL_REVIEWS}
-        columnVisibility={HIDDEN_COLUMNS}
-      />
+      <TableEmptyStateProvider noun="review" searchTerm={search} onSearchChange={setSearch}>
+        <div className="mb-3">
+          <SearchFilterBar placeholder="Search reviews" isSearching={search !== debouncedSearch} searchValue={search} onSearchChange={setSearch} filterFields={null} onFilterChange={() => {}} />
+        </div>
+        <DataTable
+          columns={columns}
+          data={reviewsNodes}
+          loading={isLoading}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          tableKey={TableKeyEnum.CONTROL_REVIEWS}
+          columnVisibility={HIDDEN_COLUMNS}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </div>
   )
 }

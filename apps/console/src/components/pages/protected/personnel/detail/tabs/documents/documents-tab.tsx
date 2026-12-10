@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useState, useMemo } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
 import { type VisibilityState } from '@repo/ui/table-types'
@@ -154,37 +156,40 @@ const DocumentsTab: React.FC<DocumentsTabProps> = ({ personnelId, canEdit }) => 
 
   return (
     <div className="mt-5">
-      <div className="flex items-center gap-2 mb-3">
-        <Input icon={<SearchIcon size={16} />} placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.currentTarget.value)} variant="searchTable" />
-        <div className="grow flex flex-row items-center gap-2 justify-end">
-          <Menu
-            closeOnSelect={true}
-            triggerAnchor={tableActionAnchor(ObjectTypes.FILE, 'actions-menu')}
-            content={(close) => <ExportMenuItem onExport={handleExportCSV} onSelected={close} anchor={tableActionAnchor(ObjectTypes.FILE, 'export')} />}
-          />
-          <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.IDENTITY_HOLDER_FILES} />
-          {canEdit && (
-            <Button variant="primary" icon={<Upload />} iconPosition="left" onClick={() => setIsUploadDialogOpen(true)} {...tableActionAnchor(ObjectTypes.FILE, 'upload')}>
-              Upload
-            </Button>
-          )}
+      <TableEmptyStateProvider noun="document" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
+        <div className="flex items-center gap-2 mb-3">
+          <Input icon={<SearchIcon size={16} />} placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.currentTarget.value)} variant="searchTable" />
+          <div className="grow flex flex-row items-center gap-2 justify-end">
+            <Menu
+              closeOnSelect={true}
+              triggerAnchor={tableActionAnchor(ObjectTypes.FILE, 'actions-menu')}
+              content={(close) => <ExportMenuItem onExport={handleExportCSV} onSelected={close} anchor={tableActionAnchor(ObjectTypes.FILE, 'export')} />}
+            />
+            <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.IDENTITY_HOLDER_FILES} />
+            {canEdit && (
+              <Button variant="primary" icon={<Upload />} iconPosition="left" onClick={() => setIsUploadDialogOpen(true)} {...tableActionAnchor(ObjectTypes.FILE, 'upload')}>
+                Upload
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
 
-      <DataTable
-        columns={columns}
-        sortFields={FILE_SORT_FIELDS}
-        sorting={orderBy}
-        onSortChange={setOrderBy}
-        data={files}
-        loading={isLoading}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={{ totalCount: totalCount, pageInfo: pageInfo, isLoading: isLoading }}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        tableKey={TableKeyEnum.IDENTITY_HOLDER_FILES}
-      />
+        <DataTable
+          columns={columns}
+          sortFields={FILE_SORT_FIELDS}
+          sorting={orderBy}
+          onSortChange={setOrderBy}
+          data={files}
+          loading={isLoading}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={{ totalCount: totalCount, pageInfo: pageInfo, isLoading: isLoading }}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          tableKey={TableKeyEnum.IDENTITY_HOLDER_FILES}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
 
       {markEvidenceFile && <MarkAsEvidenceDialog fileId={markEvidenceFile.id} fileName={getFileDisplayName(markEvidenceFile)} personnelId={personnelId} onClose={() => setMarkEvidenceFile(null)} />}
       {unmarkEvidenceFile && <UnmarkEvidenceDialog fileId={unmarkEvidenceFile.id} fileName={getFileDisplayName(unmarkEvidenceFile)} onClose={() => setUnmarkEvidenceFile(null)} />}

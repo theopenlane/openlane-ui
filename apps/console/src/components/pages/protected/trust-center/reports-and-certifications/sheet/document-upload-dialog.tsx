@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Button } from '@repo/ui/button'
 import { FileUp, Trash2, Upload } from 'lucide-react'
 import FileUpload from '@/components/shared/file-upload/file-upload'
+import { trustCenterDocAcceptedFileTypes, trustCenterDocAcceptedFileTypesShort } from '@/components/shared/file-upload/file-upload-config'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { type TUploadedFile } from '@/components/pages/protected/evidence/upload/types/TUploadedFile'
@@ -35,13 +36,7 @@ export const DocumentUploadDialog: React.FC<TDocumentUploadDialog> = ({ document
     if (!uploadedFiles.length) return
 
     const file = uploadedFiles[0].file
-    if (file?.type !== 'application/pdf') {
-      errorNotification({
-        title: 'Invalid file type',
-        description: 'Only PDF files are allowed.',
-      })
-      return
-    }
+    if (!file) return
 
     try {
       await updateDocument({
@@ -77,11 +72,16 @@ export const DocumentUploadDialog: React.FC<TDocumentUploadDialog> = ({ document
 
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Upload PDF Document</DialogTitle>
+          <DialogTitle>Upload Document</DialogTitle>
         </DialogHeader>
 
-        {/* ✅ Restrict to PDF files only */}
-        <FileUpload acceptedFileTypes={['application/pdf']} acceptedFileTypesShort={['PDF']} maxFileSizeInMb={10} multipleFiles={false} onFileUpload={handleUploadedFile} />
+        <FileUpload
+          acceptedFileTypes={trustCenterDocAcceptedFileTypes}
+          acceptedFileTypesShort={trustCenterDocAcceptedFileTypesShort}
+          maxFileSizeInMb={10}
+          multipleFiles={false}
+          onFileUpload={handleUploadedFile}
+        />
 
         {uploadedFiles.map((file, index) => (
           <div key={index} className="border rounded-sm p-3 mt-4 flex items-center justify-between bg-secondary">

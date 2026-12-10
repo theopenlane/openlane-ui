@@ -2,9 +2,12 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { getNodes } from '@/lib/graphql-hooks/connection'
+import { fetchAllConnectionNodes } from '@/lib/graphql-hooks/fetch-all-connection-nodes'
 import { createAliasedBatchBuilder } from '@/lib/graphql-aliased-batch'
 import { withPerRootPartialData } from '@/lib/graphql-partial-data'
 import { chunk } from '@/utils/async'
+import { isRecord } from '@/utils/type-guards'
+import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
 import type { VendorsByInstallation } from '@/lib/directory-memberships/group-memberships'
 import {
   type Entity,
@@ -21,6 +24,8 @@ import {
   type DeleteEntityMutation,
   type DeleteEntityMutationVariables,
   type EntityQuery,
+  type GetVendorMetadataQuery,
+  type GetVendorMetadataQueryVariables,
   type GetVendorInstallationsQuery,
   type GetVendorInstallationsQueryVariables,
   type GetVendorsByInstallationQuery,
@@ -47,6 +52,7 @@ import {
   GET_ALL_ENTITIES,
   GET_VENDOR_RISK_RATING_COUNTS,
   GET_ENTITY_OPTIONS,
+  GET_VENDOR_METADATA,
   CREATE_ENTITY,
   CREATE_BULK_ENTITY,
   UPDATE_ENTITY,
@@ -135,6 +141,47 @@ export const useVendorOptions = ({ where = VENDOR_WITH_CONTACTS_WHERE, first = 1
   return { ...queryResult, vendorOptions }
 }
 
+const isScalarMetadataValue = (value: unknown) => value === null || typeof value !== 'object'
+
+const metadataKeysByUsage = (vendors: { vendorMetadata: unknown }[]): string[] => {
+  const usage = new Map<string, number>()
+  vendors.forEach(({ vendorMetadata }) => {
+    if (!isRecord(vendorMetadata)) return
+    Object.entries(vendorMetadata).forEach(([rawKey, value]) => {
+      const key = rawKey.trim()
+      if (key && isScalarMetadataValue(value)) usage.set(key, (usage.get(key) ?? 0) + 1)
+    })
+  })
+  return [...usage].sort(([keyA, countA], [keyB, countB]) => countB - countA || keyA.localeCompare(keyB)).map(([key]) => key)
+}
+
+const VENDOR_METADATA_KEYS_QUERY_KEY = ['vendor-metadata-keys']
+
+const NO_METADATA_KEYS: string[] = []
+
+export const useVendorMetadataKeys = ({ enabled }: { enabled: boolean }): string[] => {
+  const { client } = useGraphQLClient()
+
+  const { data } = useQuery<string[], unknown>({
+    queryKey: VENDOR_METADATA_KEYS_QUERY_KEY,
+    queryFn: async ({ signal }) => {
+      const vendors = await fetchAllConnectionNodes(async (after) => {
+        const page = await client.request<GetVendorMetadataQuery, GetVendorMetadataQueryVariables>({
+          document: GET_VENDOR_METADATA,
+          variables: { where: vendorEntitiesWhere(), first: MAX_CONNECTION_RESULTS, after },
+          signal,
+        })
+        return page.entities
+      })
+      return metadataKeysByUsage(vendors)
+    },
+    enabled,
+    placeholderData: undefined,
+  })
+
+  return data ?? NO_METADATA_KEYS
+}
+
 export const useCreateEntity = () => {
   const { client } = useGraphQLClient()
   const queryClient = useQueryClient()
@@ -173,6 +220,7 @@ export const useUpdateEntity = () => {
     mutationFn: async (variables) => client.request(UPDATE_ENTITY, variables),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['entities'] })
+      queryClient.invalidateQueries({ queryKey: VENDOR_METADATA_KEYS_QUERY_KEY, refetchType: 'none' })
     },
   })
 }

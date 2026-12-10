@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import { useSearchParams } from 'next/navigation'
 import { DataTable } from '@repo/ui/data-table'
 import { useOrgTablePagination, useOrgTableSort } from '@/hooks/use-org-table-state'
@@ -198,50 +200,53 @@ export const EvidenceTable = () => {
 
   return (
     <>
-      <EvidenceTableToolbar
-        searching={fetching}
-        setFilters={setFilters}
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        mappedColumns={mappedColumns}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        selectedEvidence={selectedEvidence}
-        setSelectedEvidence={setSelectedEvidence}
-        canEdit={canEdit}
-        permission={permission}
-        isAuditor={isAuditor}
-        auditorActionPending={auditorActionPending}
-        onBulkApprove={handleApprove}
-        onBulkRequestChanges={(ids) => setRequestChangesTarget({ ids })}
-      />
+      <TableEmptyStateProvider noun="evidence item" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
+        <EvidenceTableToolbar
+          searching={fetching}
+          setFilters={setFilters}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          mappedColumns={mappedColumns}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          selectedEvidence={selectedEvidence}
+          setSelectedEvidence={setSelectedEvidence}
+          canEdit={canEdit}
+          permission={permission}
+          isAuditor={isAuditor}
+          auditorActionPending={auditorActionPending}
+          onBulkApprove={handleApprove}
+          onBulkRequestChanges={(ids) => setRequestChangesTarget({ ids })}
+        />
 
-      <EvidenceRequestChangesDialog
-        open={!!requestChangesTarget}
-        onOpenChange={(open) => {
-          if (!open) setRequestChangesTarget(null)
-        }}
-        onConfirm={handleConfirmRequestChanges}
-        loading={auditorActionPending}
-        evidenceName={requestChangesTarget?.name}
-        count={requestChangesTarget?.ids.length}
-      />
+        <EvidenceRequestChangesDialog
+          open={!!requestChangesTarget}
+          onOpenChange={(open) => {
+            if (!open) setRequestChangesTarget(null)
+          }}
+          onConfirm={handleConfirmRequestChanges}
+          loading={auditorActionPending}
+          evidenceName={requestChangesTarget?.name}
+          count={requestChangesTarget?.ids.length}
+        />
 
-      <DataTable
-        sortFields={EVIDENCE_SORTABLE_FIELDS}
-        onSortChange={setOrderBy}
-        sorting={orderBy}
-        columns={columns}
-        data={evidences}
-        onRowClick={handleRowClick}
-        loading={fetching || fetchingUsers}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        tableKey={TableKeyEnum.EVIDENCE}
-      />
+        <DataTable
+          sortFields={EVIDENCE_SORTABLE_FIELDS}
+          onSortChange={setOrderBy}
+          sorting={orderBy}
+          columns={columns}
+          data={evidences}
+          onRowClick={handleRowClick}
+          loading={fetching || fetchingUsers}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          tableKey={TableKeyEnum.EVIDENCE}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </>
   )
 }

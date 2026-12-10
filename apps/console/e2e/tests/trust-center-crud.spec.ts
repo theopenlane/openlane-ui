@@ -17,6 +17,7 @@ import {
 import type { Locator, Page } from '@playwright/test'
 import { slideoutMenuAction, slideoutReady } from '../utils/slideout'
 import { stubDefaultDomainEnabled } from '../utils/trust-center'
+import { dataRows } from '../utils/tables'
 
 const openTrustCenterPage = async (page: Page, route: string) => {
   await page.goto(route, { waitUntil: 'domcontentloaded', timeout: 180_000 })
@@ -596,7 +597,7 @@ test.describe('trust-center — document bulk actions and watermark', () => {
       await confirm.getByRole('button', { name: /^Delete$/ }).click()
     })
 
-    await expect(page.getByRole('row').filter({ hasText: title })).toHaveCount(0, { timeout: 60_000 })
+    await expect(dataRows(page, title)).toHaveCount(0, { timeout: 60_000 })
   })
 
   test('the watermark sheet saves its configuration', async ({ page }) => {
@@ -768,7 +769,7 @@ test.describe('trust-center — subprocessor edit and delete', () => {
     await expectMutationOk(page, 'DeleteTrustCenterSubprocessor', async () => {
       await confirm.getByRole('button', { name: /^Delete$/ }).click()
     })
-    await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(0, { timeout: 60_000 })
+    await expect(dataRows(page, name)).toHaveCount(0, { timeout: 60_000 })
   })
 })
 

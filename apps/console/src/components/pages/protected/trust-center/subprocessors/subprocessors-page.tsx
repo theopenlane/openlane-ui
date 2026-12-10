@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { use, useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { DataTable } from '@repo/ui/data-table'
 import { type ColumnDef, type RowData, type VisibilityState } from '@repo/ui/table-types'
@@ -332,32 +334,35 @@ const SubprocessorsPage = () => {
               </label>
             </div>
 
-            <SubprocessorsTableToolbar
-              searching={searching}
-              searchTerm={searchText}
-              setSearchTerm={setSearchText}
-              mappedColumns={mappedColumns}
-              columnVisibility={columnVisibility}
-              setColumnVisibility={setColumnVisibility}
-              handleFilterChange={handleFilterChange}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-              onExport={handleExportFile}
-              exportEnabled={trustCenterSubprocessors.length > 0}
-              canCreateSubprocessor={canCreateSubprocessor}
-              canEditSubprocessor={canEditSubprocessor}
-            />
+            <TableEmptyStateProvider noun="subprocessor" searchTerm={searchText} onSearchChange={setSearchText}>
+              <SubprocessorsTableToolbar
+                searching={searching}
+                searchTerm={searchText}
+                setSearchTerm={setSearchText}
+                mappedColumns={mappedColumns}
+                columnVisibility={columnVisibility}
+                setColumnVisibility={setColumnVisibility}
+                handleFilterChange={handleFilterChange}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+                onExport={handleExportFile}
+                exportEnabled={trustCenterSubprocessors.length > 0}
+                canCreateSubprocessor={canCreateSubprocessor}
+                canEditSubprocessor={canEditSubprocessor}
+              />
 
-            <DataTable
-              columns={columns}
-              data={tableData}
-              pagination={pagination}
-              onPaginationChange={setPagination}
-              paginationMeta={paginationMeta}
-              loading={filters === null || isLoading || searching}
-              columnVisibility={effectiveColumnVisibility}
-              tableKey={TableKeyEnum.TRUST_CENTER_SUBPROCESSORS}
-            />
+              <DataTable
+                columns={columns}
+                data={tableData}
+                pagination={pagination}
+                onPaginationChange={setPagination}
+                paginationMeta={paginationMeta}
+                loading={filters === null || isLoading || searching}
+                columnVisibility={effectiveColumnVisibility}
+                tableKey={TableKeyEnum.TRUST_CENTER_SUBPROCESSORS}
+                noDataMarkup={<TableEmptyState />}
+              />
+            </TableEmptyStateProvider>
           </>
         ) : (
           <div className="flex flex-col justify-center gap-3 max-w-md">

@@ -1,5 +1,6 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 import { DataTable, type SortCondition } from '@repo/ui/data-table'
 import React, { useEffect, useMemo } from 'react'
 import type { CampaignOrder, CampaignOrderField, CampaignWhereInput, OrderDirection } from '@repo/codegen/src/schema'
@@ -98,8 +99,8 @@ const CampaignsTable = ({
       }}
       columnVisibility={effectiveColumnVisibility}
       setColumnVisibility={setColumnVisibility}
-      noResultsText="No campaigns found"
       tableKey={TableKeyEnum.CAMPAIGN}
+      noDataMarkup={<TableEmptyState fallback="No campaigns found" />}
     />
   )
 }

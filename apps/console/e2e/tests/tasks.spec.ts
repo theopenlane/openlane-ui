@@ -8,6 +8,7 @@ import { bulkEditAndSave, selectFirstMatchingRow, waitForMutation } from '../uti
 import { openCreateTaskDialog } from '../utils/tasks'
 import { uniqueName } from '../utils/unique'
 import { slideoutEdit } from '../utils/slideout'
+import { dataCells } from '../utils/tables'
 
 const taskTitle = (slug: string) => uniqueName(`E2E Task ${slug}`)
 
@@ -124,7 +125,7 @@ test.describe('tasks — list + create', () => {
     await expect(confirm).toBeVisible({ timeout: 10_000 })
     await confirm.getByRole('button', { name: /^delete$/i }).click()
 
-    await expect(page.getByRole('cell').filter({ hasText: title })).toHaveCount(0, { timeout: 15_000 })
+    await expect(dataCells(page, title)).toHaveCount(0, { timeout: 15_000 })
   })
 
   test('selecting a task row reveals the Bulk Edit dialog trigger', async ({ page }) => {

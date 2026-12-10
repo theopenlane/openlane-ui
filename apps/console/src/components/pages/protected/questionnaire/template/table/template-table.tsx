@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import { DataTable } from '@repo/ui/data-table'
 import React, { useCallback, use, useEffect, useMemo, useState } from 'react'
 import { getTemplateColumns } from './columns'
@@ -216,32 +218,35 @@ export const TemplatesTable = () => {
   return (
     <>
       <div>
-        <TemplateTableToolbar
-          handleExport={handleExport}
-          creating={fetching}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          setFilters={setFilters}
-          mappedColumns={mappedColumns}
-          columnVisibility={columnVisibility}
-          setColumnVisibility={setColumnVisibility}
-          exportEnabled={templates && templates.length > 0}
-        />
-        <DataTable
-          sortFields={TEMPLATE_SORT_FIELDS}
-          onSortChange={setOrderBy}
-          columns={columns}
-          data={templates}
-          loading={fetching || fetchingUsers}
-          pagination={pagination}
-          onPaginationChange={setPagination}
-          paginationMeta={paginationMeta}
-          rowHref={(row) => `/automation/questionnaires/templates/template-viewer?id=${row.id}`}
-          columnVisibility={columnVisibility}
-          setColumnVisibility={setColumnVisibility}
-          sorting={orderBy}
-          tableKey={TableKeyEnum.TEMPLATE}
-        />
+        <TableEmptyStateProvider noun="template" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
+          <TemplateTableToolbar
+            handleExport={handleExport}
+            creating={fetching}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            setFilters={setFilters}
+            mappedColumns={mappedColumns}
+            columnVisibility={columnVisibility}
+            setColumnVisibility={setColumnVisibility}
+            exportEnabled={templates && templates.length > 0}
+          />
+          <DataTable
+            sortFields={TEMPLATE_SORT_FIELDS}
+            onSortChange={setOrderBy}
+            columns={columns}
+            data={templates}
+            loading={fetching || fetchingUsers}
+            pagination={pagination}
+            onPaginationChange={setPagination}
+            paginationMeta={paginationMeta}
+            rowHref={(row) => `/automation/questionnaires/templates/template-viewer?id=${row.id}`}
+            columnVisibility={columnVisibility}
+            setColumnVisibility={setColumnVisibility}
+            sorting={orderBy}
+            tableKey={TableKeyEnum.TEMPLATE}
+            noDataMarkup={<TableEmptyState />}
+          />
+        </TableEmptyStateProvider>
       </div>
 
       <ConfirmationDialog

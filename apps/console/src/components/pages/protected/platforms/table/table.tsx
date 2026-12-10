@@ -1,5 +1,6 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 import { DataTable } from '@repo/ui/data-table'
 import React, { useEffect, useMemo } from 'react'
 import { type PlatformWhereInput, type PlatformOrderField } from '@repo/codegen/src/schema'
@@ -113,6 +114,7 @@ const TableComponent = ({
       columnVisibility={columnVisibility}
       setColumnVisibility={setColumnVisibility}
       tableKey={tableKey}
+      noDataMarkup={<TableEmptyState />}
     />
   )
 }

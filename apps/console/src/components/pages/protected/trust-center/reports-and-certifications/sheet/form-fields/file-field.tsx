@@ -2,6 +2,7 @@
 import { useFormContext } from 'react-hook-form'
 import { Label } from '@repo/ui/label'
 import FileUpload from '@/components/shared/file-upload/file-upload'
+import { trustCenterDocAcceptedFileTypes, trustCenterDocAcceptedFileTypesShort } from '@/components/shared/file-upload/file-upload-config'
 import { type TUploadedFile } from '@/components/pages/protected/evidence/upload/types/TUploadedFile'
 import { FileText, Repeat2 } from 'lucide-react'
 import { Card } from '@repo/ui/cardpanel'
@@ -13,9 +14,6 @@ interface Props {
   onFileUpload: (file: TUploadedFile | null) => void
   uploadedFile?: File | null
 }
-
-const acceptedFileTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
-const acceptedFileTypesShort = ['pdf', 'docx', 'jpeg', 'png', 'webp']
 
 export const FileField = ({ onFileUpload, uploadedFile }: Props) => {
   const {
@@ -53,7 +51,13 @@ export const FileField = ({ onFileUpload, uploadedFile }: Props) => {
           </Card>
         </>
       ) : (
-        <FileUpload onFileUpload={onFileUpload} maxFileSizeInMb={10} acceptedFileTypes={acceptedFileTypes} acceptedFileTypesShort={acceptedFileTypesShort} multipleFiles={false} />
+        <FileUpload
+          onFileUpload={onFileUpload}
+          maxFileSizeInMb={10}
+          acceptedFileTypes={trustCenterDocAcceptedFileTypes}
+          acceptedFileTypesShort={trustCenterDocAcceptedFileTypesShort}
+          multipleFiles={false}
+        />
       )}
 
       <FormMessage error={errors.file} />

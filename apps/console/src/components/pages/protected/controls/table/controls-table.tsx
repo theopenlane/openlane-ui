@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { use, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useGetAllControls } from '@/lib/graphql-hooks/control'
@@ -202,36 +204,39 @@ const ControlsTable: React.FC<TControlsTableProps> = ({ active, setActive }) => 
           <TabSwitcher active={active} setActive={setActive} storageKey={TabSwitcherStorageKeys.CONTROL} labelClassName={HIDE_BELOW_1400} />
         </div>
       </div>
-      <ControlsTableToolbar
-        handleExport={handleExportFile}
-        handleClearSelectedControls={handleClearSelectedControls}
-        onFilterChange={setFilters}
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        mappedColumns={mappedColumns}
-        exportEnabled={controls && controls.length > 0}
-        selectedControls={selectedControls}
-        setSelectedControls={setSelectedControls}
-        permission={permission}
-        canEdit={canEdit}
-      />
-      <DataTable
-        columns={columns}
-        data={controls}
-        sorting={orderBy}
-        rowHref={(row) => `/controls/${row.id}`}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        sortFields={CONTROLS_SORT_FIELDS}
-        onSortChange={setOrderBy}
-        columnVisibility={effectiveColumnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        loading={isLoadingAuthors || isLoading || isFetching}
-        tableKey={TableKeyEnum.CONTROL}
-      />
+      <TableEmptyStateProvider noun="control" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
+        <ControlsTableToolbar
+          handleExport={handleExportFile}
+          handleClearSelectedControls={handleClearSelectedControls}
+          onFilterChange={setFilters}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          mappedColumns={mappedColumns}
+          exportEnabled={controls && controls.length > 0}
+          selectedControls={selectedControls}
+          setSelectedControls={setSelectedControls}
+          permission={permission}
+          canEdit={canEdit}
+        />
+        <DataTable
+          columns={columns}
+          data={controls}
+          sorting={orderBy}
+          rowHref={(row) => `/controls/${row.id}`}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          sortFields={CONTROLS_SORT_FIELDS}
+          onSortChange={setOrderBy}
+          columnVisibility={effectiveColumnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          loading={isLoadingAuthors || isLoading || isFetching}
+          tableKey={TableKeyEnum.CONTROL}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </div>
   )
 }

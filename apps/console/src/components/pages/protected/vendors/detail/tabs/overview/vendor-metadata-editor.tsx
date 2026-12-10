@@ -1,15 +1,17 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
-import { useFieldArray, useFormContext, type ControllerRenderProps } from 'react-hook-form'
+import { useFieldArray, useFormContext, useWatch, type ControllerRenderProps } from 'react-hook-form'
 import { Button } from '@repo/ui/button'
 import { FormControl, FormField, FormItem, FormMessage } from '@repo/ui/form'
 import { Input } from '@repo/ui/input'
 import { Switch } from '@repo/ui/switch'
 import { isEmptyJsonValue, JsonValue } from '@/components/shared/json-fields/json-fields'
+import { SuggestInput } from '@/components/shared/suggest-input/suggest-input'
+import { useVendorMetadataKeys } from '@/lib/graphql-hooks/entity'
 import { type EditVendorFormData, type TVendorMetadataEntry } from '../../../hooks/use-form-schema'
-import { vendorMetadataKeyError } from './vendor-metadata'
+import { unusedVendorMetadataKeys, vendorMetadataKeyError } from './vendor-metadata'
 
 type TValueField = ControllerRenderProps<EditVendorFormData, `vendorMetadata.${number}.value`>
 
@@ -42,6 +44,10 @@ export const AdditionalInfoHeading: React.FC = () => <h4 className="text-xs trac
 export const VendorMetadataEditor: React.FC = () => {
   const { control, getValues } = useFormContext<EditVendorFormData>()
   const { fields, append, remove } = useFieldArray({ control, name: 'vendorMetadata' })
+  const entries = useWatch({ control, name: 'vendorMetadata' }) ?? []
+  const [hasFocusedKey, setHasFocusedKey] = useState(false)
+  const metadataKeys = useVendorMetadataKeys({ enabled: hasFocusedKey })
+  const keySuggestions = unusedVendorMetadataKeys(metadataKeys, entries)
   const keyFieldNames = fields.map((_, index) => `vendorMetadata.${index}.key` as const)
 
   return (
@@ -57,7 +63,18 @@ export const VendorMetadataEditor: React.FC = () => {
             render={({ field }) => (
               <FormItem className="col-start-1 row-start-1">
                 <FormControl>
-                  <Input {...field} aria-label={`Additional info ${index + 1} key`} placeholder="Key" />
+                  <SuggestInput
+                    ref={field.ref}
+                    name={field.name}
+                    value={field.value ?? ''}
+                    onValueChange={field.onChange}
+                    onBlur={field.onBlur}
+                    onFocus={() => setHasFocusedKey(true)}
+                    suggestions={keySuggestions}
+                    suggestionsLabel="Keys used by your vendors"
+                    aria-label={`Additional info ${index + 1} key`}
+                    placeholder="Key"
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>

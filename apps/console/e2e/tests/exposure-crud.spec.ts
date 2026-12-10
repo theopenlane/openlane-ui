@@ -4,6 +4,7 @@ import { createIdentityHolder, createRisk, createVulnerability, deleteReview, de
 import { uniqueName, uniqueRef } from '../utils/unique'
 import { expectMutationOk, readMutation, waitForMutation } from '../utils/mutations'
 import { responsibilityValue, setResponsibilityEmail, setResponsibilityOption } from '../utils/responsibility'
+import { dataCells } from '../utils/tables'
 
 let ownerApi: ApiSession
 const uniqueRiskName = () => uniqueName('E2E RiskCRUD')
@@ -448,7 +449,7 @@ test.describe('exposure — risks bulk actions (seeded)', () => {
       .click()
 
     await page.getByPlaceholder(/^Search$/).fill(name)
-    await expect(page.getByRole('cell').filter({ hasText: name })).toHaveCount(0, { timeout: 15_000 })
+    await expect(dataCells(page, name)).toHaveCount(0, { timeout: 15_000 })
   })
 })
 
@@ -691,7 +692,10 @@ test.describe('exposure — assign risk review (ISS-3715)', () => {
 
     try {
       await page.goto(`/exposure/risks/${riskId}?tab=risk-review`, { waitUntil: 'domcontentloaded', timeout: 180_000 })
-      await page.getByRole('button', { name: /^Assign Review$/ }).click({ timeout: 60_000 })
+      await page
+        .getByRole('tabpanel')
+        .getByRole('button', { name: /^Assign Review$/ })
+        .click({ timeout: 60_000 })
 
       const dialog = page.getByRole('dialog')
       await expect(dialog.getByRole('heading', { name: 'Assign Review' })).toBeVisible({ timeout: 30_000 })

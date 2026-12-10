@@ -1,5 +1,6 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 import { DataTable, type SortCondition } from '@repo/ui/data-table'
 import React, { useEffect, useImperativeHandle, useMemo } from 'react'
 import type { OrderDirection, TaskOrder, TaskOrderField, TaskWhereInput } from '@repo/codegen/src/schema'
@@ -128,6 +129,7 @@ const TasksTable = ({
       columnVisibility={effectiveColumnVisibility}
       setColumnVisibility={setColumnVisibility}
       tableKey={TableKeyEnum.TASK}
+      noDataMarkup={<TableEmptyState />}
     />
   )
 }

@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useCallback, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { LoaderCircle, SearchIcon } from 'lucide-react'
@@ -112,47 +114,48 @@ const RunHistoryTable = ({ providerId, integrationIds, instanceLabels, operation
   )
 
   const mappedColumns = useMemo(() => getMappedColumns(columns), [columns])
-  const isFiltered = !!debouncedTerm || Object.keys(filters ?? {}).length > 0
   const isSearching = getIsSearching(isFetching && !!debouncedTerm)
 
   return (
     <section>
       <h3 className="mb-3 text-lg font-medium">Run history</h3>
-      <div className="mb-3 flex w-full flex-wrap items-center justify-between gap-2">
-        <Input
-          icon={isSearching ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
-          placeholder="Search..."
-          aria-label="Search run history"
-          value={searchText}
-          onChange={(event) => setSearchText(event.currentTarget.value)}
-          variant="searchTable"
-          className="w-full max-w-[320px]"
-        />
-        <div className="flex items-center justify-end gap-2">
-          <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.INTEGRATION_RUNS} />
-          <TableFilter filterFields={filterFields} onFilterChange={handleFilterChange} pageKey={TableKeyEnum.INTEGRATION_RUNS} quickFilters={RUN_HISTORY_QUICK_FILTERS} />
+      <TableEmptyStateProvider noun="run" searchTerm={searchText} onSearchChange={setSearchText}>
+        <div className="mb-3 flex w-full flex-wrap items-center justify-between gap-2">
+          <Input
+            icon={isSearching ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
+            placeholder="Search..."
+            aria-label="Search run history"
+            value={searchText}
+            onChange={(event) => setSearchText(event.currentTarget.value)}
+            variant="searchTable"
+            className="w-full max-w-[320px]"
+          />
+          <div className="flex items-center justify-end gap-2">
+            <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.INTEGRATION_RUNS} />
+            <TableFilter filterFields={filterFields} onFilterChange={handleFilterChange} pageKey={TableKeyEnum.INTEGRATION_RUNS} quickFilters={RUN_HISTORY_QUICK_FILTERS} />
+          </div>
         </div>
-      </div>
-      <DataTable
-        columns={columns}
-        data={rows}
-        loading={!where || isLoading || (isPlaceholderData && rows.length === 0)}
-        sortFields={RUN_HISTORY_SORT_FIELDS}
-        sorting={orderBy}
-        onSortChange={(next) => {
-          setOrderBy(next)
-          resetPagination()
-        }}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={{ unknownTotalCount: true, pageInfo: data?.integrationRuns?.pageInfo, isLoading: isPlaceholderData }}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        rowHref={(run) => integrationRunHref(providerId, run.id)}
-        getRowId={(run) => run.id}
-        noResultsText={isFiltered ? 'No runs match the current search or filters.' : 'No runs have been recorded for this integration yet.'}
-        tableKey={TableKeyEnum.INTEGRATION_RUNS}
-      />
+        <DataTable
+          columns={columns}
+          data={rows}
+          loading={!where || isLoading || (isPlaceholderData && rows.length === 0)}
+          sortFields={RUN_HISTORY_SORT_FIELDS}
+          sorting={orderBy}
+          onSortChange={(next) => {
+            setOrderBy(next)
+            resetPagination()
+          }}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={{ unknownTotalCount: true, pageInfo: data?.integrationRuns?.pageInfo, isLoading: isPlaceholderData }}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          rowHref={(run) => integrationRunHref(providerId, run.id)}
+          getRowId={(run) => run.id}
+          noDataMarkup={<TableEmptyState fallback="No runs have been recorded for this integration yet." />}
+          tableKey={TableKeyEnum.INTEGRATION_RUNS}
+        />
+      </TableEmptyStateProvider>
     </section>
   )
 }

@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useState, useMemo } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
 import { useQueryClient } from '@tanstack/react-query'
@@ -164,126 +166,130 @@ const ContactsTab: React.FC<ContactsTabProps> = ({ vendorId, canEdit: canEditVen
 
   return (
     <div className="mt-5">
-      <div className="flex items-center gap-2 mb-3">
-        <Input icon={<SearchIcon size={16} />} placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.currentTarget.value)} variant="searchTable" />
+      <TableEmptyStateProvider noun="contact" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
+        <div className="flex items-center gap-2 mb-3">
+          <Input icon={<SearchIcon size={16} />} placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.currentTarget.value)} variant="searchTable" />
 
-        <TableCardView activeTab={viewMode} onTabChange={setViewMode} />
+          <TableCardView activeTab={viewMode} onTabChange={setViewMode} />
 
-        <div className="grow flex flex-row items-center gap-2 justify-end">
-          {selectedContacts.length > 0 ? (
-            <>
-              {canEditVendor && (
-                <GenericBulkEditDialog<{ id: string }, UpdateContactInput>
-                  open={isBulkEditDialogOpen}
-                  onOpenChange={setIsBulkEditDialogOpen}
-                  selectedItems={selectedContacts}
-                  setSelectedItems={setSelectedContacts}
-                  schema={bulkEditFieldSchema}
-                  bulkEditMutation={{
-                    mutateAsync: async ({ ids, input }) => (await bulkEditContacts({ ids, input })).updateBulkContact,
-                  }}
-                  enumOpts={{ statusOptions: statusEnumOptions }}
-                  entityType={ObjectTypes.CONTACT}
-                />
-              )}
-              {canEditVendor && (
-                <>
-                  <Button type="button" variant="secondary" onClick={() => setIsBulkDeleteDialogOpen(true)} {...tableActionAnchor(ObjectTypes.CONTACT, 'bulk-unlink')}>
-                    {`Remove (${selectedContacts.length})`}
-                  </Button>
-                  <ConfirmationDialog
-                    open={isBulkDeleteDialogOpen}
-                    onOpenChange={setIsBulkDeleteDialogOpen}
-                    onConfirm={handleBulkUnlink}
-                    title="Remove selected contacts from this vendor?"
-                    description={<>This will unlink the selected contacts from this vendor. The contacts will not be deleted.</>}
-                    confirmationText="Remove"
-                    confirmationTextVariant="destructive"
-                    showInput={false}
+          <div className="grow flex flex-row items-center gap-2 justify-end">
+            {selectedContacts.length > 0 ? (
+              <>
+                {canEditVendor && (
+                  <GenericBulkEditDialog<{ id: string }, UpdateContactInput>
+                    open={isBulkEditDialogOpen}
+                    onOpenChange={setIsBulkEditDialogOpen}
+                    selectedItems={selectedContacts}
+                    setSelectedItems={setSelectedContacts}
+                    schema={bulkEditFieldSchema}
+                    bulkEditMutation={{
+                      mutateAsync: async ({ ids, input }) => (await bulkEditContacts({ ids, input })).updateBulkContact,
+                    }}
+                    enumOpts={{ statusOptions: statusEnumOptions }}
+                    entityType={ObjectTypes.CONTACT}
                   />
-                </>
-              )}
-              <CancelButton onClick={() => setSelectedContacts([])} />
-            </>
-          ) : (
-            <>
-              <Menu
-                closeOnSelect={true}
-                triggerAnchor={tableActionAnchor(ObjectTypes.CONTACT, 'actions-menu')}
-                content={(close) => (
+                )}
+                {canEditVendor && (
                   <>
-                    {canEditVendor && (
-                      <MenuItem
-                        {...tableActionAnchor(ObjectTypes.CONTACT, 'bulk-upload')}
-                        icon={<Upload size={16} strokeWidth={2} />}
-                        onSelect={() => {
-                          close()
-                          openImport(vendorContactsImportRoute(vendorId, vendorName))
-                        }}
-                      >
-                        Bulk Upload
-                      </MenuItem>
-                    )}
-                    <ExportMenuItem onExport={handleExportCSV} onSelected={close} anchor={tableActionAnchor(ObjectTypes.CONTACT, 'export')} />
+                    <Button type="button" variant="secondary" onClick={() => setIsBulkDeleteDialogOpen(true)} {...tableActionAnchor(ObjectTypes.CONTACT, 'bulk-unlink')}>
+                      {`Remove (${selectedContacts.length})`}
+                    </Button>
+                    <ConfirmationDialog
+                      open={isBulkDeleteDialogOpen}
+                      onOpenChange={setIsBulkDeleteDialogOpen}
+                      onConfirm={handleBulkUnlink}
+                      title="Remove selected contacts from this vendor?"
+                      description={<>This will unlink the selected contacts from this vendor. The contacts will not be deleted.</>}
+                      confirmationText="Remove"
+                      confirmationTextVariant="destructive"
+                      showInput={false}
+                    />
                   </>
                 )}
-              />
-              <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.VENDOR_CONTACTS} />
-              <TableFilter filterFields={CONTACT_FILTER_FIELDS} onFilterChange={setFilterWhere} pageKey={TableKeyEnum.VENDOR_CONTACTS} />
-              {canEditVendor && (
-                <Button icon={<Plus size={16} />} iconPosition="left" onClick={openAddDialog} {...tableActionAnchor(ObjectTypes.CONTACT, 'create')}>
-                  Add Contact
-                </Button>
-              )}
-            </>
-          )}
+                <CancelButton onClick={() => setSelectedContacts([])} />
+              </>
+            ) : (
+              <>
+                <Menu
+                  closeOnSelect={true}
+                  triggerAnchor={tableActionAnchor(ObjectTypes.CONTACT, 'actions-menu')}
+                  content={(close) => (
+                    <>
+                      {canEditVendor && (
+                        <MenuItem
+                          {...tableActionAnchor(ObjectTypes.CONTACT, 'bulk-upload')}
+                          icon={<Upload size={16} strokeWidth={2} />}
+                          onSelect={() => {
+                            close()
+                            openImport(vendorContactsImportRoute(vendorId, vendorName))
+                          }}
+                        >
+                          Bulk Upload
+                        </MenuItem>
+                      )}
+                      <ExportMenuItem onExport={handleExportCSV} onSelected={close} anchor={tableActionAnchor(ObjectTypes.CONTACT, 'export')} />
+                    </>
+                  )}
+                />
+                <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.VENDOR_CONTACTS} />
+                <TableFilter filterFields={CONTACT_FILTER_FIELDS} onFilterChange={setFilterWhere} pageKey={TableKeyEnum.VENDOR_CONTACTS} />
+                {canEditVendor && (
+                  <Button icon={<Plus size={16} />} iconPosition="left" onClick={openAddDialog} {...tableActionAnchor(ObjectTypes.CONTACT, 'create')}>
+                    Add Contact
+                  </Button>
+                )}
+              </>
+            )}
+          </div>
         </div>
-      </div>
 
-      {canEditVendor && suggestedContacts.length > 0 && (
-        <Callout
-          variant="recommendation"
-          compact
-          className="mb-3"
-          action={
-            <Button size="sm" variant="outline" onClick={openLinkSuggestions}>
-              Link now
-            </Button>
-          }
-        >
-          We found {suggestedContacts.length} contact{suggestedContacts.length === 1 ? '' : 's'} not linked to this vendor.
-        </Callout>
-      )}
+        {canEditVendor && suggestedContacts.length > 0 && (
+          <Callout
+            variant="recommendation"
+            compact
+            className="mb-3"
+            action={
+              <Button size="sm" variant="outline" onClick={openLinkSuggestions}>
+                Link now
+              </Button>
+            }
+          >
+            We found {suggestedContacts.length} contact{suggestedContacts.length === 1 ? '' : 's'} not linked to this vendor.
+          </Callout>
+        )}
 
-      {viewMode === 'table' ? (
-        <DataTable
-          columns={columns}
-          data={contacts}
-          loading={isLoading}
-          pagination={pagination}
-          onPaginationChange={setPagination}
-          paginationMeta={{ totalCount, pageInfo, isLoading }}
-          columnVisibility={columnVisibility}
-          setColumnVisibility={setColumnVisibility}
-          tableKey={TableKeyEnum.VENDOR_CONTACTS}
-          noResultsText="No contacts associated with this vendor."
-          onRowClick={(row) => setSelectedContactId(row.id)}
-        />
-      ) : isLoading ? (
-        <Card>
-          <CardContent className="py-8 text-center text-muted-foreground">Loading contacts...</CardContent>
-        </Card>
-      ) : contacts.length === 0 ? (
-        <Card>
-          <CardContent className="py-8 text-center text-muted-foreground">No contacts associated with this vendor.</CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-4">
-          {contacts.map((contact) => (
-            <ContactCard key={contact.id} contact={contact} onClick={() => setSelectedContactId(contact.id)} />
-          ))}
-        </div>
-      )}
+        {viewMode === 'table' ? (
+          <DataTable
+            columns={columns}
+            data={contacts}
+            loading={isLoading}
+            pagination={pagination}
+            onPaginationChange={setPagination}
+            paginationMeta={{ totalCount, pageInfo, isLoading }}
+            columnVisibility={columnVisibility}
+            setColumnVisibility={setColumnVisibility}
+            tableKey={TableKeyEnum.VENDOR_CONTACTS}
+            onRowClick={(row) => setSelectedContactId(row.id)}
+            noDataMarkup={<TableEmptyState fallback="No contacts associated with this vendor." />}
+          />
+        ) : isLoading ? (
+          <Card>
+            <CardContent className="py-8 text-center text-muted-foreground">Loading contacts...</CardContent>
+          </Card>
+        ) : contacts.length === 0 ? (
+          <Card>
+            <CardContent className="py-8 text-center text-muted-foreground">
+              <TableEmptyState fallback="No contacts associated with this vendor." />
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-4">
+            {contacts.map((contact) => (
+              <ContactCard key={contact.id} contact={contact} onClick={() => setSelectedContactId(contact.id)} />
+            ))}
+          </div>
+        )}
+      </TableEmptyStateProvider>
 
       {showAddDialog && (
         <AddContactDialog

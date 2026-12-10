@@ -7,6 +7,7 @@ import { uniqueName } from '../utils/unique'
 import { expectMutationOk } from '../utils/mutations'
 import { responsibilityValue, setResponsibilityOption } from '../utils/responsibility'
 import { expectSlideoutMenuAction, slideoutEdit, slideoutMenuAction, slideoutReady } from '../utils/slideout'
+import { dataCells } from '../utils/tables'
 
 let ownerApi: ApiSession
 
@@ -409,7 +410,7 @@ test.describe('registry — personnel + system-detail edit/delete', () => {
     await expect(confirm).toBeVisible({ timeout: 10_000 })
     await confirm.getByRole('button', { name: /^Delete$/ }).click()
 
-    await expect(page.getByRole('cell').filter({ hasText: name })).toHaveCount(0, { timeout: 20_000 })
+    await expect(dataCells(page, name)).toHaveCount(0, { timeout: 20_000 })
   })
 })
 
@@ -519,7 +520,7 @@ test.describe('registry — vendor bulk delete', () => {
     await expect(confirm).toBeVisible({ timeout: 10_000 })
     await confirm.getByRole('button', { name: /^Delete$/ }).click()
 
-    await expect(page.getByRole('cell').filter({ hasText: name })).toHaveCount(0, { timeout: 20_000 })
+    await expect(dataCells(page, name)).toHaveCount(0, { timeout: 20_000 })
   })
 })
 
@@ -636,7 +637,7 @@ test.describe('registry — personnel view + delete + bulk', () => {
     await expect(confirm).toBeVisible({ timeout: 10_000 })
     await confirm.getByRole('button', { name: /^Delete$/ }).click()
 
-    await expect(page.getByRole('cell').filter({ hasText: name })).toHaveCount(0, { timeout: 20_000 })
+    await expect(dataCells(page, name)).toHaveCount(0, { timeout: 20_000 })
   })
 })
 

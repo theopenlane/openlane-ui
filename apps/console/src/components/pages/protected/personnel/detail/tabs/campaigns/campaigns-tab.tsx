@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useCallback, useMemo, useState } from 'react'
 import { type VisibilityState } from '@repo/ui/table-types'
 import { DataTable } from '@repo/ui/data-table'
@@ -83,47 +85,47 @@ const CampaignsTab: React.FC<CampaignsTabProps> = ({ personnelEmail, searchTerm,
 
   const rows = useMemo(() => campaignTargets.map(toPersonnelCampaignRow), [campaignTargets])
 
-  const isFiltered = !!debouncedTerm || Object.keys(filters ?? {}).length > 0
-
   if (!email) {
     return <EmptyTabState description="This person has no email address, so no campaigns can be matched to them." />
   }
 
   return (
     <div className="mt-5">
-      <div className="mb-3">
-        <SearchFilterBar
-          placeholder="Search by name"
-          isSearching={getIsSearching(isFetching && !!debouncedTerm)}
-          searchValue={searchText}
-          onSearchChange={setSearchText}
-          filterFields={PERSONNEL_CAMPAIGN_FILTER_FIELDS}
-          onFilterChange={handleFilterChange}
-          pageKey={TableKeyEnum.PERSONNEL_CAMPAIGNS}
-          actionButtons={
-            <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.PERSONNEL_CAMPAIGNS} />
-          }
-        />
-      </div>
+      <TableEmptyStateProvider noun="campaign" searchTerm={searchText} onSearchChange={setSearchText}>
+        <div className="mb-3">
+          <SearchFilterBar
+            placeholder="Search by name"
+            isSearching={getIsSearching(isFetching && !!debouncedTerm)}
+            searchValue={searchText}
+            onSearchChange={setSearchText}
+            filterFields={PERSONNEL_CAMPAIGN_FILTER_FIELDS}
+            onFilterChange={handleFilterChange}
+            pageKey={TableKeyEnum.PERSONNEL_CAMPAIGNS}
+            actionButtons={
+              <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.PERSONNEL_CAMPAIGNS} />
+            }
+          />
+        </div>
 
-      <DataTable
-        columns={personnelCampaignColumns}
-        data={rows}
-        loading={!where || isLoading || (isPlaceholderData && rows.length === 0)}
-        sortFields={SORT_FIELDS}
-        sorting={orderBy}
-        onSortChange={(next) => {
-          setOrderBy(next)
-          resetPagination()
-        }}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={{ totalCount: data?.campaignTargets?.totalCount, pageInfo: data?.campaignTargets?.pageInfo, isLoading: isFetching }}
-        columnVisibility={columnVisibility}
-        setColumnVisibility={setColumnVisibility}
-        noResultsText={isFiltered ? 'No campaigns match the current search or filters.' : 'No campaigns have been sent to this person.'}
-        tableKey={TableKeyEnum.PERSONNEL_CAMPAIGNS}
-      />
+        <DataTable
+          columns={personnelCampaignColumns}
+          data={rows}
+          loading={!where || isLoading || (isPlaceholderData && rows.length === 0)}
+          sortFields={SORT_FIELDS}
+          sorting={orderBy}
+          onSortChange={(next) => {
+            setOrderBy(next)
+            resetPagination()
+          }}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={{ totalCount: data?.campaignTargets?.totalCount, pageInfo: data?.campaignTargets?.pageInfo, isLoading: isFetching }}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          noDataMarkup={<TableEmptyState fallback="No campaigns have been sent to this person." />}
+          tableKey={TableKeyEnum.PERSONNEL_CAMPAIGNS}
+        />
+      </TableEmptyStateProvider>
     </div>
   )
 }

@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { test, expect } from '../fixtures/auth'
 import { createAsset, createVendor, getOwnerApi, gql, type ApiSession } from '../utils/api'
 import { uniqueName } from '../utils/unique'
-import { expectMutationOk } from '../utils/mutations'
+import { expectMutationOk, readMutation, waitForMutation } from '../utils/mutations'
 
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -44,6 +44,52 @@ test.describe('registry — vendor detail', () => {
       await expect(page.getByText(billingModel, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
     } finally {
       await deleteVendor(ownerApi, id)
+    }
+  })
+
+  test('an additional info key used by another vendor is suggested, and Enter picks it without saving', async ({ page }) => {
+    test.slow()
+    const key = uniqueName('E2E Region')
+    const name = uniqueName('E2E Vendor metadata')
+    const sourceId = await createVendor(ownerApi, uniqueName('E2E Vendor metadata source'))
+    const id = await createVendor(ownerApi, name)
+
+    try {
+      await gql(ownerApi, `mutation($id: ID!, $input: UpdateEntityInput!){ updateEntity(id: $id, input: $input){ entity { id } } }`, {
+        id: sourceId,
+        input: { vendorMetadata: { [key]: 'US' } },
+      })
+
+      await openVendor(page, id, name)
+      await page.getByRole('button', { name: 'Edit vendor', exact: true }).click()
+      await page.getByRole('button', { name: 'Add field' }).click()
+
+      const keyInput = page.getByRole('combobox', { name: 'Additional info 1 key' })
+      await keyInput.fill(key.toLowerCase())
+      await expect(page.getByRole('option', { name: key, exact: true })).toBeVisible({ timeout: 30_000 })
+
+      let saves = 0
+      page.on('request', (request) => {
+        if (/"operationName":"UpdateEntity"/i.test(request.postData() ?? '')) saves += 1
+      })
+      await keyInput.press('ArrowDown')
+      await keyInput.press('Enter')
+      await expect(keyInput).toHaveValue(key)
+      await expect(keyInput).toHaveAttribute('aria-expanded', 'false')
+
+      await page.getByRole('textbox', { name: 'Additional info 1 value' }).fill('EU')
+      expect(saves).toBe(0)
+
+      const pending = waitForMutation(page, 'UpdateEntity')
+      await page.getByRole('button', { name: /^Save( Changes)?$/ }).click()
+      const response = await pending
+      expect((await readMutation(response)).errors).toEqual([])
+      expect(response.request().postDataJSON().variables.input).toEqual({ vendorMetadata: { [key]: 'EU' } })
+
+      await expect(page.getByText('EU', { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+    } finally {
+      await deleteVendor(ownerApi, id)
+      await deleteVendor(ownerApi, sourceId)
     }
   })
 

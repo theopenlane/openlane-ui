@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import { useMemo, useState } from 'react'
 import { DataTable } from '@repo/ui/data-table'
 import { useOrgTablePagination, useOrgTableSort } from '@/hooks/use-org-table-state'
@@ -46,29 +48,29 @@ export const SubscribersTable = () => {
 
   useQueryErrorNotification({ error, description: 'Failed to load subscribers' })
 
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value)
+    resetPagination()
+  }
+
   return (
     <div>
-      <SubscribersTableToolbar
-        onFilterChange={setFilters}
-        searchTerm={searchTerm}
-        setSearchTerm={(inputVal) => {
-          setSearchTerm(inputVal)
-          resetPagination()
-        }}
-        handleExport={handleExport}
-      />
-      <DataTable
-        columns={subscribersColumns}
-        data={subscribers}
-        sorting={orderBy}
-        sortFields={SUBSCRIBERS_SORT_FIELDS}
-        onSortChange={setOrderBy}
-        loading={isLoading}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        tableKey={TableKeyEnum.SUBSCRIBER}
-      />
+      <TableEmptyStateProvider noun="subscriber" searchTerm={searchTerm} onSearchChange={handleSearchChange}>
+        <SubscribersTableToolbar onFilterChange={setFilters} searchTerm={searchTerm} setSearchTerm={handleSearchChange} handleExport={handleExport} />
+        <DataTable
+          columns={subscribersColumns}
+          data={subscribers}
+          sorting={orderBy}
+          sortFields={SUBSCRIBERS_SORT_FIELDS}
+          onSortChange={setOrderBy}
+          loading={isLoading}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          tableKey={TableKeyEnum.SUBSCRIBER}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </div>
   )
 }

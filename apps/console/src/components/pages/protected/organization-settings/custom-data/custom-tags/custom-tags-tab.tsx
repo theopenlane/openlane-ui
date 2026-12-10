@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import { useDebounce } from '@uidotdev/usehooks'
 import { SquarePlus, LoaderCircle, Search as SearchIcon } from 'lucide-react'
 import { type FC, useEffect, useMemo, useState, useCallback } from 'react'
@@ -118,42 +120,45 @@ const CustomTagsTab: FC = () => {
 
   return (
     <>
-      <div className="flex items-center gap-3 mb-4">
-        <Input
-          icon={isLoading ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
-          placeholder="Search tags..."
-          value={searchValue}
-          onChange={(e) => {
-            setSearchValue(e.currentTarget.value)
-            setPagination((prev) => ({ ...prev, pageIndex: 0, page: 1 }))
-          }}
-          variant="searchTable"
-        />
+      <TableEmptyStateProvider noun="tag" searchTerm={searchValue} onSearchChange={setSearchValue}>
+        <div className="flex items-center gap-3 mb-4">
+          <Input
+            icon={isLoading ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
+            placeholder="Search tags..."
+            value={searchValue}
+            onChange={(e) => {
+              setSearchValue(e.currentTarget.value)
+              setPagination((prev) => ({ ...prev, pageIndex: 0, page: 1 }))
+            }}
+            variant="searchTable"
+          />
 
-        <div className="flex grow items-center justify-end gap-3">
-          <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.CUSTOM_TAGS} />
+          <div className="flex grow items-center justify-end gap-3">
+            <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.CUSTOM_TAGS} />
 
-          {canEditTags && (
-            <Button className="gap-2" onClick={handleCreateOpen} icon={<SquarePlus />} iconPosition="left" {...tableActionAnchor(ObjectTypes.TAG_DEFINITION, 'create')}>
-              Create Tag
-            </Button>
-          )}
+            {canEditTags && (
+              <Button className="gap-2" onClick={handleCreateOpen} icon={<SquarePlus />} iconPosition="left" {...tableActionAnchor(ObjectTypes.TAG_DEFINITION, 'create')}>
+                Create Tag
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
 
-      <div className="rounded-xl border bg-card">
-        <DataTable
-          columns={columns}
-          data={tags}
-          loading={isLoading}
-          pagination={pagination}
-          onPaginationChange={setPagination}
-          paginationMeta={paginationMeta}
-          tableKey={TableKeyEnum.CUSTOM_TAGS}
-          columnVisibility={columnVisibility}
-          setColumnVisibility={setColumnVisibility}
-        />
-      </div>
+        <div className="rounded-xl border bg-card">
+          <DataTable
+            columns={columns}
+            data={tags}
+            loading={isLoading}
+            pagination={pagination}
+            onPaginationChange={setPagination}
+            paginationMeta={paginationMeta}
+            tableKey={TableKeyEnum.CUSTOM_TAGS}
+            columnVisibility={columnVisibility}
+            setColumnVisibility={setColumnVisibility}
+            noDataMarkup={<TableEmptyState />}
+          />
+        </div>
+      </TableEmptyStateProvider>
 
       {isError && <div className="text-sm text-destructive mt-2">Failed to load tags.</div>}
 

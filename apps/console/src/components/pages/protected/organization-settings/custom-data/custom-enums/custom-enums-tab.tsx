@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { type FC, useState, useMemo, useCallback, useEffect } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
 import { Check, SquarePlus, LoaderCircle, Search as SearchIcon } from 'lucide-react'
@@ -150,63 +152,72 @@ const CustomEnumsTab: FC = () => {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 mb-4 w-full">
-        <Input
-          icon={isLoading ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
-          placeholder="Search enums..."
-          value={searchValue}
-          onChange={(e) => setSearchValue(e.currentTarget.value)}
-          variant="searchTable"
-        />
+      <TableEmptyStateProvider
+        noun="enum"
+        searchTerm={searchValue}
+        onSearchChange={setSearchValue}
+        extraFilterCount={ownership === DEFAULT_ENUM_OWNERSHIP ? 0 : 1}
+        onClearExtraFilters={() => setOwnership(DEFAULT_ENUM_OWNERSHIP)}
+      >
+        <div className="flex flex-wrap items-center gap-3 mb-4 w-full">
+          <Input
+            icon={isLoading ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
+            placeholder="Search enums..."
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.currentTarget.value)}
+            variant="searchTable"
+          />
 
-        <SearchableSingleSelect
-          className="w-[300px]"
-          ariaLabel="Enum type"
-          triggerClassName="h-8 bg-card"
-          value={filter}
-          options={ENUM_GROUP_OPTIONS}
-          onChange={setFilter}
-          renderOption={renderEnumGroupOption}
-          substringSearch
-        />
+          <SearchableSingleSelect
+            className="w-[300px]"
+            ariaLabel="Enum type"
+            triggerClassName="h-8 bg-card"
+            value={filter}
+            options={ENUM_GROUP_OPTIONS}
+            onChange={setFilter}
+            renderOption={renderEnumGroupOption}
+            substringSearch
+          />
 
-        <Tabs panelless value={ownership} onValueChange={(value) => isEnumOwnership(value) && setOwnership(value)} variant="solid">
-          <TabsList className="w-fit" aria-label="Enum ownership">
-            {ENUM_OWNERSHIPS.map((value) => (
-              <TabsTrigger key={value} value={value}>
-                {ENUM_OWNERSHIP_MAP[value].label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+          <Tabs panelless value={ownership} onValueChange={(value) => isEnumOwnership(value) && setOwnership(value)} variant="solid">
+            <TabsList className="w-fit" aria-label="Enum ownership">
+              {ENUM_OWNERSHIPS.map((value) => (
+                <TabsTrigger key={value} value={value}>
+                  {ENUM_OWNERSHIP_MAP[value].label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
 
-        <div className="flex grow items-center justify-end gap-3">
-          <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.CUSTOM_ENUMS} />
+          <div className="flex grow items-center justify-end gap-3">
+            <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.CUSTOM_ENUMS} />
 
-          {canCreateEnum && (
-            <Button className="gap-2" onClick={handleCreateOpen} icon={<SquarePlus />} iconPosition="left" {...tableActionAnchor(ObjectTypes.CUSTOM_TYPE_ENUM, 'create')}>
-              Create Enum
-            </Button>
-          )}
+            {canCreateEnum && (
+              <Button className="gap-2" onClick={handleCreateOpen} icon={<SquarePlus />} iconPosition="left" {...tableActionAnchor(ObjectTypes.CUSTOM_TYPE_ENUM, 'create')}>
+                Create Enum
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
 
-      <div className="rounded-xl border bg-card overflow-hidden">
-        <DataTable
-          columns={columns}
-          data={enums}
-          loading={isLoading || !isShadowingResolved}
-          pagination={pagination}
-          onPaginationChange={setPagination}
-          paginationMeta={paginationMeta}
-          tableKey={TableKeyEnum.CUSTOM_ENUMS}
-          columnVisibility={columnVisibility}
-          setColumnVisibility={setColumnVisibility}
-          sortFields={CUSTOM_ENUMS_SORT_FIELDS}
-          onSortChange={setOrderBy}
-          sorting={orderBy}
-        />
-      </div>
+        <div className="rounded-xl border bg-card overflow-hidden">
+          <DataTable
+            columns={columns}
+            data={enums}
+            loading={isLoading || !isShadowingResolved}
+            pagination={pagination}
+            onPaginationChange={setPagination}
+            paginationMeta={paginationMeta}
+            tableKey={TableKeyEnum.CUSTOM_ENUMS}
+            columnVisibility={columnVisibility}
+            setColumnVisibility={setColumnVisibility}
+            sortFields={CUSTOM_ENUMS_SORT_FIELDS}
+            onSortChange={setOrderBy}
+            sorting={orderBy}
+            noDataMarkup={<TableEmptyState />}
+          />
+        </div>
+      </TableEmptyStateProvider>
 
       <CreateEnumSheet resetPagination={resetPagination} filter={filter} />
 

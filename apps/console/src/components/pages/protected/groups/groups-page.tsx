@@ -1,4 +1,5 @@
 'use client'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useEffect, useMemo, useState } from 'react'
 import { PageHeading } from '@repo/ui/page-heading'
 import GroupsTable from '@/components/pages/protected/groups/components/groups-table'
@@ -160,68 +161,70 @@ const GroupsPage = () => {
   return (
     <>
       <PageHeading eyebrow="user management" heading={'Groups'} />
-      <div className="flex items-center gap-2 my-2">
-        <Input
-          value={searchQuery}
-          name="groupSearch"
-          placeholder="Search..."
-          onChange={(e) => setSearchQuery(e.currentTarget.value)}
-          icon={<SearchIcon width={17} />}
-          iconPosition="left"
-          variant="searchTable"
-        />
-        <TableCardView activeTab={activeTab} onTabChange={setActiveTab}></TableCardView>
-        <div className="grow flex flex-row items-center gap-2 justify-end">
-          <Menu
-            closeOnSelect={true}
-            triggerAnchor={tableActionAnchor(ObjectTypes.GROUP, 'actions-menu')}
-            content={(close) => (
-              <>
-                <MenuItem
-                  {...tableActionAnchor(ObjectTypes.GROUP, 'bulk-upload')}
-                  icon={<Upload size={16} strokeWidth={2} />}
-                  onSelect={() => {
-                    close()
-                    openImport(IMPORT_ROUTES[ObjectTypes.GROUP])
-                  }}
-                >
-                  Bulk Upload
-                </MenuItem>
-                <ExportMenuItem onExport={() => setIsExportOpen(true)} onSelected={close} disabled={!whereFilter} isExporting={isExporting} anchor={tableActionAnchor(ObjectTypes.GROUP, 'export')} />
-              </>
-            )}
+      <TableEmptyStateProvider noun="group" searchTerm={searchQuery} onSearchChange={setSearchQuery}>
+        <div className="flex items-center gap-2 my-2">
+          <Input
+            value={searchQuery}
+            name="groupSearch"
+            placeholder="Search..."
+            onChange={(e) => setSearchQuery(e.currentTarget.value)}
+            icon={<SearchIcon width={17} />}
+            iconPosition="left"
+            variant="searchTable"
           />
-          {isExportOpen && <ExportGroupsDialog open onOpenChange={setIsExportOpen} onExport={exportGroups} />}
-          {mappedColumns && columnVisibility && setColumnVisibility && (
-            <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.GROUP} />
-          )}
-          {filterFields && filterFields.length > 0 && <TableFilter filterFields={filterFields} onFilterChange={setWhereFilters} pageKey={TableKeyEnum.GROUP} quickFilters={quickFilters} />}
-          {hasPermission(permissions?.roles, AccessEnum.CanCreateGroup, session) && (
-            <CreateGroupDialog
-              trigger={
-                <Button className="h-8 !px-2" icon={<PlusCircle />} iconPosition="left" {...tableActionAnchor(ObjectTypes.GROUP, 'create')}>
-                  Create
-                </Button>
-              }
+          <TableCardView activeTab={activeTab} onTabChange={setActiveTab}></TableCardView>
+          <div className="grow flex flex-row items-center gap-2 justify-end">
+            <Menu
+              closeOnSelect={true}
+              triggerAnchor={tableActionAnchor(ObjectTypes.GROUP, 'actions-menu')}
+              content={(close) => (
+                <>
+                  <MenuItem
+                    {...tableActionAnchor(ObjectTypes.GROUP, 'bulk-upload')}
+                    icon={<Upload size={16} strokeWidth={2} />}
+                    onSelect={() => {
+                      close()
+                      openImport(IMPORT_ROUTES[ObjectTypes.GROUP])
+                    }}
+                  >
+                    Bulk Upload
+                  </MenuItem>
+                  <ExportMenuItem onExport={() => setIsExportOpen(true)} onSelected={close} disabled={!whereFilter} isExporting={isExporting} anchor={tableActionAnchor(ObjectTypes.GROUP, 'export')} />
+                </>
+              )}
             />
-          )}
+            {isExportOpen && <ExportGroupsDialog open onOpenChange={setIsExportOpen} onExport={exportGroups} />}
+            {mappedColumns && columnVisibility && setColumnVisibility && (
+              <ColumnVisibilityMenu mappedColumns={mappedColumns} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.GROUP} />
+            )}
+            {filterFields && filterFields.length > 0 && <TableFilter filterFields={filterFields} onFilterChange={setWhereFilters} pageKey={TableKeyEnum.GROUP} quickFilters={quickFilters} />}
+            {hasPermission(permissions?.roles, AccessEnum.CanCreateGroup, session) && (
+              <CreateGroupDialog
+                trigger={
+                  <Button className="h-8 !px-2" icon={<PlusCircle />} iconPosition="left" {...tableActionAnchor(ObjectTypes.GROUP, 'create')}>
+                    Create
+                  </Button>
+                }
+              />
+            )}
+          </div>
         </div>
-      </div>
 
-      {activeTab === 'table' ? (
-        <GroupsTable
-          key="table"
-          onSortChange={setOrderBy}
-          whereFilter={whereFilter}
-          orderByFilter={orderByFilter}
-          pagination={pagination}
-          onPaginationChange={setPagination}
-          columnVisibility={columnVisibility}
-          setColumnVisibility={setColumnVisibility}
-        />
-      ) : (
-        <GroupInfiniteCards whereFilter={whereFilter} orderByFilter={orderByFilter} />
-      )}
+        {activeTab === 'table' ? (
+          <GroupsTable
+            key="table"
+            onSortChange={setOrderBy}
+            whereFilter={whereFilter}
+            orderByFilter={orderByFilter}
+            pagination={pagination}
+            onPaginationChange={setPagination}
+            columnVisibility={columnVisibility}
+            setColumnVisibility={setColumnVisibility}
+          />
+        ) : (
+          <GroupInfiniteCards whereFilter={whereFilter} orderByFilter={orderByFilter} />
+        )}
+      </TableEmptyStateProvider>
 
       <GroupDetailsSheet />
     </>

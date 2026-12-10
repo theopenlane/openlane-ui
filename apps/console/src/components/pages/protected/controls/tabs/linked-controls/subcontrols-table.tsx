@@ -1,5 +1,7 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
@@ -156,25 +158,27 @@ const SubcontrolsTable: React.FC = () => {
 
         <CollapsibleContent>
           <div className="space-y-4">
-            <SearchFilterBar
-              placeholder="Search subcontrols"
-              isSearching={searchQuery !== debouncedSearch}
-              searchValue={searchQuery}
-              onSearchChange={setSearchQuery}
-              filterFields={filterFields}
-              onFilterChange={handleFilterChange}
-            />
+            <TableEmptyStateProvider noun="subcontrol" searchTerm={searchQuery} onSearchChange={setSearchQuery}>
+              <SearchFilterBar
+                placeholder="Search subcontrols"
+                isSearching={searchQuery !== debouncedSearch}
+                searchValue={searchQuery}
+                onSearchChange={setSearchQuery}
+                filterFields={filterFields}
+                onFilterChange={handleFilterChange}
+              />
 
-            <DataTable
-              columns={columns}
-              data={cleanedSubcontrols}
-              loading={isLoading}
-              pagination={pagination}
-              onPaginationChange={setPagination}
-              paginationMeta={paginationMeta}
-              noResultsText="No subcontrols found."
-              tableKey={undefined}
-            />
+              <DataTable
+                columns={columns}
+                data={cleanedSubcontrols}
+                loading={isLoading}
+                pagination={pagination}
+                onPaginationChange={setPagination}
+                paginationMeta={paginationMeta}
+                tableKey={undefined}
+                noDataMarkup={<TableEmptyState fallback="No subcontrols found." />}
+              />
+            </TableEmptyStateProvider>
           </div>
         </CollapsibleContent>
       </Card>

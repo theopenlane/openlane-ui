@@ -13,8 +13,8 @@ steps:
     agents:
       size: small
     plugins:
-      - docker#v5.14.0:
-          image: oven/bun:1.3.13
+      - docker#v5.15.0:
+          image: oven/bun:1.4.4
           environment:
             - CI=1
           command:
@@ -33,8 +33,8 @@ steps:
     key: 'build'
     timeout_in_minutes: 30
     plugins:
-      - docker#v5.14.0:
-          image: mcr.microsoft.com/playwright:v1.64.0-noble
+      - docker#v5.15.0:
+          image: mcr.microsoft.com/playwright:v1.65.2-noble
           env-file:
             - .buildkite/e2e/console.env
           environment:
@@ -46,7 +46,7 @@ steps:
             - |
               set -euo pipefail
               trap 'chown -R "$$(stat -c %u:%g /workdir)" /workdir' EXIT
-              npm install -g bun@1.3.13 >/dev/null
+              npm install -g bun@1.4.4 >/dev/null
               bun install --frozen-lockfile
               cd apps/console
               bun run build
@@ -61,7 +61,7 @@ steps:
     timeout_in_minutes: 75
     plugins:
       - &core_checkout
-        custom-checkout#v1.8.0:
+        custom-checkout#v1.9.0:
           skip_checkout: true
           interpolate_checkout_path: '$$BUILDKITE_BUILD_CHECKOUT_PATH-e2e'
           repos:
@@ -79,7 +79,7 @@ steps:
           download:
             - from: 'console-next.tgz'
               to: 'console/console-next.tgz'
-      - docker-compose#v5.16.0:
+      - docker-compose#v5.17.1:
           run: e2e
           config:
             - docker/docker-compose-redis.yml
@@ -106,7 +106,7 @@ steps:
       - *core_checkout
       - *core_dev_config
       - *console_build
-      - docker-compose#v5.16.0:
+      - docker-compose#v5.17.1:
           run: e2e
           config:
             - docker/docker-compose-redis.yml
@@ -131,8 +131,8 @@ steps:
     plugins:
       - artifacts#v1.11.0:
           download: 'console/apps/console/e2e/blob-report/*.zip'
-      - docker#v5.14.0:
-          image: mcr.microsoft.com/playwright:v1.64.0-noble
+      - docker#v5.15.0:
+          image: mcr.microsoft.com/playwright:v1.65.2-noble
           environment:
             - PLAYWRIGHT_HTML_OUTPUT_DIR=playwright-report
             - PLAYWRIGHT_HTML_OPEN=never
@@ -142,7 +142,7 @@ steps:
             - |
               set -euo pipefail
               trap 'chown -R "$$(stat -c %u:%g /workdir)" /workdir' EXIT
-              npx -y playwright@1.64.0 merge-reports --reporter html console/apps/console/e2e/blob-report
+              npx -y playwright@1.65.2 merge-reports --reporter html console/apps/console/e2e/blob-report
     artifact_paths:
       - 'playwright-report/**/*'
 
@@ -151,7 +151,7 @@ steps:
     depends_on: 'report'
     allow_dependency_failure: true
     plugins:
-      - docker#v5.14.0:
+      - docker#v5.15.0:
           image: python:3.13-alpine
           mount-buildkite-agent: true
           environment:

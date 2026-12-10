@@ -14,6 +14,8 @@ import { SkeletonRows } from '@/components/shared/skeleton/skeleton-rows'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import { ASSET_EXPOSURE_LIMIT } from '@/lib/graphql-hooks/asset-detail'
 import { useSourceLabelResolver } from '@/lib/query-hooks/integrations'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 import { useOpenObjectSheet } from '@/providers/sheet-navigation-provider'
 import { sliceByPagination } from '@/utils/pagination'
 import { getExposureColumns } from './exposure-columns'
@@ -55,6 +57,11 @@ const AssetExposureTab: React.FC<TAssetExposureTabProps> = ({ assetId, exposure,
 
   if (exposure.error && exposure.items.length === 0) return <EmptyTabState title="Exposure unavailable" description="Vulnerabilities, findings and risks could not be loaded." />
 
+  const clearExposureFilters = () => {
+    setKindFilter(ALL_KINDS)
+    setOpenOnly(false)
+  }
+
   const linkButton = canEdit && (
     <Button type="button" variant="secondary" icon={<Link2 size={16} />} iconPosition="left" onClick={onLinkExposure}>
       Link existing
@@ -82,43 +89,51 @@ const AssetExposureTab: React.FC<TAssetExposureTabProps> = ({ assetId, exposure,
 
       <ExposureSeverityBar items={exposure.items} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Tabs panelless variant="solid" value={kindFilter} onValueChange={(value) => isExposureFilter(value) && setKindFilter(value)} className="max-w-full">
-          <TabsList className="w-fit max-w-full overflow-x-auto">
-            {EXPOSURE_FILTERS.map((kind) => (
-              <TabsTrigger key={kind} value={kind}>
-                {kind === ALL_KINDS ? 'All' : ObjectAssociationMap[kind].label} ({itemsFor(kind).length})
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-        <div className="flex flex-wrap items-center gap-4">
-          <label htmlFor="asset-exposure-open-only" className="flex cursor-pointer items-center gap-2 text-sm">
-            <Checkbox id="asset-exposure-open-only" checked={openOnly} onCheckedChange={(checked) => setOpenOnly(checked === true)} />
-            Open only
-          </label>
-          <Input
-            icon={isSearching ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
-            placeholder="Search by name or ID"
-            aria-label="Search exposure"
-            value={searchText}
-            onChange={(event) => setSearchText(event.currentTarget.value)}
-            variant="searchTable"
-          />
+      <TableEmptyStateProvider
+        noun="exposure item"
+        searchTerm={searchText}
+        onSearchChange={setSearchText}
+        extraFilterCount={Number(!showType) + Number(openOnly)}
+        onClearExtraFilters={clearExposureFilters}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Tabs panelless variant="solid" value={kindFilter} onValueChange={(value) => isExposureFilter(value) && setKindFilter(value)} className="max-w-full">
+            <TabsList className="w-fit max-w-full overflow-x-auto">
+              {EXPOSURE_FILTERS.map((kind) => (
+                <TabsTrigger key={kind} value={kind}>
+                  {kind === ALL_KINDS ? 'All' : ObjectAssociationMap[kind].label} ({itemsFor(kind).length})
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+          <div className="flex flex-wrap items-center gap-4">
+            <label htmlFor="asset-exposure-open-only" className="flex cursor-pointer items-center gap-2 text-sm">
+              <Checkbox id="asset-exposure-open-only" checked={openOnly} onCheckedChange={(checked) => setOpenOnly(checked === true)} />
+              Open only
+            </label>
+            <Input
+              icon={isSearching ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
+              placeholder="Search by name or ID"
+              aria-label="Search exposure"
+              value={searchText}
+              onChange={(event) => setSearchText(event.currentTarget.value)}
+              variant="searchTable"
+            />
+          </div>
         </div>
-      </div>
 
-      <DataTable
-        columns={columns}
-        data={filtered.isPlaceholderData ? [] : sliceByPagination(rows, pagination)}
-        loading={filtered.isPending || filtered.isPlaceholderData}
-        getRowId={(row) => `${row.kind}:${row.id}`}
-        noResultsText="No matching exposure"
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={{ totalCount: rows.length, isLoading: filtered.isFetching }}
-        tableKey={undefined}
-      />
+        <DataTable
+          columns={columns}
+          data={filtered.isPlaceholderData ? [] : sliceByPagination(rows, pagination)}
+          loading={filtered.isPending || filtered.isPlaceholderData}
+          getRowId={(row) => `${row.kind}:${row.id}`}
+          noDataMarkup={<TableEmptyState fallback="No matching exposure" />}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={{ totalCount: rows.length, isLoading: filtered.isFetching }}
+          tableKey={undefined}
+        />
+      </TableEmptyStateProvider>
       {filtered.isTruncated && <p className="text-xs text-muted-foreground">Showing the first {ASSET_EXPOSURE_LIMIT} of each kind. Search to reach the rest.</p>}
     </div>
   )

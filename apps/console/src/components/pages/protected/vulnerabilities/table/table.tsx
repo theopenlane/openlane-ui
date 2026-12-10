@@ -1,5 +1,6 @@
 'use client'
 
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 import { DataTable } from '@repo/ui/data-table'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { type VulnerabilityWhereInput, type VulnerabilityOrderField } from '@repo/codegen/src/schema'
@@ -189,6 +190,7 @@ const TableComponent = ({
         columnVisibility={columnVisibility}
         setColumnVisibility={setColumnVisibility}
         tableKey={tableKey}
+        noDataMarkup={<TableEmptyState />}
       />
       <CreateTaskDialog
         open={!!createTaskRow}

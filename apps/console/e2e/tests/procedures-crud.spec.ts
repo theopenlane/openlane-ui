@@ -3,6 +3,7 @@ import { RUN_ID } from '../utils/constants'
 import { createProcedure, createControl, linkProcedureControl, readField, type ApiSession, getOwnerApi } from '../utils/api'
 import { bulkEditAndSave, selectFirstMatchingRow } from '../utils/mutations'
 import { deleteFirstComment, editFirstComment, postComment } from '../utils/comments'
+import { dataRows } from '../utils/tables'
 
 let ownerApi: ApiSession
 let counter = 0
@@ -125,7 +126,7 @@ test.describe('procedures — list bulk actions', () => {
     await dialog.getByRole('button', { name: /^Delete$/ }).click()
     await expect(dialog).toBeHidden({ timeout: 15_000 })
 
-    await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(0, { timeout: 15_000 })
+    await expect(dataRows(page, name)).toHaveCount(0, { timeout: 15_000 })
   })
 
   test('bulk edit opens the Bulk edit dialog with a field selector', async ({ page }) => {

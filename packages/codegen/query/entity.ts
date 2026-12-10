@@ -113,6 +113,23 @@ export const GET_ENTITY_OPTIONS = gql`
   }
 `
 
+export const GET_VENDOR_METADATA = gql`
+  query GetVendorMetadata($where: EntityWhereInput, $first: Int, $after: Cursor) {
+    entities(where: $where, first: $first, after: $after) {
+      edges {
+        node {
+          id
+          vendorMetadata
+        }
+      }
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+    }
+  }
+`
+
 export const ENTITY = gql`
   query Entity($entityId: ID!) {
     entity(id: $entityId) {
