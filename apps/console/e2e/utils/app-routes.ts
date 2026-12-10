@@ -6,7 +6,7 @@ import { isOneOf } from '@/utils/type-guards'
 
 export const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'app')
 
-const ROUTE_GROUPS = ['auth', 'protected', 'public'] as const
+const ROUTE_GROUPS = ['auth', 'cli', 'protected', 'public'] as const
 
 export type RouteGroup = (typeof ROUTE_GROUPS)[number] | 'root'
 
