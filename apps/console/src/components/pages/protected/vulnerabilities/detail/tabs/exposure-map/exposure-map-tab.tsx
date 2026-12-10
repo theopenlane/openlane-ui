@@ -160,7 +160,7 @@ const ExposureMapTab: React.FC<TExposureMapTabProps> = ({ vulnerability, canEdit
         <Callout variant="info">This vulnerability has no CVE ID, so other reports of the same issue cannot be grouped with it. Add a CVE ID to see where else you are affected.</Callout>
       )}
 
-      {exposure.currentIsHidden && <Callout variant="info">This record is closed, so it is hidden while Open only is selected.</Callout>}
+      {markCurrent && exposure.currentIsHidden && <Callout variant="info">This record is closed, so it is hidden while Open only is selected.</Callout>}
 
       {exposure.isPending ? (
         <ExposureRowsSkeleton />

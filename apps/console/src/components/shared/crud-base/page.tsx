@@ -28,7 +28,7 @@ import { StepDialog } from '@/components/shared/crud-base/step-dialog'
 import { GenericTableToolbar } from '@/components/shared/crud-base/table/table-toolbar'
 import { type ResponsibilityFieldsMap, type TBulkEditAssociations } from '@/components/shared/crud-base/dialog/bulk-edit'
 import { GROUP_BY_PARAM, type TGroupByControl } from '@/components/shared/crud-base/table/group-by-select'
-import { GroupedTable, type TGroupByConfig } from '@/components/shared/crud-base/table/grouped-table'
+import { DEFAULT_GROUP_ORDER, type TGroupByConfig, type TGroupOrder } from '@/components/shared/crud-base/table/grouped-table'
 import { useSmartRouter } from '@/hooks/useSmartRouter'
 import { type TableKeyValue } from '@repo/ui/table-key'
 import { type TAccessRole, type TPermissionData } from '@/types/authz'
@@ -221,6 +221,7 @@ export function GenericTablePage<
   const { replace: replaceParams } = useSmartRouter()
   const groupByParam = searchParams.get(GROUP_BY_PARAM)
   const activeGroupBy = config.groupBy?.options.find((option) => option.value === groupByParam) ?? null
+  const [groupOrder, setGroupOrder] = useState<TGroupOrder>(DEFAULT_GROUP_ORDER)
 
   const [searchQuery, setSearchQuery] = useStorageSearch(objectType)
   const { setCrumbs } = React.use(BreadcrumbContext)
@@ -272,7 +273,7 @@ export function GenericTablePage<
   }, [orderBy])
 
   const [pagination, setPagination] = useOrgTablePagination(DEFAULT_PAGINATION, tableKey, {
-    restorePage: { where: whereFilter, orderBy: orderByFilter, groupBy: activeGroupBy?.value ?? null, ready: filtersInitialized },
+    restorePage: { where: whereFilter, orderBy: orderByFilter, groupBy: activeGroupBy && { value: activeGroupBy.value, order: groupOrder }, ready: filtersInitialized },
   })
 
   useEffect(() => {
@@ -327,7 +328,7 @@ export function GenericTablePage<
     value: activeGroupBy?.value ?? null,
     onChange: (value) => {
       setSelectedItems([])
-      setPagination((prev) => ({ ...prev, page: 1, query: { first: prev.pageSize } }))
+      setGroupOrder(DEFAULT_GROUP_ORDER)
       replaceParams({ [GROUP_BY_PARAM]: value })
     },
   }
@@ -476,7 +477,14 @@ export function GenericTablePage<
 
       {filtersInitialized &&
         (activeGroupBy && config.groupBy ? (
-          <GroupedTable key={activeGroupBy.value} definition={activeGroupBy} countLabel={config.groupBy.countLabel} TableComponent={TableComponent} {...tableProps} />
+          <activeGroupBy.Table
+            key={activeGroupBy.value}
+            countLabel={config.groupBy.countLabel}
+            TableComponent={TableComponent}
+            groupOrder={groupOrder}
+            onGroupOrderChange={setGroupOrder}
+            {...tableProps}
+          />
         ) : (
           <TableComponent {...tableProps} />
         ))}

@@ -3,7 +3,7 @@ import { tv } from 'tailwind-variants'
 import { type RiskRiskImpact } from '@repo/codegen/src/schema'
 import { cn } from '@repo/ui/lib/utils'
 import { hasRiskScore, riskLevelColor, riskLevelMeta } from '@/lib/risk-scoring'
-import { tintedSurfaceStyle } from '@/utils/color-contrast'
+import { ScoreBadge, colorSurfaceStyle } from '@/components/shared/score-badge/score-badge'
 import { formatScoreValue } from '@/utils/strings'
 
 const tileStyles = tv({
@@ -18,10 +18,7 @@ const tileStyles = tv({
   defaultVariants: { size: 'md' },
 })
 
-export const riskLevelSurfaceStyle = (level: RiskRiskImpact, strength = 20): React.CSSProperties => {
-  const color = riskLevelColor(level)
-  return { ...tintedSurfaceStyle(color, strength), borderColor: `color-mix(in srgb, ${color} 55%, transparent)` }
-}
+export const riskLevelSurfaceStyle = (level: RiskRiskImpact, strength = 20): React.CSSProperties => colorSurfaceStyle(riskLevelColor(level), strength)
 
 type TRiskScoreTileProps = {
   score?: number | null
@@ -54,19 +51,7 @@ type TRiskScoreBadgeProps = {
 
 export const RiskScoreBadge: React.FC<TRiskScoreBadgeProps> = ({ score, level, className }) => {
   const levelLabel = level ? riskLevelMeta(level).label : 'Outside the scoring scale'
-  return (
-    <span
-      role="img"
-      className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full border py-0.5 pl-0.5 text-xs font-medium', level ? 'pr-2.5' : 'pr-0.5 border-border text-muted-foreground', className)}
-      style={level ? riskLevelSurfaceStyle(level, 12) : undefined}
-      aria-label={`Risk score ${formatScoreValue(score)}, ${levelLabel}`}
-    >
-      <span className={cn('inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 tabular-nums', !level && 'bg-muted')} style={level ? riskLevelSurfaceStyle(level, 35) : undefined}>
-        {formatScoreValue(score)}
-      </span>
-      {level && levelLabel}
-    </span>
-  )
+  return <ScoreBadge score={score} color={level && riskLevelColor(level)} label={levelLabel} ariaLabel={`Risk score ${formatScoreValue(score)}, ${levelLabel}`} className={className} />
 }
 
 type TRiskScoreInlineProps = {

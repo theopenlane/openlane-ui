@@ -8,9 +8,7 @@ import { TagsCell } from '@/components/shared/crud-base/columns/tags-cell'
 import { BooleanCell } from '@/components/shared/crud-base/columns/boolean-cell'
 import { DateCell } from '@/components/shared/crud-base/columns/date-cell'
 import { CustomEnumChipCell } from '@/components/shared/crud-base/columns/custom-enum-chip-cell'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@repo/ui/dropdown-menu'
-import { Button } from '@repo/ui/button'
-import { MoreHorizontal, ShieldCheck, ShieldOff, ListTodo } from 'lucide-react'
+import { hasVulnerabilityRowActions, VulnerabilityActionsMenu, type TVulnerabilityRowActions } from './vulnerability-row-actions'
 import { SeverityChip } from '@/components/shared/severity/severity-chip'
 import { type SlaDaysByLevel } from '@/lib/sla'
 import { SlaDueDateCell } from '@/components/shared/crud-base/columns/sla-due-date-cell'
@@ -18,26 +16,12 @@ import React from 'react'
 import { TruncatedCell } from '@repo/ui/data-table'
 import { getDismissReasonLabel } from '@/components/pages/protected/exposure/vulnerability-dismiss-reasons'
 
-type VulnColumnOptions = ColumnOptions & {
-  onTrackRemediation?: (row: VulnerabilitiesNodeNonNull) => void
-  onOpenRemediation?: (row: VulnerabilitiesNodeNonNull) => void
-  onCreateTask?: (row: VulnerabilitiesNodeNonNull) => void
-  onDismiss?: (row: VulnerabilitiesNodeNonNull) => void
-  slaDaysByLevel?: SlaDaysByLevel
-}
+type VulnColumnOptions = ColumnOptions &
+  TVulnerabilityRowActions & {
+    slaDaysByLevel?: SlaDaysByLevel
+  }
 
-export const getColumns = ({
-  userMap,
-  tokenMap,
-  convertToReadOnly,
-  selectedItems,
-  setSelectedItems,
-  onTrackRemediation,
-  onOpenRemediation,
-  onCreateTask,
-  onDismiss,
-  slaDaysByLevel,
-}: VulnColumnOptions): ColumnDef<VulnerabilitiesNodeNonNull>[] => {
+export const getColumns = ({ userMap, tokenMap, convertToReadOnly, selectedItems, setSelectedItems, slaDaysByLevel, ...actions }: VulnColumnOptions): ColumnDef<VulnerabilitiesNodeNonNull>[] => {
   const columns: ColumnDef<VulnerabilitiesNodeNonNull>[] = [
     createSelectColumn<VulnerabilitiesNodeNonNull>(selectedItems, setSelectedItems),
     { accessorKey: 'id', header: 'ID', size: 120, cell: ({ row }) => <div className="text-muted-foreground">{row.original.id}</div> },
@@ -161,50 +145,8 @@ export const getColumns = ({
     },
   ]
 
-  if (onTrackRemediation || onOpenRemediation || onCreateTask || onDismiss) {
-    columns.push({
-      id: 'actions',
-      header: '',
-      size: 50,
-      cell: ({ row }) => (
-        <div role="presentation" onClick={(e) => e.stopPropagation()} onAuxClick={(e) => e.stopPropagation()} className="flex justify-end">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="secondary" aria-label="Vulnerability actions" className="h-8 w-8 p-0">
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-48">
-              {(row.original.remediations?.totalCount ?? 0) > 0
-                ? onOpenRemediation && (
-                    <DropdownMenuItem onClick={() => onOpenRemediation(row.original)}>
-                      <ShieldCheck className="h-4 w-4" />
-                      Open Remediation
-                    </DropdownMenuItem>
-                  )
-                : onTrackRemediation && (
-                    <DropdownMenuItem onClick={() => onTrackRemediation(row.original)}>
-                      <ShieldCheck className="h-4 w-4" />
-                      Track Remediation
-                    </DropdownMenuItem>
-                  )}
-              {onCreateTask && (
-                <DropdownMenuItem onClick={() => onCreateTask(row.original)}>
-                  <ListTodo className="h-4 w-4" />
-                  Create Task
-                </DropdownMenuItem>
-              )}
-              {onDismiss && !row.original.dismissedAt && (
-                <DropdownMenuItem onClick={() => onDismiss(row.original)}>
-                  <ShieldOff className="h-4 w-4" />
-                  Accept Risk
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      ),
-    })
+  if (hasVulnerabilityRowActions(actions)) {
+    columns.push({ id: 'actions', header: '', size: 50, cell: ({ row }) => <VulnerabilityActionsMenu row={row.original} {...actions} /> })
   }
 
   return columns

@@ -1,33 +1,20 @@
 'use client'
 
 import { DataTable } from '@repo/ui/data-table'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { type VulnerabilityWhereInput, type VulnerabilityOrderField } from '@repo/codegen/src/schema'
 import { getColumns } from '@/components/pages/protected/vulnerabilities/table/columns.tsx'
-import { type VulnerabilitiesNodeNonNull, useVulnerabilitiesWithFilter, useUpdateVulnerability } from '@/lib/graphql-hooks/vulnerability'
+import { type VulnerabilitiesNodeNonNull, useVulnerabilitiesWithFilter } from '@/lib/graphql-hooks/vulnerability'
 import { useAuthorMaps } from '@/lib/graphql-hooks/authors'
-import { useSmartRouter } from '@/hooks/useSmartRouter'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
-import { useNotification } from '@/hooks/useNotification'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import { VULNERABILITIES_SORT_FIELDS } from './table-config'
 import { type TTableProps } from '@/components/shared/crud-base/page'
 import { objectName, tableKey } from './types'
 import { isUlid } from '@/lib/validators'
 import { useSession } from 'next-auth/react'
-import { CreateTaskDialog } from '@/components/pages/protected/tasks/create-task/dialog/create-task-dialog'
-import { ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
-import { useSheetNavigation } from '@/providers/sheet-navigation-provider'
-import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
-import CreateRemediationSheet from '@/components/pages/protected/remediations/create-remediation-sheet'
-import AcceptRiskDialog from '@/components/pages/protected/exposure/triage/accept-risk-dialog'
-import { buildRemediationTaskDefaults, getVulnerabilityTitle } from '../vulnerability-display'
-import { useVulnerabilityReviewer } from '../hooks/use-vulnerability-review'
-import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
-import { useOrganizationRoles } from '@/lib/query-hooks/permissions'
-import { hasPermission } from '@/lib/authz/utils'
-import { AccessEnum } from '@/lib/authz/enums/access-enum'
 import { useSlaDaysByLevel } from '@/hooks/useSla'
+import { useVulnerabilityRowActions } from './vulnerability-row-actions'
 
 const TableComponent = ({
   onSortChange,
@@ -44,18 +31,9 @@ const TableComponent = ({
   permission,
   rowHref,
 }: TTableProps<VulnerabilityWhereInput>) => {
-  const { replace } = useSmartRouter()
-  const sheetNav = useSheetNavigation()
   const { data: session } = useSession()
-  const { successNotification, errorNotification } = useNotification()
-  const [createTaskRow, setCreateTaskRow] = useState<VulnerabilitiesNodeNonNull | null>(null)
-  const [trackRemediationRow, setTrackRemediationRow] = useState<VulnerabilitiesNodeNonNull | null>(null)
-  const [dismissRow, setDismissRow] = useState<VulnerabilitiesNodeNonNull | null>(null)
-  const { data: orgPermission } = useOrganizationRoles()
-  const canCreateRemediation = hasPermission(orgPermission?.roles, AccessEnum.CanCreateRemediation, session)
   const canEditVulnerability = canEdit(permission?.roles, session)
-  const { mutateAsync: updateVulnerability, isPending: isDismissing } = useUpdateVulnerability()
-  const { dismissInput, markReviewed } = useVulnerabilityReviewer()
+  const { actions, dialogs } = useVulnerabilityRowActions(canEditVulnerability)
 
   const orderBy = useMemo(() => {
     if (!orderByFilter) return undefined
@@ -109,65 +87,10 @@ const TableComponent = ({
 
   const { userMap, tokenMap, isLoading: fetchingUsers } = useAuthorMaps(userIds)
 
-  const handleTrackRemediation = (row: VulnerabilitiesNodeNonNull) => {
-    setTrackRemediationRow(row)
-  }
-
-  const handleOpenRemediation = useCallback(
-    (row: VulnerabilitiesNodeNonNull) => {
-      const remediationId = row.remediations?.edges?.[0]?.node?.id
-      if (remediationId) {
-        sheetNav?.openSheet(remediationId, ObjectAssociationNodeEnum.REMEDIATION)
-      }
-    },
-    [sheetNav],
-  )
-
-  const handleCreateTask = (row: VulnerabilitiesNodeNonNull) => {
-    setCreateTaskRow(row)
-  }
-
-  const handleDismiss = (row: VulnerabilitiesNodeNonNull) => {
-    setDismissRow(row)
-  }
-
-  const handleConfirmDismiss = async (reason: string, comment: string) => {
-    if (!dismissRow) return
-    try {
-      await updateVulnerability({ updateVulnerabilityId: dismissRow.id, input: dismissInput(reason, comment) })
-      successNotification({ title: 'Vulnerability Updated', description: 'Risk accepted' })
-      setDismissRow(null)
-    } catch (error) {
-      errorNotification({ title: 'Error', description: parseErrorMessage(error) })
-    }
-  }
-
   const columns = useMemo(
-    () =>
-      getColumns({
-        userMap,
-        tokenMap,
-        convertToReadOnly,
-        selectedItems,
-        setSelectedItems,
-        onTrackRemediation: canCreateRemediation ? handleTrackRemediation : undefined,
-        onOpenRemediation: handleOpenRemediation,
-        onCreateTask: handleCreateTask,
-        onDismiss: canEditVulnerability ? handleDismiss : undefined,
-        slaDaysByLevel,
-      }),
-    [userMap, tokenMap, convertToReadOnly, selectedItems, setSelectedItems, canCreateRemediation, canEditVulnerability, handleOpenRemediation, slaDaysByLevel],
+    () => getColumns({ userMap, tokenMap, convertToReadOnly, selectedItems, setSelectedItems, slaDaysByLevel, ...actions }),
+    [userMap, tokenMap, convertToReadOnly, selectedItems, setSelectedItems, slaDaysByLevel, actions],
   )
-
-  const createTaskInitialValues = useMemo(
-    () => (createTaskRow ? buildRemediationTaskDefaults(getVulnerabilityTitle(createTaskRow), session?.user?.userId) : undefined),
-    [createTaskRow, session?.user?.userId],
-  )
-
-  const createTaskInitialData = useMemo(() => {
-    if (!createTaskRow) return undefined
-    return { vulnerabilityIDs: [createTaskRow.id] }
-  }, [createTaskRow])
 
   return (
     <>
@@ -190,36 +113,7 @@ const TableComponent = ({
         setColumnVisibility={setColumnVisibility}
         tableKey={tableKey}
       />
-      <CreateTaskDialog
-        open={!!createTaskRow}
-        onOpenChange={(open) => {
-          if (!open) setCreateTaskRow(null)
-        }}
-        initialValues={createTaskInitialValues}
-        initialData={createTaskInitialData}
-        defaultSelectedObject={ObjectTypeObjects.VULNERABILITY}
-        onSuccessWithId={(taskId) => {
-          setCreateTaskRow(null)
-          replace({ taskId })
-        }}
-      />
-      <CreateRemediationSheet
-        isOpen={!!trackRemediationRow}
-        onClose={() => setTrackRemediationRow(null)}
-        context={trackRemediationRow ? { type: ObjectAssociationNodeEnum.VULNERABILITY, id: trackRemediationRow.id } : undefined}
-        onSuccess={() => {
-          const remediated = trackRemediationRow
-          setTrackRemediationRow(null)
-          if (remediated) markReviewed(remediated.id, { currentReviewerUserID: remediated.reviewedByUser?.id, canEdit: canEditVulnerability })
-        }}
-      />
-      <AcceptRiskDialog
-        isOpen={!!dismissRow}
-        vulnerabilityName={dismissRow ? getVulnerabilityTitle(dismissRow) : ''}
-        isSubmitting={isDismissing}
-        onClose={() => setDismissRow(null)}
-        onConfirm={handleConfirmDismiss}
-      />
+      {dialogs}
     </>
   )
 }

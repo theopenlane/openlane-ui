@@ -13269,6 +13269,84 @@ export interface VulnerabilityTriageGroupsQuery {
   }
 }
 
+export type VulnerabilityGroupPreviewFieldsFragment = {
+  id: string
+  displayID: string
+  displayName: string | null
+  cveID: string | null
+  externalID: string
+  summary: string | null
+  description: string | null
+  score: number | null
+  securityLevel: Types.VulnerabilitySecurityLevel | null
+  severity: string | null
+  vulnerabilityStatusName: string | null
+  environmentName: string | null
+  open: boolean | null
+  discoveredAt: string | null
+  createdAt: any
+  dismissedAt: string | null
+  remediationSLA: number | null
+  internalOwner: string | null
+  internalOwnerUser: { id: string; displayName: string } | null
+  internalOwnerGroup: { id: string; displayName: string } | null
+  internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
+  reviewedByUser: { id: string } | null
+  remediations: { totalCount: number; edges: Array<{ node: { id: string } | null } | null> | null }
+}
+
+export type VulnerabilityCveGroupsTableQueryVariables = Exact<{
+  where?: Types.VulnerabilityWhereInput | null | undefined
+  orderBy?: Types.GroupByOrder | null | undefined
+  first?: number | null | undefined
+  after?: any
+  last?: number | null | undefined
+  before?: any
+  previewSize: number
+}>
+
+export interface VulnerabilityCveGroupsTableQuery {
+  vulnerabilitiesGroupBy: {
+    totalCount: number
+    pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
+    edges: Array<{
+      node: {
+        key: string | null
+        count: number
+        preview: {
+          edges: Array<{
+            node: {
+              id: string
+              displayID: string
+              displayName: string | null
+              cveID: string | null
+              externalID: string
+              summary: string | null
+              description: string | null
+              score: number | null
+              securityLevel: Types.VulnerabilitySecurityLevel | null
+              severity: string | null
+              vulnerabilityStatusName: string | null
+              environmentName: string | null
+              open: boolean | null
+              discoveredAt: string | null
+              createdAt: any
+              dismissedAt: string | null
+              remediationSLA: number | null
+              internalOwner: string | null
+              internalOwnerUser: { id: string; displayName: string } | null
+              internalOwnerGroup: { id: string; displayName: string } | null
+              internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
+              reviewedByUser: { id: string } | null
+              remediations: { totalCount: number; edges: Array<{ node: { id: string } | null } | null> | null }
+            } | null
+          } | null> | null
+        }
+      }
+    }>
+  }
+}
+
 export type WorkflowAssignmentTargetsWithFilterQueryVariables = Exact<{
   where?: Types.WorkflowAssignmentTargetWhereInput | null | undefined
   orderBy?: Array<Types.WorkflowAssignmentTargetOrder> | Types.WorkflowAssignmentTargetOrder | null | undefined

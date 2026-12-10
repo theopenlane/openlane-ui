@@ -25,7 +25,7 @@ export const GroupBySelect: React.FC<TGroupBySelectProps> = ({ options, value, o
 
   return (
     <Select value={selected?.value ?? NO_GROUPING} onValueChange={(next) => onChange(next === NO_GROUPING ? null : next)}>
-      <SelectTrigger className="h-8 w-fit gap-2 whitespace-nowrap" aria-label="Group by" {...tableActionAnchor(entityType, 'group-by')}>
+      <SelectTrigger className="h-8 w-fit gap-2 whitespace-nowrap" {...tableActionAnchor(entityType, 'group-by')}>
         <Layers size={16} className="shrink-0" />
         <span>{selected ? `Group by: ${selected.label}` : 'Group by'}</span>
       </SelectTrigger>
