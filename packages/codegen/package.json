@@ -2,7 +2,7 @@
   "name": "@repo/codegen",
   "version": "0.0.0",
   "dependencies": {
-    "@graphql-tools/schema": "11.0.9",
+    "@graphql-tools/schema": "11.0.10",
     "graphql": "17.1.0",
     "graphql-request": "7.4.0",
     "typescript": "^6.0.3"
