@@ -2,7 +2,6 @@ import React, { createContext, use, useCallback, useMemo, useRef, useState } fro
 import { pluralize } from '@/utils/strings'
 
 type TTableEmptyStateContext = {
-  noun: string
   pluralNoun: string
   searchTerm: string
   filterCount: number
@@ -48,7 +47,6 @@ export const TableEmptyStateProvider = ({ noun, pluralNoun, searchTerm = '', onS
 
   const value = useMemo<TTableEmptyStateContext>(
     () => ({
-      noun,
       pluralNoun: pluralNoun ?? pluralize(0, noun),
       searchTerm: searchTerm.trim(),
       filterCount: reportedFilterCount + extraFilterCount,
