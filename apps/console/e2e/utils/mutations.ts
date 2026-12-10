@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, type Response } from '@playwright/test'
 
 import { inlineCsv } from './files'
+import { dataRows } from './tables'
 
 const MUTATION_TIMEOUT = 60_000
 
@@ -105,7 +106,7 @@ export const uploadCsvAndAssert = async ({ page, scope, fileName, rows, operatio
 
 export const selectFirstMatchingRow = async (page: Page, name: string): Promise<Locator> => {
   const search = page.getByPlaceholder(/Search/i).first()
-  const row = page.getByRole('row').filter({ hasText: name }).first()
+  const row = dataRows(page, name).first()
 
   await expect(async () => {
     if (await search.isVisible().catch(() => false)) {

@@ -5,6 +5,7 @@ import { RUN_ID } from '../utils/constants'
 import { createCampaign, createQuestionnaire, createTemplate, type ApiSession, getOwnerApi } from '../utils/api'
 import { uniqueName } from '../utils/unique'
 import { expectMutationOk, toast } from '../utils/mutations'
+import { dataCells } from '../utils/tables'
 
 let ownerApi: ApiSession
 const uniqueCampaignName = () => uniqueName('E2E Campaign')
@@ -478,7 +479,7 @@ test.describe('automation — questionnaire templates list', () => {
     await openRowAction(page, menuTrigger, page.getByRole('menuitem', { name: /^Delete$/ }))
     await confirmDestructiveDialog(page)
 
-    await expect(page.getByRole('cell').filter({ hasText: name })).toHaveCount(0, { timeout: 30_000 })
+    await expect(dataCells(page, name)).toHaveCount(0, { timeout: 30_000 })
   })
 })
 
