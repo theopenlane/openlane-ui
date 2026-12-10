@@ -71,6 +71,7 @@ export const EXCLUDED_TYPES = [
   'Webauthn',
   'ApiToken',
   'JobRunnerToken',
+  'OauthGrant',
   'TrustCenterSetting',
   'UserSetting',
   'TrustCenterWatermarkConfig',
