@@ -18,6 +18,10 @@ type TProps = {
   note?: string
 }
 
+// isAcceptedFile matches a file against accepted mime types, or accepted extensions (entries starting with a dot) for files the browser gives no type
+const isAcceptedFile = (file: { name: string; type: string }, acceptedFileTypes: string[]): boolean =>
+  acceptedFileTypes.some((type) => (type.startsWith('.') ? file.name.toLowerCase().endsWith(type) : type === file.type))
+
 const FileUpload: React.FC<TProps> = (props: TProps) => {
   const [uploadedFile, setUploadedFile] = useState<TUploadedFile | null>(null)
   const MAX_FILE_SIZE = props.maxFileSizeInMb * 1024 * 1024 // e.g. 100 MB
@@ -34,7 +38,7 @@ const FileUpload: React.FC<TProps> = (props: TProps) => {
           })
           return false
         }
-        if (!props.acceptedFileTypes.includes(file.type)) {
+        if (!isAcceptedFile(file, props.acceptedFileTypes)) {
           errorNotification({
             title: 'Error',
             description: `${file.name} is not an accepted file type.`,
