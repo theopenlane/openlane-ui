@@ -13,17 +13,17 @@ import { useSession } from 'next-auth/react'
 import { switchOrganization, handleSSORedirect } from '@/lib/user'
 import { useNotification } from '@/hooks/useNotification'
 import { useOrganization } from '@/hooks/useOrganization'
+import { useApplyOrganizationSwitch } from '@/hooks/useApplyOrganizationSwitch'
 import { getCurrentUserOrgRole } from '@/lib/graphql-hooks/organization'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
-import { useQueryClient } from '@tanstack/react-query'
 import { type Organization, type OrgMembershipRole } from '@repo/codegen/src/schema'
 import { Avatar } from '../avatar/avatar'
 import { useParams, usePathname, useRouter } from 'next/navigation'
 
 export const OrganizationSelector = ({ expanded }: { expanded: boolean }) => {
-  const { data: sessionData, update: updateSession } = useSession()
+  const { data: sessionData } = useSession()
   const { errorNotification } = useNotification()
-  const queryClient = useQueryClient()
+  const applyOrganizationSwitch = useApplyOrganizationSwitch()
   const [orgData, setOrgData] = useState({
     organizationSearch: '',
     numberOfOrgs: 0,
@@ -86,21 +86,7 @@ export const OrganizationSelector = ({ expanded }: { expanded: boolean }) => {
         return
       }
 
-      if (sessionData) {
-        await updateSession({
-          user: {
-            ...sessionData.user,
-            accessToken: response.access_token,
-            activeOrganizationId: orgId,
-            refreshToken: response.refresh_token,
-          },
-        })
-
-        queryClient?.clear()
-        requestAnimationFrame(async () => {
-          await queryClient?.invalidateQueries()
-        })
-
+      if (await applyOrganizationSwitch(orgId, response)) {
         redirectWithoutParams()
 
         setIsPopoverOpened(false)

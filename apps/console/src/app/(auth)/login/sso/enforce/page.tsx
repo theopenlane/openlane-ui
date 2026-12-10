@@ -1,12 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@repo/ui/button'
 import { FormMessage } from '@repo/ui/form'
 import { ArrowRightCircle, ShieldCheck } from 'lucide-react'
 import { getSSORedirect } from '@/lib/auth/utils/get-sso-redirect'
-import { getCookie } from '@/lib/auth/utils/getCookie'
+import { takeDirectOAuthCookie } from '@/lib/auth/utils/direct-oauth'
 import { Loading } from '@/components/shared/loading/loading'
 import { startSsoRedirect } from '@/lib/auth/utils/sso-intent'
 
@@ -16,21 +16,27 @@ const SSOEnforcePage: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isValidating, setIsValidating] = useState(true)
+  const [returnPath, setReturnPath] = useState<string | null>(null)
+  const consumedRef = useRef(false)
 
   const email = searchParams?.get('email') || ''
   const organizationId = searchParams?.get('organization_id') || ''
   const hasError = !email || !organizationId || !!error
 
   useEffect(() => {
-    const directOAuth = getCookie('direct_oauth')
-    if (!directOAuth) {
+    if (consumedRef.current) {
+      return
+    }
+
+    consumedRef.current = true
+
+    const directOAuth = takeDirectOAuthCookie()
+    if (!directOAuth.present) {
       router.push('/login')
       return
     }
 
-    // delete the cookie
-    document.cookie = 'direct_oauth=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;'
-
+    setReturnPath(directOAuth.returnPath)
     setIsValidating(false)
   }, [router])
 
@@ -64,7 +70,7 @@ const SSOEnforcePage: React.FC = () => {
         return
       }
 
-      startSsoRedirect(ssoConfig.redirect_uri)
+      startSsoRedirect(ssoConfig.redirect_uri, undefined, returnPath)
     } catch {
       setError('An error occurred during SSO login')
       setLoading(false)

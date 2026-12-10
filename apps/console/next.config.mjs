@@ -11,6 +11,17 @@ const nextConfig = {
       'pdfjs-dist/web/pdf_viewer.mjs': 'pdfjs-dist/legacy/web/pdf_viewer.mjs',
     },
   },
+  async headers() {
+    return [
+      {
+        source: '/cli/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+        ],
+      },
+    ]
+  },
   async redirects() {
     return [
       {

@@ -1,4 +1,4 @@
-import { clearSsoIntent, readSsoIntent, startSsoRedirect } from './sso-intent'
+import { clearSsoIntent, clearSsoReturnPath, readSsoIntent, readSsoReturnPath, startSsoRedirect } from './sso-intent'
 
 const store = new Map<string, string>()
 const visited: string[] = []
@@ -83,6 +83,58 @@ describe('leaving for the identity provider', () => {
 
     expect(startSsoRedirect('https://idp.example.com/authorize', 'test')).toBe(false)
     expect(visited).toEqual([])
+  })
+})
+
+describe('sso return path round-trip', () => {
+  test('reads back the page the user was heading to, query included', () => {
+    startSsoRedirect('https://idp.example.com/authorize', undefined, '/cli/authorize?request=abc:def')
+
+    expect(readSsoReturnPath()).toBe('/cli/authorize?request=abc:def')
+    expect(visited).toEqual(['https://idp.example.com/authorize'])
+  })
+
+  test('returns null when nothing was stored', () => {
+    expect(readSsoReturnPath()).toBeNull()
+  })
+
+  test('a flow that declares no return path clears an abandoned one', () => {
+    startSsoRedirect('https://idp.example.com/authorize', undefined, '/cli/authorize?request=abc')
+    startSsoRedirect('https://idp.example.com/authorize', 'test')
+
+    expect(readSsoReturnPath()).toBeNull()
+  })
+
+  test('clear removes the stored return path', () => {
+    startSsoRedirect('https://idp.example.com/authorize', undefined, '/controls')
+    clearSsoReturnPath()
+
+    expect(readSsoReturnPath()).toBeNull()
+  })
+
+  test('returns null once the return path has expired', () => {
+    store.set('sso_return_path', `${Date.now() - 11 * 60 * 1000}:/controls`)
+
+    expect(readSsoReturnPath()).toBeNull()
+  })
+
+  test('returns null for a value without a timestamp', () => {
+    store.set('sso_return_path', '/controls')
+
+    expect(readSsoReturnPath()).toBeNull()
+  })
+
+  test('still leaves for the provider when the return path cannot be stored', () => {
+    globals.localStorage = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('SecurityError')
+      },
+      removeItem: () => {},
+    }
+
+    expect(startSsoRedirect('https://idp.example.com/authorize', undefined, '/controls')).toBe(true)
+    expect(visited).toEqual(['https://idp.example.com/authorize'])
   })
 })
 
