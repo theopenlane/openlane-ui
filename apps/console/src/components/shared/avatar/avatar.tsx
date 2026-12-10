@@ -4,6 +4,7 @@ import { toBase64DataUri } from '@/lib/image-utils'
 
 export type AvatarEntityLike = {
   displayName?: string | null
+  isDeleted?: boolean
   avatarRemoteURL?: string | null
   gravatarLogoURL?: string | null
   logoURL?: string | null

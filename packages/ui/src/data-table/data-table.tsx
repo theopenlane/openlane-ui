@@ -147,6 +147,7 @@ interface BaseDataTableProps<TData extends RowData> {
   sorting?: { field: string; direction?: OrderDirection }[] | undefined
   renderExpandedRow?: (row: Row<TData>) => React.ReactNode
   rowDragDrop?: RowDragDropConfig<TData>
+  getRowClass?: (row: TData) => string | undefined
   getRowId?: (row: TData) => string
 }
 
@@ -379,6 +380,7 @@ export function DataTable<TData extends RowData>({
   stickyDialogHeader = false,
   renderExpandedRow,
   rowDragDrop,
+  getRowClass,
   getRowId,
 }: DataTableProps<TData>) {
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -802,6 +804,7 @@ export function DataTable<TData extends RowData>({
                 {columnSizingInfo.isResizingColumn ? (
                   <MemoizedDataTableBody
                     table={table}
+                    getRowClass={getRowClass}
                     onRowClick={bodyOnRowClick}
                     rowHref={bodyRowHref}
                     loading={loading}
@@ -813,6 +816,7 @@ export function DataTable<TData extends RowData>({
                 ) : (
                   <DataTableBodyContent
                     table={table}
+                    getRowClass={getRowClass}
                     onRowClick={bodyOnRowClick}
                     rowHref={bodyRowHref}
                     loading={loading}
@@ -867,6 +871,7 @@ interface NoDataProps<TData extends RowData> {
 
 type DataRowProps<TData extends RowData> = {
   row: Row<TData>
+  className?: string
   isExpanded?: boolean
   onRowClick?: (rowData: TData) => void
   rowHref?: (rowData: TData) => string
@@ -887,7 +892,16 @@ type RowDragState = {
 
 type DataRowContentProps<TData extends RowData> = DataRowProps<TData> & { dragState?: RowDragState }
 
-const DataRowContent = memo(function DataRowContent<TData extends RowData>({ row, isExpanded = false, onRowClick, rowHref, cssVarKey, renderExpandedRow, dragState }: DataRowContentProps<TData>) {
+const DataRowContent = memo(function DataRowContent<TData extends RowData>({
+  row,
+  className,
+  isExpanded = false,
+  onRowClick,
+  rowHref,
+  cssVarKey,
+  renderExpandedRow,
+  dragState,
+}: DataRowContentProps<TData>) {
   const router = useRouter()
   const href = rowHref?.(row.original)
   const isClickable = !!(onRowClick || href)
@@ -931,6 +945,7 @@ const DataRowContent = memo(function DataRowContent<TData extends RowData>({ row
         onClick={isClickable ? handleClick : undefined}
         onAuxClick={href ? handleAuxClick : undefined}
         className={cn(
+          className,
           'even:bg-transparent!',
           row.index % 2 === 1 && 'bg-table-secondary',
           'hover:bg-table-row-bg-hover',
@@ -1034,6 +1049,7 @@ const NoData = <TData extends RowData>({ loading, columns, noDataMarkup, noResul
 }
 
 interface DataTableBodyContentProps<TData extends RowData> {
+  getRowClass?: (row: TData) => string | undefined
   table: TanstackTable<TData>
   onRowClick?: (rowData: TData) => void
   rowHref?: (rowData: TData) => string
@@ -1044,7 +1060,17 @@ interface DataTableBodyContentProps<TData extends RowData> {
   rowDragDrop?: RowDragDropConfig<TData>
 }
 
-function DataTableBodyContent<TData extends RowData>({ table, onRowClick, rowHref, loading, noDataMarkup, noResultsText, renderExpandedRow, rowDragDrop }: DataTableBodyContentProps<TData>) {
+function DataTableBodyContent<TData extends RowData>({
+  table,
+  getRowClass,
+  onRowClick,
+  rowHref,
+  loading,
+  noDataMarkup,
+  noResultsText,
+  renderExpandedRow,
+  rowDragDrop,
+}: DataTableBodyContentProps<TData>) {
   const visibleColumnsKey = table
     .getVisibleLeafColumns()
     .map((column) => column.id)
@@ -1057,6 +1083,7 @@ function DataTableBodyContent<TData extends RowData>({ table, onRowClick, rowHre
           .rows.map((row) => (
             <DataRow
               key={row.id}
+              className={getRowClass?.(row.original)}
               row={row}
               isExpanded={row.getIsExpanded()}
               onRowClick={onRowClick}
@@ -1083,6 +1110,7 @@ const MemoizedDataTableBody = memo(DataTableBodyContent, (prev, next) => {
     prev.renderExpandedRow === next.renderExpandedRow &&
     prev.rowDragDrop === next.rowDragDrop &&
     prev.onRowClick === next.onRowClick &&
+    prev.getRowClass === next.getRowClass &&
     prev.rowHref === next.rowHref
   )
 }) as typeof DataTableBodyContent

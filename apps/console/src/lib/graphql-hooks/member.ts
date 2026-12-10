@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
+import type { AuthorUser } from '@/lib/authors'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { useSession } from 'next-auth/react'
 import { OPENLANE_SUPPORT_USER_ID, supportUser } from '@/constants/support'
@@ -96,28 +97,34 @@ export const useIsAuditor = () => {
   }
 }
 
-type TUseGetOrgUserListProps = {
-  where?: OrgMembershipWhereInput
-}
-
-export const toOrgUserList = (data: OrgMembershipsByIdsQuery | undefined, requestedIds: readonly string[]): User[] => {
-  const users = (data?.orgMemberships?.edges ?? []).map((edge) => edge?.node?.user) as User[]
+export const toOrgUserList = (data: OrgMembershipsByIdsQuery | undefined, requestedIds: readonly string[]): AuthorUser[] => {
+  const byId = new Map<string, AuthorUser>()
+  for (const edge of data?.orgMemberships?.edges ?? []) {
+    const member = edge?.node
+    if (member?.user && (!byId.has(member.user.id) || !member.isDeleted)) {
+      byId.set(member.user.id, { ...(member.user as User), isDeleted: !!member.isDeleted })
+    }
+  }
+  const users = Array.from(byId.values())
   const injectSupport = !!OPENLANE_SUPPORT_USER_ID && requestedIds.includes(OPENLANE_SUPPORT_USER_ID) && !users.some((u) => u?.id === OPENLANE_SUPPORT_USER_ID)
 
   return injectSupport ? [...users, supportUser()] : users
 }
 
+type TUseGetOrgUserListProps = {
+  where?: OrgMembershipWhereInput
+}
+
 export const useGetOrgUserList = ({ where }: TUseGetOrgUserListProps) => {
-  const idInNotEmpty = Array.isArray(where?.hasUserWith?.[0]?.idIn) && where.hasUserWith[0].idIn.length > 0
+  const requestedIds = useMemo(() => where?.hasUserWith?.[0]?.idIn ?? where?.or?.flatMap(({ userID }) => (userID ? [userID] : [])) ?? [], [where])
   const { client } = useGraphQLClient()
 
   const queryResult = useQuery<OrgMembershipsByIdsQuery, OrgMembershipsQueryVariables>({
     queryKey: ['memberships', where],
     queryFn: () => client.request(GET_ORG_USER_LIST, { where }),
-    enabled: idInNotEmpty,
+    enabled: requestedIds.length > 0,
   })
 
-  const requestedIds = useMemo(() => where?.hasUserWith?.[0]?.idIn ?? [], [where])
   const users = useMemo(() => toOrgUserList(queryResult.data, requestedIds), [queryResult.data, requestedIds])
 
   return {

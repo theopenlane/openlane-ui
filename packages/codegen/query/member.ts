@@ -70,6 +70,7 @@ export const GET_ORG_USER_LIST = gql`
     orgMemberships(where: $where) {
       edges {
         node {
+          isDeleted
           user {
             id
             displayName

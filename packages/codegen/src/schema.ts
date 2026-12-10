@@ -6916,7 +6916,9 @@ export type OrgMembershipsByIdsQueryVariables = Exact<{
 }>
 
 export interface OrgMembershipsByIdsQuery {
-  orgMemberships: { edges: Array<{ node: { user: { id: string; displayName: string; avatarRemoteURL: string | null; avatarFile: { base64: string | null } | null } } | null } | null> | null }
+  orgMemberships: {
+    edges: Array<{ node: { isDeleted: boolean | null; user: { id: string; displayName: string; avatarRemoteURL: string | null; avatarFile: { base64: string | null } | null } } | null } | null> | null
+  }
 }
 
 export type OrgMembershipsExportQueryVariables = Exact<{

@@ -14,18 +14,21 @@ export const EMPTY_DISPLAY_NAME = '-'
 export const RESOLVING_AUTHOR_LABEL = '…'
 export const UNAVAILABLE_AUTHOR_LABEL = 'Unavailable'
 
+export type AuthorUser = User & { isDeleted?: boolean }
+
 export type AuthorToken = { id: string; name: string }
 
 export type AuthorLookupStatus = 'ready' | 'resolving' | 'error'
 
 export type AuthorMaps = {
-  userMap?: Record<string, User>
+  userMap?: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
   status?: AuthorLookupStatus
 }
 
 export type ResolvedAuthor =
-  | { kind: 'user'; displayName: string; user: User }
+  | { kind: 'user'; displayName: string; user: AuthorUser }
+  | { kind: 'removed'; displayName: string }
   | { kind: 'support'; displayName: string }
   | { kind: 'integration'; displayName: string }
   | { kind: 'token'; displayName: string; token: AuthorToken }
