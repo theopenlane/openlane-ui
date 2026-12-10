@@ -14,7 +14,7 @@ steps:
       size: small
     plugins:
       - docker#v5.14.0:
-          image: oven/bun:1.3.13
+          image: oven/bun:1.4.4
           environment:
             - CI=1
           command:
@@ -46,7 +46,7 @@ steps:
             - |
               set -euo pipefail
               trap 'chown -R "$$(stat -c %u:%g /workdir)" /workdir' EXIT
-              npm install -g bun@1.3.13 >/dev/null
+              npm install -g bun@1.4.4 >/dev/null
               bun install --frozen-lockfile
               cd apps/console
               bun run build
