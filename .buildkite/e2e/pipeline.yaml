@@ -79,7 +79,7 @@ steps:
           download:
             - from: 'console-next.tgz'
               to: 'console/console-next.tgz'
-      - docker-compose#v5.16.0:
+      - docker-compose#v5.17.1:
           run: e2e
           config:
             - docker/docker-compose-redis.yml
@@ -106,7 +106,7 @@ steps:
       - *core_checkout
       - *core_dev_config
       - *console_build
-      - docker-compose#v5.16.0:
+      - docker-compose#v5.17.1:
           run: e2e
           config:
             - docker/docker-compose-redis.yml
