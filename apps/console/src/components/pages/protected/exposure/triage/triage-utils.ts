@@ -91,7 +91,6 @@ export type TTriageQueueArgs = {
   allWhere: VulnerabilityWhereInput
   criticalWhere: VulnerabilityWhereInput
   pastDueWhere: VulnerabilityWhereInput | null
-  pastDueFilter: VulnerabilityWhereInput | null
   slaDefinitions: SlaDefinitionsNodeNonNull[]
 }
 

@@ -6,14 +6,13 @@ import { VulnerabilityGroupByField, VulnerabilitySecurityLevel, type UpdateVulne
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import { useUpdateVulnerability } from '@/lib/graphql-hooks/vulnerability'
-import { useSlaDefinitionsWithFilter } from '@/lib/graphql-hooks/sla-definition'
+import { usePastDueVulnerabilityFilter } from '@/hooks/useSla'
 import { useAccountRoles, useOrganizationRoles } from '@/lib/query-hooks/permissions'
 import { canEdit, hasPermission } from '@/lib/authz/utils'
 import { AccessEnum } from '@/lib/authz/enums/access-enum'
 import { useNotification } from '@/hooks/useNotification'
 import { useDebounce } from '@uidotdev/usehooks'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
-import { buildPastDueVulnerabilityFilter } from '@/utils/vulnerability-due-date'
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
 import CreateRemediationSheet from '@/components/pages/protected/remediations/create-remediation-sheet'
 import { buildVulnerabilitySearchFilter, combineVulnerabilityWhere, type TriageFacet, type TriageVuln, type TTriageQueue } from './triage-utils'
@@ -33,8 +32,6 @@ import { useVulnerabilityReviewer } from '../../vulnerabilities/hooks/use-vulner
 import { getVulnerabilityResponsibilities } from '../../vulnerabilities/vulnerability-responsibilities'
 import SnoozeVulnerabilityDialog from '../../vulnerabilities/snooze/snooze-vulnerability-dialog'
 import { buildResponsibilityInlineUpdate, type ResponsibilitySelection } from '@/components/shared/crud-base/form-fields/responsibility-field-utils'
-
-const MS_PER_HOUR = 1000 * 60 * 60
 
 const CRITICAL_SEVERITY_FILTER: VulnerabilityWhereInput = {
   or: [{ securityLevelIn: [VulnerabilitySecurityLevel.CRITICAL] }, { securityLevelIsNil: true, severityEqualFold: 'critical' }],
@@ -56,23 +53,16 @@ const TriagePage: React.FC = () => {
   const groupByCve = searchParams.get(GROUP_BY_PARAM) === VulnerabilityGroupByField.CVE_ID
   const debouncedSearch = useDebounce(search, 300)
 
-  const { slaDefinitionsNodes } = useSlaDefinitionsWithFilter({})
-
-  const [anchorMs, setAnchorMs] = useState(() => Math.floor(Date.now() / MS_PER_HOUR) * MS_PER_HOUR)
-  useEffect(() => {
-    const id = setInterval(() => setAnchorMs(Math.floor(Date.now() / MS_PER_HOUR) * MS_PER_HOUR), MS_PER_HOUR)
-    return () => clearInterval(id)
-  }, [])
+  const { pastDueFilter, slaDefinitionsNodes } = usePastDueVulnerabilityFilter()
 
   const searchFilter = useMemo(() => buildVulnerabilitySearchFilter(debouncedSearch), [debouncedSearch])
-  const pastDueFilter = useMemo(() => buildPastDueVulnerabilityFilter(slaDefinitionsNodes, new Date(anchorMs)), [slaDefinitionsNodes, anchorMs])
 
   const allWhere = useMemo(() => combineVulnerabilityWhere({ open: true }, searchFilter), [searchFilter])
   const criticalWhere = useMemo(() => combineVulnerabilityWhere({ open: true }, CRITICAL_SEVERITY_FILTER, searchFilter), [searchFilter])
   const pastDueWhere = useMemo(() => (pastDueFilter ? combineVulnerabilityWhere({ open: true }, pastDueFilter, searchFilter) : null), [pastDueFilter, searchFilter])
 
   const listWhere = facet === 'critical' ? criticalWhere : facet === 'pastdue' ? pastDueWhere : allWhere
-  const queueArgs = { facet, listWhere, allWhere, criticalWhere, pastDueWhere, pastDueFilter, slaDefinitions: slaDefinitionsNodes }
+  const queueArgs = { facet, listWhere, allWhere, criticalWhere, pastDueWhere, slaDefinitions: slaDefinitionsNodes }
 
   const vulnQueue = useTriageVulnQueue({ ...queueArgs, enabled: !groupByCve })
   const cveQueue = useTriageCveGroups({ ...queueArgs, enabled: groupByCve })
@@ -90,6 +80,10 @@ const TriagePage: React.FC = () => {
   const [remediateVuln, setRemediateVuln] = useState<{ id: string; name: string; reviewedByUserID?: string | null } | null>(null)
 
   const lastSelectedIndexRef = useRef(0)
+
+  useEffect(() => {
+    lastSelectedIndexRef.current = 0
+  }, [debouncedSearch, groupByCve])
 
   useEffect(() => {
     if (ordered.length === 0) {

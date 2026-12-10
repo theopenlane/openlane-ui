@@ -26,17 +26,25 @@ const TriageGroupDetail: React.FC<Props> = ({ group, slaDefinitions }) => {
   const [view, setView] = useState<TExposureView>('list')
   const representativeId = group.representative.id
 
-  const { vulnerabilitiesNodes } = useVulnerabilitiesWithFilter({ where: { id: representativeId }, pagination: SINGLE_RECORD_PAGINATION })
+  const { vulnerabilitiesNodes, isPending } = useVulnerabilitiesWithFilter({ where: { id: representativeId }, pagination: SINGLE_RECORD_PAGINATION })
   const representative = vulnerabilitiesNodes.find((node) => node.id === representativeId)
 
   const { data: permission } = useAccountRoles(ObjectTypes.VULNERABILITY, representativeId)
   const canEditReports = canEdit(permission?.roles, session)
 
-  if (!representative) {
+  if (isPending) {
     return (
       <div className="p-6" role="status" aria-label="Loading vulnerability group">
         <SkeletonRows count={6} height={40} />
       </div>
+    )
+  }
+
+  if (!representative) {
+    return (
+      <p role="status" className="p-6 text-sm text-muted-foreground">
+        This vulnerability group is no longer available.
+      </p>
     )
   }
 

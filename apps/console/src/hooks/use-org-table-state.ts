@@ -85,7 +85,7 @@ type TPaginationState = {
 type TPageRestore = {
   where: object | null | undefined
   orderBy: object | null | undefined
-  groupBy?: string | null
+  groupBy?: { value: string; order: object } | null
   ready: boolean
 }
 
