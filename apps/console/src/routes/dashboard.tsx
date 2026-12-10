@@ -539,6 +539,12 @@ export const bottomNavigationItems = (session: Session | null, orgPermission?: T
           icon: KeyCircleIcon,
           hidden: isImpersonation,
         },
+        {
+          title: 'Connected Apps',
+          anchor: 'connected-apps',
+          href: '/developers/connected-apps',
+          icon: ConnectIcon,
+        },
       ],
     },
     {

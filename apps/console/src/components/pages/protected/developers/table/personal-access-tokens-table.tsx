@@ -17,30 +17,21 @@ import { SystemTooltip } from '@repo/ui/system-tooltip'
 import { Callout } from '@/components/shared/callout/callout'
 import { TriangleAlert } from 'lucide-react'
 import { type ColumnDef } from '@repo/ui/table-types'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useGetApiTokens, useGetPersonalAccessTokens } from '@/lib/graphql-hooks/tokens'
 import TokensTableToolbar from '@/components/pages/protected/developers/table/personal-access-tokens-table-toolbar.tsx'
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo, useState } from 'react'
 import { TokenAction } from '@/components/pages/protected/developers/actions/pat-actions.tsx'
 import { TOKEN_SORT_FIELDS } from '@/components/pages/protected/developers/table/table-config.ts'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { formatDate, formatTimeSince } from '@/utils/date'
-import { useNotification } from '@/hooks/useNotification'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import { TableKeyEnum } from '@repo/ui/table-key'
 import PersonalApiKeyDialog, { type EditTokenData } from '@/components/pages/protected/developers/personal-access-token-crud-slideout'
 import { useOrganizationRoles } from '@/lib/query-hooks/permissions'
 import { canEdit } from '@/lib/authz/utils'
 import { useSession } from 'next-auth/react'
-import { isSsoCallbackError, type SsoCallbackError } from '@/lib/auth/utils/sso-callback-error'
-
-const SSO_TOKEN_ERROR_MESSAGES: Record<SsoCallbackError, string> = {
-  sso_signin_failed: 'SSO sign-in failed during token authorization',
-  sso_callback_failed: 'SSO callback failed during token authorization',
-  sso_callback_error: 'SSO callback error occurred during token authorization',
-  missing_oauth_params: 'Missing OAuth parameters during token authorization',
-  missing_organization_id: 'Missing organization ID during token authorization',
-}
+import { useSSOAuthorizeResultNotification } from '@/components/pages/protected/developers/hooks/sso'
 
 type TokenNode = {
   id: string
@@ -184,14 +175,12 @@ const ScopesCellContent = ({ scopes, token }: ScopesCellContentProps) => {
 
 export const PersonalAccessTokenTable = () => {
   const path = usePathname()
-  const searchParams = useSearchParams()
   const isApiTokenPage = path.includes('/api-tokens')
   const { data: permission } = useOrganizationRoles()
   const { data: session } = useSession()
   const canManageApiToken = !isApiTokenPage || canEdit(permission?.roles, session)
   const tableKey = isApiTokenPage ? TableKeyEnum.API_TOKEN : TableKeyEnum.PERSONAL_ACCESS_TOKEN
   const [pagination, setPagination] = useOrgTablePagination(DEFAULT_PAGINATION, tableKey)
-  const { successNotification, errorNotification } = useNotification()
 
   type CommonWhereType = GetPersonalAccessTokensQueryVariables['where'] | GetApiTokensQueryVariables['where']
 
@@ -211,27 +200,7 @@ export const PersonalAccessTokenTable = () => {
     return orderBy.length > 0 ? orderBy : undefined
   }, [orderBy])
 
-  useEffect(() => {
-    const tokenAuthorized = searchParams?.get('token_authorized')
-    const error = searchParams?.get('error')
-
-    if (tokenAuthorized === '1') {
-      successNotification({
-        title: 'Success!',
-        description: `Token successfully authorized via SSO!`,
-      })
-      return
-    }
-
-    if (!error) {
-      return
-    }
-
-    errorNotification({
-      title: 'Error',
-      description: `Token authorization failed: ${isSsoCallbackError(error) ? SSO_TOKEN_ERROR_MESSAGES[error] : 'the authorization could not be completed'}`,
-    })
-  }, [searchParams, errorNotification, successNotification])
+  useSSOAuthorizeResultNotification()
 
   const {
     data: orgTokensResponse,

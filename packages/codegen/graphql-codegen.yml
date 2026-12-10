@@ -29,7 +29,8 @@ config:
       input: ./address#TAddressInput
       output: ./address#TAddress
 overwrite: true
-schema: https://raw.githubusercontent.com/theopenlane/core/main/internal/graphapi/clientschema/schema.graphql
+# schema: https://raw.githubusercontent.com/theopenlane/core/main/internal/graphapi/clientschema/schema.graphql
+schema: ../../../core/internal/graphapi/clientschema/schema.graphql
 # schema: ../../../core-more/internal/graphapi/clientschema/schema.graphql
 documents: './query/**/*.ts'
 generates:

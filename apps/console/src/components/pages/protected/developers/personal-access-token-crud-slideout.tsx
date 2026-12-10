@@ -106,7 +106,10 @@ const PersonalApiKeyDialog = ({ triggerText, editToken, open: controlledOpen, on
   const [confirmationChecked, setConfirmationChecked] = useState<boolean>(false)
   const [createdToken, setCreatedToken] = useState<string>('')
   const [createdTokenId, setCreatedTokenId] = useState<string>('')
-  const { handleSSOAuthorize, isAuthorizingSSO } = useSSOAuthorize({ isApiKeyPage, isEditMode, editTokenId: editToken?.id, createdTokenId })
+  const { handleSSOAuthorize, isAuthorizingSSO } = useSSOAuthorize({
+    tokenType: isApiKeyPage ? 'api' : 'personal',
+    tokenId: isEditMode && editToken?.id ? editToken.id : createdTokenId,
+  })
 
   const { form } = useFormSchema({ isApiKeyPage, isEditMode, editToken })
   const buildDirtyInput = useDirtyInput(form)

@@ -39,6 +39,7 @@ export enum AdditionalTableKeyEnum {
   GROUP_MEMBERS = 'group-members',
   GROUP_PERMISSION = 'group-permission',
   PERSONAL_ACCESS_TOKEN = 'personal-access-token',
+  OAUTH_GRANT = 'oauth-grant',
   CONTROLS_MAPPED_CATEGORIES = 'controls-mapped-categories',
   EVIDENCE_FILES = 'evidence-files',
   EVIDENCE_EXISTING_FILES = 'evidence-existing-files',

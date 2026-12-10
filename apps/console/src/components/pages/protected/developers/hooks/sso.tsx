@@ -1,24 +1,29 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useNotification } from '@/hooks/useNotification'
 import { useOrganization } from '@/hooks/useOrganization'
 import { startSsoRedirect, type SsoTokenType } from '@/lib/auth/utils/sso-intent'
+import { isSsoCallbackError, type SsoCallbackError } from '@/lib/auth/utils/sso-callback-error'
 
-type UseSSOAuthorizeProps = {
-  isApiKeyPage: boolean
-  isEditMode: boolean
-  editTokenId?: string
-  createdTokenId: string
+const SSO_TOKEN_ERROR_MESSAGES: Record<SsoCallbackError, string> = {
+  sso_signin_failed: 'SSO sign-in failed during token authorization',
+  sso_callback_failed: 'SSO callback failed during token authorization',
+  sso_callback_error: 'SSO callback error occurred during token authorization',
+  missing_oauth_params: 'Missing OAuth parameters during token authorization',
+  missing_organization_id: 'Missing organization ID during token authorization',
 }
 
-export const useSSOAuthorize = ({ isApiKeyPage, isEditMode, editTokenId, createdTokenId }: UseSSOAuthorizeProps) => {
+type UseSSOAuthorizeProps = {
+  tokenType: SsoTokenType
+  tokenId: string
+}
+
+export const useSSOAuthorize = ({ tokenType, tokenId }: UseSSOAuthorizeProps) => {
   const [isAuthorizingSSO, setIsAuthorizingSSO] = useState(false)
   const { currentOrgId } = useOrganization()
   const { errorNotification } = useNotification()
-
-  const tokenType: SsoTokenType = isApiKeyPage ? 'api' : 'personal'
-  const tokenIdForSSO = isEditMode && editTokenId ? editTokenId : createdTokenId
 
   const handleSSOAuthorize = async (orgId?: string) => {
     try {
@@ -27,7 +32,7 @@ export const useSSOAuthorize = ({ isApiKeyPage, isEditMode, editTokenId, created
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ organization_id: orgId ?? currentOrgId, token_id: tokenIdForSSO, token_type: tokenType }),
+        body: JSON.stringify({ organization_id: orgId ?? currentOrgId, token_id: tokenId, token_type: tokenType }),
       })
       const data = await response.json()
       if (response.ok && data.success && data.redirect_uri) {
@@ -49,4 +54,32 @@ export const useSSOAuthorize = ({ isApiKeyPage, isEditMode, editTokenId, created
   }
 
   return { handleSSOAuthorize, isAuthorizingSSO }
+}
+
+// notifies on the result of an SSO token authorization when the callback returns to the page
+export const useSSOAuthorizeResultNotification = () => {
+  const searchParams = useSearchParams()
+  const { successNotification, errorNotification } = useNotification()
+
+  useEffect(() => {
+    const tokenAuthorized = searchParams?.get('token_authorized')
+    const error = searchParams?.get('error')
+
+    if (tokenAuthorized === '1') {
+      successNotification({
+        title: 'Success!',
+        description: `Token successfully authorized via SSO!`,
+      })
+      return
+    }
+
+    if (!error) {
+      return
+    }
+
+    errorNotification({
+      title: 'Error',
+      description: `Token authorization failed: ${isSsoCallbackError(error) ? SSO_TOKEN_ERROR_MESSAGES[error] : 'the authorization could not be completed'}`,
+    })
+  }, [searchParams, errorNotification, successNotification])
 }

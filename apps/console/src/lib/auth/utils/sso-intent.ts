@@ -3,10 +3,10 @@ import { safeGetItem, safeRemoveItem, safeSetItem } from '@/lib/storage/safe-loc
 const SSO_INTENT_STORAGE_KEY = 'sso_intent'
 const SSO_INTENT_TTL_MS = 10 * 60 * 1000
 
-export type SsoTokenType = 'api' | 'personal'
+export type SsoTokenType = 'api' | 'personal' | 'oauth'
 export type SsoIntent = 'test' | SsoTokenType
 
-const isSsoIntent = (value?: string): value is SsoIntent => value === 'test' || value === 'api' || value === 'personal'
+const isSsoIntent = (value?: string): value is SsoIntent => value === 'test' || value === 'api' || value === 'personal' || value === 'oauth'
 
 export const readSsoIntent = (): SsoIntent | null => {
   const [intent, startedAt] = (safeGetItem(SSO_INTENT_STORAGE_KEY) ?? '').split(':')

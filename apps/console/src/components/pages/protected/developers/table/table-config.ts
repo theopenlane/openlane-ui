@@ -21,3 +21,11 @@ export const TOKEN_SORT_FIELDS = [
   { key: 'created_at', label: 'Created At' },
   { key: 'updated_at', label: 'Updated At' },
 ]
+
+export const OAUTH_GRANT_SORT_FIELDS = [
+  { key: 'client_name', label: 'App' },
+  { key: 'is_active', label: 'Is Active' },
+  { key: 'last_used_at', label: 'Last Used At' },
+  { key: 'created_at', label: 'Created At' },
+  { key: 'updated_at', label: 'Updated At' },
+]
