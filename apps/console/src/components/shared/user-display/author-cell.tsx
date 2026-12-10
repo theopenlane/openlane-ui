@@ -6,29 +6,24 @@ import { Badge } from '@repo/ui/badge'
 import { SystemTooltip } from '@repo/ui/system-tooltip'
 import { Logo } from '@repo/ui/logo'
 import { cn } from '@repo/ui/lib/utils'
-import { Avatar } from '@/components/shared/avatar/avatar'
+import { Avatar, type AvatarProps } from '@/components/shared/avatar/avatar'
 import { type AuthorMaps, type ResolvedAuthor, resolveAuthor } from '@/lib/authors'
 
 type AuthorDisplayProps = {
+  avatarVariant?: AvatarProps['variant']
   author: ResolvedAuthor
   showAvatar?: boolean
   className?: string
   avatarClassName?: string
 }
 
-export const AuthorDisplay: React.FC<AuthorDisplayProps> = ({ author, showAvatar = true, className, avatarClassName }) => {
+export const AuthorDisplay: React.FC<AuthorDisplayProps> = ({ author, showAvatar = true, className, avatarClassName, avatarVariant }) => {
   if (author.kind === 'removed' || (author.kind === 'user' && author.user.isDeleted)) {
     const { displayName } = author
-    const words = displayName.trim().split(/\s+/)
-    const initials = (words[0].charAt(0) + (words.length > 1 ? words[words.length - 1].charAt(0) : '')).toUpperCase()
 
     return (
       <span className={cn('inline-flex min-w-0 items-center gap-1.5 text-muted-foreground', className)}>
-        {showAvatar && (
-          <span aria-hidden="true" className={cn('inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs', avatarClassName)}>
-            {initials}
-          </span>
-        )}
+        {showAvatar && <Avatar entity={{ displayName }} variant={avatarVariant} className={cn('h-6 w-6 text-xs', avatarClassName)} fallbackClassName="bg-muted text-muted-foreground" />}
         <span className="truncate">{displayName}</span>
         <SystemTooltip
           portal
@@ -46,7 +41,7 @@ export const AuthorDisplay: React.FC<AuthorDisplayProps> = ({ author, showAvatar
   const content = (() => {
     switch (author.kind) {
       case 'user':
-        return showAvatar && <Avatar entity={author.user} className={cn('h-6 w-6', avatarClassName)} />
+        return showAvatar && <Avatar variant={avatarVariant} entity={author.user} className={cn('h-6 w-6', avatarClassName)} />
       case 'support':
       case 'integration':
         return (
@@ -87,15 +82,16 @@ export const AuthorDisplay: React.FC<AuthorDisplayProps> = ({ author, showAvatar
 }
 
 type MemberDisplayProps = {
+  avatarVariant?: AvatarProps['variant']
   isDeleted?: boolean | null
   displayName?: string | null
   avatarClassName?: string
   children: React.ReactNode
 }
 
-export const MemberDisplay = ({ isDeleted, displayName, avatarClassName, children }: MemberDisplayProps) => {
+export const MemberDisplay = ({ isDeleted, displayName, avatarClassName, avatarVariant, children }: MemberDisplayProps) => {
   if (isDeleted && displayName != null) {
-    return <AuthorDisplay author={{ kind: 'removed', displayName }} avatarClassName={avatarClassName} />
+    return <AuthorDisplay author={{ kind: 'removed', displayName }} avatarVariant={avatarVariant} avatarClassName={avatarClassName} />
   }
 
   return children

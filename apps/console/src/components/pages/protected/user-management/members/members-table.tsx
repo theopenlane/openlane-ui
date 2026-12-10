@@ -5,9 +5,8 @@ import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/t
 import { OrderDirection, type OrgMembership, OrgMembershipOrderField, type OrgMembershipRole, type OrgMembershipWhereInput, type User, UserAuthProvider } from '@repo/codegen/src/schema'
 import { pageStyles } from './page.styles'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { Copy, Info, KeyRoundIcon, MoreHorizontal } from 'lucide-react'
+import { Copy, Info, KeyRoundIcon } from 'lucide-react'
 import { SystemTooltip } from '@repo/ui/system-tooltip'
-import { Button } from '@repo/ui/button'
 import { DataTable } from '@repo/ui/data-table'
 import { useOrgTablePagination, useOrgTableSort } from '@/hooks/use-org-table-state'
 import { type ColumnDef } from '@repo/ui/table-types'
@@ -16,7 +15,6 @@ import { useCopyToClipboard, useDebounce } from '@uidotdev/usehooks'
 import { useSession } from 'next-auth/react'
 import { Badge } from '@repo/ui/badge'
 import { useSelectColumn } from '@/components/shared/crud-base/columns/select-column'
-import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
 import { MemberDisplay } from '@/components/shared/user-display/author-cell'
 import { MemberActions } from './actions/member-actions'
 import { MembersBulkActions } from './actions/members-bulk-actions'
@@ -30,7 +28,7 @@ import { type TPagination } from '@repo/ui/pagination-types'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { formatDateSince } from '@/utils/date'
 import { UserRoleIconMapper } from '@/components/shared/enum-mapper/user-role-enum'
-import { useGetOrgMemberships } from '@/lib/graphql-hooks/member'
+import { useGetOrgMemberships, useHistoricalMemberNames } from '@/lib/graphql-hooks/member'
 import { useOrgMemberPermissions } from '@/lib/authz/use-org-member-permissions'
 import MembersTableToolbar from '@/components/pages/protected/user-management/members/members-table-toolbar.tsx'
 import { MEMBERS_SORT_FIELDS } from './table/table-config'
@@ -68,12 +66,22 @@ export const MembersTable = () => {
     },
   ])
 
+  const includeDeleted = filters?.and?.some((condition) => condition.includeDeleted === true) ?? false
+  const searchingHistory = includeDeleted && !!debouncedSearch.trim()
+  const historyNames = useHistoricalMemberNames(searchingHistory)
+
   const whereFilters: OrgMembershipWhereInput = useMemo(() => {
     const conditions = filters?.and ?? []
+    const term = debouncedSearch.trim()
+    const searchName = term.toLowerCase()
+
+    const matchingIDs = searchingHistory ? historyNames.data?.filter(({ user }) => user.displayName.toLowerCase().includes(searchName)).map(({ id }) => id) : undefined
+    const search = matchingIDs?.length ? { idIn: matchingIDs } : { hasUserWith: [{ displayNameContainsFold: term }] }
+
     const filtersWithSearch = {
       ...filters,
-      includeDeleted: conditions.some((condition) => condition.includeDeleted === true),
-      and: [...conditions.filter((condition) => condition.includeDeleted === undefined), ...(debouncedSearch.trim() ? [{ hasUserWith: [{ displayNameContainsFold: debouncedSearch }] }] : [])],
+      includeDeleted,
+      and: [...conditions.filter((condition) => condition.includeDeleted === undefined), ...(term ? [search] : [])],
     }
 
     const result = whereGenerator<OrgMembershipWhereInput>(filtersWithSearch, mapMembersFilterKey)
@@ -89,9 +97,14 @@ export const MembersTable = () => {
     }
 
     return result
-  }, [filters, debouncedSearch])
+  }, [filters, debouncedSearch, includeDeleted, searchingHistory, historyNames.data])
 
-  const { members, error, isLoading, paginationMeta } = useGetOrgMemberships({ where: whereFilters, orderBy: orderBy, pagination, enabled: !!filters })
+  const { members, error, isLoading, paginationMeta } = useGetOrgMemberships({
+    where: whereFilters,
+    orderBy: orderBy,
+    pagination,
+    enabled: !!filters && (!searchingHistory || !historyNames.isPending),
+  })
 
   const { exportMembers, isExporting } = useMembersExport({ where: whereFilters, orderBy, ssoEnforced, exemptDomains })
 
@@ -124,7 +137,7 @@ export const MembersTable = () => {
     })
   }
 
-  useQueryErrorNotification({ error, description: 'Failed to load members' })
+  useQueryErrorNotification({ error: (searchingHistory ? historyNames.error : null) ?? error, description: 'Failed to load members' })
 
   const providerIcon = (provider: UserAuthProvider) => {
     switch (provider) {
@@ -171,18 +184,9 @@ export const MembersTable = () => {
     cell: ({ row }) => {
       const member = row.original
 
-      if (member.isDeleted) {
-        return (
-          <DisabledReasonTooltip reason="User is no longer a member of this organization">
-            <Button type="button" variant="secondary" aria-label="Member actions" className="-mr-2" aria-disabled>
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
-          </DisabledReasonTooltip>
-        )
-      }
-
       return (
         <MemberActions
+          disabledReason={member.isDeleted ? 'User is no longer a member of this organization' : undefined}
           memberName={member.user?.displayName}
           memberId={member.id}
           memberUserId={member.user?.id}
@@ -206,7 +210,7 @@ export const MembersTable = () => {
         const isCurrentUser = row.original.user?.id === currentUserId
         return (
           <div className={nameRow()}>
-            <MemberDisplay isDeleted={row.original.isDeleted} displayName={fullName} avatarClassName="h-5 w-5">
+            <MemberDisplay isDeleted={row.original.isDeleted} displayName={fullName} avatarVariant="small" avatarClassName="h-5 w-5">
               <Avatar variant="small" entity={row.original.user as User} />
               {fullName}
             </MemberDisplay>
@@ -310,7 +314,7 @@ export const MembersTable = () => {
               hideFilter={canManageMembers && selectedMembers.length > 0}
               onExport={exportMembers}
               isExporting={isExporting}
-              exportDisabled={!filters}
+              exportDisabled={!filters || (searchingHistory && !historyNames.isSuccess)}
             />
           </div>
           {canManageMembers && selectedMembers.length > 0 && <MembersBulkActions selectedMembers={selectedMembers} onClear={() => setSelectedIds([])} />}

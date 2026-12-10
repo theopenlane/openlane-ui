@@ -2,6 +2,9 @@
 
 import React, { useId, use, useEffect, useMemo, useState } from 'react'
 import { type ProgramFromGetProgramDashboard as Program, useGetProgramDashboard, useProgramSubmittedEvidenceCount, useUpdateProgram } from '@/lib/graphql-hooks/program'
+import { MemberDisplay } from '@/components/shared/user-display/author-cell'
+import { useOrgMemberMap } from '@/lib/graphql-hooks/member'
+import type { AuthorUser } from '@/lib/authors'
 import { Calendar, ChevronRight, SquarePlus, SearchIcon, UserRoundPlus, Undo, UserIcon } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Tabs, TabsList, TabsTrigger } from '@repo/ui/tabs'
@@ -50,6 +53,7 @@ const ProgramsDashboardPage = () => {
   const where: ProgramWhereInput = filterStatus === 'ACTIVE' ? { statusNEQ: ProgramProgramStatus.ARCHIVED } : { status: ProgramProgramStatus.ARCHIVED }
 
   const { data, isSuccess, isLoading } = useGetProgramDashboard({ where })
+  const { userMap } = useOrgMemberMap(data?.programs.edges?.map((edge) => edge?.node?.programOwnerID) ?? [])
 
   const singleProgramId = !showAll && !search && filterStatus === 'ACTIVE' && isSuccess && data?.programs.edges?.length === 1 ? data.programs.edges[0]?.node?.id : undefined
 
@@ -198,7 +202,9 @@ const ProgramsDashboardPage = () => {
                   <span className="text-lg">{framework}</span>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <div className="flex flex-wrap gap-4 mt-4">{programs.map((p) => p && <ProgramCard key={p.id} program={p} editAllowed={canEdit(permission?.object_roles[p.id], session)} />)}</div>
+                  <div className="flex flex-wrap gap-4 mt-4">
+                    {programs.map((p) => p && <ProgramCard key={p.id} program={p} owner={userMap[p.programOwnerID ?? '']} editAllowed={canEdit(permission?.object_roles[p.id], session)} />)}
+                  </div>
                 </AccordionContent>
               </AccordionItem>
             )
@@ -213,7 +219,7 @@ export default ProgramsDashboardPage
 
 const formatEvidencePct = (submitted: number | undefined, total: number) => (submitted === undefined ? '-' : `${Math.round((submitted / total) * 100) || 0}%`)
 
-const ProgramCard = ({ program, editAllowed }: { program: NonNullable<Program>; editAllowed: boolean }) => {
+const ProgramCard = ({ program, owner, editAllowed }: { program: NonNullable<Program>; owner?: AuthorUser; editAllowed: boolean }) => {
   const { data: submittedEvidenceCount } = useProgramSubmittedEvidenceCount(program.id)
   const evidencePct = formatEvidencePct(submittedEvidenceCount, program.controls.totalCount)
 
@@ -223,8 +229,6 @@ const ProgramCard = ({ program, editAllowed }: { program: NonNullable<Program>; 
 
   const { mutateAsync: updateProgram, isPending: isUpdatingStatus } = useUpdateProgram()
   const { successNotification, errorNotification } = useNotification()
-
-  const ownerDisplayName = program.programOwner?.displayName
 
   const renderDates = () => {
     const hasBothDates = !!program.startDate && !!program.endDate
@@ -322,8 +326,10 @@ const ProgramCard = ({ program, editAllowed }: { program: NonNullable<Program>; 
         )}
         <div className="bg-inverted-muted-foreground w-0.5 h-0.5 rounded-full" />
         <div className={clsx('flex items-center gap-2', isArchived && 'text-muted-foreground')}>
-          <UserIcon className="size-4 " />
-          {ownerDisplayName ?? 'Unknown'}
+          <MemberDisplay isDeleted={owner?.isDeleted} displayName={owner?.displayName}>
+            <UserIcon className="size-4" />
+            {owner?.displayName ?? program.programOwner?.displayName ?? 'Unknown'}
+          </MemberDisplay>
         </div>
       </div>
 

@@ -50,7 +50,7 @@ const TaskBoardCardContent = ({ task, className, ...props }: TTaskBoardCardProps
       </div>
       <p className="text-sm text-muted-foreground truncate">{subtitle}</p>
       <div className="flex items-center gap-2 min-w-0">
-        <MemberDisplay isDeleted={assignee?.isDeleted} displayName={assignee?.displayName}>
+        <MemberDisplay isDeleted={assignee?.isDeleted} displayName={assignee?.displayName} avatarVariant="small">
           {assignee ? (
             <>
               <Avatar entity={assignee} variant="small" />

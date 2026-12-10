@@ -90,6 +90,25 @@ export const useGetOrgMemberNames = ({ where, enabled = true }: { where?: OrgMem
   return { ...queryResult, users, isLoading: enabled && (queryResult.isPending || queryResult.isPlaceholderData) }
 }
 
+export const useHistoricalMemberNames = (enabled: boolean) => {
+  const { client } = useGraphQLClient()
+
+  return useQuery({
+    queryKey: ['memberships', 'historical-names'],
+    enabled,
+    queryFn: () =>
+      fetchAllConnectionNodes(async (after) => {
+        const data = await client.request<GetOrgMemberNamesQuery, GetOrgMemberNamesQueryVariables>(GET_ORG_MEMBER_NAMES, {
+          where: { includeDeleted: true },
+          first: MAX_CONNECTION_RESULTS,
+          after,
+        })
+
+        return data.orgMemberships
+      }),
+  })
+}
+
 export const useCurrentUserRole = () => {
   const { data: sessionData } = useSession()
   const userId = sessionData?.user?.userId
@@ -127,43 +146,28 @@ export const toOrgUserList = (data: OrgMembershipsByIdsQuery | undefined, reques
   return injectSupport ? [...users, supportUser()] : users
 }
 
-type TUseGetOrgUserListProps = {
-  where?: OrgMembershipWhereInput
-}
-
-export const useGetOrgUserList = ({ where }: TUseGetOrgUserListProps) => {
-  const requestedIds = useMemo(() => where?.hasUserWith?.[0]?.idIn ?? where?.or?.flatMap(({ userID }) => (userID ? [userID] : [])) ?? [], [where])
-  const { client } = useGraphQLClient()
-
-  const queryResult = useQuery<OrgMembershipsByIdsQuery, OrgMembershipsQueryVariables>({
-    queryKey: ['memberships', where],
-    queryFn: () => client.request(GET_ORG_USER_LIST, { where }),
-    enabled: requestedIds.length > 0,
-  })
-
-  const users = useMemo(() => toOrgUserList(queryResult.data, requestedIds), [queryResult.data, requestedIds])
-
-  return {
-    ...queryResult,
-    users,
-    isLoading: queryResult.isPending,
-  }
-}
-
 export const useOrgMemberMap = (ids: Array<string | null | undefined>) => {
   const idsKey = Array.from(new Set(ids.filter((id): id is string => !!id)))
     .sort()
     .join(',')
 
+  const requestedIds = useMemo(() => (idsKey ? idsKey.split(',') : []), [idsKey])
   const where = useMemo(
     () => ({
       includeDeleted: true,
-      or: idsKey ? idsKey.split(',').map((userID) => ({ userID })) : [],
+      or: requestedIds.map((userID) => ({ userID })),
     }),
-    [idsKey],
+    [requestedIds],
   )
-  const { users, isFetching, isPending, isPlaceholderData, isLoadingError } = useGetOrgUserList({ where })
 
+  const { client } = useGraphQLClient()
+  const { data, isFetching, isPending, isPlaceholderData, isLoadingError } = useQuery({
+    queryKey: ['memberships', where],
+    queryFn: () => client.request<OrgMembershipsByIdsQuery>(GET_ORG_USER_LIST, { where }),
+    enabled: requestedIds.length > 0,
+  })
+
+  const users = useMemo(() => toOrgUserList(data, requestedIds), [data, requestedIds])
   const userMap = useMemo<Record<string, AuthorUser>>(() => Object.fromEntries(users.map((user) => [user.id, user])), [users])
 
   return { userMap, isFetching, isPending, isPlaceholderData, isLoadingError }
