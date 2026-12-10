@@ -211,7 +211,7 @@
     "@tailwindui/react": "^0.1.1",
     "@types/eslint": "^9.6.1",
     "@types/node": "^26.6.6",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "autoprefixer": "^10.6.2",
     "clsx": "^2.1.1",
