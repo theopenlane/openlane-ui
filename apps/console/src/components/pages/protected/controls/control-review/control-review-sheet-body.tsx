@@ -14,7 +14,8 @@ import { useReview, useUpdateReview } from '@/lib/graphql-hooks/review'
 import { useCreateFinding, useFindingsWithFilter } from '@/lib/graphql-hooks/finding'
 import { useCreateFindingControl } from '@/lib/graphql-hooks/finding-control'
 import { useObjectPermissionRoles } from '@/components/shared/crud-base/use-object-permission'
-import { deleteMenuAction, SlideoutHeader, type SlideoutMenuAction } from '@/components/shared/crud-base/slideout-header'
+import { SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
+import { buildReviewViewMenuActions } from '@/components/pages/protected/reviews/common/review-menu-actions'
 import { canDelete, canEdit } from '@/lib/authz/utils'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
@@ -45,6 +46,7 @@ type TControlReviewSheetBodyProps = {
   reviewId: string | null
   onClose: () => void
   onUnsavedChangesChange?: (hasUnsavedChanges: boolean) => void
+  onSeeAllFields?: () => void
 }
 
 const collectLinkedIds = (review: ReviewQuery['review'] | undefined, primaryControlId: string) => ({
@@ -64,7 +66,7 @@ const REVIEW_UPDATE_FIELDS = {
   title: passthrough,
 } satisfies TFieldMappers<ControlReviewFormData, UpdateReviewInput>
 
-const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ controlId, reviewId, onClose, onUnsavedChangesChange }) => {
+const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ controlId, reviewId, onClose, onUnsavedChangesChange, onSeeAllFields }) => {
   const isOpen = !!reviewId
 
   const { data: session } = useSession()
@@ -228,7 +230,7 @@ const ControlReviewSheetBody: React.FC<TControlReviewSheetBodyProps> = ({ contro
       </div>
     ) : undefined
 
-  const menuActions: SlideoutMenuAction[] = canUseActions && !isEditing && deleteAllowed ? [deleteMenuAction(() => setIsDeleteDialogOpen(true))] : []
+  const menuActions = canUseActions && !isEditing ? buildReviewViewMenuActions({ onSeeAllFields, onDelete: deleteAllowed ? () => setIsDeleteDialogOpen(true) : undefined }) : []
 
   return (
     <>

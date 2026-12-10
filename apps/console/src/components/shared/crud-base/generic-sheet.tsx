@@ -376,7 +376,7 @@ export function GenericDetailsSheet<TFormData extends FieldValues, TData, TUpdat
           minWidth={minWidthOverride ?? '40vw'}
           initialWidth={initialWidthOverride ?? '60vw'}
           header={
-            overrideHeader ? (
+            overrideHeader !== undefined ? (
               overrideHeader
             ) : renderHeader ? (
               renderHeader({ close: handleSheetClose })

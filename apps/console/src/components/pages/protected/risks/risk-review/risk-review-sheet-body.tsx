@@ -11,10 +11,11 @@ import { ReviewReviewStatus } from '@repo/codegen/src/schema'
 import { useReviewComments, type ReviewDetailNode } from '@/lib/graphql-hooks/review'
 import { REVIEW_CLASSIFICATION_ENUM, REVIEW_KIND_ENUM } from '@/lib/graphql-hooks/custom-type-enum'
 import { useObjectPermissionRoles } from '@/components/shared/crud-base/use-object-permission'
-import { deleteMenuAction, SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
+import { SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
 import { CustomEnumChipCell } from '@/components/shared/crud-base/columns/custom-enum-chip-cell'
 import CommentsSection from '@/components/shared/comments/comments-section'
 import { canDelete, canEdit } from '@/lib/authz/utils'
+import { buildReviewViewMenuActions } from '@/components/pages/protected/reviews/common/review-menu-actions'
 import ReviewApprovalFormActions from '@/components/pages/protected/reviews/common/review-approval-form-actions'
 import { ReviewApprovalBanner } from '@/components/pages/protected/reviews/common/review-approval-banner'
 import { ReviewDocumentsSection } from '@/components/pages/protected/reviews/create/form/fields/documents-section'
@@ -36,9 +37,10 @@ type TRiskReviewSheetBodyProps = {
   onClose: () => void
   onDone?: () => void
   onUnsavedChangesChange?: (hasUnsavedChanges: boolean) => void
+  onSeeAllFields?: () => void
 }
 
-const RiskReviewSheetBody: React.FC<TRiskReviewSheetBodyProps> = ({ risk, review, canEditRisk, onClose, onDone = onClose, onUnsavedChangesChange }) => {
+const RiskReviewSheetBody: React.FC<TRiskReviewSheetBodyProps> = ({ risk, review, canEditRisk, onClose, onDone = onClose, onUnsavedChangesChange, onSeeAllFields }) => {
   const isCreate = !review
   const { data: session } = useSession()
 
@@ -101,7 +103,7 @@ const RiskReviewSheetBody: React.FC<TRiskReviewSheetBodyProps> = ({ risk, review
           belowTitle={showViewActions ? <RiskReviewHeaderMeta review={review} canEdit={editAllowed} onStatusChange={actions.changeStatus} /> : undefined}
           onClose={onClose}
           onEdit={showViewActions && editAllowed ? startEditing : undefined}
-          menuActions={showViewActions && deleteAllowed ? [deleteMenuAction(() => setIsDeleteDialogOpen(true))] : []}
+          menuActions={showViewActions ? buildReviewViewMenuActions({ onSeeAllFields, onDelete: deleteAllowed ? () => setIsDeleteDialogOpen(true) : undefined }) : []}
           formActions={
             isEditing ? (
               <ReviewApprovalFormActions

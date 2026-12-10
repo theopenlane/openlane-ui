@@ -9,10 +9,11 @@ import { Form } from '@repo/ui/form'
 import { Badge } from '@repo/ui/badge'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { ReviewReviewStatus, type CreateReviewInput, type EntityQuery, type UpdateEntityInput, type UpdateReviewInput } from '@repo/codegen/src/schema'
-import { useCreateReview, useUpdateReview, type ReviewsNodeNonNull } from '@/lib/graphql-hooks/review'
+import { useCreateReview, useUpdateReview, type ReviewDetailNode } from '@/lib/graphql-hooks/review'
 import { useUpdateEntity } from '@/lib/graphql-hooks/entity'
 import { useObjectPermissionRoles } from '@/components/shared/crud-base/use-object-permission'
-import { deleteMenuAction, SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
+import { SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
+import { buildReviewViewMenuActions } from '@/components/pages/protected/reviews/common/review-menu-actions'
 import { canDelete, canEdit } from '@/lib/authz/utils'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
@@ -42,14 +43,15 @@ import { REVIEW_KIND_NAMES } from '@/components/pages/protected/reviews/common/r
 
 type TVendorReviewSheetBodyProps = {
   vendor: EntityQuery['entity']
-  review?: ReviewsNodeNonNull
+  review?: ReviewDetailNode
   canEditVendor: boolean
   onClose: () => void
   onDone?: () => void
   onUnsavedChangesChange?: (hasUnsavedChanges: boolean) => void
+  onSeeAllFields?: () => void
 }
 
-const VendorReviewSheetBody: React.FC<TVendorReviewSheetBodyProps> = ({ vendor, review, canEditVendor, onClose, onDone = onClose, onUnsavedChangesChange }) => {
+const VendorReviewSheetBody: React.FC<TVendorReviewSheetBodyProps> = ({ vendor, review, canEditVendor, onClose, onDone = onClose, onUnsavedChangesChange, onSeeAllFields }) => {
   const isCreate = !review
   const { data: session } = useSession()
   const queryClient = useQueryClient()
@@ -203,7 +205,7 @@ const VendorReviewSheetBody: React.FC<TVendorReviewSheetBodyProps> = ({ vendor, 
           belowTitle={reviewMeta}
           onClose={onClose}
           onEdit={showViewActions && editAllowed ? startEditing : undefined}
-          menuActions={showViewActions && deleteAllowed ? [deleteMenuAction(() => setIsDeleteDialogOpen(true))] : []}
+          menuActions={showViewActions ? buildReviewViewMenuActions({ onSeeAllFields, onDelete: deleteAllowed ? () => setIsDeleteDialogOpen(true) : undefined }) : []}
           formActions={
             isEditing ? (
               <ReviewApprovalFormActions

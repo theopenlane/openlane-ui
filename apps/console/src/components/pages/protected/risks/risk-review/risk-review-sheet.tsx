@@ -5,6 +5,7 @@ import { Sheet, SheetContent } from '@repo/ui/sheet'
 import { useReview } from '@/lib/graphql-hooks/review'
 import { useDiscardGuard } from '@/hooks/useDiscardGuard'
 import { GenericDetailsSheetSkeleton } from '@/components/shared/crud-base/skeleton/details-sheet-skeleton'
+import ViewReviewSheet, { type TReviewOverrideProps } from '@/components/pages/protected/reviews/view-review-sheet'
 import RiskReviewSheetBody from './risk-review-sheet-body'
 import { type TRiskReviewRisk } from './risk-review-utils'
 
@@ -15,38 +16,31 @@ type TRiskReviewSheetProps = {
   onClose: () => void
 }
 
-type TRiskReviewSheetContentProps = Omit<TRiskReviewSheetProps, 'onClose'> & {
-  onRequestClose: () => void
-  onDone: () => void
-  onUnsavedChangesChange: (hasUnsavedChanges: boolean) => void
-}
-
-const RiskReviewSheetContent: React.FC<TRiskReviewSheetContentProps> = ({ risk, reviewId, canEditRisk, onRequestClose, onDone, onUnsavedChangesChange }) => {
-  const { data, isPending, isPlaceholderData } = useReview(reviewId)
-  const bodyProps = { risk, canEditRisk, onClose: onRequestClose, onDone, onUnsavedChangesChange }
-
-  if (!reviewId) {
-    return <RiskReviewSheetBody {...bodyProps} />
-  }
-
-  const review = data?.review?.id === reviewId ? data.review : undefined
-  if (review) {
-    return <RiskReviewSheetBody key={review.id} {...bodyProps} review={review} />
-  }
-
-  return isPending || isPlaceholderData ? <GenericDetailsSheetSkeleton /> : <p className="p-4 text-sm text-muted-foreground">This review could not be found.</p>
-}
-
-const RiskReviewSheet: React.FC<TRiskReviewSheetProps> = ({ onClose, ...props }) => {
+const RiskReviewSheet: React.FC<TRiskReviewSheetProps> = ({ risk, reviewId, canEditRisk, onClose }) => {
   const { requestClose, close, setHasUnsavedChanges, discardDialog } = useDiscardGuard(onClose)
+  const { data, isPending, isPlaceholderData } = useReview(reviewId)
+  const review = reviewId && data?.review?.id === reviewId ? data.review : undefined
+  const bodyProps = { risk, canEditRisk, onClose: requestClose, onDone: close, onUnsavedChangesChange: setHasUnsavedChanges }
+
+  const renderExistingReview = ({ onSeeAllFields }: TReviewOverrideProps): React.ReactNode => {
+    if (!review) {
+      return isPending || isPlaceholderData ? <GenericDetailsSheetSkeleton /> : <p className="p-4 text-sm text-muted-foreground">This review could not be found.</p>
+    }
+
+    return <RiskReviewSheetBody key={review.id} {...bodyProps} review={review} onSeeAllFields={onSeeAllFields} />
+  }
 
   return (
     <>
-      <Sheet open onOpenChange={(next) => (next ? undefined : requestClose())}>
-        <SheetContent minWidth={640} className="flex flex-col">
-          <RiskReviewSheetContent {...props} onRequestClose={requestClose} onDone={close} onUnsavedChangesChange={setHasUnsavedChanges} />
-        </SheetContent>
-      </Sheet>
+      {reviewId ? (
+        <ViewReviewSheet entityId={reviewId} onClose={requestClose} renderOverride={renderExistingReview} subject={{ kind: 'risk', id: risk.id }} />
+      ) : (
+        <Sheet open onOpenChange={(next) => (next ? undefined : requestClose())}>
+          <SheetContent minWidth={640} className="flex flex-col">
+            <RiskReviewSheetBody {...bodyProps} />
+          </SheetContent>
+        </Sheet>
+      )}
       {discardDialog}
     </>
   )
