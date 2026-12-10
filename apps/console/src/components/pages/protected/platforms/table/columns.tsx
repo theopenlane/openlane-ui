@@ -81,7 +81,7 @@ export const getColumns = ({ userMap, selectedItems, setSelectedItems }: ColumnO
         return (
           <ResponsibilityCell
             userMap={userMap}
-            user={platform.businessOwnerUser}
+            user={(platform.businessOwnerUserID && userMap[platform.businessOwnerUserID]) || platform.businessOwnerUser}
             personnel={platform.businessOwnerIdentityHolder}
             group={platform.businessOwnerGroup}
             stringValue={platform.businessOwner}
@@ -98,7 +98,7 @@ export const getColumns = ({ userMap, selectedItems, setSelectedItems }: ColumnO
         return (
           <ResponsibilityCell
             userMap={userMap}
-            user={platform.technicalOwnerUser}
+            user={(platform.technicalOwnerUserID && userMap[platform.technicalOwnerUserID]) || platform.technicalOwnerUser}
             personnel={platform.technicalOwnerIdentityHolder}
             group={platform.technicalOwnerGroup}
             stringValue={platform.technicalOwner}

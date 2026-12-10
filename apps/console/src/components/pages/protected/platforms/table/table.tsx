@@ -4,14 +4,13 @@ import { DataTable } from '@repo/ui/data-table'
 import React, { useEffect, useMemo } from 'react'
 import { type PlatformWhereInput, type PlatformOrderField } from '@repo/codegen/src/schema'
 import { type PlatformsNodeNonNull, usePlatformsWithFilter } from '@/lib/graphql-hooks/platform'
-import { useGetOrgUserList } from '@/lib/graphql-hooks/member'
+import { useOrgMemberMap } from '@/lib/graphql-hooks/member'
 import { useSmartRouter } from '@/hooks/useSmartRouter'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import { PLATFORMS_SORT_FIELDS } from './table-config'
 import { getColumns } from './columns'
 import { type TTableProps } from '@/components/shared/crud-base/page'
 import { objectName, tableKey } from './types'
-import { isUlid } from '@/lib/validators'
 
 const TableComponent = ({
   onSortChange,
@@ -50,18 +49,7 @@ const TableComponent = ({
     enabled: true,
   })
 
-  const userIds = useMemo(() => {
-    if (!items) return []
-    const ids = new Set<string>()
-    items.forEach((item) => {
-      if (item.createdBy && isUlid(item.createdBy)) ids.add(item.createdBy)
-      if (item.updatedBy && isUlid(item.updatedBy)) ids.add(item.updatedBy)
-      if (item.businessOwnerUser?.id) ids.add(item.businessOwnerUser.id)
-      if (item.technicalOwnerUser?.id) ids.add(item.technicalOwnerUser.id)
-      if (item.platformOwnerID) ids.add(item.platformOwnerID)
-    })
-    return Array.from(ids)
-  }, [items])
+  const { userMap, isFetching: fetchingUsers } = useOrgMemberMap(items.flatMap((platform) => [platform.businessOwnerUserID, platform.technicalOwnerUserID]))
 
   const hasItems = useMemo(() => items && items.length > 0, [items])
 
@@ -72,18 +60,6 @@ const TableComponent = ({
   }, [hasItems, onHasChange])
 
   useQueryErrorNotification({ error, description: `Failed to load ${objectName.toLowerCase()}s` })
-
-  const { users, isFetching: fetchingUsers } = useGetOrgUserList({
-    where: { hasUserWith: [{ idIn: userIds }] },
-  })
-
-  const userMap = useMemo(() => {
-    const map: Record<string, (typeof users)[0]> = {}
-    users?.forEach((u) => {
-      map[u.id] = u
-    })
-    return map
-  }, [users])
 
   const columns = useMemo(() => getColumns({ userMap, selectedItems, setSelectedItems }), [userMap, selectedItems, setSelectedItems])
 

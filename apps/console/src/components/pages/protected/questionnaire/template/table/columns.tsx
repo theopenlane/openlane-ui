@@ -1,6 +1,6 @@
 import { type ColumnDef } from '@repo/ui/table-types'
-import { type Template, type User, TemplateTemplateKind } from '@repo/codegen/src/schema'
-import { type AuthorToken } from '@/lib/authors'
+import { type Template, TemplateTemplateKind } from '@repo/codegen/src/schema'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import { formatDate, formatTimeSince } from '@/utils/date'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
@@ -12,7 +12,7 @@ import { TruncatedCell } from '@repo/ui/data-table'
 import { SystemTooltip } from '@repo/ui/system-tooltip'
 
 type Params = {
-  userMap?: Record<string, User>
+  userMap?: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
   onEdit?: (template: Template) => void
   onDelete?: (template: Template) => void

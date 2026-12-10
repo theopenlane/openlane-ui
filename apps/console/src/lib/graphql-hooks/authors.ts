@@ -3,7 +3,7 @@ import { type GetApiTokensByIdsQuery, type OrgMembershipsByIdsQuery } from '@rep
 import { GET_ORG_USER_LIST } from '@repo/codegen/query/member'
 import { GET_API_TOKENS_BY_IDS } from '@repo/codegen/query/tokens'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
-import { toOrgUserList, useGetOrgUserList } from '@/lib/graphql-hooks/member'
+import { toOrgUserList, useOrgMemberMap } from '@/lib/graphql-hooks/member'
 import { useGetApiTokensByIds } from '@/lib/graphql-hooks/tokens'
 import { type AuthorLookupStatus, type AuthorMaps, type AuthorToken, type AuthorUser, SUPPORT_SUBJECT_ID } from '@/lib/authors'
 import { isUlid } from '@/lib/validators'
@@ -20,19 +20,10 @@ export const useAuthorMaps = (ids: Array<string | null | undefined>) => {
 
   const tokenWhere = useMemo(() => ({ idIn: tokenIds }), [tokenIds])
 
-  const userWhere = useMemo(() => ({ includeDeleted: true, or: authorIds.map((userID) => ({ userID })) }), [authorIds])
-  const userQuery = useGetOrgUserList({ where: userWhere })
+  const userQuery = useOrgMemberMap(authorIds)
   const tokenQuery = useGetApiTokensByIds({ where: tokenWhere })
-  const { users } = userQuery
+  const { userMap } = userQuery
   const { tokens } = tokenQuery
-
-  const userMap = useMemo(() => {
-    const map: Record<string, AuthorUser> = {}
-    users?.forEach((user) => {
-      if (user?.id) map[user.id] = user
-    })
-    return map
-  }, [users])
 
   const tokenMap = useMemo(() => {
     const map: Record<string, AuthorToken> = {}

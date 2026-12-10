@@ -15,7 +15,7 @@ import { useSession } from 'next-auth/react'
 import { Badge } from '@repo/ui/badge'
 import { useSelectColumn } from '@/components/shared/crud-base/columns/select-column'
 import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
-import { AuthorDisplay } from '@/components/shared/user-display/author-cell'
+import { MemberDisplay } from '@/components/shared/user-display/author-cell'
 import { MemberActions } from './actions/member-actions'
 import { MembersBulkActions } from './actions/members-bulk-actions'
 import { AdditionalRolesCell } from '@/components/shared/organization-roles/additional-roles-cell'
@@ -204,14 +204,10 @@ export const MembersTable = () => {
         const isCurrentUser = row.original.user?.id === currentUserId
         return (
           <div className={nameRow()}>
-            {row.original.isDeleted ? (
-              <AuthorDisplay author={{ kind: 'removed', displayName: fullName }} avatarClassName="h-5 w-5" />
-            ) : (
-              <>
-                <Avatar variant="small" entity={row.original.user as User} />
-                {fullName}
-              </>
-            )}
+            <MemberDisplay isDeleted={row.original.isDeleted} displayName={fullName} avatarClassName="h-5 w-5">
+              <Avatar variant="small" entity={row.original.user as User} />
+              {fullName}
+            </MemberDisplay>
             {isCurrentUser && <Badge variant="outline">me</Badge>}
             <Copy width={16} height={16} className={copyIcon()} onClick={() => handleCopy(fullName)} />
           </div>

@@ -542,6 +542,7 @@ export const GET_FINDING_REMEDIATION_WORK = gql`
             title
             status
             due
+            assigneeID
             assignee {
               id
               displayName

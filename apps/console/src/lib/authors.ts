@@ -1,4 +1,4 @@
-import { type User } from '@repo/codegen/src/schema'
+import { type OrgMembershipsByIdsQuery } from '@repo/codegen/src/schema'
 
 // Must match the backend SupportAccessConfig.SubjectID (theopenlane/core), the stable subject id
 // used for created_by/updated_by attribution during Openlane support impersonation sessions
@@ -14,7 +14,8 @@ export const EMPTY_DISPLAY_NAME = '-'
 export const RESOLVING_AUTHOR_LABEL = '…'
 export const UNAVAILABLE_AUTHOR_LABEL = 'Unavailable'
 
-export type AuthorUser = User & { isDeleted?: boolean }
+type OrgMemberEdge = NonNullable<NonNullable<OrgMembershipsByIdsQuery['orgMemberships']['edges']>[number]>
+export type AuthorUser = NonNullable<OrgMemberEdge['node']>['user'] & { isDeleted?: boolean }
 
 export type AuthorToken = { id: string; name: string }
 

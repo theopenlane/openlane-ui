@@ -76,6 +76,7 @@ const TasksTable = ({
     if (!tasks) return []
     const ids = new Set<string>()
     tasks.forEach((task) => {
+      if (task.assigneeID) ids.add(task.assigneeID)
       if (task.createdBy) ids.add(task.createdBy)
       if (task.updatedBy) ids.add(task.updatedBy)
     })

@@ -1,3 +1,4 @@
+import { MemberDisplay } from '@/components/shared/user-display/author-cell'
 import { activatable } from '@repo/ui/lib/a11y'
 import React, { useMemo, useState } from 'react'
 import { Controller } from 'react-hook-form'
@@ -84,17 +85,19 @@ const EditableUserCell: React.FC<EditableUserCellProps> = ({ label, entity, onSu
           className="flex items-center cursor-pointer"
         >
           <div className="flex items-center space-x-1 relative">
-            <Avatar entity={entity} className="w-[28px] h-[28px]" />
-            <p className="flex items-center">
-              {fullName ? (
-                fullName
-              ) : (
-                <>
-                  <CircleUser width={30} height={30} className="inline-block mr-1 dark:!text-separator-edit-dark text-separator-edit" />
-                  <span className="dark:!text-separator-edit-dark text-separator-edit">{placeholder}</span>
-                </>
-              )}
-            </p>
+            <MemberDisplay isDeleted={entity?.isDeleted} displayName={fullName || undefined}>
+              <Avatar entity={entity} className="w-[28px] h-[28px]" />
+              <p className="flex items-center">
+                {fullName ? (
+                  fullName
+                ) : (
+                  <>
+                    <CircleUser width={30} height={30} className="inline-block mr-1 dark:!text-separator-edit-dark text-separator-edit" />
+                    <span className="dark:!text-separator-edit-dark text-separator-edit">{placeholder}</span>
+                  </>
+                )}
+              </p>
+            </MemberDisplay>
             <span className="absolute bottom-[-5px] left-0 right-0 border-b-2 border-dashed dark:!border-separator-edit-dark border-separator-edit pointer-events-none" />
           </div>
         </div>

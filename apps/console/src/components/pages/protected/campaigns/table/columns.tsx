@@ -1,6 +1,5 @@
 import { type ColumnDef } from '@repo/ui/table-types'
-import { type User } from '@repo/codegen/src/schema'
-import { type AuthorToken } from '@/lib/authors'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import { type CampaignsNodeNonNull } from '@/lib/graphql-hooks/campaign'
 import { formatDate } from '@/utils/date'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
@@ -12,7 +11,7 @@ import { createSelectColumn } from '@/components/shared/crud-base/columns/select
 import { describeCampaignRecurrence } from '../recurrence/campaign-recurrence'
 
 type ColumnOptions = {
-  userMap: Record<string, User>
+  userMap: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
   selectedCampaigns: { id: string }[]
   setSelectedCampaigns: React.Dispatch<React.SetStateAction<{ id: string }[]>>

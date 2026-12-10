@@ -25,6 +25,7 @@ export const GET_ALL_PLATFORMS = gql`
             email
           }
           businessOwner
+          businessOwnerUserID
           businessOwnerUser {
             id
             displayName
@@ -40,6 +41,7 @@ export const GET_ALL_PLATFORMS = gql`
             name
           }
           technicalOwner
+          technicalOwnerUserID
           technicalOwnerUser {
             id
             displayName
@@ -139,6 +141,7 @@ export const PLATFORM = gql`
       dataFlowSummary
       trustBoundaryDescription
       businessOwner
+      businessOwnerUserID
       businessOwnerUser {
         id
         displayName
@@ -154,6 +157,7 @@ export const PLATFORM = gql`
         name
       }
       technicalOwner
+      technicalOwnerUserID
       technicalOwnerUser {
         id
         displayName
@@ -175,6 +179,7 @@ export const PLATFORM = gql`
         email
       }
       internalOwner
+      internalOwnerUserID
       internalOwnerUser {
         id
         displayName
@@ -190,6 +195,7 @@ export const PLATFORM = gql`
         name
       }
       securityOwner
+      securityOwnerUserID
       securityOwnerUser {
         id
         displayName

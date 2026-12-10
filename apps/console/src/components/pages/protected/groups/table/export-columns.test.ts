@@ -1,4 +1,4 @@
-import { Permission, type User } from '@repo/codegen/src/schema'
+import { Permission } from '@repo/codegen/src/schema'
 import { formatDateTime } from '@/utils/date'
 import { type AuthorMaps } from '@/lib/authors'
 import { type GroupExportNode } from '@/lib/graphql-hooks/group'
@@ -25,7 +25,7 @@ const group = (overrides: Partial<GroupExportNode> = {}): GroupExportNode =>
     ...overrides,
   }) as unknown as GroupExportNode
 
-const authorMaps: AuthorMaps = { userMap: { usr_author: { id: 'usr_author', displayName: 'Alan Turing' } as User } }
+const authorMaps: AuthorMaps = { userMap: { usr_author: { id: 'usr_author', displayName: 'Alan Turing', avatarRemoteURL: null, avatarFile: null } } }
 
 const allVisible = {}
 

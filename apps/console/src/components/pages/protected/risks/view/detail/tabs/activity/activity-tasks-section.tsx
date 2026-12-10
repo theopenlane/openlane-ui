@@ -114,15 +114,7 @@ const ActivityTasksSection: React.FC<ActivityTasksSectionProps> = ({ riskId }) =
         filterFields={filterFields}
         onFilterChange={handleFilterChange}
       />
-      <DataTable<ActivityTaskRow>
-        columns={columns}
-        data={(tasks ?? []) as ActivityTaskRow[]}
-        loading={isLoading}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        tableKey={undefined}
-      />
+      <DataTable<ActivityTaskRow> columns={columns} data={tasks} loading={isLoading} pagination={pagination} onPaginationChange={setPagination} paginationMeta={paginationMeta} tableKey={undefined} />
     </div>
   )
 }

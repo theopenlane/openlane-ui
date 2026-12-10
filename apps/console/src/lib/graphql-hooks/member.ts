@@ -16,7 +16,6 @@ import {
   type OrgMembershipsQueryVariables,
   type OrgMembershipWhereInput,
   type OrgMembership,
-  type User,
   type OrgMembershipsByIdsQuery,
   type OrgMembershipsExportQuery,
   type OrgMembershipsExportQueryVariables,
@@ -102,7 +101,7 @@ export const toOrgUserList = (data: OrgMembershipsByIdsQuery | undefined, reques
   for (const edge of data?.orgMemberships?.edges ?? []) {
     const member = edge?.node
     if (member?.user && (!byId.has(member.user.id) || !member.isDeleted)) {
-      byId.set(member.user.id, { ...(member.user as User), isDeleted: !!member.isDeleted })
+      byId.set(member.user.id, { ...member.user, isDeleted: !!member.isDeleted })
     }
   }
   const users = Array.from(byId.values())
@@ -132,6 +131,25 @@ export const useGetOrgUserList = ({ where }: TUseGetOrgUserListProps) => {
     users,
     isLoading: queryResult.isPending,
   }
+}
+
+export const useOrgMemberMap = (ids: Array<string | null | undefined>) => {
+  const idsKey = Array.from(new Set(ids.filter((id): id is string => !!id)))
+    .sort()
+    .join(',')
+
+  const where = useMemo(
+    () => ({
+      includeDeleted: true,
+      or: idsKey ? idsKey.split(',').map((userID) => ({ userID })) : [],
+    }),
+    [idsKey],
+  )
+  const { users, isFetching, isPending, isPlaceholderData, isLoadingError } = useGetOrgUserList({ where })
+
+  const userMap = useMemo<Record<string, AuthorUser>>(() => Object.fromEntries(users.map((user) => [user.id, user])), [users])
+
+  return { userMap, isFetching, isPending, isPlaceholderData, isLoadingError }
 }
 
 type UserSelectArgs = {

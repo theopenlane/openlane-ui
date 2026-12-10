@@ -86,6 +86,21 @@ export const AuthorDisplay: React.FC<AuthorDisplayProps> = ({ author, showAvatar
   )
 }
 
+type MemberDisplayProps = {
+  isDeleted?: boolean | null
+  displayName?: string | null
+  avatarClassName?: string
+  children: React.ReactNode
+}
+
+export const MemberDisplay = ({ isDeleted, displayName, avatarClassName, children }: MemberDisplayProps) => {
+  if (isDeleted && displayName != null) {
+    return <AuthorDisplay author={{ kind: 'removed', displayName }} avatarClassName={avatarClassName} />
+  }
+
+  return children
+}
+
 type AuthorCellProps = AuthorMaps & {
   id?: string | null
   showAvatar?: boolean

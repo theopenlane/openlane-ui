@@ -1,6 +1,6 @@
 import { defineFilterFields } from '@/types'
-import { type ControlControlStatus, type ControlListFieldsFragment, ControlOrderField, type Entity, type Group, type User, type ControlWhereInput } from '@repo/codegen/src/schema.ts'
-import { type AuthorToken } from '@/lib/authors'
+import { type ControlControlStatus, type ControlListFieldsFragment, ControlOrderField, type Entity, type Group, type ControlWhereInput } from '@repo/codegen/src/schema.ts'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import { type ColumnDef, type Row } from '@repo/ui/table-types'
 import SubcontrolCell from './subcontrol-cell'
 import { Avatar } from '@/components/shared/avatar/avatar'
@@ -155,7 +155,7 @@ export type ControlIncludeVar =
 
 type Params = {
   convertToReadOnly: (value: string, depth: number) => React.ReactNode
-  userMap: Record<string, User>
+  userMap: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
   selectedControls: { id: string; refCode: string }[]
   setSelectedControls: React.Dispatch<React.SetStateAction<{ id: string; refCode: string }[]>>

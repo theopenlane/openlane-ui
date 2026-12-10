@@ -1,5 +1,7 @@
 'use client'
 
+import { MemberDisplay } from '@/components/shared/user-display/author-cell'
+import { useOrgMemberMap } from '@/lib/graphql-hooks/member'
 import React, { useState } from 'react'
 import { Link2, Plus } from 'lucide-react'
 import { Button } from '@repo/ui/button'
@@ -27,7 +29,7 @@ const REMEDIATION_SKELETON_SECTIONS = ['remediations', 'tasks', 'action-plans']
 
 type TRemediationWork = {
   remediations: Connection<Pick<Remediation, 'id' | 'displayID' | 'title' | 'status' | 'ownerReference' | 'dueAt'>>
-  tasks: Connection<Pick<Task, 'id' | 'displayID' | 'title' | 'status' | 'due'> & { assignee?: Pick<User, 'id' | 'displayName'> | null }>
+  tasks: Connection<Pick<Task, 'id' | 'displayID' | 'title' | 'status' | 'due' | 'assigneeID'> & { assignee?: Pick<User, 'id' | 'displayName'> | null }>
   actionPlans: Connection<
     Pick<ActionPlan, 'id' | 'name' | 'title' | 'status' | 'dueDate' | 'internalOwner'> & {
       internalOwnerUser?: Pick<User, 'id' | 'displayName'> | null
@@ -94,6 +96,7 @@ const RemediationWorkTab: React.FC<TRemediationWorkTabProps> = ({ entityName, wo
 
   const remediations = getNodes(work?.remediations)
   const tasks = getNodes(work?.tasks)
+  const { userMap } = useOrgMemberMap(tasks.map((task) => task.assigneeID))
   const actionPlans = getNodes(work?.actionPlans)
 
   if (isPending)
@@ -162,23 +165,30 @@ const RemediationWorkTab: React.FC<TRemediationWorkTabProps> = ({ entityName, wo
           />
         }
       >
-        {tasks.map((task) => (
-          <TableRow key={task.id}>
-            <TableCell>
-              <ObjectSheetLink id={task.id} kind={ObjectAssociationNodeEnum.TASK} label={task.title} onOpenSheet={openObjectSheet} />
-            </TableCell>
-            <TableCell>
-              <span className="inline-flex items-center gap-1.5">
-                {TaskStatusIconMapper[task.status]}
-                {getEnumLabel(task.status)}
-              </span>
-            </TableCell>
-            <TableCell>{task.assignee?.displayName ?? <span className="text-muted-foreground italic">Unassigned</span>}</TableCell>
-            <TableCell>
-              <DateCell value={task.due} />
-            </TableCell>
-          </TableRow>
-        ))}
+        {tasks.map((task) => {
+          const member = task.assigneeID ? userMap[task.assigneeID] : undefined
+          return (
+            <TableRow key={task.id}>
+              <TableCell>
+                <ObjectSheetLink id={task.id} kind={ObjectAssociationNodeEnum.TASK} label={task.title} onOpenSheet={openObjectSheet} />
+              </TableCell>
+              <TableCell>
+                <span className="inline-flex items-center gap-1.5">
+                  {TaskStatusIconMapper[task.status]}
+                  {getEnumLabel(task.status)}
+                </span>
+              </TableCell>
+              <TableCell>
+                <MemberDisplay isDeleted={member?.isDeleted} displayName={member?.displayName}>
+                  {member?.displayName ?? task.assignee?.displayName ?? <span className="text-muted-foreground italic">Unassigned</span>}
+                </MemberDisplay>
+              </TableCell>
+              <TableCell>
+                <DateCell value={task.due} />
+              </TableCell>
+            </TableRow>
+          )
+        })}
       </WorkSection>
 
       <WorkSection

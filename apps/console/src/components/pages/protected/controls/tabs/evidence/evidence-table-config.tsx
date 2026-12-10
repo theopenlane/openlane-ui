@@ -4,8 +4,8 @@ import React from 'react'
 import type { ColumnDef } from '@repo/ui/table-types'
 import { formatDateSince } from '@/utils/date'
 import { EvidenceStatusIconLabel, EvidenceStatusOptions } from '@/components/shared/enum-mapper/evidence-enum'
-import type { EvidenceEvidenceStatus, User } from '@repo/codegen/src/schema.ts'
-import { type AuthorToken } from '@/lib/authors'
+import type { EvidenceEvidenceStatus } from '@repo/codegen/src/schema.ts'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
 import { FilterIcons } from '@/components/shared/enum-mapper/filter-icons'
 import InheritedBadge from '@/components/shared/inherited-badge/inherited-badge'
@@ -32,7 +32,7 @@ export const getEvidenceFilterFields = () =>
 
 export const getEvidenceColumns = (
   onOpenEvidence: (id: string) => void,
-  userMap: Record<string, User>,
+  userMap: Record<string, AuthorUser>,
   tokenMap: Record<string, AuthorToken>,
   inheritedFromMap?: Map<string, { refCode: string; href: string }[]>,
 ): ColumnDef<EvidenceRow>[] => [

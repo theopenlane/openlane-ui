@@ -1,6 +1,6 @@
 import { type ColumnDef } from '@repo/ui/table-types'
-import { type Group, type InternalPolicy, InternalPolicyDocumentManagementMode, type User } from '@repo/codegen/src/schema.ts'
-import { type AuthorToken } from '@/lib/authors'
+import { type Group, type InternalPolicy, InternalPolicyDocumentManagementMode } from '@repo/codegen/src/schema.ts'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
 import React from 'react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@repo/ui/tooltip'
@@ -19,7 +19,7 @@ import { createSelectColumn } from '@/components/shared/crud-base/columns/select
 import { formatDate } from '@/utils/date'
 
 type TPoliciesColumnsProps = {
-  userMap?: Record<string, User>
+  userMap?: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
   selectedPolicies: { id: string }[]
   setSelectedPolicies: React.Dispatch<React.SetStateAction<{ id: string }[]>>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useOrgMemberMap } from '@/lib/graphql-hooks/member'
 import React, { useMemo } from 'react'
 import NextLink from 'next/link'
 import { Link } from '@/components/shared/link/link'
@@ -7,9 +8,10 @@ import { formatDate } from '@/utils/date'
 import { Button } from '@repo/ui/button'
 import { DataTable } from '@repo/ui/data-table'
 import { type ColumnDef } from '@repo/ui/table-types'
-import { Avatar } from '@/components/shared/avatar/avatar'
+import type { AuthorUser } from '@/lib/authors'
+import { UserCell } from '@/components/shared/crud-base/columns/user-cell'
 import { useTasksWithFilter } from '@/lib/graphql-hooks/task.ts'
-import { OrderDirection, TaskOrderField, TaskTaskStatus, type TaskWhereInput, type User } from '@repo/codegen/src/schema'
+import { OrderDirection, TaskOrderField, TaskTaskStatus, type TaskWhereInput } from '@repo/codegen/src/schema'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { TASK_SORT_FIELDS } from '../../../tasks/table/table-config.ts'
 import { useParams } from 'next/navigation'
@@ -29,7 +31,7 @@ type FormattedTask = {
   taskKindName: string
   status: TaskTaskStatus
   due?: string
-  assignee?: User
+  assignee?: AuthorUser | null
 }
 
 const ProgramTasksTable = () => {
@@ -92,12 +94,7 @@ const ProgramTasksTable = () => {
         accessorKey: 'assignee',
         cell: ({ row }) => {
           const assignee = row.original.assignee
-          return (
-            <div className="flex items-center gap-2">
-              <Avatar entity={assignee as User} />
-              {assignee?.displayName || '—'}
-            </div>
-          )
+          return <UserCell user={assignee} fallback="—" />
         },
       },
     ],
@@ -119,6 +116,7 @@ const ProgramTasksTable = () => {
 
   const { data, tasks, isLoading, isFetching } = useTasksWithFilter({ where, pagination, orderBy, enabled: !!id })
 
+  const { userMap } = useOrgMemberMap(tasks.map((task) => task.assigneeID))
   const formattedTasks: FormattedTask[] = useMemo(() => {
     return tasks.map((task) => ({
       id: task.id,
@@ -126,9 +124,9 @@ const ProgramTasksTable = () => {
       taskKindName: task.taskKindName ?? '—',
       status: task.status,
       due: task.due ?? undefined,
-      assignee: task.assignee as User,
+      assignee: userMap[task.assigneeID ?? ''] ?? task.assignee,
     }))
-  }, [tasks])
+  }, [tasks, userMap])
 
   const handleClick = () => {
     if (!id) {

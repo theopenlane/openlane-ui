@@ -1,6 +1,6 @@
 import { type ColumnDef, type Row } from '@repo/ui/table-types'
-import { type Assessment, type User, TemplateTemplateKind } from '@repo/codegen/src/schema'
-import { type AuthorToken } from '@/lib/authors'
+import { type Assessment, TemplateTemplateKind } from '@repo/codegen/src/schema'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import { formatDate, formatTimeSince } from '@/utils/date'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
 import { Checkbox } from '@repo/ui/checkbox'
@@ -13,7 +13,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@repo/
 import { SystemTooltip } from '@repo/ui/system-tooltip'
 
 type Params = {
-  userMap?: Record<string, User>
+  userMap?: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
   selectedQuestionnaires: { id: string }[]
   setSelectedQuestionnaires: React.Dispatch<React.SetStateAction<{ id: string }[]>>

@@ -11,8 +11,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { colorColumn } from '../shared/color-column'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
 import { formatDate, formatDateSince } from '@/utils/date'
-import { CustomTypeEnumOrderField, type User } from '@repo/codegen/src/schema'
-import { type AuthorToken } from '@/lib/authors'
+import { CustomTypeEnumOrderField } from '@repo/codegen/src/schema'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import { type CustomTypeEnumNodeNonNull, useUpdateCustomTypeEnum } from '@/lib/graphql-hooks/custom-type-enum'
 import { SystemTooltip } from '@repo/ui/system-tooltip'
 import { TruncatedCell } from '@repo/ui/data-table'
@@ -22,7 +22,7 @@ import { ENUM_OWNERSHIP_MAP } from './custom-enums-config'
 type ColumnsParams = {
   onEdit?: (id: string) => void
   onDelete?: (id: string) => void
-  userMap?: Record<string, User>
+  userMap?: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
   canEditEnum?: boolean
   showTypeColumn: boolean

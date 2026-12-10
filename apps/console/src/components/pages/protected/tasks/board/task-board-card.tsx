@@ -5,7 +5,8 @@ import { Calendar } from 'lucide-react'
 import { Card } from '@repo/ui/cardpanel'
 import { Badge } from '@repo/ui/badge'
 import { cn } from '@repo/ui/lib/utils'
-import { Avatar } from '@/components/shared/avatar/avatar'
+import { MemberDisplay } from '@/components/shared/user-display/author-cell'
+import { Avatar, type AvatarEntityLike } from '@/components/shared/avatar/avatar'
 import { type TasksWithFilterNode } from '@/lib/graphql-hooks/task'
 import { formatDate } from '@/utils/date'
 import { TaskStatusIconMapper } from '@/components/shared/enum-mapper/task-enum'
@@ -21,6 +22,7 @@ const TaskBoardCardContent = ({ task, className, ...props }: TTaskBoardCardProps
   const { replace } = useSmartRouter()
   const subtitle = [task.title, task.taskKindName].filter(Boolean).join(' - ')
 
+  const assignee: AvatarEntityLike | null = task.assignee
   const openTask = () => replace({ id: task.id })
 
   return (
@@ -48,14 +50,16 @@ const TaskBoardCardContent = ({ task, className, ...props }: TTaskBoardCardProps
       </div>
       <p className="text-sm text-muted-foreground truncate">{subtitle}</p>
       <div className="flex items-center gap-2 min-w-0">
-        {task.assignee ? (
-          <>
-            <Avatar entity={task.assignee} variant="small" />
-            <span className="text-sm truncate">{task.assignee.displayName}</span>
-          </>
-        ) : (
-          <span className="text-sm text-muted-foreground">Unassigned</span>
-        )}
+        <MemberDisplay isDeleted={assignee?.isDeleted} displayName={assignee?.displayName}>
+          {assignee ? (
+            <>
+              <Avatar entity={assignee} variant="small" />
+              <span className="text-sm truncate">{assignee.displayName}</span>
+            </>
+          ) : (
+            <span className="text-sm text-muted-foreground">Unassigned</span>
+          )}
+        </MemberDisplay>
       </div>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">

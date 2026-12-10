@@ -1,3 +1,4 @@
+import type { AuthorUser } from '@/lib/authors'
 import { defineFilterFields } from '@/types'
 import React from 'react'
 import { type ColumnDef, type VisibilityState } from '@repo/ui/table-types'
@@ -13,7 +14,7 @@ import { enumToOptions, getEnumLabel } from '@/components/shared/enum-mapper/com
 import { ReviewStatusIconLabel } from '@/components/shared/enum-mapper/review-enum'
 import { getReviewedBySource } from '@/components/pages/protected/reviews/review-responsibility'
 import { TruncatedCell } from '@repo/ui/data-table'
-import { EntityVendorTier, type ReviewReviewStatus, type ReviewWhereInput, type User } from '@repo/codegen/src/schema'
+import { EntityVendorTier, type ReviewReviewStatus, type ReviewWhereInput } from '@repo/codegen/src/schema'
 
 const TIER_COLORS: Record<string, string> = {
   critical: 'bg-rose-500/16 text-rose-400 border-rose-500/24',
@@ -58,7 +59,7 @@ export const reviewerSearchWhere = (term: string): ReviewWhereInput[] => [
   { hasReviewedByIdentityHolderWith: [{ fullNameContainsFold: term }] },
 ]
 
-export const getReviewHistoryColumns = (userMap: Record<string, User>): ColumnDef<ReviewsNodeNonNull>[] => [
+export const getReviewHistoryColumns = (userMap: Record<string, AuthorUser>): ColumnDef<ReviewsNodeNonNull>[] => [
   {
     accessorKey: 'title',
     header: 'Title',
