@@ -1,6 +1,8 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { useIsFetching } from '@tanstack/react-query'
 import { SearchX, X } from 'lucide-react'
 import { Button } from '@repo/ui/button'
+import Skeleton from '@/components/shared/skeleton/skeleton'
 import { pluralizeWithCount } from '@/utils/strings'
 import { useTableEmptyState } from './table-empty-state-provider'
 
@@ -9,6 +11,7 @@ type TTableEmptyStateProps = {
 }
 
 const GENERIC_EMPTY_TEXT = 'No results'
+const CLEAR_SETTLE_MS = 500
 
 const getClearLabel = (hasSearch: boolean, hasFilters: boolean): string => {
   if (hasSearch && hasFilters) return 'Clear search and filters'
@@ -28,10 +31,32 @@ export const TableEmptyState = ({ fallback = GENERIC_EMPTY_TEXT }: TTableEmptySt
 
   const isNarrowed = hasSearch || hasFilters
   const [wasNarrowed, setWasNarrowed] = useState(isNarrowed)
-  if (isNarrowed && !wasNarrowed) setWasNarrowed(true)
+  const [isSettling, setIsSettling] = useState(false)
+  if (isNarrowed !== wasNarrowed) {
+    setWasNarrowed(isNarrowed)
+    setIsSettling(!isNarrowed)
+  }
+
+  const isFetching = useIsFetching() > 0
+
+  useEffect(() => {
+    if (!isSettling || isFetching) return
+    const timer = setTimeout(() => setIsSettling(false), CLEAR_SETTLE_MS)
+    return () => clearTimeout(timer)
+  }, [isSettling, isFetching])
+
+  if (isSettling) {
+    return (
+      <div className="flex flex-col gap-5 p-5" aria-busy="true">
+        {Array.from({ length: 4 }, (_, index) => (
+          <Skeleton key={index} height={10} />
+        ))}
+      </div>
+    )
+  }
 
   if (!emptyState || !isNarrowed) {
-    return <div className="flex items-center justify-center w-full h-full p-5">{wasNarrowed ? GENERIC_EMPTY_TEXT : fallback}</div>
+    return <div className="flex items-center justify-center w-full h-full p-5">{fallback}</div>
   }
 
   const { noun, pluralNoun, searchTerm, filterCount, clearAll } = emptyState
