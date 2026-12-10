@@ -4252,6 +4252,16 @@ export interface GetEntityOptionsQuery {
   entities: { edges: Array<{ node: { id: string; name: string | null; displayName: string | null } | null } | null> | null }
 }
 
+export type GetVendorMetadataQueryVariables = Exact<{
+  where?: Types.EntityWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
+
+export interface GetVendorMetadataQuery {
+  entities: { edges: Array<{ node: { id: string; vendorMetadata: any } | null } | null> | null; pageInfo: { endCursor: any; hasNextPage: boolean } }
+}
+
 export type EntityQueryVariables = Exact<{
   entityId: string
 }>
