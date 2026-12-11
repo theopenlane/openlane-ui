@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import { Badge } from '@repo/ui/badge'
 import { Building2 } from 'lucide-react'
-import { getVendorLogoUrl } from '@/lib/vendor-logo'
+import { StoredVendorLogo } from '@/components/shared/vendor-logo/stored-vendor-logo'
 import ViewVendorSheet from '@/components/pages/protected/vendors/view-vendor-sheet'
 import { VendorStatusBadge } from '@/components/shared/enum-mapper/vendor-enum'
 import { type PlatformLinkedVendor } from '@/lib/graphql-hooks/platform'
@@ -48,20 +48,12 @@ const VendorSection: React.FC<{ title: string; vendors: PlatformLinkedVendor[]; 
       </thead>
       <tbody>
         {vendors.map((vendor) => {
-          const logo = getVendorLogoUrl(vendor.logoFile)
           const label = vendor.displayName ?? vendor.name ?? vendor.id
           return (
             <tr key={vendor.id} onClick={() => onRowClick(vendor.id)} className={`border-b last:border-0 cursor-pointer hover:bg-muted/50 transition-colors ${outOfScope ? 'opacity-60' : ''}`}>
               <td className={BODY_CELL}>
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted">
-                    {logo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={logo} alt={label} className="h-full w-full object-contain p-0.5" />
-                    ) : (
-                      <Building2 size={16} className="text-muted-foreground" />
-                    )}
-                  </div>
+                  <StoredVendorLogo name={label} logoFileId={vendor.logoFileID} />
                   <span className="font-medium truncate">{label}</span>
                 </div>
               </td>

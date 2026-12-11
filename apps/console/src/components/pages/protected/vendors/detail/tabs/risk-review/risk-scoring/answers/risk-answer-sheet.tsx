@@ -9,7 +9,7 @@ import { Checkbox } from '@repo/ui/checkbox'
 import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
 import { cn } from '@repo/ui/lib/utils'
 import { type VendorRiskScoreVendorScoringCategory } from '@repo/codegen/src/schema'
-import { VendorLogo } from '@/components/shared/vendor-logo/vendor-logo'
+import { StoredVendorLogo } from '@/components/shared/vendor-logo/stored-vendor-logo'
 import { LinearBar } from '@/components/shared/linear-bar/linear-bar'
 import { SeverityChip } from '@/components/shared/severity/severity-chip'
 import EmptyTabState from '@/components/shared/crud-base/tabs/empty-tab-state'
@@ -25,7 +25,7 @@ type TRiskAnswerSheetProps = {
   onOpenChange: (open: boolean) => void
   vendorId: string
   vendorName: string
-  vendorLogoUrl?: string
+  vendorLogoFileId?: string | null
   items: readonly TRiskQuestion[]
   riskScore: number | null | undefined
   riskRating: string | null | undefined
@@ -57,7 +57,7 @@ const CategoryProgressIcon = ({ group }: { group: TRiskQuestionCategory }) => {
   return <Circle size={14} className="shrink-0 text-muted-foreground" aria-hidden />
 }
 
-export const RiskAnswerSheet: React.FC<TRiskAnswerSheetProps> = ({ open, onOpenChange, vendorId, vendorName, vendorLogoUrl, items, riskScore, riskRating, hiddenAnswerCount, readOnly }) => {
+export const RiskAnswerSheet: React.FC<TRiskAnswerSheetProps> = ({ open, onOpenChange, vendorId, vendorName, vendorLogoFileId, items, riskScore, riskRating, hiddenAnswerCount, readOnly }) => {
   const queryClient = useQueryClient()
   const [selectedCategory, setSelectedCategory] = useState<VendorRiskScoreVendorScoringCategory | null>(null)
   const [unansweredSnapshot, setUnansweredSnapshot] = useState<ReadonlySet<string> | null>(null)
@@ -143,7 +143,7 @@ export const RiskAnswerSheet: React.FC<TRiskAnswerSheetProps> = ({ open, onOpenC
           <div className="flex flex-col gap-3 pr-1">
             <div className="flex items-start justify-between gap-4">
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <VendorLogo name={vendorName} logoUrl={vendorLogoUrl} />
+                <StoredVendorLogo name={vendorName} logoFileId={vendorLogoFileId} />
                 <div className="min-w-0">
                   <SheetTitle className="truncate text-lg font-normal">{vendorName}</SheetTitle>
                   <SheetDescription id={descriptionId}>Review and answer risk assessment questions for this vendor</SheetDescription>

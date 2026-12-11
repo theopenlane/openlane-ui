@@ -22,7 +22,7 @@ import { useNotification } from '@/hooks/useNotification'
 import { isEmptyInputValue } from '@/hooks/useDirtyInput'
 import type { TAccessRole } from '@/types/authz'
 import type { EntityQuery, UpdateEntityInput } from '@repo/codegen/src/schema'
-import { getVendorLogoUrl } from '@/lib/vendor-logo'
+import { useVendorLogoUrl } from '@/lib/graphql-hooks/vendor-logo'
 import { MergeRecordsSheet } from '@/components/shared/merge-records/merge-records-sheet'
 import { vendorMergeConfig } from '@/components/shared/merge-records/configs/vendor-merge-config'
 import { deleteMenuAction, mergeMenuAction } from '@/components/shared/crud-base/slideout-header'
@@ -70,7 +70,7 @@ const VendorDetailHeader: React.FC<VendorDetailHeaderProps> = ({ vendor, isEditi
     [hasIntegration, vendor.name, vendor.displayName, providersData?.providers],
   )
 
-  const logoUrl = getVendorLogoUrl(vendor.logoFile)
+  const logoUrl = useVendorLogoUrl(vendor.logoFileID)
   const headingField = vendor.displayName ? 'displayName' : 'name'
   const headingLabel = vendorDisplayName(vendor)
 

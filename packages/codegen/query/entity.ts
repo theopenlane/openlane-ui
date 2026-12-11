@@ -31,9 +31,7 @@ export const GET_ALL_ENTITIES = gql`
           environmentName
           hasSoc2
           id
-          logoFile {
-            base64
-          }
+          logoFileID
           internalOwner
           internalOwnerIdentityHolder {
             id
@@ -176,9 +174,6 @@ export const ENTITY = gql`
       linkedAssetIds
       links
       logoFileID
-      logoFile {
-        base64
-      }
       mfaEnforced
       mfaSupported
       name
