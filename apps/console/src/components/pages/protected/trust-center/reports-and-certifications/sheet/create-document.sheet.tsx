@@ -187,8 +187,6 @@ export const CreateDocumentSheet: React.FC = () => {
         title: isEditMode ? 'Error Updating Document' : 'Error Uploading Document',
         description: message,
       })
-    } finally {
-      handleFileUpload(null)
     }
   }
 
