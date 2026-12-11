@@ -1,6 +1,7 @@
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
+import { invalidateCreateEdgeTargets } from '@/components/shared/object-association/object-association-config'
 
 import {
   CREATE_PROGRAM_WITH_MEMBERS,
@@ -119,13 +120,14 @@ export const useCreateProgramWithMembers = () => {
 
   return useMutation<CreateProgramWithMembersMutation, unknown, CreateProgramWithMembersMutationVariables>({
     mutationFn: (variables) => client.request(CREATE_PROGRAM_WITH_MEMBERS, variables),
-    onSuccess: () => {
+    onSuccess: (_, { input }) => {
       queryClient.invalidateQueries({
         predicate: (query) => {
           const key = query.queryKey[0]
           return key === 'programs' || key === 'dashboard'
         },
       })
+      invalidateCreateEdgeTargets(input.program, queryClient)
     },
   })
 }

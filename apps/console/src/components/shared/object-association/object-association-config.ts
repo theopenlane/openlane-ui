@@ -104,6 +104,7 @@ import {
   type CreateTaskInput,
   type CreateControlImplementationInput,
   type CreateEvidenceInput,
+  type CreateProgramInput,
   type UpdateControlImplementationInput,
   type CreateRemediationInput,
   type CreateRiskInput,
@@ -116,7 +117,7 @@ import {
   type GetAllEvidencesQuery,
   type GetAllGroupsQuery,
   type GetAllInternalPoliciesQuery,
-  type GetAllProceduresWithDetailsQuery,
+  type GetProceduresListQuery,
   type GetAllProgramsQuery,
   type GetAllRisksQuery,
   type GetAssociationPickerSubcontrolsQuery,
@@ -163,7 +164,7 @@ export type QueryResponse =
   | GetAllEvidencesQuery
   | GetAllGroupsQuery
   | GetAllInternalPoliciesQuery
-  | GetAllProceduresWithDetailsQuery
+  | GetProceduresListQuery
   | GetAllRisksQuery
   | ScansWithFilterQuery
   | CampaignsWithFilterQuery
@@ -543,7 +544,7 @@ export const OBJECT_QUERY_CONFIG: Record<ObjectTypeObjects, ObjectQueryConfig> =
 }
 
 export const invalidateCreateEdgeTargets = (
-  payload: CreateTaskInput | CreateRemediationInput | CreateRiskInput | CreateReviewInput | CreateControlImplementationInput | CreateEvidenceInput,
+  payload: CreateTaskInput | CreateRemediationInput | CreateRiskInput | CreateReviewInput | CreateControlImplementationInput | CreateEvidenceInput | CreateProgramInput,
   queryClient: ReturnType<typeof useQueryClient>,
 ) => {
   const fields = new Map(Object.entries(payload))
@@ -625,7 +626,7 @@ export function getPagination(objectKey: QueryResponseMapKey | undefined, data: 
       return { pageInfo: typed.internalPolicies.pageInfo, totalCount: typed.internalPolicies.totalCount }
     }
     case 'procedures': {
-      const typed = data as GetAllProceduresWithDetailsQuery
+      const typed = data as GetProceduresListQuery
       return { pageInfo: typed.procedures.pageInfo, totalCount: typed.procedures.totalCount }
     }
     case 'risks': {
@@ -694,7 +695,15 @@ export type TableRow = {
   parentControlId?: string | null
   assetType?: string | null
   environmentName?: string | null
+  status?: string | null
+  responsibleName?: string | null
+  updatedAt?: string | null
 }
+
+type TRiskRowNode = NonNullable<NonNullable<NonNullable<GetAllRisksQuery['risks']['edges']>[number]>['node']>
+
+const getRiskStakeholderName = (risk: TRiskRowNode | null | undefined): string | null | undefined =>
+  risk?.stakeholderUser?.displayName || risk?.stakeholderGroup?.displayName || risk?.stakeholderIdentityHolder?.fullName || risk?.stakeholderIdentityHolder?.email || risk?.stakeholderName
 
 export function extractTableRows(objectKey: QueryResponseMapKey | undefined, data: QueryResponse | undefined, inputName?: string): TableRow[] {
   if (!objectKey || !data) return []
@@ -806,16 +815,22 @@ export function extractTableRows(objectKey: QueryResponseMapKey | undefined, dat
         name: getObjectDisplayName(item?.node),
         inputName: selectedInputName,
         refCode: item?.node?.name ?? '',
+        status: item?.node?.status,
+        responsibleName: item?.node?.approver?.displayName,
+        updatedAt: item?.node?.updatedAt,
       }))
     }
 
     case 'procedures': {
-      const items = (data as GetAllProceduresWithDetailsQuery).procedures?.edges ?? []
+      const items = (data as GetProceduresListQuery).procedures?.edges ?? []
       return items.map((item) => ({
         id: item?.node?.id || '',
         name: getObjectDisplayName(item?.node),
         inputName: selectedInputName,
         refCode: '',
+        status: item?.node?.status,
+        responsibleName: item?.node?.approver?.displayName,
+        updatedAt: item?.node?.updatedAt,
       }))
     }
 
@@ -826,6 +841,9 @@ export function extractTableRows(objectKey: QueryResponseMapKey | undefined, dat
         name: getObjectDisplayName(item?.node),
         inputName: selectedInputName,
         refCode: item?.node?.displayID ?? '',
+        status: item?.node?.status,
+        responsibleName: getRiskStakeholderName(item?.node),
+        updatedAt: item?.node?.updatedAt,
       }))
     }
 

@@ -8,7 +8,7 @@ import { TruncatedCell } from '@repo/ui/truncated-cell'
 import { cn } from '@repo/ui/lib/utils'
 import { type TableRow as TAssociationTableRow } from '@/components/shared/object-association/object-association-config'
 import { pluralizeWithCount } from '@/utils/strings'
-import { type TAssociationColumn } from './association-columns'
+import { getColumnVisibility, type TAssociationColumn } from './association-columns'
 import { isSelectedState, type TAssociationCandidate, type TAssociationState } from './use-association-changes'
 
 const ROW_STATE_CLASS: Record<TAssociationState, string> = {
@@ -93,8 +93,8 @@ const AssociationRow = ({ row, candidate, state, columns, onToggle, onViewDetail
           {expansion && !expansion.isExpanded && subcontrolCount > 0 && <span className="shrink-0 text-xs text-muted-foreground">{pluralizeWithCount(subcontrolCount, 'subcontrol')}</span>}
         </div>
       </TableCell>
-      {columns.map(({ header, render }) => (
-        <TableCell key={header} className="hidden truncate px-2 py-2 text-muted-foreground sm:table-cell">
+      {columns.map(({ header, render }, index) => (
+        <TableCell key={header} className={cn('truncate px-2 py-2 text-muted-foreground', getColumnVisibility(index))}>
           {render(row)}
         </TableCell>
       ))}

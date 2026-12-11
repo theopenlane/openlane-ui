@@ -3,8 +3,11 @@
 import React from 'react'
 import { type Group, type User } from '@repo/codegen/src/schema'
 import { Avatar } from '@/components/shared/avatar/avatar'
+import { AssociatedObjectsSummary } from './associated-objects-summary'
 import { type WizardValues } from './advanced-setup-wizard-config'
 import { formatDate } from '@/utils/date'
+import { type TAssociationChanges } from '@/components/shared/object-association/picker/use-association-changes'
+import { cn } from '@repo/ui/lib/utils'
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@repo/ui/tooltip'
 import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { CustomTypeEnumValue } from '@/components/shared/custom-type-enum-chip/custom-type-enum-chip'
@@ -13,6 +16,8 @@ import { objectToSnakeCase } from '@/utils/strings'
 
 interface Props {
   summaryData: WizardValues
+  associations: TAssociationChanges
+  isAssociationStep: boolean
 }
 
 const AvatarListWithTooltip = <T,>({ items, getKey, getEntity, getName }: { items: T[]; getKey: (item: T) => string; getEntity: (item: T) => User | Group; getName: (item: T) => string }) => {
@@ -48,67 +53,65 @@ const AvatarListWithTooltip = <T,>({ items, getKey, getEntity, getName }: { item
   )
 }
 
-export const AdvancedSetupFormSummary: React.FC<Props> = ({ summaryData }) => {
+export const AdvancedSetupFormSummary: React.FC<Props> = ({ summaryData, associations, isAssociationStep }) => {
   const { enumOptions } = useGetCustomTypeEnums({
     where: {
       objectType: objectToSnakeCase(ObjectTypes.PROGRAM),
       field: 'kind',
     },
   })
-  const displaySelection = (items?: { label: string; value: string }[]) => {
-    if (!items || items.length === 0) return <span className="text-sm text-inverted-muted-foreground">Empty</span>
-    if (items.length === 1) return <span className="text-sm">{items[0].label}</span>
-    return <span className="text-sm">Multiple</span>
-  }
+  const associatedObjects = <AssociatedObjectsSummary associations={associations} />
 
   return (
-    <div className="space-y-3 w-[400px] shrink-0">
+    <div className={cn('w-full shrink-0 space-y-3', isAssociationStep ? 'xl:w-80' : 'lg:w-[400px]')}>
       <h3 className="text-base font-medium mb-6">Your Program</h3>
 
       <div className="rounded-md border border-border bg-card p-4">
         <p className="text-sm font-medium mb-3">Basic Information</p>
         <div className="text-xs space-y-3">
-          <div className="flex justify-between">
-            <span className="text-sm text-muted-foreground">
+          <div className="flex justify-between gap-4">
+            <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">
               Type <span className="text-destructive">*</span>
             </span>
             <CustomTypeEnumValue value={summaryData.programKindName ?? ''} options={enumOptions ?? []} placeholder="Empty" />
           </div>
-          <div className="flex justify-between">
-            <span className="text-sm text-muted-foreground">
+          <div className="flex justify-between gap-4">
+            <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">
               Program Name <span className="text-destructive">*</span>
             </span>
-            <span className="text-sm text-inverted-muted-foreground">{summaryData.name || 'Empty'}</span>
+            <span className="min-w-0 text-right text-sm wrap-anywhere text-inverted-muted-foreground">{summaryData.name || 'Empty'}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-sm text-muted-foreground">Framework</span>
-            <span className="text-sm text-inverted-muted-foreground">{summaryData.framework || 'Empty'}</span>
+          <div className="flex justify-between gap-4">
+            <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">Framework</span>
+            <span className="min-w-0 text-right text-sm wrap-anywhere text-inverted-muted-foreground">{summaryData.framework || 'Empty'}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-sm text-muted-foreground">Start Date</span>
-            <span className="text-sm text-inverted-muted-foreground">{summaryData.startDate ? formatDate(summaryData.startDate.toISOString()) : 'Empty'}</span>
+          <div className="flex justify-between gap-4">
+            <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">Start Date</span>
+            <span className="min-w-0 text-right text-sm wrap-anywhere text-inverted-muted-foreground">{summaryData.startDate ? formatDate(summaryData.startDate.toISOString()) : 'Empty'}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-sm text-muted-foreground">End Date</span>
-            <span className="text-sm text-inverted-muted-foreground">{summaryData.endDate ? formatDate(summaryData.endDate.toISOString()) : 'Empty'}</span>
+          <div className="flex justify-between gap-4">
+            <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">End Date</span>
+            <span className="min-w-0 text-right text-sm wrap-anywhere text-inverted-muted-foreground">{summaryData.endDate ? formatDate(summaryData.endDate.toISOString()) : 'Empty'}</span>
           </div>
         </div>
       </div>
 
+      {isAssociationStep && associatedObjects}
+
       <div className="rounded-md border border-border bg-card p-4">
         <p className="text-sm font-medium mb-3">Audit Information</p>
         <div className="text-xs space-y-3">
-          <div className="flex justify-between">
-            <span className="text-sm text-muted-foreground">Audit Partner</span>
-            <span className="text-sm text-inverted-muted-foreground">{summaryData.auditPartnerName || 'Empty'}</span>
+          <div className="flex justify-between gap-4">
+            <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">Audit Partner</span>
+            <span className="min-w-0 text-right text-sm wrap-anywhere text-inverted-muted-foreground">{summaryData.auditPartnerName || 'Empty'}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-sm text-muted-foreground">Audit Firm</span>
-            <span className="text-sm text-inverted-muted-foreground">{summaryData.auditFirm || 'Empty'}</span>
+          <div className="flex justify-between gap-4">
+            <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">Audit Firm</span>
+            <span className="min-w-0 text-right text-sm wrap-anywhere text-inverted-muted-foreground">{summaryData.auditFirm || 'Empty'}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-sm text-muted-foreground">Audit Partner Email</span>
-            <span className="text-sm text-inverted-muted-foreground">{summaryData.auditPartnerEmail || 'Empty'}</span>
+          <div className="flex justify-between gap-4">
+            <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">Audit Partner Email</span>
+            <span className="min-w-0 text-right text-sm wrap-anywhere text-inverted-muted-foreground">{summaryData.auditPartnerEmail || 'Empty'}</span>
           </div>
         </div>
       </div>
@@ -147,25 +150,7 @@ export const AdvancedSetupFormSummary: React.FC<Props> = ({ summaryData }) => {
         )}
       </div>
 
-      <div className="rounded-md border border-border bg-card p-4">
-        <p className="text-sm font-medium mb-3">Associate Existing Objects</p>
-        <div className="text-xs space-y-3">
-          <div className="flex justify-between">
-            <span className="text-sm text-muted-foreground">Associate Existing Risks</span>
-            {displaySelection(summaryData.riskIDs)}
-          </div>
-
-          <div className="flex justify-between">
-            <span className="text-sm text-muted-foreground">Associate Existing Policies</span>
-            {displaySelection(summaryData.internalPolicyIDs)}
-          </div>
-
-          <div className="flex justify-between">
-            <span className="text-sm text-muted-foreground">Associate Existing Procedures</span>
-            {displaySelection(summaryData.procedureIDs)}
-          </div>
-        </div>
-      </div>
+      {!isAssociationStep && associatedObjects}
     </div>
   )
 }

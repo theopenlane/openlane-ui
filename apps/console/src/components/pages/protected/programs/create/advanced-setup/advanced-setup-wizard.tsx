@@ -6,6 +6,7 @@ import { useForm, FormProvider, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@repo/ui/button'
+import { cn } from '@repo/ui/lib/utils'
 import { Separator } from '@repo/ui/separator'
 import { StepHeader } from '@/components/shared/step-header/step-header'
 import AdvancedSetupStep1 from './advanced-setup-steps/advanced-setup-step1'
@@ -13,18 +14,7 @@ import AdvancedSetupStep2 from './advanced-setup-steps/advanced-setup-step2'
 import AdvancedSetupStep3 from './advanced-setup-steps/advanced-setup-step3'
 import AdvancedSetupStep4 from './advanced-setup-steps/advanced-setup-step4'
 import AdvancedSetupStep5 from './advanced-setup-steps/advanced-setup-step5'
-import {
-  categoriesStepSchema,
-  fullSchema,
-  step1Schema,
-  step2Schema,
-  step3Schema,
-  step4Schema,
-  step5Schema,
-  validateFullAndNotify,
-  validateStepAndNotify,
-  type WizardValues,
-} from './advanced-setup-wizard-config'
+import { categoriesStepSchema, fullSchema, step1Schema, step2Schema, step3Schema, step4Schema, validateFullAndNotify, validateStepAndNotify, type WizardValues } from './advanced-setup-wizard-config'
 import { type CreateProgramWithMembersInput, ProgramMembershipRole } from '@repo/codegen/src/schema'
 import { useNotification } from '@/hooks/useNotification'
 import { useCreateProgramWithMembers } from '@/lib/graphql-hooks/program'
@@ -38,10 +28,14 @@ import { PROGRAM_KIND } from '../shared/program-kind'
 import { useOrgMemberPermissions } from '@/lib/authz/use-org-member-permissions'
 import MembersInviteSheet from '@/components/pages/protected/user-management/members/sidebar/members-invite-sheet'
 import { isSoc2Framework } from '@/constants/trust-services-categories'
+import { ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
+import { useAssociationChanges } from '@/components/shared/object-association/picker/use-association-changes'
 import { SOC_2_REQUIRED_CATEGORY } from '@/constants/trust-services-category-names'
 
 const today = new Date()
 const oneYearFromToday = addYears(today, 1)
+
+const ASSOCIATION_STEP_ID = '5'
 
 const { useStepper } = defineStepper([
   { id: '0', label: 'Select a Program Type', schema: step1Schema },
@@ -49,7 +43,7 @@ const { useStepper } = defineStepper([
   { id: '2', label: 'Select SOC 2 Categories', schema: categoriesStepSchema },
   { id: '3', label: 'Auditors', schema: step3Schema },
   { id: '4', label: 'Add Team Members', schema: step4Schema },
-  { id: '5', label: 'Associate Existing Objects', schema: step5Schema },
+  { id: ASSOCIATION_STEP_ID, label: 'Associate Existing Objects' },
 ])
 
 const AdvancedSetupWizard = () => {
@@ -63,6 +57,8 @@ const AdvancedSetupWizard = () => {
   const [showExitConfirm, setShowExitConfirm] = useState(false)
   const [isMemberSheetOpen, setIsMemberSheetOpen] = useState(false)
   const { canInvite } = useOrgMemberPermissions()
+
+  const associations = useAssociationChanges()
 
   const stepper = useStepper()
 
@@ -81,9 +77,6 @@ const AdvancedSetupWizard = () => {
       programMembers: [],
       editAccessGroups: [],
       readOnlyGroups: [],
-      riskIDs: [],
-      internalPolicyIDs: [],
-      procedureIDs: [],
       categories: [SOC_2_REQUIRED_CATEGORY],
       ...(defaultFrameworks.length > 0 ? { programKindName: PROGRAM_KIND.FRAMEWORK } : {}),
     },
@@ -171,9 +164,9 @@ const AdvancedSetupWizard = () => {
         auditor: data.auditPartnerName,
         auditorEmail: data.auditPartnerEmail || undefined,
         auditFirm: data.auditFirm,
-        riskIDs: data.riskIDs?.map((r) => r.value) ?? [],
-        internalPolicyIDs: data.internalPolicyIDs?.map((p) => p.value) ?? [],
-        procedureIDs: data.procedureIDs?.map((pr) => pr.value) ?? [],
+        riskIDs: associations.getAddedIds(ObjectTypeObjects.RISK),
+        internalPolicyIDs: associations.getAddedIds(ObjectTypeObjects.INTERNAL_POLICY),
+        procedureIDs: associations.getAddedIds(ObjectTypeObjects.PROCEDURE),
         frameworkName: data.framework,
         viewerIDs: data?.readOnlyGroups?.map((g) => g.id),
         editorIDs: data?.editAccessGroups?.map((g) => g.id),
@@ -199,6 +192,8 @@ const AdvancedSetupWizard = () => {
     }
   }
 
+  const isAssociationStep = stepper.current.id === ASSOCIATION_STEP_ID
+
   const currentIndex = stepper.steps.findIndex((item: Step) => item.id === stepper.current.id)
 
   useEffect(() => {
@@ -221,15 +216,15 @@ const AdvancedSetupWizard = () => {
         <StepHeader stepper={stepper} disabledIDs={disabledIDs} className="mb-6" />
         <Separator separatorClass="bg-card" />
         <FormProvider key={stepper.current.id} {...form}>
-          <div className="py-6 flex gap-16">
-            <div className="flex flex-col flex-1">
+          <div className={cn('py-6 flex flex-col gap-8', isAssociationStep ? 'xl:flex-row' : 'lg:flex-row lg:gap-16')}>
+            <div className="flex min-w-0 flex-col flex-1">
               {stepper.match({
                 0: () => <AdvancedSetupStep1 />,
                 1: () => <AdvancedSetupStep2 defaultFramework={defaultFrameworks[0]} />,
                 2: () => <SelectCategoryStep />,
                 3: () => <AdvancedSetupStep3 />,
                 4: () => <AdvancedSetupStep4 />,
-                5: () => <AdvancedSetupStep5 />,
+                5: () => <AdvancedSetupStep5 associations={associations} />,
               })}
 
               <div className="flex justify-between mt-8">
@@ -252,7 +247,7 @@ const AdvancedSetupWizard = () => {
                   <MembersInviteSheet isMemberSheetOpen={isMemberSheetOpen} setIsMemberSheetOpen={setIsMemberSheetOpen} />
                 </>
               )}
-              <AdvancedSetupFormSummary summaryData={summaryData} />
+              <AdvancedSetupFormSummary summaryData={summaryData} associations={associations} isAssociationStep={isAssociationStep} />
             </div>
           </div>
         </FormProvider>

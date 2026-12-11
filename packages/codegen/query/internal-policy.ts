@@ -151,14 +151,20 @@ export const SEARCH_INTERNAL_POLICY_DOCUMENTS = gql`
 `
 
 export const GET_ALL_INTERNAL_POLICIES = gql`
-  query GetAllInternalPolicies($where: InternalPolicyWhereInput, $first: Int, $after: Cursor, $last: Int, $before: Cursor) {
-    internalPolicies(where: $where, first: $first, after: $after, last: $last, before: $before) {
+  query GetAllInternalPolicies($where: InternalPolicyWhereInput, $orderBy: [InternalPolicyOrder!], $first: Int, $after: Cursor, $last: Int, $before: Cursor) {
+    internalPolicies(where: $where, orderBy: $orderBy, first: $first, after: $after, last: $last, before: $before) {
       edges {
         node {
           id
           name
           summary
           displayID
+          status
+          updatedAt
+          approver {
+            id
+            displayName
+          }
         }
       }
       pageInfo {
