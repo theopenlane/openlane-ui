@@ -44,7 +44,7 @@ export const FileField = ({ onFileUpload, uploadedFile }: Props) => {
                   <div className="text-xs font-normal leading-4 text-muted-foreground">Size: {Math.round((uploadedFile.size ?? 0) / 1024)} KB</div>
                 </div>
               </div>
-              <Button icon={<Repeat2 />} iconPosition="left" onClick={handleRemoveFile} variant="secondary">
+              <Button type="button" icon={<Repeat2 />} iconPosition="left" onClick={handleRemoveFile} variant="secondary">
                 Replace
               </Button>
             </div>
