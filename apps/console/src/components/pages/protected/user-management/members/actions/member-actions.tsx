@@ -31,8 +31,10 @@ import { ManageAdditionalRolesDialog } from '@/components/shared/organization-ro
 import { SuperAdminRoleWarning } from '@/components/shared/organization-roles/super-admin-role-warning'
 import { ASSIGNABLE_BASE_ROLES } from './assignable-base-roles'
 import { invalidateMembershipQueries } from '@/lib/graphql-hooks/membership-cache'
+import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
 
 type MemberActionsProps = {
+  disabledReason?: string
   memberId: string
   memberUserId: string
   memberRole: OrgMembershipRole
@@ -81,7 +83,7 @@ const MemberSecurityActionDialog = ({ open, onOpenChange, title, description, re
   </AlertDialog>
 )
 
-export const MemberActions = ({ memberId, memberUserId, memberRole, memberName, additionalRoles, memberSSOExempt = false, memberTFAEnforced = false }: MemberActionsProps) => {
+export const MemberActions = ({ disabledReason, memberId, memberUserId, memberRole, memberName, additionalRoles, memberSSOExempt = false, memberTFAEnforced = false }: MemberActionsProps) => {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false)
   const [showChangeRole, setShowChangeRole] = useState(false)
   const [showManageRoles, setShowManageRoles] = useState(false)
@@ -206,6 +208,16 @@ export const MemberActions = ({ memberId, memberUserId, memberRole, memberName, 
 
   const isSelfWithoutOwnership = memberUserId === userData?.user.id && memberRole !== OrgMembershipRole.OWNER
 
+  const trigger = (
+    <Button variant="secondary" aria-disabled={disabledReason ? true : undefined} aria-label="Member actions" className="-mr-2" data-testid="member-actions-trigger">
+      <MoreHorizontal className="h-4 w-4" />
+    </Button>
+  )
+
+  if (disabledReason) {
+    return <DisabledReasonTooltip reason={disabledReason}>{trigger}</DisabledReasonTooltip>
+  }
+
   if (isSelfWithoutOwnership) {
     return null
   }
@@ -213,11 +225,7 @@ export const MemberActions = ({ memberId, memberUserId, memberRole, memberName, 
   return (
     <>
       <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button variant="secondary" aria-label="Member actions" className="-mr-2" data-testid="member-actions-trigger">
-            <MoreHorizontal className="h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
+        <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
         <DropdownMenuContent>
           {memberRole === OrgMembershipRole.OWNER && memberUserId === userData?.user.id ? (
             <DropdownMenuGroup>

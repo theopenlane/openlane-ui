@@ -14,14 +14,13 @@ import { normalizeHexColor } from '@/utils/normalizeHexColor'
 import { type TagDefinitionNodeNonNull, useUpdateTag } from '@/lib/graphql-hooks/tag-definition'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
 import { formatDate, formatDateSince } from '@/utils/date'
-import { type User } from '@repo/codegen/src/schema'
-import { type AuthorToken } from '@/lib/authors'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import { TruncatedCell } from '@repo/ui/data-table'
 
 type ColumnsParams = {
   onEdit?: (id: string) => void
   onDelete?: (id: string) => void
-  userMap?: Record<string, User>
+  userMap?: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
   canEditTags?: boolean
   canDeleteTags?: boolean

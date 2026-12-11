@@ -32,6 +32,7 @@ export const TASKS_WITH_FILTER = gql`
               base64
             }
           }
+          assigneeID
           assignee {
             id
             displayName
@@ -85,6 +86,7 @@ export const TASK = gql`
   query Task($taskId: ID!) {
     task(id: $taskId) {
       tags
+      assigneeID
       assignee {
         displayName
         avatarRemoteURL

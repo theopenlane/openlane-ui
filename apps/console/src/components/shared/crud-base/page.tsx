@@ -33,8 +33,7 @@ import { type TableKeyValue } from '@repo/ui/table-key'
 import { type TAccessRole, type TPermissionData } from '@/types/authz'
 import { type FilterField, type WhereInputKey } from '@/types'
 import { type TQuickFilter } from '@/components/shared/table-filter/table-filter-helper'
-import { type User } from '@repo/codegen/src/schema'
-import { type AuthorToken } from '@/lib/authors'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import { MergeModeProvider } from '@/components/shared/merge-records/merge-mode-context'
 import type { BulkDeletePayload, BulkUpdatePayload, ViewEditMode, CreateMode } from './types'
 import { type Session } from 'next-auth'
@@ -47,7 +46,7 @@ export type EnumOptionsGeneric<T extends string = string> = Record<T, CustomEnum
 export type EnumCreateHandlers = Partial<Record<string, (value: string) => Promise<void>>>
 
 export type ColumnOptions = {
-  userMap: Record<string, User>
+  userMap: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
   convertToReadOnly?: (data: string, padding?: number, style?: React.CSSProperties) => React.JSX.Element
   selectedItems: { id: string }[]

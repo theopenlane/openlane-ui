@@ -1,7 +1,7 @@
 import { type ColumnDef } from '@repo/ui/table-types'
 import React from 'react'
-import { type Group, type Procedure, type User } from '@repo/codegen/src/schema.ts'
-import { type AuthorToken } from '@/lib/authors'
+import { type Group, type Procedure } from '@repo/codegen/src/schema.ts'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@repo/ui/tooltip'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
 import { DocumentStatusBadge, DocumentStatusTooltips } from '@/components/shared/enum-mapper/policy-enum'
@@ -19,7 +19,7 @@ import { createSelectColumn } from '@/components/shared/crud-base/columns/select
 import { formatDate } from '@/utils/date'
 
 type TProceduresColumnsProps = {
-  userMap?: Record<string, User>
+  userMap?: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
   selectedProcedures: { id: string }[]
   setSelectedProcedures: React.Dispatch<React.SetStateAction<{ id: string }[]>>

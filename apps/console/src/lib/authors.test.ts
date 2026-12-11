@@ -1,5 +1,6 @@
-import { type ApiToken, type User } from '@repo/codegen/src/schema'
+import { type ApiToken } from '@repo/codegen/src/schema'
 import {
+  type AuthorUser,
   DELETED_USER_LABEL,
   INTEGRATION_DISPLAY_NAME,
   INTEGRATION_SUBJECT_ID,
@@ -11,7 +12,7 @@ import {
   UNKNOWN_AUTHOR_LABEL,
 } from './authors'
 
-const user = { id: '01HXAMPLEUSER0000000000000', displayName: 'Sarah Funkhouser' } as User
+const user = { id: '01HXAMPLEUSER0000000000000', displayName: 'Sarah Funkhouser', avatarRemoteURL: null, avatarFile: null }
 const token = { id: '01HXAMPLETOKEN000000000000', name: 'ci-token' } as ApiToken
 
 const userMap = { [user.id]: user }
@@ -34,7 +35,7 @@ describe('resolveAuthor', () => {
   })
 
   it('prefers a matching user over the support identity', () => {
-    const supportUser = { id: SUPPORT_SUBJECT_ID, displayName: 'Actual User' } as User
+    const supportUser = { ...user, id: SUPPORT_SUBJECT_ID, displayName: 'Actual User' }
     const author = resolveAuthor(SUPPORT_SUBJECT_ID, { userMap: { [SUPPORT_SUBJECT_ID]: supportUser } })
     expect(author.kind).toBe('user')
   })
@@ -56,7 +57,7 @@ describe('resolveAuthor', () => {
   })
 
   it('falls back to - for users without a display name', () => {
-    const anon = { id: '01HXAMPLEANON0000000000000' } as User
+    const anon = { id: '01HXAMPLEANON0000000000000', avatarRemoteURL: null, avatarFile: null } as AuthorUser
     expect(resolveAuthorName(anon.id, { userMap: { [anon.id]: anon } })).toBe('-')
   })
 })

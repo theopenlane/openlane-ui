@@ -116,7 +116,7 @@ const ActivityTasksSection: React.FC<ActivityTasksSectionProps> = ({ association
         />
         <DataTable<ActivityTaskRow>
           columns={columns}
-          data={(tasks ?? []) as ActivityTaskRow[]}
+          data={tasks}
           loading={isLoading}
           pagination={pagination}
           onPaginationChange={setPagination}

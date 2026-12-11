@@ -15,6 +15,7 @@ import { useCopyToClipboard, useDebounce } from '@uidotdev/usehooks'
 import { useSession } from 'next-auth/react'
 import { Badge } from '@repo/ui/badge'
 import { useSelectColumn } from '@/components/shared/crud-base/columns/select-column'
+import { MemberDisplay } from '@/components/shared/user-display/author-cell'
 import { MemberActions } from './actions/member-actions'
 import { MembersBulkActions } from './actions/members-bulk-actions'
 import { AdditionalRolesCell } from '@/components/shared/organization-roles/additional-roles-cell'
@@ -27,7 +28,7 @@ import { type TPagination } from '@repo/ui/pagination-types'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { formatDateSince } from '@/utils/date'
 import { UserRoleIconMapper } from '@/components/shared/enum-mapper/user-role-enum'
-import { useGetOrgMemberships } from '@/lib/graphql-hooks/member'
+import { useGetOrgMemberships, useHistoricalMemberNames } from '@/lib/graphql-hooks/member'
 import { useOrgMemberPermissions } from '@/lib/authz/use-org-member-permissions'
 import MembersTableToolbar from '@/components/pages/protected/user-management/members/members-table-toolbar.tsx'
 import { MEMBERS_SORT_FIELDS } from './table/table-config'
@@ -65,10 +66,22 @@ export const MembersTable = () => {
     },
   ])
 
+  const includeDeleted = filters?.and?.some((condition) => condition.includeDeleted === true) ?? false
+  const searchingHistory = includeDeleted && !!debouncedSearch.trim()
+  const historyNames = useHistoricalMemberNames(searchingHistory)
+
   const whereFilters: OrgMembershipWhereInput = useMemo(() => {
+    const conditions = filters?.and ?? []
+    const term = debouncedSearch.trim()
+    const searchName = term.toLowerCase()
+
+    const matchingIDs = searchingHistory ? historyNames.data?.filter(({ user }) => user.displayName.toLowerCase().includes(searchName)).map(({ id }) => id) : undefined
+    const search = matchingIDs?.length ? { idIn: matchingIDs } : { hasUserWith: [{ displayNameContainsFold: term }] }
+
     const filtersWithSearch = {
       ...filters,
-      and: [...(filters?.and ?? []), ...(debouncedSearch.trim() ? [{ hasUserWith: [{ displayNameContainsFold: debouncedSearch }] }] : [])],
+      includeDeleted,
+      and: [...conditions.filter((condition) => condition.includeDeleted === undefined), ...(term ? [search] : [])],
     }
 
     const result = whereGenerator<OrgMembershipWhereInput>(filtersWithSearch, mapMembersFilterKey)
@@ -84,19 +97,24 @@ export const MembersTable = () => {
     }
 
     return result
-  }, [filters, debouncedSearch])
+  }, [filters, debouncedSearch, includeDeleted, searchingHistory, historyNames.data])
 
-  const { members, error, isLoading, paginationMeta } = useGetOrgMemberships({ where: whereFilters, orderBy: orderBy, pagination, enabled: !!filters })
+  const { members, error, isLoading, paginationMeta } = useGetOrgMemberships({
+    where: whereFilters,
+    orderBy: orderBy,
+    pagination,
+    enabled: !!filters && (!searchingHistory || !historyNames.isPending),
+  })
 
   const { exportMembers, isExporting } = useMembersExport({ where: whereFilters, orderBy, ssoEnforced, exemptDomains })
 
   const { canManageMembers } = useOrgMemberPermissions()
   const currentUserId = sessionData?.user?.userId
 
-  const isMemberSelectable = useCallback((member: OrgMembership) => !!currentUserId && member.user?.id !== currentUserId, [currentUserId])
-  const selectColumn = useSelectColumn<OrgMembership>(selectedIds, setSelectedIds, isMemberSelectable)
+  const canSelectMember = useCallback((member: OrgMembership) => !member.isDeleted && !!currentUserId && member.user?.id !== currentUserId, [currentUserId])
+  const selectColumn = useSelectColumn<OrgMembership>(selectedIds, setSelectedIds, canSelectMember)
 
-  const selectedMembers = useMemo(() => members.filter((m) => selectedIds.some((s) => s.id === m.id)), [members, selectedIds])
+  const selectedMembers = useMemo(() => members.filter((member) => canSelectMember(member) && selectedIds.some((selected) => selected.id === member.id)), [members, selectedIds, canSelectMember])
 
   useEffect(() => {
     setSelectedIds([])
@@ -119,7 +137,7 @@ export const MembersTable = () => {
     })
   }
 
-  useQueryErrorNotification({ error, description: 'Failed to load members' })
+  useQueryErrorNotification({ error: (searchingHistory ? historyNames.error : null) ?? error, description: 'Failed to load members' })
 
   const providerIcon = (provider: UserAuthProvider) => {
     switch (provider) {
@@ -163,17 +181,22 @@ export const MembersTable = () => {
   const actionsColumn: ColumnDef<OrgMembership> = {
     id: 'actions',
     header: '',
-    cell: ({ cell }) => (
-      <MemberActions
-        memberName={cell.row.original.user?.displayName}
-        memberId={cell.row.original.id}
-        memberUserId={cell.row.original.user?.id}
-        memberRole={cell.row.original.role}
-        additionalRoles={cell.row.original.additionalRoles}
-        memberSSOExempt={cell.row.original.ssoExempt ?? false}
-        memberTFAEnforced={cell.row.original.tfaEnforced ?? false}
-      />
-    ),
+    cell: ({ row }) => {
+      const member = row.original
+
+      return (
+        <MemberActions
+          disabledReason={member.isDeleted ? 'User is no longer a member of this organization' : undefined}
+          memberName={member.user?.displayName}
+          memberId={member.id}
+          memberUserId={member.user?.id}
+          memberRole={member.role}
+          additionalRoles={member.additionalRoles}
+          memberSSOExempt={member.ssoExempt ?? false}
+          memberTFAEnforced={member.tfaEnforced ?? false}
+        />
+      )
+    },
     size: 80,
   }
 
@@ -187,8 +210,10 @@ export const MembersTable = () => {
         const isCurrentUser = row.original.user?.id === currentUserId
         return (
           <div className={nameRow()}>
-            <Avatar variant="small" entity={row.original.user as User} />
-            {fullName}
+            <MemberDisplay isDeleted={row.original.isDeleted} displayName={fullName} avatarVariant="small" avatarClassName="h-5 w-5">
+              <Avatar variant="small" entity={row.original.user as User} />
+              {fullName}
+            </MemberDisplay>
             {isCurrentUser && <Badge variant="outline">me</Badge>}
             <Copy width={16} height={16} className={copyIcon()} onClick={() => handleCopy(fullName)} />
           </div>
@@ -200,10 +225,16 @@ export const MembersTable = () => {
       accessorKey: 'user.email',
       header: 'Email',
       cell: ({ row }) => {
+        const email = row.original.user.email
+
+        if (!email) {
+          return 'N/A'
+        }
+
         return (
           <div className={nameRow()}>
-            {row.original.user.email}
-            <Copy width={16} height={16} className={copyIcon()} onClick={() => handleCopy(row.original.user.email)} />
+            {email}
+            <Copy width={16} height={16} className={copyIcon()} onClick={() => handleCopy(email)} />
           </div>
         )
       },
@@ -283,7 +314,7 @@ export const MembersTable = () => {
               hideFilter={canManageMembers && selectedMembers.length > 0}
               onExport={exportMembers}
               isExporting={isExporting}
-              exportDisabled={!filters}
+              exportDisabled={!filters || (searchingHistory && !historyNames.isSuccess)}
             />
           </div>
           {canManageMembers && selectedMembers.length > 0 && <MembersBulkActions selectedMembers={selectedMembers} onClear={() => setSelectedIds([])} />}
@@ -296,6 +327,7 @@ export const MembersTable = () => {
           sorting={orderBy}
           onSortChange={setOrderBy}
           data={sortedMembers}
+          getRowClass={(member) => (member.isDeleted ? 'grayscale text-muted-foreground opacity-75' : undefined)}
           pagination={pagination}
           onPaginationChange={(pagination: TPagination) => setPagination(pagination)}
           paginationMeta={paginationMeta}

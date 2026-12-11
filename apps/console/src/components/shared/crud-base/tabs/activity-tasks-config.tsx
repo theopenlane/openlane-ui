@@ -1,9 +1,10 @@
 import { defineFilterFields } from '@/types'
 import React from 'react'
 import type { ColumnDef } from '@repo/ui/table-types'
+import type { AuthorUser } from '@/lib/authors'
 import type { Task } from '@repo/codegen/src/schema'
 import { TaskTaskStatus, type TaskWhereInput } from '@repo/codegen/src/schema'
-import { Avatar } from '@/components/shared/avatar/avatar'
+import { UserCell } from '@/components/shared/crud-base/columns/user-cell'
 import { CustomTypeEnumValue } from '@/components/shared/custom-type-enum-chip/custom-type-enum-chip'
 import { TaskFilterIcons, TaskStatusIconMapper } from '@/components/shared/enum-mapper/task-enum'
 import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
@@ -11,7 +12,7 @@ import { formatDate } from '@/utils/date'
 import type { TOrgMemberOption } from '@/lib/graphql-hooks/organization'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 
-export type ActivityTaskRow = Pick<Task, 'id' | 'title' | 'taskKindName' | 'status' | 'assignee' | 'due'>
+export type ActivityTaskRow = Pick<Task, 'id' | 'title' | 'taskKindName' | 'status' | 'due'> & { assignee: AuthorUser | null }
 
 type TaskKindOption = { label: string; value: string }
 
@@ -87,16 +88,7 @@ export const getActivityTaskColumns = (taskKindOptions: TaskKindOption[] = [], o
     accessorKey: 'assignee',
     header: () => <span className="whitespace-nowrap">Assignee</span>,
     cell: ({ row }) => {
-      const assignee = row.original.assignee
-      if (!assignee) {
-        return <span className="text-muted-foreground">Not assigned</span>
-      }
-      return (
-        <div className="flex items-center gap-2 whitespace-nowrap">
-          <Avatar entity={assignee} className="w-6 h-6" />
-          <span>{assignee.displayName}</span>
-        </div>
-      )
+      return <UserCell user={row.original.assignee} fallback="Not assigned" />
     },
     size: 180,
   },

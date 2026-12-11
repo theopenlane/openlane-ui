@@ -1,5 +1,7 @@
 'use client'
 
+import { MemberDisplay } from '@/components/shared/user-display/author-cell'
+import { useOrgMemberMap } from '@/lib/graphql-hooks/member'
 import React, { useMemo, useRef } from 'react'
 import { useFormContext, Controller } from 'react-hook-form'
 import { usePersistFormField, type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
@@ -46,10 +48,15 @@ const Properties: React.FC<PropertiesProps> = ({ isEditing, taskData, internalEd
   useQueryErrorNotification({ error: isEditingAssignee ? membersError : null, description: 'Failed to load members' })
   const persistField = usePersistFormField<EditTaskFormData>()
 
+  const { userMap } = useOrgMemberMap([taskData?.assigneeID])
+  const assigneeID = watch('assigneeID')
+  const assignee = assigneeID ? userMap[assigneeID] : undefined
+
   const getAssigneeLabel = (assigneeId: string | null | undefined) => {
     if (!assigneeId) return undefined
     const memberLabel = orgMembers?.find((member) => member.value === assigneeId)?.label
     if (memberLabel) return memberLabel
+    if (userMap[assigneeId]) return userMap[assigneeId].displayName
     return assigneeId === taskData?.assignee?.id ? taskData.assignee.displayName : undefined
   }
 
@@ -185,7 +192,11 @@ const Properties: React.FC<PropertiesProps> = ({ isEditing, taskData, internalEd
             className={`${isEditAllowed ? 'cursor-pointer' : 'cursor-not-allowed'} capitalize text-sm pr-5`}
             onPencilClick={() => isEditAllowed && !isEditing && setInternalEditing('assigneeID')}
           >
-            <p onDoubleClick={() => isEditAllowed && !isEditing && setInternalEditing('assigneeID')}>{getAssigneeLabel(watch('assigneeID')) ?? 'Unassigned'}</p>
+            <div onDoubleClick={() => isEditAllowed && !isEditing && setInternalEditing('assigneeID')}>
+              <MemberDisplay isDeleted={assignee?.isDeleted} displayName={assignee?.displayName}>
+                {getAssigneeLabel(assigneeID) ?? 'Unassigned'}
+              </MemberDisplay>
+            </div>
           </HoverPencilWrapper>
         )}
       </div>

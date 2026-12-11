@@ -1,10 +1,10 @@
-import { type User } from '@repo/codegen/src/schema'
+import type { AuthorUser } from '@/lib/authors'
 import { TruncatedCell } from '@repo/ui/data-table'
 import { UserCell } from './user-cell'
 import { Users, IdCardLanyard } from 'lucide-react'
 
 type ResponsibilityCellProps = {
-  userMap?: Record<string, User>
+  userMap?: Record<string, AuthorUser>
   user?: { id: string; displayName?: string | null } | null
   group?: { id: string; displayName?: string | null } | null
   personnel?: { id: string; fullName?: string | null; email?: string | null } | null

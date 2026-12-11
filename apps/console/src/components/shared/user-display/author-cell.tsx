@@ -2,23 +2,46 @@
 
 import React from 'react'
 import { KeyRound } from 'lucide-react'
+import { Badge } from '@repo/ui/badge'
+import { SystemTooltip } from '@repo/ui/system-tooltip'
 import { Logo } from '@repo/ui/logo'
 import { cn } from '@repo/ui/lib/utils'
-import { Avatar } from '@/components/shared/avatar/avatar'
+import { Avatar, type AvatarProps } from '@/components/shared/avatar/avatar'
 import { type AuthorMaps, type ResolvedAuthor, resolveAuthor } from '@/lib/authors'
 
 type AuthorDisplayProps = {
+  avatarVariant?: AvatarProps['variant']
   author: ResolvedAuthor
   showAvatar?: boolean
   className?: string
   avatarClassName?: string
 }
 
-export const AuthorDisplay: React.FC<AuthorDisplayProps> = ({ author, showAvatar = true, className, avatarClassName }) => {
+export const AuthorDisplay: React.FC<AuthorDisplayProps> = ({ author, showAvatar = true, className, avatarClassName, avatarVariant }) => {
+  if (author.kind === 'removed' || (author.kind === 'user' && author.user.isDeleted)) {
+    const { displayName } = author
+
+    return (
+      <span className={cn('inline-flex min-w-0 items-center gap-1.5 text-muted-foreground', className)}>
+        {showAvatar && <Avatar entity={{ displayName }} variant={avatarVariant} className={cn('h-6 w-6 text-xs', avatarClassName)} fallbackClassName="bg-muted text-muted-foreground" />}
+        <span className="truncate">{displayName}</span>
+        <SystemTooltip
+          portal
+          content={`ℹ️ ${displayName} is no longer a member of this organization`}
+          icon={
+            <Badge variant="outline" tabIndex={0}>
+              Removed
+            </Badge>
+          }
+        />
+      </span>
+    )
+  }
+
   const content = (() => {
     switch (author.kind) {
       case 'user':
-        return showAvatar && <Avatar entity={author.user} className={cn('h-6 w-6', avatarClassName)} />
+        return showAvatar && <Avatar variant={avatarVariant} entity={author.user} className={cn('h-6 w-6', avatarClassName)} />
       case 'support':
       case 'integration':
         return (
@@ -56,6 +79,22 @@ export const AuthorDisplay: React.FC<AuthorDisplayProps> = ({ author, showAvatar
       {author.displayName}
     </span>
   )
+}
+
+type MemberDisplayProps = {
+  avatarVariant?: AvatarProps['variant']
+  isDeleted?: boolean | null
+  displayName?: string | null
+  avatarClassName?: string
+  children: React.ReactNode
+}
+
+export const MemberDisplay = ({ isDeleted, displayName, avatarClassName, avatarVariant, children }: MemberDisplayProps) => {
+  if (isDeleted && displayName != null) {
+    return <AuthorDisplay author={{ kind: 'removed', displayName }} avatarVariant={avatarVariant} avatarClassName={avatarClassName} />
+  }
+
+  return children
 }
 
 type AuthorCellProps = AuthorMaps & {

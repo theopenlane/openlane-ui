@@ -1,6 +1,6 @@
 import { type ColumnDef } from '@repo/ui/table-types'
-import { type Evidence, EvidenceEvidenceStatus, type User } from '@repo/codegen/src/schema.ts'
-import { type AuthorToken } from '@/lib/authors'
+import { type Evidence, EvidenceEvidenceStatus } from '@repo/codegen/src/schema.ts'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import Link from 'next/link'
 import React from 'react'
 import { Check, LinkIcon, Minus, RefreshCw, Stamp } from 'lucide-react'
@@ -20,7 +20,7 @@ import { TruncatedCell } from '@repo/ui/data-table'
 import { ROW_ACTIONS_COLUMN_ID } from '@repo/ui/pinned-columns'
 
 type TGetEvidenceColumnsProps = {
-  userMap: Record<string, User>
+  userMap: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
   selectedEvidence: { id: string }[]
   setSelectedEvidence: React.Dispatch<React.SetStateAction<{ id: string }[]>>

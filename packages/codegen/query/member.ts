@@ -38,6 +38,7 @@ export const GET_ORG_MEMBERSHIPS = gql`
       edges {
         node {
           id
+          isDeleted
           createdAt
           role
           additionalRoles
@@ -69,6 +70,7 @@ export const GET_ORG_USER_LIST = gql`
     orgMemberships(where: $where) {
       edges {
         node {
+          isDeleted
           user {
             id
             displayName
@@ -113,8 +115,12 @@ export const GET_ORG_MEMBERSHIPS_EXPORT = gql`
 `
 
 export const GET_ORG_MEMBER_NAMES = gql`
-  query GetOrgMemberNames($where: OrgMembershipWhereInput, $first: Int) {
-    orgMemberships(where: $where, first: $first) {
+  query GetOrgMemberNames($where: OrgMembershipWhereInput, $first: Int, $after: Cursor) {
+    orgMemberships(where: $where, first: $first, after: $after) {
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
       edges {
         node {
           id

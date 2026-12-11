@@ -18,8 +18,9 @@ import { Pencil } from 'lucide-react'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { orClear, useDirtyInput, type TFieldMappers, passthrough } from '@/hooks/useDirtyInput'
 import { ProgramProgramStatus, type GetProgramBasicInfoQuery, type UpdateProgramInput } from '@repo/codegen/src/schema'
-import { useGetOrgMemberships, useUserSelect } from '@/lib/graphql-hooks/member'
+import { useOrgMemberMap, useUserSelect } from '@/lib/graphql-hooks/member'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@repo/ui/select'
+import { MemberDisplay } from '@/components/shared/user-display/author-cell'
 import { useAccountRoles } from '@/lib/query-hooks/permissions'
 import { canEdit } from '@/lib/authz/utils'
 import { useStandardsSelect } from '@/lib/graphql-hooks/standard'
@@ -73,9 +74,11 @@ const BasicInformation = () => {
   const { id } = useParams<{ id: string }>()
   const { data } = useGetProgramBasicInfo(id)
   const { mutateAsync: updateProgram, isPending } = useUpdateProgram()
-  const { data: programOwner } = useGetOrgMemberships({ where: { userID: data?.program.programOwnerID }, enabled: !!data?.program.programOwnerID })
+  const ownerID = data?.program.programOwnerID
+  const { userMap } = useOrgMemberMap([ownerID])
   const { userOptions } = useUserSelect({})
-  const programOwnerDisplayName = programOwner?.orgMemberships.edges?.[0]?.node?.user.displayName
+  const programOwner = ownerID ? userMap[ownerID] : undefined
+  const programOwnerDisplayName = programOwner?.displayName
   const program = data?.program
   const frameworkName = program?.frameworkName
 
@@ -269,7 +272,9 @@ const BasicInformation = () => {
                 render={({ field }) =>
                   isEditing ? (
                     <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger className="">{userOptions.find((u) => u.value === field.value)?.label || 'Select owner'}</SelectTrigger>
+                      <SelectTrigger className="">
+                        {userOptions.find((u) => u.value === field.value)?.label || (field.value && field.value === programOwner?.id && programOwnerDisplayName) || 'Select owner'}
+                      </SelectTrigger>
                       <SelectContent>
                         {userOptions.map((user) => (
                           <SelectItem key={user.value} value={user.value}>
@@ -279,7 +284,9 @@ const BasicInformation = () => {
                       </SelectContent>
                     </Select>
                   ) : (
-                    <p className={`${!programOwnerDisplayName && 'text-neutral-400!'}`}>{programOwnerDisplayName || '—'}</p>
+                    <MemberDisplay isDeleted={programOwner?.isDeleted} displayName={programOwnerDisplayName}>
+                      <p className={`${!programOwnerDisplayName && 'text-neutral-400!'}`}>{programOwnerDisplayName || '—'}</p>
+                    </MemberDisplay>
                   )
                 }
               />

@@ -7,8 +7,8 @@ import { SubprocessorsFilterIcons } from '@/components/shared/enum-mapper/subpro
 import { CountryFlag } from '@repo/ui/country-flag'
 import { formatDate, formatTimeSince } from '@/utils/date'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
-import { type User, type TrustCenterSubprocessorWhereInput } from '@repo/codegen/src/schema'
-import { type AuthorToken } from '@/lib/authors'
+import { type TrustCenterSubprocessorWhereInput } from '@repo/codegen/src/schema'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import { TruncatedCell } from '@repo/ui/data-table'
 import { createRowActionsColumn } from '@/components/shared/crud-base/columns/row-actions-column'
 import { Pencil, Trash2 } from 'lucide-react'
@@ -29,7 +29,7 @@ export type SubprocessorTableItem = {
 type Params = {
   selectedRows: { id: string }[]
   setSelectedRows: React.Dispatch<React.SetStateAction<{ id: string }[]>>
-  userMap: Record<string, User>
+  userMap: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
   canEditSubprocessor: boolean
   onEdit: (id: string) => void

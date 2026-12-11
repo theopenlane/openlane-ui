@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
+import type { AuthorUser } from '@/lib/authors'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { useSession } from 'next-auth/react'
 import { OPENLANE_SUPPORT_USER_ID, supportUser } from '@/constants/support'
@@ -17,7 +18,6 @@ import {
   type OrgMembershipsQueryVariables,
   type OrgMembershipWhereInput,
   type OrgMembership,
-  type User,
   type OrgMembershipsByIdsQuery,
   type OrgMembershipsExportQuery,
   type OrgMembershipsExportQueryVariables,
@@ -90,6 +90,25 @@ export const useGetOrgMemberNames = ({ where, enabled = true }: { where?: OrgMem
   return { ...queryResult, users, isLoading: enabled && (queryResult.isPending || queryResult.isPlaceholderData) }
 }
 
+export const useHistoricalMemberNames = (enabled: boolean) => {
+  const { client } = useGraphQLClient()
+
+  return useQuery({
+    queryKey: ['memberships', 'historical-names'],
+    enabled,
+    queryFn: () =>
+      fetchAllConnectionNodes(async (after) => {
+        const data = await client.request<GetOrgMemberNamesQuery, GetOrgMemberNamesQueryVariables>(GET_ORG_MEMBER_NAMES, {
+          where: { includeDeleted: true },
+          first: MAX_CONNECTION_RESULTS,
+          after,
+        })
+
+        return data.orgMemberships
+      }),
+  })
+}
+
 export const useCurrentUserRole = () => {
   const { data: sessionData } = useSession()
   const userId = sessionData?.user?.userId
@@ -113,35 +132,45 @@ export const useIsAuditor = () => {
   }
 }
 
-type TUseGetOrgUserListProps = {
-  where?: OrgMembershipWhereInput
-}
-
-export const toOrgUserList = (data: OrgMembershipsByIdsQuery | undefined, requestedIds: readonly string[]): User[] => {
-  const users = (data?.orgMemberships?.edges ?? []).map((edge) => edge?.node?.user) as User[]
+export const toOrgUserList = (data: OrgMembershipsByIdsQuery | undefined, requestedIds: readonly string[]): AuthorUser[] => {
+  const byId = new Map<string, AuthorUser>()
+  for (const edge of data?.orgMemberships?.edges ?? []) {
+    const member = edge?.node
+    if (member?.user && (!byId.has(member.user.id) || !member.isDeleted)) {
+      byId.set(member.user.id, { ...member.user, isDeleted: !!member.isDeleted })
+    }
+  }
+  const users = Array.from(byId.values())
   const injectSupport = !!OPENLANE_SUPPORT_USER_ID && requestedIds.includes(OPENLANE_SUPPORT_USER_ID) && !users.some((u) => u?.id === OPENLANE_SUPPORT_USER_ID)
 
   return injectSupport ? [...users, supportUser()] : users
 }
 
-export const useGetOrgUserList = ({ where }: TUseGetOrgUserListProps) => {
-  const idInNotEmpty = Array.isArray(where?.hasUserWith?.[0]?.idIn) && where.hasUserWith[0].idIn.length > 0
-  const { client } = useGraphQLClient()
+export const useOrgMemberMap = (ids: Array<string | null | undefined>) => {
+  const idsKey = Array.from(new Set(ids.filter((id): id is string => !!id)))
+    .sort()
+    .join(',')
 
-  const queryResult = useQuery<OrgMembershipsByIdsQuery, OrgMembershipsQueryVariables>({
+  const requestedIds = useMemo(() => (idsKey ? idsKey.split(',') : []), [idsKey])
+  const where = useMemo(
+    () => ({
+      includeDeleted: true,
+      or: requestedIds.map((userID) => ({ userID })),
+    }),
+    [requestedIds],
+  )
+
+  const { client } = useGraphQLClient()
+  const { data, isFetching, isPending, isPlaceholderData, isLoadingError } = useQuery({
     queryKey: ['memberships', where],
-    queryFn: () => client.request(GET_ORG_USER_LIST, { where }),
-    enabled: idInNotEmpty,
+    queryFn: () => client.request<OrgMembershipsByIdsQuery>(GET_ORG_USER_LIST, { where }),
+    enabled: requestedIds.length > 0,
   })
 
-  const requestedIds = useMemo(() => where?.hasUserWith?.[0]?.idIn ?? [], [where])
-  const users = useMemo(() => toOrgUserList(queryResult.data, requestedIds), [queryResult.data, requestedIds])
+  const users = useMemo(() => toOrgUserList(data, requestedIds), [data, requestedIds])
+  const userMap = useMemo<Record<string, AuthorUser>>(() => Object.fromEntries(users.map((user) => [user.id, user])), [users])
 
-  return {
-    ...queryResult,
-    users,
-    isLoading: queryResult.isPending,
-  }
+  return { userMap, isFetching, isPending, isPlaceholderData, isLoadingError }
 }
 
 type UserSelectArgs = {

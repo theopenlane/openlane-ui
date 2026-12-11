@@ -7,7 +7,7 @@ import { DataTable } from '@repo/ui/data-table'
 import { useOrgTablePagination } from '@/hooks/use-org-table-state'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { TableKeyEnum } from '@repo/ui/table-key'
-import { TrustCenterNdaRequestTrustCenterNdaRequestStatus, type TrustCenterNdaRequestWhereInput, type User } from '@repo/codegen/src/schema'
+import { TrustCenterNdaRequestTrustCenterNdaRequestStatus, type TrustCenterNdaRequestWhereInput } from '@repo/codegen/src/schema'
 import { DEFAULT_NDA_REQUESTS_ORDER, useBulkDeleteTrustCenterNdaRequest, useGetTrustCenterNdaRequests, useUpdateTrustCenterNdaRequest } from '@/lib/graphql-hooks/trust-center-nda-request'
 import NdaRequestsTableToolbar from './nda-requests-table-toolbar'
 import { getNdaRequestColumns, type NdaRequestRow } from './table-config'
@@ -91,7 +91,7 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
         signedAt: request.signedAt ?? '',
         approvedBy: request.approvedByUserID
           ? resolveAuthor(request.approvedByUserID, {
-              userMap: request.approvedByUser ? { [request.approvedByUser.id]: request.approvedByUser as User } : undefined,
+              userMap: request.approvedByUser ? { [request.approvedByUser.id]: request.approvedByUser } : undefined,
             })
           : undefined,
         autoApproved: !!request.autoApproved,

@@ -98,6 +98,7 @@ export const GET_DOCUMENTATION_TASKS = gql`
           status
           due
           updatedAt
+          assigneeID
           assignee {
             id
             displayName
