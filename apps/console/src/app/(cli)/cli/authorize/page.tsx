@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useRef, useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { Button } from '@repo/ui/button'
@@ -8,9 +8,9 @@ import { Logo } from '@repo/ui/logo'
 import { FormMessage } from '@repo/ui/form'
 import Skeleton from '@/components/shared/skeleton/skeleton'
 import { useOrganization } from '@/hooks/useOrganization'
-import { useApplyOrganizationSwitch } from '@/hooks/useApplyOrganizationSwitch'
+import { useExclusiveAction } from '@/hooks/useExclusiveAction'
+import { useSwitchOrganizationInPlace } from '@/hooks/useSwitchOrganizationInPlace'
 import { isLoopbackUrl } from '@/lib/auth/utils/loopback'
-import { handleSSORedirect, switchOrganization } from '@/lib/user'
 
 const MISSING_REQUEST_MESSAGE = 'This login link is missing its request. Run the login command in your terminal again.'
 const EXPIRED_REQUEST_MESSAGE = 'This login request expired or was already used. Run the login command in your terminal again.'
@@ -46,9 +46,8 @@ const CLIAuthorizeConsent: React.FC = () => {
   const requestedOrgId = searchParams?.get('organization_id')
   const { data: sessionData } = useSession()
   const { currentOrgId, allOrgs, getOrganizationByID, isLoadingOrganizations } = useOrganization()
-  const applyOrganizationSwitch = useApplyOrganizationSwitch()
-  const inFlightRef = useRef(false)
-  const [pending, setPending] = useState<Action | null>(null)
+  const switchInPlace = useSwitchOrganizationInPlace()
+  const { pending, runExclusive } = useExclusiveAction<Action>()
   const [closed, setClosed] = useState(false)
   const [error, setError] = useState<string | null>(requestId ? null : MISSING_REQUEST_MESSAGE)
 
@@ -59,25 +58,10 @@ const CLIAuthorizeConsent: React.FC = () => {
   const isKnownNonMember = !!otherOrgId && !isLoadingOrganizations && allOrgs.length > 0 && !requestedOrganization
   const canSwitch = !!otherOrgId && !isLoadingOrganizations && !isKnownNonMember
 
-  const runExclusive = async (action: Action, run: () => Promise<void>) => {
-    if (inFlightRef.current) {
-      return
-    }
-
-    inFlightRef.current = true
-    setPending(action)
-    setError(null)
-
-    try {
-      await run()
-    } finally {
-      inFlightRef.current = false
-      setPending(null)
-    }
-  }
-
   const decide = (decision: Decision) =>
     runExclusive(decision, async () => {
+      setError(null)
+
       try {
         const response = await fetch('/api/auth/cli/authorize', {
           method: 'POST',
@@ -109,17 +93,9 @@ const CLIAuthorizeConsent: React.FC = () => {
 
   const switchTo = (organizationId: string) =>
     runExclusive('switch', async () => {
-      try {
-        const response = await switchOrganization({ target_organization_id: organizationId })
+      setError(null)
 
-        if (handleSSORedirect(response, `${window.location.pathname}${window.location.search}`)) {
-          return
-        }
-
-        if (!response.access_token || !(await applyOrganizationSwitch(organizationId, response))) {
-          setError(FAILED_SWITCH_MESSAGE)
-        }
-      } catch {
+      if (!(await switchInPlace(organizationId))) {
         setError(FAILED_SWITCH_MESSAGE)
       }
     })

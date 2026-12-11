@@ -66,7 +66,7 @@
         "@tailwindcss/postcss": "^4.3.5",
         "@tanstack/react-query": "^5.107.1",
         "@tanstack/react-virtual": "^3.14.26",
-        "@theopenlane/animated-icons": "^0.2.2",
+        "@theopenlane/animated-icons": "^0.3.0",
         "@theopenlane/surveyjs-components": "^0.1.0",
         "@types/d3-force": "^3.0.10",
         "@types/jest": "^30.0.0",
@@ -1347,7 +1347,7 @@
 
     "@tanstack/virtual-core": ["@tanstack/virtual-core@3.19.17", "", {}, "sha512-oPqgWxdEaEVPdksi76yQ0IuLWA/mPv/ThES3pbTVicrnHOhDAYJMWOrigfPwgTZO0LrebMM/TEW8/VqZWpNCrw=="],
 
-    "@theopenlane/animated-icons": ["@theopenlane/animated-icons@0.2.2", "", { "peerDependencies": { "motion": "^14.0.0", "react": "^19.0.0" } }, "sha512-fF62rWyQbDBqwXEVTQF/WhPaBwKck2INWghFJS+CIdaBloxKmw3KdLSrc0KK4xYj7whZe8YIqf6Ze9ud5nLFjA=="],
+    "@theopenlane/animated-icons": ["@theopenlane/animated-icons@0.3.0", "", { "peerDependencies": { "motion": "^14.0.0", "react": "^19.0.0" } }, "sha512-8okKEQM4IypOeZMBeSb/rumLvjZKCC0UR2LX5/2M4OfNRv7PfEkSiY2QgU+jXV9IAptjCUEJls4QT3Zzoc6ApQ=="],
 
     "@theopenlane/surveyjs-components": ["@theopenlane/surveyjs-components@0.1.0", "", { "dependencies": { "date-fns": "^4.4.0", "lucide-react": "^1.56.0" }, "peerDependencies": { "react": "^19.0.0", "react-pdf": "^11.0.0", "survey-core": "^3.2.1", "survey-creator-core": "^3.2.1", "survey-react-ui": "^3.2.1" }, "optionalPeers": ["survey-creator-core"] }, "sha512-CNfXf8J00swq3vMZR6PZt7aq86jd2lTyltzUmvLSZQSiY38hS7y7U5CzYl0em0jYdBmBi7un1SAH0dmI89FtZw=="],
 

@@ -30618,7 +30618,10 @@ export interface IdentityHolder extends Node {
   internalPolicies: InternalPolicyConnection
   /** whether the identity holder record is active */
   isActive: Scalars['Boolean']['output']
-  /** whether the identity holder record is linked to an Openlane user account */
+  /**
+   * whether the identity holder record is linked to an Openlane user account
+   * @deprecated is_openlane_user will be automatically set if it matches an existing user in the org
+   */
   isOpenlaneUser?: Maybe<Scalars['Boolean']['output']>
   /** location or office for the identity holder */
   location?: Maybe<Scalars['String']['output']>
@@ -30979,7 +30982,10 @@ export interface IdentityHolderHistory extends Node {
   internalOwnerUserID?: Maybe<Scalars['String']['output']>
   /** whether the identity holder record is active */
   isActive: Scalars['Boolean']['output']
-  /** whether the identity holder record is linked to an Openlane user account */
+  /**
+   * whether the identity holder record is linked to an Openlane user account
+   * @deprecated is_openlane_user will be automatically set if it matches an existing user in the org
+   */
   isOpenlaneUser?: Maybe<Scalars['Boolean']['output']>
   /** location or office for the identity holder */
   location?: Maybe<Scalars['String']['output']>

@@ -6,24 +6,22 @@ export const GET_ALL_OAUTH_GRANTS = gql`
       totalCount
       edges {
         node {
+          id
           clientID
           clientName
           clientURI
-          createdAt
-          createdBy
-          id
-          installedByUserID
-          isActive
-          lastUsedAt
           logoURI
-          revokedAt
-          revokedBy
-          revokedReason
-          ssoAuthorizations
-          updatedAt
-          updatedBy
-          updatedByImpersonator
+          kind
           userID
+          accessLevel
+          scopes
+          ssoAuthorizations
+          installedByUserID
+          lastUsedAt
+          isActive
+          revokedAt
+          revokedReason
+          createdAt
         }
       }
       pageInfo {
@@ -36,46 +34,13 @@ export const GET_ALL_OAUTH_GRANTS = gql`
   }
 `
 
-export const OAUTH_GRANT = gql`
-  query OauthGrant($oauthGrantId: ID!) {
-    oauthGrant(id: $oauthGrantId) {
-      clientID
-      clientName
-      clientURI
-      createdAt
-      createdBy
-      id
-      installedByUserID
-      isActive
-      lastUsedAt
-      logoURI
-      revokedAt
-      revokedBy
-      revokedReason
-      ssoAuthorizations
-      updatedAt
-      updatedBy
-      updatedByImpersonator
-      userID
-    }
-  }
-`
-
-export const CREATE_OAUTH_GRANT = gql`
-  mutation CreateOauthGrant($input: CreateOauthGrantInput!) {
-    createOauthGrant(input: $input) {
-      oauthGrant {
-        id
-      }
-    }
-  }
-`
-
 export const UPDATE_OAUTH_GRANT = gql`
   mutation UpdateOauthGrant($updateOauthGrantId: ID!, $input: UpdateOauthGrantInput!) {
     updateOauthGrant(id: $updateOauthGrantId, input: $input) {
       oauthGrant {
         id
+        isActive
+        revokedAt
       }
     }
   }

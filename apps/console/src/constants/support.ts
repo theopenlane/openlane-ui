@@ -11,4 +11,4 @@ export const supportUser = (): User =>
     email: '',
   }) as unknown as User
 
-export const SUPPORT_BLOCKED_PAGES = ['/user-settings/profile', '/developers/personal-access-tokens', '/cli/authorize']
+export const SUPPORT_BLOCKED_PAGES = ['/user-settings/profile', '/developers/personal-access-tokens', '/cli/authorize', '/oauth/consent']

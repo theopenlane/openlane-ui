@@ -6,19 +6,14 @@ import { useOrganization } from '@/hooks/useOrganization'
 import { startSsoRedirect, type SsoTokenType } from '@/lib/auth/utils/sso-intent'
 
 type UseSSOAuthorizeProps = {
-  isApiKeyPage: boolean
-  isEditMode: boolean
-  editTokenId?: string
-  createdTokenId: string
+  tokenType: SsoTokenType
+  tokenId: string
 }
 
-export const useSSOAuthorize = ({ isApiKeyPage, isEditMode, editTokenId, createdTokenId }: UseSSOAuthorizeProps) => {
+export const useSSOAuthorize = ({ tokenType, tokenId }: UseSSOAuthorizeProps) => {
   const [isAuthorizingSSO, setIsAuthorizingSSO] = useState(false)
   const { currentOrgId } = useOrganization()
   const { errorNotification } = useNotification()
-
-  const tokenType: SsoTokenType = isApiKeyPage ? 'api' : 'personal'
-  const tokenIdForSSO = isEditMode && editTokenId ? editTokenId : createdTokenId
 
   const handleSSOAuthorize = async (orgId?: string) => {
     try {
@@ -27,7 +22,7 @@ export const useSSOAuthorize = ({ isApiKeyPage, isEditMode, editTokenId, created
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ organization_id: orgId ?? currentOrgId, token_id: tokenIdForSSO, token_type: tokenType }),
+        body: JSON.stringify({ organization_id: orgId ?? currentOrgId, token_id: tokenId, token_type: tokenType }),
       })
       const data = await response.json()
       if (response.ok && data.success && data.redirect_uri) {
