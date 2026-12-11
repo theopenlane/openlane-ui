@@ -31,7 +31,6 @@ import { useReviewHistoryColumns } from '@/components/pages/protected/reviews/ho
 import { Callout } from '@/components/shared/callout/callout'
 import { RiskScoringPanel } from './risk-scoring/risk-scoring-panel'
 import { vendorDisplayName } from '@/lib/graphql-hooks/entity'
-import { getVendorLogoUrl } from '@/lib/vendor-logo'
 
 interface RiskReviewTabProps {
   vendor: EntityQuery['entity']
@@ -161,7 +160,7 @@ const RiskReviewTab: React.FC<RiskReviewTabProps> = ({ vendor, handleUpdateField
       <RiskScoringPanel
         vendorId={vendor.id}
         vendorName={vendorDisplayName(vendor)}
-        vendorLogoUrl={getVendorLogoUrl(vendor.logoFile)}
+        vendorLogoFileId={vendor.logoFileID}
         vendorRiskScore={vendor.riskScore}
         vendorRiskRating={vendor.riskRating}
         canEdit={canEdit}

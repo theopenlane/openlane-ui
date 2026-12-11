@@ -7,10 +7,9 @@ import { SELECT_COLUMN_ID } from '@repo/ui/pinned-columns'
 import { CountryDropdown } from '@repo/ui/country-dropdown'
 import { CreatableCustomTypeEnumSelect } from '@/components/shared/custom-type-enum-select/creatable-custom-type-enum-select'
 import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
-import { VendorLogo } from '@/components/shared/vendor-logo/vendor-logo'
+import { StoredVendorLogo } from '@/components/shared/vendor-logo/stored-vendor-logo'
 import { type CustomTypeEnumOption } from '@/lib/graphql-hooks/custom-type-enum'
 import { type TVendorSubprocessorCandidate } from '@/lib/graphql-hooks/subprocessor'
-import { getVendorLogoUrl } from '@/lib/vendor-logo'
 import { type TVendorSubprocessorTarget, vendorSubprocessorName } from '@/components/pages/protected/trust-center/shared/vendor-subprocessor'
 import { type TListingEdit, type TVendorRow } from './vendor-subprocessor-rows'
 import { FormMessage } from '@repo/ui/form'
@@ -83,7 +82,7 @@ export const getVendorSubprocessorColumns = ({ categoryOptions, canCreateCategor
 
       return (
         <div className="flex min-w-0 items-center gap-3">
-          <VendorLogo name={name} logoUrl={getVendorLogoUrl(vendor.logoFile)} />
+          <StoredVendorLogo name={name} logoFileId={vendor.logoFileID} />
           <span className="truncate">{name}</span>
         </div>
       )

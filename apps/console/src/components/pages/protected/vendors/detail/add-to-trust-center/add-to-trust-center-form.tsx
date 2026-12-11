@@ -11,14 +11,14 @@ import { CountriesField } from '@/components/pages/protected/trust-center/shared
 import { CategoryField } from '@/components/pages/protected/trust-center/shared/category-field'
 import { SUBPROCESSOR_CATEGORY_WHERE } from '@/components/pages/protected/trust-center/shared/category-options'
 import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
-import { VendorLogo } from '@/components/shared/vendor-logo/vendor-logo'
+import { StoredVendorLogo } from '@/components/shared/vendor-logo/stored-vendor-logo'
 import { useCreateSubprocessor, useUpdateSubprocessor } from '@/lib/graphql-hooks/subprocessor'
 import { useCreateTrustCenterSubprocessor } from '@/lib/graphql-hooks/trust-center-subprocessor'
 import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { useOrganizationRoles } from '@/lib/query-hooks/permissions'
 import { hasPermission } from '@/lib/authz/utils'
 import { AccessEnum } from '@/lib/authz/enums/access-enum'
-import { getVendorLogoUrl } from '@/lib/vendor-logo'
+import { useLoadVendorLogoUrl } from '@/lib/graphql-hooks/vendor-logo'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import {
@@ -45,6 +45,7 @@ export const AddToTrustCenterForm = ({ vendor, canLinkVendor, existingTarget, on
   const canCreateCategory = hasPermission(orgPermission?.roles, AccessEnum.CanCreateCustomTypeEnum, session)
   const canCreateSubprocessor = hasPermission(orgPermission?.roles, AccessEnum.CanCreateSubprocessor, session)
   const { successNotification, errorNotification, warningNotification } = useNotification()
+  const loadLogoUrl = useLoadVendorLogoUrl()
   const { mutateAsync: createSubprocessor } = useCreateSubprocessor()
   const { mutateAsync: updateSubprocessor } = useUpdateSubprocessor()
   const { mutateAsync: createTrustCenterSubprocessor } = useCreateTrustCenterSubprocessor()
@@ -64,13 +65,13 @@ export const AddToTrustCenterForm = ({ vendor, canLinkVendor, existingTarget, on
   }, [vendorCategory, form])
 
   const preview = existing
-    ? { name: existing.subprocessor.name, logoUrl: undefined, subtitle: 'Already exists as a subprocessor, so it will be reused.' }
-    : { name: vendorSubprocessorName(vendor), logoUrl: getVendorLogoUrl(vendor.logoFile), subtitle: vendorSubprocessorDescription(vendor) }
+    ? { name: existing.subprocessor.name, logoFileId: undefined, subtitle: 'Already exists as a subprocessor, so it will be reused.' }
+    : { name: vendorSubprocessorName(vendor), logoFileId: vendor.logoFileID, subtitle: vendorSubprocessorDescription(vendor) }
 
   const createDisabledReason = !existing && !canCreateSubprocessor ? 'You do not have permission to create subprocessors.' : undefined
 
   const createVendorSubprocessor = async (): Promise<string> => {
-    const result = await createSubprocessor(await toVendorSubprocessorVariables(vendor, { linkVendor: canLinkVendor }))
+    const result = await createSubprocessor(await toVendorSubprocessorVariables(vendor, { linkVendor: canLinkVendor, logoUrl: await loadLogoUrl(vendor.logoFileID) }))
     createdIdRef.current = result.createSubprocessor.subprocessor.id
     return createdIdRef.current
   }
@@ -104,7 +105,7 @@ export const AddToTrustCenterForm = ({ vendor, canLinkVendor, existingTarget, on
     <FormProvider {...form}>
       <form id="add-vendor-to-trust-center-form" onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div className="flex items-start gap-3 rounded-lg border p-3">
-          <VendorLogo name={preview.name} logoUrl={preview.logoUrl} />
+          <StoredVendorLogo name={preview.name} logoFileId={preview.logoFileId} />
           <div className="flex min-w-0 flex-col gap-1">
             <p className="truncate text-sm font-medium">{preview.name}</p>
             {preview.subtitle && <p className="line-clamp-3 text-sm text-muted-foreground">{preview.subtitle}</p>}

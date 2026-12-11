@@ -109,9 +109,7 @@ export const PLATFORM_LINKED_VENDOR_FIELDS_FRAGMENT = gql`
     name
     displayName
     status
-    logoFile {
-      base64
-    }
+    logoFileID
     internalOwner
     internalOwnerUser {
       id
