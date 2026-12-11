@@ -20,7 +20,9 @@ export const isSelectedState = (state: TAssociationState): boolean => state === 
 
 export const toAssociationKey = ({ objectType, id }: TAssociationRef) => `${objectType}:${id}`
 
-export const useAssociationChanges = (initialData: TObjectAssociationMap) => {
+export const NOTHING_LINKED: TObjectAssociationMap = {}
+
+export const useAssociationChanges = (initialData: TObjectAssociationMap = NOTHING_LINKED) => {
   const [changes, setChanges] = useState<TAssociationChange[]>([])
 
   const isLinked = useCallback(({ objectType, id }: TAssociationRef) => (initialData[OBJECT_QUERY_CONFIG[objectType].inputName] ?? []).includes(id), [initialData])
@@ -66,6 +68,10 @@ export const useAssociationChanges = (initialData: TObjectAssociationMap) => {
 
   const reset = () => setChanges([])
 
+  const getAdditions = (objectType: ObjectTypeObjects) => activeChanges.filter((change) => change.objectType === objectType && change.action === 'add')
+
+  const getAddedIds = (objectType: ObjectTypeObjects) => getAdditions(objectType).map(({ id }) => id)
+
   const getChangeCount = (objectType: ObjectTypeObjects) => activeChanges.filter((change) => change.objectType === objectType).length
 
   const toInput = () =>
@@ -74,7 +80,7 @@ export const useAssociationChanges = (initialData: TObjectAssociationMap) => {
       return { ...input, [key]: [...(input[key] ?? []), id] }
     }, {})
 
-  return { changes: activeChanges, getState, isSelected, setSelected, getBulkSelection, undo, reset, getChangeCount, toInput }
+  return { changes: activeChanges, getState, isSelected, setSelected, getBulkSelection, undo, reset, getAdditions, getAddedIds, getChangeCount, toInput }
 }
 
 export type TAssociationChanges = ReturnType<typeof useAssociationChanges>

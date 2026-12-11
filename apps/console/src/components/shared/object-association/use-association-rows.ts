@@ -13,6 +13,7 @@ type TUseAssociationRowsArgs = {
   pageSize: number
   filterWheres?: object[]
   hideLinked?: boolean
+  refetchEmptyOnFocus?: boolean
   extraVariables?: Record<string, unknown>
 }
 
@@ -44,7 +45,7 @@ export const associationRowsByIdsQuery = ({ client, objectType, ids, currentOrg,
   }
 }
 
-export const useAssociationRows = ({ objectType, search, linkedIds, pageSize, filterWheres = [], hideLinked = false, extraVariables }: TUseAssociationRowsArgs) => {
+export const useAssociationRows = ({ objectType, search, linkedIds, pageSize, filterWheres = [], hideLinked = false, refetchEmptyOnFocus = false, extraVariables }: TUseAssociationRowsArgs) => {
   const { client } = useGraphQLClient()
   const { data: session } = useSession()
   const currentOrg = session?.user.activeOrganizationId
@@ -90,6 +91,7 @@ export const useAssociationRows = ({ objectType, search, linkedIds, pageSize, fi
     queryFn: () => client.request(config?.queryDocument ?? '', { where: mainWhere, orderBy, ...extraVariables, ...pagination.query }),
     enabled: !!config,
     placeholderData: keepSameTypeRows,
+    refetchOnWindowFocus: (query) => (refetchEmptyOnFocus && isUnfiltered && !!objectKey && getPagination(objectKey, query.state.data)?.totalCount === 0 ? 'always' : false),
   })
 
   const {

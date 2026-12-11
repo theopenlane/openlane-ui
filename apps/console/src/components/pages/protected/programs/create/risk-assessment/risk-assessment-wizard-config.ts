@@ -13,10 +13,6 @@ export const programInviteSchema = z.object({
   editorIDs: z.array(z.string()).optional(),
 })
 
-export const step3Schema = z.object({
-  riskIDs: z.array(z.string()).optional(),
-})
-
-export const wizardSchema = selectFrameworkSchema.merge(programInviteSchema).merge(step3Schema)
+export const wizardSchema = selectFrameworkSchema.merge(programInviteSchema)
 
 export type WizardValues = z.infer<typeof wizardSchema>
