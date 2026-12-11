@@ -7534,6 +7534,59 @@ export interface MarkNotificationsAsReadMutation {
   markNotificationsAsRead: { readIDs: Array<string | null> }
 }
 
+export type OauthGrantsWithFilterQueryVariables = Exact<{
+  where?: Types.OauthGrantWhereInput | null | undefined
+  orderBy?: Array<Types.OauthGrantOrder> | Types.OauthGrantOrder | null | undefined
+  first?: number | null | undefined
+  after?: any
+  last?: number | null | undefined
+  before?: any
+}>
+
+export interface OauthGrantsWithFilterQuery {
+  oauthGrants: {
+    totalCount: number
+    edges: Array<{
+      node: {
+        id: string
+        clientID: string
+        clientName: string
+        clientURI: string | null
+        logoURI: string | null
+        kind: Types.OauthGrantOAuthGrantKind
+        userID: string | null
+        accessLevel: Types.OauthGrantOAuthAccessLevel | null
+        scopes: Array<string> | null
+        ssoAuthorizations: any
+        installedByUserID: string
+        lastUsedAt: any
+        isActive: boolean
+        revokedAt: any
+        revokedReason: string | null
+        createdAt: any
+      } | null
+    } | null> | null
+    pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
+  }
+}
+
+export type UpdateOauthGrantMutationVariables = Exact<{
+  updateOauthGrantId: string
+  input: Types.UpdateOauthGrantInput
+}>
+
+export interface UpdateOauthGrantMutation {
+  updateOauthGrant: { oauthGrant: { id: string; isActive: boolean; revokedAt: any } }
+}
+
+export type DeleteOauthGrantMutationVariables = Exact<{
+  deleteOauthGrantId: string
+}>
+
+export interface DeleteOauthGrantMutation {
+  deleteOauthGrant: { deletedID: string }
+}
+
 export type CreateOnboardingMutationVariables = Exact<{
   input: Types.CreateOnboardingInput
 }>

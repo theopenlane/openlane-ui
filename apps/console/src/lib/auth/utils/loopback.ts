@@ -1,5 +1,5 @@
 const LOOPBACK_PROTOCOL = 'http:'
-const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost'])
+const LOOPBACK_HOST = /^(localhost|127(\.\d{1,3}){3}|\[::1\])$/
 
 export const isLoopbackUrl = (value: unknown): value is string => {
   if (typeof value !== 'string' || !URL.canParse(value)) {
@@ -8,5 +8,5 @@ export const isLoopbackUrl = (value: unknown): value is string => {
 
   const url = new URL(value)
 
-  return url.protocol === LOOPBACK_PROTOCOL && LOOPBACK_HOSTS.has(url.hostname) && !url.username && !url.password
+  return url.protocol === LOOPBACK_PROTOCOL && LOOPBACK_HOST.test(url.hostname) && !url.username && !url.password
 }

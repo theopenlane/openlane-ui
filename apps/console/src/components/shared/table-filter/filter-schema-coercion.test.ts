@@ -27,6 +27,7 @@ import { getGroupsFilterFields, mapGroupsFilterKey } from '@/components/pages/pr
 import { getPoliciesFilterFields, mapPoliciesFilterKey } from '@/components/pages/protected/policies/table/table-config'
 import { getProceduresFilterFields, mapProceduresFilterKey } from '@/components/pages/protected/procedures/table/table-config'
 import { getQuestionnaireFilterFields, mapQuestionnaireFilterKey } from '@/components/pages/protected/questionnaire/table/table-config'
+import { CONNECTED_APPS_FILTER_FIELDS } from '@/components/pages/protected/developers/connected-apps/connected-apps-config'
 import { getTemplateFilterFields } from '@/components/pages/protected/questionnaire/template/table/table-config'
 import { getRisksFilterFields, mapRiskFilterKey } from '@/components/pages/protected/risks/table/table-config'
 import { getTasksFilterFields, getTaskQuickFilters } from '@/components/pages/protected/tasks/table/table-config'
@@ -130,6 +131,7 @@ const suites: Suite[] = [
   { page: 'controls/evidence', whereInput: 'EvidenceWhereInput', fields: getEvidenceFilterFields() },
   { page: 'controls/subcontrols', whereInput: 'SubcontrolWhereInput', fields: getSubcontrolsFilterFields([], []) },
   { page: 'crud-base/activity-tasks', whereInput: 'TaskWhereInput', fields: getActivityTaskFilterFields() },
+  { page: 'developers/connected-apps', whereInput: 'OauthGrantWhereInput', fields: CONNECTED_APPS_FILTER_FIELDS },
   { page: 'developers/api-tokens', whereInput: 'APITokenWhereInput', fields: TOKEN_FILTER_FIELDS },
   { page: 'developers/personal-access-tokens', whereInput: 'PersonalAccessTokenWhereInput', fields: TOKEN_FILTER_FIELDS },
   { page: 'evidence', whereInput: 'EvidenceWhereInput', fields: getEvidenceFilterableFields(noOptions, noOptions), mapper: mapEvidenceFilterKey },

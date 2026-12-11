@@ -5,10 +5,16 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { signIn, useSession } from 'next-auth/react'
 import { getCookie } from '@/lib/auth/utils/getCookie'
 import { buildTfaRedirect, sanitizeLoginRedirect } from '@/lib/auth/utils/redirect'
-import { clearSsoIntent, clearSsoReturnPath, readSsoIntent, readSsoReturnPath, type SsoIntent } from '@/lib/auth/utils/sso-intent'
+import { clearSsoIntent, clearSsoReturnPath, readSsoIntent, readSsoReturnPath, type SsoIntent, type SsoTokenType } from '@/lib/auth/utils/sso-intent'
 
 const ORG_SETTINGS_URL = '/organization-settings/authentication'
 const LOGIN_URL = '/login'
+
+const TOKEN_RETURN_PATHS: Record<SsoTokenType, string> = {
+  api: '/developers/api-tokens',
+  personal: '/developers/personal-access-tokens',
+  oauth: '/developers/connected-apps',
+}
 
 const getRedirectUrl = (intent: SsoIntent | null, error?: string, isSuccess = false) => {
   const encodedError = encodeURIComponent(error ?? '')
@@ -19,7 +25,7 @@ const getRedirectUrl = (intent: SsoIntent | null, error?: string, isSuccess = fa
   }
 
   if (intent) {
-    const basePath = intent === 'api' ? '/developers/api-tokens' : '/developers/personal-access-tokens'
+    const basePath = TOKEN_RETURN_PATHS[intent]
     if (isSuccess) return `${basePath}?token_authorized=1`
     return `${basePath}?error=${encodedError}`
   }

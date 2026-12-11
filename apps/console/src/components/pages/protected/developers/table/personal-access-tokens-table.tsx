@@ -12,37 +12,27 @@ import {
 } from '@repo/codegen/src/schema'
 import { DataTable, TruncatedCell } from '@repo/ui/data-table'
 import { useOrgTablePagination, useOrgTableSort } from '@/hooks/use-org-table-state'
-import { Badge } from '@repo/ui/badge'
 import { Button } from '@repo/ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@repo/ui/dialog'
 import { SystemTooltip } from '@repo/ui/system-tooltip'
 import { Callout } from '@/components/shared/callout/callout'
 import { TriangleAlert } from 'lucide-react'
 import { type ColumnDef } from '@repo/ui/table-types'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useGetApiTokens, useGetPersonalAccessTokens } from '@/lib/graphql-hooks/tokens'
 import TokensTableToolbar from '@/components/pages/protected/developers/table/personal-access-tokens-table-toolbar.tsx'
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo, useState } from 'react'
 import { TokenAction } from '@/components/pages/protected/developers/actions/pat-actions.tsx'
 import { TOKEN_SORT_FIELDS } from '@/components/pages/protected/developers/table/table-config.ts'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { formatDate, formatTimeSince } from '@/utils/date'
-import { useNotification } from '@/hooks/useNotification'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import { TableKeyEnum } from '@repo/ui/table-key'
 import PersonalApiKeyDialog, { type EditTokenData } from '@/components/pages/protected/developers/personal-access-token-crud-slideout'
 import { useOrganizationRoles } from '@/lib/query-hooks/permissions'
 import { canEdit } from '@/lib/authz/utils'
 import { useSession } from 'next-auth/react'
-import { isSsoCallbackError, type SsoCallbackError } from '@/lib/auth/utils/sso-callback-error'
-
-const SSO_TOKEN_ERROR_MESSAGES: Record<SsoCallbackError, string> = {
-  sso_signin_failed: 'SSO sign-in failed during token authorization',
-  sso_callback_failed: 'SSO callback failed during token authorization',
-  sso_callback_error: 'SSO callback error occurred during token authorization',
-  missing_oauth_params: 'Missing OAuth parameters during token authorization',
-  missing_organization_id: 'Missing organization ID during token authorization',
-}
+import { useSSOAuthorizeResultNotification } from '@/components/pages/protected/developers/hooks/use-sso-authorize-result'
+import { ScopesCell } from './scopes-cell'
 
 type TokenNode = {
   id: string
@@ -54,43 +44,12 @@ type TokenNode = {
   ssoAuthorizations?: Record<string, string> | null
 }
 
-const VISIBLE_SCOPES = 3
-const SCOPE_ACTION_ORDER = ['read', 'write', 'delete']
-const sortScopeActions = (a: string, b: string) => {
-  const ai = SCOPE_ACTION_ORDER.indexOf(a)
-  const bi = SCOPE_ACTION_ORDER.indexOf(b)
-  if (ai === -1 && bi === -1) return a.localeCompare(b)
-  if (ai === -1) return 1
-  if (bi === -1) return -1
-  return ai - bi
-}
+const EXCESSIVE_SCOPE_COUNT = 20
 
-type ScopesCellContentProps = {
-  scopes: string[]
-  token: TokenNode
-}
-
-const ScopesCellContent = ({ scopes, token }: ScopesCellContentProps) => {
-  const [open, setOpen] = useState(false)
+const TokenScopesCell = ({ token }: { token: TokenNode }) => {
   const [isEditOpen, setIsEditOpen] = useState(false)
-
-  const visible = scopes.slice(0, VISIBLE_SCOPES)
-  const hiddenCount = scopes.length - VISIBLE_SCOPES
-
-  const grouped = scopes.reduce<Record<string, string[]>>((acc, scope) => {
-    const colon = scope.indexOf(':')
-    const resource = colon === -1 ? scope : scope.slice(0, colon)
-    const action = colon === -1 ? '' : scope.slice(colon + 1)
-    ;(acc[resource] ??= []).push(action)
-    return acc
-  }, {})
-
-  const groupedEntries = Object.entries(grouped)
-  const useColumns = groupedEntries.length > 5
-  const half = Math.ceil(groupedEntries.length / 2)
-
+  const scopes = token.scopes ?? []
   const elevatedScopeCount = scopes.filter((s) => s.endsWith(':write') || s.endsWith(':delete')).length
-  const hasExcessiveScopes = elevatedScopeCount > 20
 
   const editTokenData: EditTokenData = {
     id: token.id,
@@ -101,63 +60,12 @@ const ScopesCellContent = ({ scopes, token }: ScopesCellContentProps) => {
     scopes: token.scopes,
   }
 
-  const renderScopes = (entries: [string, string[]][], cols: boolean, splitAt: number) => {
-    const left = cols ? entries.slice(0, splitAt) : entries
-    const right = cols ? entries.slice(splitAt) : []
-
-    return (
-      <table className="font-mono text-xs">
-        <tbody>
-          {left.map(([resource, actions], i) => {
-            const rightEntry = right[i]
-            return (
-              <tr key={resource}>
-                <td className="text-muted-foreground pr-6 py-0.5 whitespace-nowrap align-top">{resource}</td>
-                <td className="py-0.5 whitespace-nowrap text-foreground/70">{[...actions].sort(sortScopeActions).join(' · ')}</td>
-                {cols && (
-                  <>
-                    <td className="px-8 py-0.5">
-                      <div className="w-px h-full bg-border" />
-                    </td>
-                    <td className="text-muted-foreground pr-6 py-0.5 whitespace-nowrap align-top">{rightEntry?.[0] ?? ''}</td>
-                    <td className="py-0.5 whitespace-nowrap text-foreground/70">{rightEntry ? [...rightEntry[1]].sort(sortScopeActions).join(' · ') : ''}</td>
-                  </>
-                )}
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    )
-  }
-
   return (
     <>
-      <div className="flex items-center gap-1">
-        {visible.map((scope) => (
-          <Badge key={scope} variant="primary" className="font-normal shrink-0">
-            {scope}
-          </Badge>
-        ))}
-        {hiddenCount > 0 && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation()
-              setOpen(true)
-            }}
-            className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 shrink-0 cursor-pointer"
-          >
-            +{hiddenCount} more
-          </button>
-        )}
-      </div>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className={useColumns ? 'max-w-4xl' : 'w-fit max-w-lg'}>
-          <DialogHeader>
-            <DialogTitle>Scopes ({scopes.length})</DialogTitle>
-          </DialogHeader>
-          {hasExcessiveScopes && (
+      <ScopesCell
+        scopes={scopes}
+        renderNotice={(closeDialog) =>
+          elevatedScopeCount > EXCESSIVE_SCOPE_COUNT && (
             <Callout variant="warning" compact title="Excessive permissions">
               <span>
                 This token has {elevatedScopeCount} write and delete scopes — consider reducing it to only the permissions it needs.{' '}
@@ -166,7 +74,7 @@ const ScopesCellContent = ({ scopes, token }: ScopesCellContentProps) => {
                   size="sm"
                   className="text-amber-700 dark:text-amber-400 underline underline-offset-2 font-normal px-0"
                   onClick={() => {
-                    setOpen(false)
+                    closeDialog()
                     setIsEditOpen(true)
                   }}
                 >
@@ -174,11 +82,9 @@ const ScopesCellContent = ({ scopes, token }: ScopesCellContentProps) => {
                 </Button>
               </span>
             </Callout>
-          )}
-          <div className="pt-2 overflow-auto">{renderScopes(groupedEntries, useColumns, half)}</div>
-        </DialogContent>
-      </Dialog>
-
+          )
+        }
+      />
       <PersonalApiKeyDialog editToken={editTokenData} open={isEditOpen} onOpenChange={setIsEditOpen} />
     </>
   )
@@ -186,14 +92,12 @@ const ScopesCellContent = ({ scopes, token }: ScopesCellContentProps) => {
 
 export const PersonalAccessTokenTable = () => {
   const path = usePathname()
-  const searchParams = useSearchParams()
   const isApiTokenPage = path.includes('/api-tokens')
   const { data: permission } = useOrganizationRoles()
   const { data: session } = useSession()
   const canManageApiToken = !isApiTokenPage || canEdit(permission?.roles, session)
   const tableKey = isApiTokenPage ? TableKeyEnum.API_TOKEN : TableKeyEnum.PERSONAL_ACCESS_TOKEN
   const [pagination, setPagination] = useOrgTablePagination(DEFAULT_PAGINATION, tableKey)
-  const { successNotification, errorNotification } = useNotification()
 
   type CommonWhereType = GetPersonalAccessTokensQueryVariables['where'] | GetApiTokensQueryVariables['where']
 
@@ -213,27 +117,7 @@ export const PersonalAccessTokenTable = () => {
     return orderBy.length > 0 ? orderBy : undefined
   }, [orderBy])
 
-  useEffect(() => {
-    const tokenAuthorized = searchParams?.get('token_authorized')
-    const error = searchParams?.get('error')
-
-    if (tokenAuthorized === '1') {
-      successNotification({
-        title: 'Success!',
-        description: `Token successfully authorized via SSO!`,
-      })
-      return
-    }
-
-    if (!error) {
-      return
-    }
-
-    errorNotification({
-      title: 'Error',
-      description: `Token authorization failed: ${isSsoCallbackError(error) ? SSO_TOKEN_ERROR_MESSAGES[error] : 'the authorization could not be completed'}`,
-    })
-  }, [searchParams, errorNotification, successNotification])
+  useSSOAuthorizeResultNotification('Token')
 
   const {
     data: orgTokensResponse,
@@ -318,9 +202,8 @@ export const PersonalAccessTokenTable = () => {
           size: 180,
           header: 'Scopes',
           cell: ({ row }) => {
-            const scopes = row.original.scopes ?? []
-            if (!scopes.length) return '-'
-            return <ScopesCellContent scopes={scopes} token={row.original} />
+            if (!row.original.scopes?.length) return '-'
+            return <TokenScopesCell token={row.original} />
           },
         }
       : {
