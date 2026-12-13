@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useId, useState, type ComponentType } from 'react'
+import { Fragment, useId, useState, type ComponentType, type ReactNode } from 'react'
 import { LoaderCircle, SearchIcon } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useSession } from 'next-auth/react'
@@ -9,13 +9,14 @@ import { Checkbox } from '@repo/ui/checkbox'
 import { Input } from '@repo/ui/input'
 import Pagination from '@repo/ui/pagination'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@repo/ui/table'
+import { cn } from '@repo/ui/lib/utils'
 import Skeleton from '@/components/shared/skeleton/skeleton'
 import { useAssociationRows } from '@/components/shared/object-association/use-association-rows'
 import { buildSubcontrolWhere, getAssociationTypeLabel, getSearchPlaceholder, OBJECT_QUERY_CONFIG, ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
 import { type TObjectAssociationMap } from '@/components/shared/object-association/types/TObjectAssociationMap'
 import { useModuleAccess } from '@/lib/subscription-plan/hooks/use-module-access'
 import { formatList, toLowerLabel } from '@/utils/strings'
-import { getAssociationColumns } from './association-columns'
+import { getAssociationColumns, getColumnVisibility } from './association-columns'
 import AssociationFilterButton from './association-filter-button'
 import { getAssociationFilters, type TAssociationFilterValues, useAssociationFilterWheres } from './association-filters'
 import AssociationRow from './association-row'
@@ -30,9 +31,11 @@ const DETAILS_SHEETS: Partial<Record<ObjectTypeObjects, ComponentType<{ entityId
   [ObjectTypeObjects.CONTROL_IMPLEMENTATION]: dynamic(() => import('@/components/pages/protected/controls/tabs/implementation/control-implementation-components/control-implementation-details-sheet')),
 }
 
-export type TAssociationView = { search: string; filters: TAssociationFilterValues }
+export type TAssociationView = { search: string; filters: TAssociationFilterValues; onlySelected?: boolean }
 
 export const EMPTY_ASSOCIATION_VIEW: TAssociationView = { search: '', filters: {} }
+
+type TAssociationToggle = { label: string; checked: boolean; disabled?: boolean; onChange: (checked: boolean) => void }
 
 type TAssociationResultsProps = {
   objectType: ObjectTypeObjects
@@ -40,13 +43,28 @@ type TAssociationResultsProps = {
   changes: TAssociationChanges
   view: TAssociationView
   onViewChange: (view: TAssociationView) => void
-  hideLinked: boolean
-  onHideLinkedChange: (hideLinked: boolean) => void
-  canSelectSubcontrols: boolean
+  toggle: TAssociationToggle
+  hideLinked?: boolean
+  canSelectSubcontrols?: boolean
+  pageSize?: number
+  emptyState?: ReactNode
 }
 
-const AssociationResults = ({ objectType, initialData, changes, view, onViewChange, hideLinked, onHideLinkedChange, canSelectSubcontrols }: TAssociationResultsProps) => {
-  const hideLinkedId = useId()
+const AssociationResults = ({
+  objectType,
+  initialData,
+  changes,
+  view,
+  onViewChange,
+  toggle,
+  hideLinked = false,
+  canSelectSubcontrols = false,
+  pageSize = PAGE_SIZE,
+  emptyState,
+}: TAssociationResultsProps) => {
+  const selectedIds = changes.getAddedIds(objectType)
+  const onlyIds = view.onlySelected && selectedIds.length > 0 ? selectedIds : undefined
+  const toggleId = useId()
   const { hasObjectType } = useModuleAccess()
   const { data: session } = useSession()
   const DetailsSheet = DETAILS_SHEETS[objectType]
@@ -67,9 +85,10 @@ const AssociationResults = ({ objectType, initialData, changes, view, onViewChan
     objectType,
     search,
     linkedIds,
-    pageSize: PAGE_SIZE,
-    filterWheres,
+    pageSize,
+    filterWheres: onlyIds ? [...filterWheres, { idIn: onlyIds }] : filterWheres,
     hideLinked,
+    refetchEmptyOnFocus: !!emptyState,
     extraVariables: hasExpansionGutter ? { withSubcontrols: true, subcontrolWhere: buildSubcontrolWhere(session?.user.activeOrganizationId, hiddenSubcontrolIds) } : undefined,
   })
 
@@ -87,13 +106,20 @@ const AssociationResults = ({ objectType, initialData, changes, view, onViewChan
   const countLabel = totalCount === undefined || isError ? '' : `${visibleRows.length} of ${totalCount} ${typeLabel}`
   const filterLabel = activeFilterLabels.length > 0 ? `filtered by ${formatList(activeFilterLabels)}` : ''
 
+  const isUnfiltered = !search && filterWheres.length === 0 && !onlyIds
+  const isEmpty = !showSkeleton && !isError && visibleRows.length === 0
+  const emptyMessage = (isUnfiltered && emptyState) || `No ${typeLabel} found`
+
   const toggleExpanded = (id: string) => setExpandedIds((previous) => (previous.includes(id) ? previous.filter((value) => value !== id) : [...previous, id]))
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:min-h-0">
+    <div className="@container flex min-w-0 flex-1 flex-col gap-3 p-4 sm:min-h-0">
       <Input
         value={view.search}
         onChange={(event) => onViewChange({ ...view, search: event.target.value })}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') event.preventDefault()
+        }}
         placeholder={getSearchPlaceholder(objectType)}
         aria-label={getSearchPlaceholder(objectType)}
         icon={isSearching ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
@@ -110,9 +136,9 @@ const AssociationResults = ({ objectType, initialData, changes, view, onViewChan
           />
         ))}
         <div className="ml-auto flex items-center gap-2">
-          <Checkbox id={hideLinkedId} checked={hideLinked} onCheckedChange={(checked) => onHideLinkedChange(checked === true)} />
-          <label htmlFor={hideLinkedId} className="cursor-pointer text-sm text-muted-foreground">
-            Hide already linked
+          <Checkbox id={toggleId} checked={toggle.checked} disabled={toggle.disabled} onCheckedChange={(checked) => toggle.onChange(checked === true)} />
+          <label htmlFor={toggleId} className="cursor-pointer text-sm text-muted-foreground">
+            {toggle.label}
           </label>
         </div>
       </div>
@@ -123,8 +149,8 @@ const AssociationResults = ({ objectType, initialData, changes, view, onViewChan
               <Checkbox checked={bulkSelection.checked} disabled={bulkSelection.isDisabled} onCheckedChange={bulkSelection.toggle} aria-label={`Select all ${typeLabel} on this page`} />
             </TableHead>
             <TableHead className="h-10 px-2">Name</TableHead>
-            {columns.map(({ header }) => (
-              <TableHead key={header} className="hidden h-10 w-36 px-2 sm:table-cell">
+            {columns.map(({ header }, index) => (
+              <TableHead key={header} className={cn('h-10 w-36 px-2', getColumnVisibility(index))}>
                 {header}
               </TableHead>
             ))}
@@ -139,10 +165,10 @@ const AssociationResults = ({ objectType, initialData, changes, view, onViewChan
                 </TableCell>
               </TableRow>
             ))}
-          {(isError || (!showSkeleton && visibleRows.length === 0)) && (
+          {(isError || isEmpty) && (
             <TableRow>
               <TableCell colSpan={columnCount} className="py-10 text-center text-muted-foreground">
-                {isError ? `Failed to load ${typeLabel}. Please try again later.` : `No ${typeLabel} found`}
+                {isError ? `Failed to load ${typeLabel}. Please try again later.` : emptyMessage}
               </TableCell>
             </TableRow>
           )}

@@ -3,7 +3,8 @@ import { test as freshTest, type Page } from '@playwright/test'
 import { seedLoggedInUser } from '../utils/seedUser'
 
 import { RUN_ID } from '../utils/constants'
-import { createProgram, type ApiSession, getOwnerApi } from '../utils/api'
+import { createInternalPolicy, createProcedure, createProgram, createRisk, type ApiSession, getOwnerApi } from '../utils/api'
+import { readMutation, waitForMutation } from '../utils/mutations'
 import { uniqueName } from '../utils/unique'
 
 const programName = (slug: string) => uniqueName(`E2E Program ${slug}`)
@@ -16,6 +17,19 @@ const selectProgramType = async (page: Page, label: string): Promise<void> => {
     .filter({ has: page.getByRole('heading', { name: 'Select a Program Type' }) })
     .last()
   await picker.getByText(label, { exact: true }).click()
+}
+
+const searchAndPick = async (page: Page, name: string): Promise<void> => {
+  await page.getByPlaceholder(/^Search by name/).fill(name)
+  await page.getByRole('checkbox', { name, exact: true }).click({ timeout: 20_000 })
+}
+
+const createAndReadProgramInput = async (page: Page): Promise<Record<string, string[]>> => {
+  const pending = waitForMutation(page, 'CreateProgramWithMembers')
+  await page.getByRole('button', { name: /^create$/i }).click()
+  const response = await pending
+  expect((await readMutation(response)).errors).toEqual([])
+  return response.request().postDataJSON().variables.input.program
 }
 
 test.describe('programs — create wizard entry', () => {
@@ -262,7 +276,28 @@ test.describe('programs — risk-assessment wizard', () => {
     await page.getByRole('button', { name: /^continue$/i }).click()
 
     await expect(page.getByRole('heading', { name: 'Associate Existing Risks' })).toBeVisible({ timeout: 10_000 })
-    await expect(page.getByPlaceholder('Select risks from the list')).toBeVisible()
+    await expect(page.getByPlaceholder('Search by name or details')).toBeVisible()
+    for (const filter of ['Scope', 'Category', 'Type', 'Status']) {
+      await expect(page.getByRole('button', { name: filter, exact: true })).toBeVisible()
+    }
+  })
+
+  test('risks picked in the last step are sent on create', async ({ page }) => {
+    const ownerApi = await getOwnerApi()
+    const riskName = uniqueName('E2E Program wizard risk')
+    const riskId = await createRisk(ownerApi, riskName)
+
+    await page.goto('/programs/create/risk-assessment')
+    await expect(page.getByText('Select a framework')).toBeVisible({ timeout: 15_000 })
+    await page.getByRole('button', { name: /^continue$/i }).click()
+    await expect(page.getByRole('button', { name: /add teammates now/i })).toBeVisible({ timeout: 10_000 })
+    await page.getByRole('button', { name: /^continue$/i }).click()
+
+    await searchAndPick(page, riskName)
+    await expect(page.getByText('1 risk selected', { exact: true })).toBeVisible()
+
+    const program = await createAndReadProgramInput(page)
+    expect(program.riskIDs).toEqual([riskId])
   })
 
   test('happy path — risk-assessment with no framework or risks creates a program and lands on detail', async ({ page }) => {
@@ -349,6 +384,58 @@ test.describe('programs — advanced-setup wizard', () => {
 
     await page.waitForURL(/\/programs\/[^/]+(\?|$)/, { timeout: 45_000 })
     await expect(page.getByText(/Basic information/i).first()).toBeVisible({ timeout: 20_000 })
+  })
+})
+
+test.describe('programs — advanced-setup associated objects', () => {
+  test('selections across tabs are kept between steps, removable in the summary, and sent on create', async ({ page }) => {
+    test.slow()
+    const ownerApi = await getOwnerApi()
+    const keptRisk = uniqueName('E2E Program kept risk')
+    const removedRisk = uniqueName('E2E Program removed risk')
+    const policyName = uniqueName('E2E Program policy')
+    const procedureName = uniqueName('E2E Program procedure')
+    const [keptRiskId, , policyId, procedureId] = await Promise.all([
+      createRisk(ownerApi, keptRisk),
+      createRisk(ownerApi, removedRisk),
+      createInternalPolicy(ownerApi, policyName),
+      createProcedure(ownerApi, procedureName),
+    ])
+
+    await page.goto('/programs/create/advanced-setup')
+    await expect(page.getByRole('heading', { name: 'Select a Program Type' })).toBeVisible({ timeout: 20_000 })
+    await selectProgramType(page, 'Other')
+    await page.getByRole('button', { name: /^continue$/i }).click()
+    await page.getByPlaceholder('Program Test').fill(programName('adv-objects'))
+    await page.getByRole('button', { name: /^continue$/i }).click()
+    await expect(page.getByRole('heading', { name: 'Auditors' })).toBeVisible({ timeout: 10_000 })
+    await page.getByRole('button', { name: /^continue$/i }).click()
+    await expect(page.getByRole('heading', { name: 'Add Team Members' })).toBeVisible({ timeout: 10_000 })
+    await page.getByRole('button', { name: /^continue$/i }).click()
+
+    const summary = page.getByRole('region', { name: 'Associated objects' })
+    await expect(summary.getByText('None selected')).toHaveCount(3)
+
+    await searchAndPick(page, keptRisk)
+    await searchAndPick(page, removedRisk)
+    await page.getByRole('tab', { name: 'Internal Policies' }).click()
+    await expect(page.getByRole('button', { name: 'Tags', exact: true })).toBeVisible()
+    await searchAndPick(page, policyName)
+    await page.getByRole('tab', { name: 'Procedures' }).click()
+    await expect(page.getByRole('button', { name: 'Tags', exact: true })).toBeVisible()
+    await searchAndPick(page, procedureName)
+
+    await summary.getByRole('button', { name: `Remove ${removedRisk}` }).click()
+
+    await page.getByRole('button', { name: /^back$/i }).click()
+    await expect(page.getByRole('heading', { name: 'Add Team Members' })).toBeVisible({ timeout: 10_000 })
+    await page.getByRole('button', { name: /^continue$/i }).click()
+    await expect(summary.getByText('1 selected', { exact: true })).toHaveCount(3)
+
+    const program = await createAndReadProgramInput(page)
+    expect(program.riskIDs).toEqual([keptRiskId])
+    expect(program.internalPolicyIDs).toEqual([policyId])
+    expect(program.procedureIDs).toEqual([procedureId])
   })
 })
 

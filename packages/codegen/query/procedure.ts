@@ -134,14 +134,11 @@ export const GET_ALL_PROCEDURES = gql`
           name
           displayID
           status
-          revision
           updatedAt
-          updatedBy
-          createdAt
-          createdBy
-          tags
-          details
-          summary
+          approver {
+            id
+            displayName
+          }
         }
       }
       pageInfo {

@@ -17,8 +17,6 @@ import {
   ProgramProgramStatus,
   RemediationRemediationStatus,
   ReviewReviewStatus,
-  RiskRiskImpact,
-  RiskRiskLikelihood,
   RiskRiskStatus,
   ScanScanStatus,
   ScanScanType,
@@ -31,7 +29,7 @@ import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
 import { buildCustomStandardFilterWhere, CUSTOM_STANDARD_FILTER_OPTION } from '@/components/shared/table-filter/custom-standard-filter'
 import { organizationStandardsWhere } from '@/constants/standards'
 import { useControlSelect, useGetControlCategories } from '@/lib/graphql-hooks/control'
-import { GLOBAL_ENUM_FIELD, INTERNAL_POLICY_KIND_ENUM, PROCEDURE_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
+import { GLOBAL_ENUM_FIELD, INTERNAL_POLICY_KIND_ENUM, PROCEDURE_KIND_ENUM, RISK_CATEGORY_ENUM, RISK_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { useGroupSelect } from '@/lib/graphql-hooks/group'
 import { useUserSelect } from '@/lib/graphql-hooks/member'
 import { useStandardsSelect } from '@/lib/graphql-hooks/standard'
@@ -164,6 +162,8 @@ const ENVIRONMENT_FILTER = customEnumFilter('environment', 'Environment', { fiel
 const SCOPE_FILTER = customEnumFilter('scope', 'Scope', { field: GLOBAL_ENUM_FIELD.scope }, (scopeNameIn) => ({ scopeNameIn }))
 const CONTROL_LINKED_FILTER = controlFilter('control', 'Control linked', (controlIds) => ({ hasControlsWith: [{ idIn: controlIds }] }))
 
+const TAGS_FILTER = { key: 'tags', label: 'Tags', useOptions: useTagOptions, toWhere: (values: string[]) => ({ or: values.map((tag) => ({ tagsHas: tag })) }) }
+
 type TAssociationFilterMap = { [K in ObjectTypeObjects]: readonly TAssociationFilter<TObjectWhereInput[K]>[] }
 
 const ASSOCIATION_FILTERS: TAssociationFilterMap = {
@@ -177,11 +177,7 @@ const ASSOCIATION_FILTERS: TAssociationFilterMap = {
     controlFilter('parentControl', 'Parent control', (controlIds) => ({ controlIDIn: controlIds })),
     groupFilter('owner', 'Owner', (group) => ({ hasControlOwnerWith: [group] })),
   ],
-  [ObjectTypeObjects.EVIDENCE]: [
-    CONTROL_LINKED_FILTER,
-    { key: 'tags', label: 'Tags', useOptions: useTagOptions, toWhere: (values) => ({ or: values.map((tag) => ({ tagsHas: tag })) }) },
-    userFilter('createdBy', 'Created by', (userIds) => ({ createdByIn: userIds })),
-  ],
+  [ObjectTypeObjects.EVIDENCE]: [CONTROL_LINKED_FILTER, TAGS_FILTER, userFilter('createdBy', 'Created by', (userIds) => ({ createdByIn: userIds }))],
   [ObjectTypeObjects.ASSET]: [enumFilter('type', 'Type', AssetAssetType, (assetTypeIn) => ({ assetTypeIn })), ENVIRONMENT_FILTER, SCOPE_FILTER],
   [ObjectTypeObjects.ACTION_PLAN]: [
     enumFilter('status', 'Status', ActionPlanDocumentStatus, (statusIn) => ({ statusIn })),
@@ -195,17 +191,20 @@ const ASSOCIATION_FILTERS: TAssociationFilterMap = {
   [ObjectTypeObjects.INTERNAL_POLICY]: [
     enumFilter('status', 'Status', InternalPolicyDocumentStatus, (statusIn) => ({ statusIn })),
     customEnumFilter('type', 'Type', INTERNAL_POLICY_KIND_ENUM, (internalPolicyKindNameIn) => ({ internalPolicyKindNameIn })),
+    TAGS_FILTER,
     groupFilter('approver', 'Approver', (group) => ({ hasApproverWith: [group] })),
   ],
   [ObjectTypeObjects.PROCEDURE]: [
     enumFilter('status', 'Status', ProcedureDocumentStatus, (statusIn) => ({ statusIn })),
     customEnumFilter('type', 'Type', PROCEDURE_KIND_ENUM, (procedureKindNameIn) => ({ procedureKindNameIn })),
+    TAGS_FILTER,
     groupFilter('approver', 'Approver', (group) => ({ hasApproverWith: [group] })),
   ],
   [ObjectTypeObjects.RISK]: [
+    SCOPE_FILTER,
+    customEnumFilter('category', 'Category', RISK_CATEGORY_ENUM, (riskCategoryNameIn) => ({ riskCategoryNameIn })),
+    customEnumFilter('type', 'Type', RISK_KIND_ENUM, (riskKindNameIn) => ({ riskKindNameIn })),
     enumFilter('status', 'Status', RiskRiskStatus, (statusIn) => ({ statusIn })),
-    enumFilter('impact', 'Impact', RiskRiskImpact, (impactIn) => ({ impactIn })),
-    enumFilter('likelihood', 'Likelihood', RiskRiskLikelihood, (likelihoodIn) => ({ likelihoodIn })),
   ],
   [ObjectTypeObjects.SCAN]: [enumFilter('type', 'Type', ScanScanType, (scanTypeIn) => ({ scanTypeIn })), enumFilter('status', 'Status', ScanScanStatus, (statusIn) => ({ statusIn }))],
   [ObjectTypeObjects.CAMPAIGN]: [

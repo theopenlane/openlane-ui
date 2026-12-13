@@ -124,18 +124,7 @@ export const step4Schema = z.object({
   readOnlyGroups: z.array(groupSchema).optional(),
 })
 
-const optionSchema = z.object({
-  label: z.string(),
-  value: z.string(),
-})
-
-export const step5Schema = z.object({
-  riskIDs: z.array(optionSchema).optional(),
-  internalPolicyIDs: z.array(optionSchema).optional(),
-  procedureIDs: z.array(optionSchema).optional(),
-})
-
-export const fullSchema = categoriesStepSchema.merge(step1Schema).merge(step3Schema).merge(step4Schema).merge(step5Schema).and(step2Schema)
+export const fullSchema = categoriesStepSchema.merge(step1Schema).merge(step3Schema).merge(step4Schema).and(step2Schema)
 
 export type WizardValues = z.infer<typeof fullSchema>
 

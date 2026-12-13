@@ -11,13 +11,15 @@ import { StepHeader } from '@/components/shared/step-header/step-header'
 import { type CreateProgramWithMembersInput, ProgramMembershipRole } from '@repo/codegen/src/schema'
 import TeamSetupStep from '../shared/steps/team-setup-step'
 import SelectFrameworkStep from '../shared/steps/select-framework-step'
-import { programInviteSchema, selectFrameworkSchema, step3Schema, wizardSchema, type WizardValues } from './risk-assessment-wizard-config'
+import { programInviteSchema, selectFrameworkSchema, wizardSchema, type WizardValues } from './risk-assessment-wizard-config'
 import AssociateRisksStep from './associate-risk-step'
 import { useNotification } from '@/hooks/useNotification'
 import { useCreateProgramWithMembers } from '@/lib/graphql-hooks/program'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { addYears, getYear } from 'date-fns'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
+import { ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
+import { useAssociationChanges } from '@/components/shared/object-association/picker/use-association-changes'
 import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
 
 const today = new Date()
@@ -27,7 +29,7 @@ const currentYear = getYear(today)
 const { useStepper } = defineStepper([
   { id: '0', label: 'Pick Categories', schema: selectFrameworkSchema },
   { id: '1', label: 'Team Setup', schema: programInviteSchema },
-  { id: '2', label: 'Access Control', schema: step3Schema },
+  { id: '2', label: 'Associate Existing Risks' },
 ])
 
 export default function RiskAssessmentWizard() {
@@ -36,6 +38,8 @@ export default function RiskAssessmentWizard() {
   const { mutateAsync: createProgram, isPending } = useCreateProgramWithMembers()
   const { setCrumbs } = use(BreadcrumbContext)
   const [showExitConfirm, setShowExitConfirm] = useState(false) // ✅ new state
+
+  const associations = useAssociationChanges()
 
   const stepper = useStepper()
 
@@ -47,7 +51,6 @@ export default function RiskAssessmentWizard() {
       framework: '',
       programMembers: [],
       programAdmins: [],
-      riskIDs: [],
       programKindName: 'Risk Assessment',
     },
   })
@@ -69,7 +72,7 @@ export default function RiskAssessmentWizard() {
     const input: CreateProgramWithMembersInput = {
       program: {
         name: values.name || `Risk Assessment - ${currentYear}`,
-        riskIDs: values.riskIDs,
+        riskIDs: associations.getAddedIds(ObjectTypeObjects.RISK),
         frameworkName: values.framework,
         programKindName: values.programKindName,
         startDate: today,
@@ -138,7 +141,7 @@ export default function RiskAssessmentWizard() {
               {stepper.match({
                 0: () => <SelectFrameworkStep />,
                 1: () => <TeamSetupStep />,
-                2: () => <AssociateRisksStep />,
+                2: () => <AssociateRisksStep associations={associations} />,
               })}
               <div className="flex justify-between mt-8">
                 <Button type="button" variant="secondary" onClick={handleBack} iconPosition="left">

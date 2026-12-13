@@ -6484,6 +6484,7 @@ export interface SearchInternalPolicyDocumentsQuery {
 
 export type GetAllInternalPoliciesQueryVariables = Exact<{
   where?: Types.InternalPolicyWhereInput | null | undefined
+  orderBy?: Array<Types.InternalPolicyOrder> | Types.InternalPolicyOrder | null | undefined
   first?: number | null | undefined
   after?: any
   last?: number | null | undefined
@@ -6493,7 +6494,17 @@ export type GetAllInternalPoliciesQueryVariables = Exact<{
 export interface GetAllInternalPoliciesQuery {
   internalPolicies: {
     totalCount: number
-    edges: Array<{ node: { id: string; name: string; summary: string | null; displayID: string } | null } | null> | null
+    edges: Array<{
+      node: {
+        id: string
+        name: string
+        summary: string | null
+        displayID: string
+        status: Types.InternalPolicyDocumentStatus | null
+        updatedAt: any
+        approver: { id: string; displayName: string } | null
+      } | null
+    } | null> | null
     pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
   }
 }
@@ -8121,20 +8132,7 @@ export interface GetProceduresListQuery {
   procedures: {
     totalCount: number
     edges: Array<{
-      node: {
-        id: string
-        name: string
-        displayID: string
-        status: Types.ProcedureDocumentStatus | null
-        revision: string | null
-        updatedAt: any
-        updatedBy: string | null
-        createdAt: any
-        createdBy: string | null
-        tags: Array<string> | null
-        details: string | null
-        summary: string | null
-      } | null
+      node: { id: string; name: string; displayID: string; status: Types.ProcedureDocumentStatus | null; updatedAt: any; approver: { id: string; displayName: string } | null } | null
     } | null> | null
     pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
   }

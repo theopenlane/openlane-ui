@@ -5,17 +5,17 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog'
 import { SaveButton } from '@/components/shared/save-button/save-button'
-import { OBJECT_QUERY_CONFIG, ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
+import { ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
 import ObjectAssociationPlaceholder from '@/components/shared/object-association/object-association-placeholder'
 import { type TAssociationUpdateInput, type TObjectAssociationMap } from '@/components/shared/object-association/types/TObjectAssociationMap'
 import { useNotification } from '@/hooks/useNotification'
-import { useModuleAccess } from '@/lib/subscription-plan/hooks/use-module-access'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import AssociationChangesSummary from './association-changes-summary'
-import AssociationResults, { EMPTY_ASSOCIATION_VIEW, type TAssociationView } from './association-results'
+import AssociationResults from './association-results'
 import { groupAssociationTypes } from './association-type-groups'
 import AssociationTypeRail from './association-type-rail'
 import { useAssociationChanges } from './use-association-changes'
+import { useAssociationPickerState, useSelectableAssociationTypes } from './use-association-picker-state'
 
 type TAssociationSave<TFieldKey extends string> = (input: TAssociationUpdateInput<TFieldKey>) => Promise<void>
 
@@ -56,11 +56,8 @@ const AssociateObjectsBody = <TFieldKey extends string>({
   isSaving,
   onSavingChange,
 }: TAssociateObjectsBodyProps<TFieldKey>) => {
-  const { hasObjectType } = useModuleAccess()
   const { errorNotification, successNotification } = useNotification()
   const isSavingRef = useRef(false)
-  const [pickedType, setPickedType] = useState(defaultSelectedObject)
-  const [views, setViews] = useState<Partial<Record<ObjectTypeObjects, TAssociationView>>>({})
   const [hideLinked, setHideLinked] = useState(false)
 
   const linked: TObjectAssociationMap = useMemo(() => initialData ?? {}, [initialData])
@@ -68,9 +65,10 @@ const AssociateObjectsBody = <TFieldKey extends string>({
   const hasChanges = changes.changes.length > 0
   useImperativeHandle(ref, () => ({ hasChanges: () => hasChanges }), [hasChanges])
 
-  const groups = useMemo(() => groupAssociationTypes(allowedObjectTypes.filter((type) => hasObjectType(OBJECT_QUERY_CONFIG[type].objectType))), [allowedObjectTypes, hasObjectType])
+  const availableTypes = useSelectableAssociationTypes(allowedObjectTypes)
+  const groups = useMemo(() => groupAssociationTypes(availableTypes), [availableTypes])
   const selectableTypes = groups.flatMap(({ types }) => types)
-  const selectedType = selectableTypes.find((type) => type === pickedType) ?? selectableTypes[0] ?? null
+  const { selectedType, setPickedType, view, setView } = useAssociationPickerState(selectableTypes, defaultSelectedObject)
 
   const handleSave = async () => {
     if (isSavingRef.current) return
@@ -98,10 +96,10 @@ const AssociateObjectsBody = <TFieldKey extends string>({
             objectType={selectedType}
             initialData={linked}
             changes={changes}
-            view={views[selectedType] ?? EMPTY_ASSOCIATION_VIEW}
-            onViewChange={(view) => setViews((previous) => ({ ...previous, [selectedType]: view }))}
+            view={view}
+            onViewChange={setView}
+            toggle={{ label: 'Hide already linked', checked: hideLinked, onChange: setHideLinked }}
             hideLinked={hideLinked}
-            onHideLinkedChange={setHideLinked}
             canSelectSubcontrols={selectableTypes.includes(ObjectTypeObjects.SUB_CONTROL)}
           />
         ) : (
