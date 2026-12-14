@@ -11,9 +11,7 @@ export const GET_ALL_GROUPS = gql`
           displayName
           gravatarLogoURL
           logoURL
-          avatarFile {
-            base64
-          }
+          avatarLocalFileID
           tags
           members {
             edges {
@@ -22,9 +20,7 @@ export const GET_ALL_GROUPS = gql`
                 role
                 user {
                   id
-                  avatarFile {
-                    base64
-                  }
+                  avatarLocalFileID
                   displayName
                   avatarRemoteURL
                   role
@@ -108,9 +104,7 @@ export const GET_GROUP_DETAILS = gql`
       displayName
       logoURL
       gravatarLogoURL
-      avatarFile {
-        base64
-      }
+      avatarLocalFileID
       isManaged
       tags
       additionalRoles
@@ -122,9 +116,7 @@ export const GET_GROUP_DETAILS = gql`
             user {
               id
               displayName
-              avatarFile {
-                base64
-              }
+              avatarLocalFileID
               avatarRemoteURL
               role
             }

@@ -12,12 +12,14 @@ import { type AuthorToken } from '@/lib/authors'
 import { TruncatedCell } from '@repo/ui/data-table'
 import { createRowActionsColumn } from '@/components/shared/crud-base/columns/row-actions-column'
 import { Pencil, Trash2 } from 'lucide-react'
+import { StoredLogoImage } from '@/components/shared/stored-logo/stored-logo-image'
 
 export type SubprocessorTableItem = {
   id: string
   name: string
   description: string
-  logo: string | null
+  logoFileId: string | null
+  logoRemoteURL: string | null
   category: string | null
   countries: string[]
   createdAt: string | null
@@ -97,11 +99,9 @@ export const getSubprocessorsColumns = ({ selectedRows, setSelectedRows, userMap
       maxSize: 300,
       minSize: 80,
       cell: ({ row }) => {
-        const logo = row.original.logo
         return (
           <div className="flex items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {!!logo && <img src={logo} alt={row.original.name} width={32} height={32} className="rounded-md object-contain bg-white border" />}
+            <StoredLogoImage fileId={row.original.logoFileId} remoteUrl={row.original.logoRemoteURL} alt={row.original.name} size={32} className="rounded-md object-contain bg-white border" />
             <span>{row.original.name}</span>
           </div>
         )

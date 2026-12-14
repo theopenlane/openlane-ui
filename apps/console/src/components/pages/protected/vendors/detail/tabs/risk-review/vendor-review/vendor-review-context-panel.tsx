@@ -15,7 +15,7 @@ import { riskRatingFromScore } from '@/lib/vendor-risk-rating'
 import { useVendorRiskThresholds } from '@/lib/graphql-hooks/vendor-scoring-config'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
-import { useVendorLogoUrl } from '@/lib/graphql-hooks/vendor-logo'
+import { useStoredFileUrl } from '@/lib/graphql-hooks/stored-image'
 import { type VendorReviewFormData } from './use-vendor-review-form-schema'
 
 type TVendorReviewContextPanelProps = {
@@ -26,7 +26,7 @@ type TVendorReviewContextPanelProps = {
 
 const VendorReviewContextPanel: React.FC<TVendorReviewContextPanelProps> = ({ vendor, form, isEditing }) => {
   const { convertToReadOnly } = usePlateEditor()
-  const logoUrl = useVendorLogoUrl(vendor.logoFileID)
+  const logoUrl = useStoredFileUrl(vendor.logoFileID)
   const description = useMemo(() => (vendor.description ? convertToReadOnly(vendor.description) : null), [vendor.description, convertToReadOnly])
   const draftRiskScore = form.watch('riskScore')
   const riskThresholds = useVendorRiskThresholds()

@@ -10,7 +10,7 @@ import { Sheet, SheetContent } from '@repo/ui/sheet'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
-import { toBase64DataUri } from '@/lib/image-utils'
+import { useStoredFileUrl } from '@/lib/graphql-hooks/stored-image'
 
 import { useGetTrustCenterSubprocessorByID, useUpdateTrustCenterSubprocessor } from '@/lib/graphql-hooks/trust-center-subprocessor'
 import { useUpdateSubprocessor } from '@/lib/graphql-hooks/subprocessor'
@@ -129,8 +129,7 @@ export const EditTrustCenterSubprocessorSheet: React.FC = () => {
   const isEditable = canEditOrg && !record?.subprocessor?.systemOwned
   const isSeeded = !!record && seededId === record.id
   const isNotFound = !record && !isFetching
-  const existingLogoBase64 = record?.subprocessor?.logoFile?.base64
-  const existingLogoFileUrl = existingLogoBase64 ? toBase64DataUri(existingLogoBase64) : undefined
+  const existingLogoFileUrl = useStoredFileUrl(record?.subprocessor?.logoFileID)
 
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen)
@@ -155,7 +154,6 @@ export const EditTrustCenterSubprocessorSheet: React.FC = () => {
       return
     }
     const sp = record.subprocessor
-    const existingLogoBase64 = sp?.logoFile?.base64
     const existingLogoRemoteUrl = sp?.logoRemoteURL
 
     reset({
@@ -163,7 +161,7 @@ export const EditTrustCenterSubprocessorSheet: React.FC = () => {
       countries: record.countries ?? [],
       name: sp?.name ?? '',
       description: sp?.description ?? '',
-      uploadMode: existingLogoRemoteUrl && !existingLogoBase64 ? 'url' : 'file',
+      uploadMode: existingLogoRemoteUrl && !sp?.logoFileID ? 'url' : 'file',
       logoFile: undefined,
       logoUrl: existingLogoRemoteUrl ?? '',
     })

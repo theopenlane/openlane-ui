@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useGetSubprocessors } from '@/lib/graphql-hooks/subprocessor'
-import { toBase64DataUri } from '@/lib/image-utils'
+import { useStoredImages } from '@/lib/graphql-hooks/stored-image'
 import { buildVendorLogoProxyUrl, toVendorLogoHost } from '@/lib/vendor-logo'
 
 export type SuggestedLogoSource = 'subprocessor' | 'favicon'
@@ -46,13 +46,17 @@ export const useSuggestedVendorLogos = ({ vendorName, vendorDisplayName, domains
     enabled: enabled && !!searchTerms[1],
   })
 
+  const subprocessors = useMemo(() => [...(nameResults ?? []), ...(displayNameResults ?? [])], [nameResults, displayNameResults])
+  const logoFileIds = useMemo(() => Array.from(new Set(subprocessors.flatMap((sp) => (sp?.logoFileID ? [sp.logoFileID] : [])))), [subprocessors])
+  const storedLogos = useStoredImages('file', logoFileIds)
+
   return useMemo(() => {
     const seen = new Set<string>()
     const results: SuggestedLogo[] = []
 
-    for (const sp of [...(nameResults ?? []), ...(displayNameResults ?? [])]) {
+    for (const sp of storedLogos.isLoading ? [] : subprocessors) {
       if (!sp || seen.has(sp.id)) continue
-      const logoUrl = (sp.logoFile?.base64 ? toBase64DataUri(sp.logoFile.base64) : null) || sp.logoRemoteURL
+      const logoUrl = (sp.logoFileID ? storedLogos.urls[sp.logoFileID] : undefined) || sp.logoRemoteURL
       if (!logoUrl) continue
       seen.add(sp.id)
       results.push({ id: sp.id, name: sp.name, logoUrl, source: 'subprocessor' })
@@ -66,5 +70,5 @@ export const useSuggestedVendorLogos = ({ vendorName, vendorDisplayName, domains
     }
 
     return results
-  }, [domains, nameResults, displayNameResults])
+  }, [domains, subprocessors, storedLogos])
 }

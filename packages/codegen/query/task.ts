@@ -28,17 +28,13 @@ export const TASKS_WITH_FILTER = gql`
           assigner {
             displayName
             avatarRemoteURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
           }
           assignee {
             id
             displayName
             avatarRemoteURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
           }
         }
       }
@@ -117,9 +113,7 @@ export const TASK = gql`
             createdBy
             owner {
               avatarRemoteURL
-              avatarFile {
-                base64
-              }
+              avatarLocalFileID
               displayName
             }
             text

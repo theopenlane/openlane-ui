@@ -10,7 +10,7 @@ import { toVendorSubprocessorVariables, vendorSubprocessorName } from '@/compone
 import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { type TVendorSubprocessorCandidate, useCreateSubprocessor, useSubprocessorCatalog, useUpdateSubprocessor } from '@/lib/graphql-hooks/subprocessor'
 import { invalidateSubprocessorQueries, useCreateBulkTrustCenterSubprocessor, useTrustCenterSubprocessorLinks } from '@/lib/graphql-hooks/trust-center-subprocessor'
-import { useLoadVendorLogoUrl } from '@/lib/graphql-hooks/vendor-logo'
+import { useLoadStoredFileUrl } from '@/lib/graphql-hooks/stored-image'
 import { useAccountRolesMany, useOrganizationRoles } from '@/lib/query-hooks/permissions'
 import { canEdit, hasPermission } from '@/lib/authz/utils'
 import { AccessEnum } from '@/lib/authz/enums/access-enum'
@@ -73,7 +73,7 @@ export const useVendorSubprocessorSelection = () => {
   const selectedIds = useMemo(() => [...selected.keys()], [selected])
   const roleIds = useMemo(() => [...visibleIds, ...selectedIds], [visibleIds, selectedIds])
   const vendorRolesQuery = useAccountRolesMany({ objectType: ObjectTypes.ENTITY, ids: roleIds, enabled: !isAdding })
-  const loadLogoUrl = useLoadVendorLogoUrl()
+  const loadLogoUrl = useLoadStoredFileUrl()
   const { mutateAsync: createSubprocessor } = useCreateSubprocessor()
   const { mutateAsync: updateSubprocessor } = useUpdateSubprocessor()
   const { mutateAsync: createBulkTrustCenterSubprocessor } = useCreateBulkTrustCenterSubprocessor()

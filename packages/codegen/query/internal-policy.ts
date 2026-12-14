@@ -81,17 +81,13 @@ export const GET_INTERNAL_POLICIES_LIST = gql`
             displayName
             gravatarLogoURL
             logoURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
           }
           delegate {
             displayName
             gravatarLogoURL
             logoURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
           }
           internalPolicyKindName
           reviewDue
@@ -215,18 +211,14 @@ export const INTERNAL_POLICY_BY_ID = gql`
       displayName
       gravatarLogoURL
       logoURL
-      avatarFile {
-        base64
-      }
+      avatarLocalFileID
     }
     delegate {
       id
       displayName
       gravatarLogoURL
       logoURL
-      avatarFile {
-        base64
-      }
+      avatarLocalFileID
     }
   }
 `
@@ -268,9 +260,7 @@ export const GET_INTERNAL_POLICY_ASSOCIATIONS_BY_ID = gql`
               displayName
               gravatarLogoURL
               logoURL
-              avatarFile {
-                base64
-              }
+              avatarLocalFileID
             }
             details
             detailsJSON

@@ -53,10 +53,7 @@ export const GET_ORG_MEMBERSHIPS = gql`
             email
             role
             createdAt
-            avatarFile {
-              id
-              base64
-            }
+            avatarLocalFileID
           }
         }
       }
@@ -73,9 +70,7 @@ export const GET_ORG_USER_LIST = gql`
             id
             displayName
             avatarRemoteURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
           }
         }
       }

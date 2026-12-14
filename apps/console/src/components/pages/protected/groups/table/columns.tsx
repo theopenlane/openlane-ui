@@ -7,7 +7,6 @@ import AvatarList from '@/components/shared/avatar-list/avatar-list'
 import TagChip from '@/components/shared/tag-chip.tsx/tag-chip'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
 import { DateCell } from '@/components/shared/crud-base/columns/date-cell'
-import { toBase64DataUri } from '@/lib/image-utils'
 import { TruncatedCell } from '@repo/ui/data-table'
 import { getMappedColumns } from '@/components/shared/crud-base/columns/get-mapped-columns'
 
@@ -109,8 +108,8 @@ export const getGroupTableColumns = ({ userMap, tokenMap }: Params) => {
             max={10}
             data={members.map((user) => ({
               id: user.id,
-              imageUrl: (user.avatarFile?.base64 ? toBase64DataUri(user.avatarFile.base64) : null) ?? user.avatarRemoteURL ?? undefined,
-              fallback: user.firstName?.substring(0, 2) ?? undefined,
+              avatarLocalFileID: user.avatarLocalFileID,
+              avatarRemoteURL: user.avatarRemoteURL,
               displayName: user?.displayName ?? undefined,
             }))}
           />

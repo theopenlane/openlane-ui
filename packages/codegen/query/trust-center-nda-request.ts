@@ -75,9 +75,7 @@ export const GET_ALL_TRUST_CENTER_NDA_REQUESTS = gql`
           approvedByUser {
             id
             displayName
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
             avatarRemoteURL
           }
           signedAt

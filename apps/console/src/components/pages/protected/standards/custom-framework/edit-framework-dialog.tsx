@@ -19,7 +19,7 @@ import { type TUploadedFile } from '@/components/pages/protected/evidence/upload
 import { FrameworkDetailsFields } from './framework-details-fields'
 import { FrameworkIconPicker } from './framework-icon-picker'
 import { type TEditFrameworkFormData, useEditFrameworkForm } from './hooks/use-custom-framework-form-schema'
-import { standardLogoSrc } from './custom-framework'
+import { useStoredFileUrl } from '@/lib/graphql-hooks/stored-image'
 
 type TStandardDetails = NonNullable<GetStandardDetailsQuery['standard']>
 
@@ -66,7 +66,8 @@ export const EditFrameworkDialog: React.FC<TEditFrameworkDialogProps> = ({ stand
   const [removeLogo, setRemoveLogo] = useState(false)
   const shortName = useWatch({ control: form.control, name: 'shortName' })
 
-  const existingLogoSrc = removeLogo ? null : standardLogoSrc(standard)
+  const storedLogoSrc = useStoredFileUrl(standard.logoFileID)
+  const existingLogoSrc = removeLogo ? null : (storedLogoSrc ?? null)
   const shortNameChanged = shortName !== (standard.shortName ?? '')
 
   useEffect(() => {
