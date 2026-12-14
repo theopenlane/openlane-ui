@@ -3,15 +3,7 @@
 import { useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useNotification } from '@/hooks/useNotification'
-import { isSsoCallbackError, type SsoCallbackError } from '@/lib/auth/utils/sso-callback-error'
-
-const SSO_TOKEN_ERROR_MESSAGES: Record<SsoCallbackError, string> = {
-  sso_signin_failed: 'SSO sign-in failed during authorization',
-  sso_callback_failed: 'SSO callback failed during authorization',
-  sso_callback_error: 'SSO callback error occurred during authorization',
-  missing_oauth_params: 'Missing OAuth parameters during authorization',
-  missing_organization_id: 'Missing organization ID during authorization',
-}
+import { describeSsoTokenError } from '@/lib/auth/utils/sso-callback-error'
 
 export const useSSOAuthorizeResultNotification = (subject: string) => {
   const searchParams = useSearchParams()
@@ -32,7 +24,7 @@ export const useSSOAuthorizeResultNotification = (subject: string) => {
 
     errorNotification({
       title: 'Error',
-      description: `${subject} authorization failed: ${isSsoCallbackError(error) ? SSO_TOKEN_ERROR_MESSAGES[error] : 'the authorization could not be completed'}`,
+      description: `${subject} authorization failed: ${describeSsoTokenError(error)}`,
     })
   }, [searchParams, subject, errorNotification, successNotification])
 }

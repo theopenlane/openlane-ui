@@ -10,10 +10,10 @@ const SSO_TOKEN_TYPES = ['api', 'personal', 'oauth'] as const
 export type SsoTokenType = (typeof SSO_TOKEN_TYPES)[number]
 export type SsoIntent = 'test' | SsoTokenType
 
-const isFreshStartedAt = (startedAtMs: number) => {
+export const isFreshStartedAt = (startedAtMs: number, ttlMs = SSO_INTENT_TTL_MS) => {
   const ageMs = Date.now() - startedAtMs
 
-  return Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= SSO_INTENT_TTL_MS
+  return Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= ttlMs
 }
 
 export const isSsoTokenType = (value?: string): value is SsoTokenType => SSO_TOKEN_TYPES.some((type) => type === value)

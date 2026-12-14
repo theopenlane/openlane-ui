@@ -1190,10 +1190,10 @@ export interface GetAssetVendorsQuery {
           hasSoc2: boolean | null
           soc2PeriodEnd: string | null
           lastReviewedAt: string | null
+          logoFileID: string | null
           createdAt: any
           createdBy: string | null
           sourceDefinitionID: string | null
-          logoFile: { base64: string | null } | null
         } | null
       } | null> | null
     }
@@ -4203,6 +4203,7 @@ export interface EntitiesWithFilterQuery {
         environmentName: string | null
         hasSoc2: boolean | null
         id: string
+        logoFileID: string | null
         internalOwner: string | null
         lastReviewedAt: string | null
         mfaEnforced: boolean | null
@@ -4230,7 +4231,6 @@ export interface EntitiesWithFilterQuery {
         vendorMetadata: any
         vatNumber: string | null
         address: TAddress | null
-        logoFile: { base64: string | null } | null
         internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
         internalOwnerGroup: { id: string; displayName: string } | null
         internalOwnerUser: { id: string; displayName: string } | null
@@ -4327,7 +4327,6 @@ export interface EntityQuery {
     internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
     internalOwnerGroup: { id: string; displayName: string } | null
     internalOwnerUser: { id: string; displayName: string } | null
-    logoFile: { base64: string | null } | null
     reviewedByIdentityHolder: { id: string; fullName: string; email: string } | null
     reviewedByGroup: { id: string; displayName: string } | null
     reviewedByUser: { id: string; displayName: string } | null
@@ -4961,6 +4960,15 @@ export interface GetExportsQuery {
       } | null
     } | null> | null
   }
+}
+
+export type GetFileContentsQueryVariables = Exact<{
+  where?: Types.FileWhereInput | null | undefined
+  first?: number | null | undefined
+}>
+
+export interface GetFileContentsQuery {
+  files: { edges: Array<{ node: { id: string; base64: string | null } | null } | null> | null }
 }
 
 export type GetFilesQueryVariables = Exact<{
@@ -6662,6 +6670,7 @@ export interface SearchInternalPolicyDocumentsQuery {
 
 export type GetAllInternalPoliciesQueryVariables = Exact<{
   where?: Types.InternalPolicyWhereInput | null | undefined
+  orderBy?: Array<Types.InternalPolicyOrder> | Types.InternalPolicyOrder | null | undefined
   first?: number | null | undefined
   after?: any
   last?: number | null | undefined
@@ -6671,7 +6680,17 @@ export type GetAllInternalPoliciesQueryVariables = Exact<{
 export interface GetAllInternalPoliciesQuery {
   internalPolicies: {
     totalCount: number
-    edges: Array<{ node: { id: string; name: string; summary: string | null; displayID: string } | null } | null> | null
+    edges: Array<{
+      node: {
+        id: string
+        name: string
+        summary: string | null
+        displayID: string
+        status: Types.InternalPolicyDocumentStatus | null
+        updatedAt: any
+        approver: { id: string; displayName: string } | null
+      } | null
+    } | null> | null
     pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
   }
 }
@@ -7714,8 +7733,8 @@ export interface GetAllOrganizationsQuery {
         avatarRemoteURL: string | null
         personalOrg: boolean | null
         avatarFile: { id: string; base64: string | null } | null
-        setting: { identityProviderLoginEnforced: boolean } | null
-        members: { edges: Array<{ node: { id: string; role: Types.OrgMembershipRole } | null } | null> | null }
+        setting: { identityProviderLoginEnforced: boolean; ssoExemptDomains: Array<string> | null } | null
+        members: { edges: Array<{ node: { id: string; role: Types.OrgMembershipRole; ssoExempt: boolean | null } | null } | null> | null }
       } | null
     } | null> | null
   }
@@ -8018,8 +8037,8 @@ export type PlatformLinkedVendorFieldsFragment = {
   name: string | null
   displayName: string | null
   status: Types.EntityEntityStatus | null
+  logoFileID: string | null
   internalOwner: string | null
-  logoFile: { base64: string | null } | null
   internalOwnerUser: { id: string; displayName: string; email: string } | null
   internalOwnerGroup: { id: string; displayName: string } | null
 }
@@ -8109,8 +8128,8 @@ export interface PlatformVendorsQuery {
           name: string | null
           displayName: string | null
           status: Types.EntityEntityStatus | null
+          logoFileID: string | null
           internalOwner: string | null
-          logoFile: { base64: string | null } | null
           internalOwnerUser: { id: string; displayName: string; email: string } | null
           internalOwnerGroup: { id: string; displayName: string } | null
         } | null
@@ -8123,8 +8142,8 @@ export interface PlatformVendorsQuery {
           name: string | null
           displayName: string | null
           status: Types.EntityEntityStatus | null
+          logoFileID: string | null
           internalOwner: string | null
-          logoFile: { base64: string | null } | null
           internalOwnerUser: { id: string; displayName: string; email: string } | null
           internalOwnerGroup: { id: string; displayName: string } | null
         } | null
@@ -8299,20 +8318,7 @@ export interface GetProceduresListQuery {
   procedures: {
     totalCount: number
     edges: Array<{
-      node: {
-        id: string
-        name: string
-        displayID: string
-        status: Types.ProcedureDocumentStatus | null
-        revision: string | null
-        updatedAt: any
-        updatedBy: string | null
-        createdAt: any
-        createdBy: string | null
-        tags: Array<string> | null
-        details: string | null
-        summary: string | null
-      } | null
+      node: { id: string; name: string; displayID: string; status: Types.ProcedureDocumentStatus | null; updatedAt: any; approver: { id: string; displayName: string } | null } | null
     } | null> | null
     pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
   }
@@ -11131,7 +11137,7 @@ export interface GetVendorSubprocessorCandidatesQuery {
         description: string | null
         tags: Array<string> | null
         providedServices: Array<string> | null
-        logoFile: { base64: string | null } | null
+        logoFileID: string | null
         subprocessors: { edges: Array<{ node: { id: string; name: string } | null } | null> | null }
       } | null
     } | null> | null
