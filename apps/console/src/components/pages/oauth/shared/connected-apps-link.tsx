@@ -16,7 +16,10 @@ export const ConnectedAppsLink: React.FC<ConnectedAppsLinkProps> = ({ prefix, su
 
   return (
     <>
-      {prefix} <Link href={CONNECTED_APPS_HREF}>Developers › Connected apps</Link>
+      {prefix}{' '}
+      <Link href={CONNECTED_APPS_HREF} className="underline">
+        Developers › Connected apps
+      </Link>
       {suffix}
     </>
   )
