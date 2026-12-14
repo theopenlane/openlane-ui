@@ -78,17 +78,13 @@ export const GET_TABLE_PROCEDURES = gql`
             displayName
             gravatarLogoURL
             logoURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
           }
           delegate {
             displayName
             gravatarLogoURL
             logoURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
           }
           procedureKindName
           reviewDue
@@ -175,18 +171,14 @@ export const PROCEDURE_BY_ID = gql`
       displayName
       gravatarLogoURL
       logoURL
-      avatarFile {
-        base64
-      }
+      avatarLocalFileID
     }
     delegate {
       id
       displayName
       gravatarLogoURL
       logoURL
-      avatarFile {
-        base64
-      }
+      avatarLocalFileID
     }
   }
 `

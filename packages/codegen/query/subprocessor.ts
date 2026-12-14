@@ -6,9 +6,7 @@ export const CREATE_SUBPROCESSOR = gql`
       subprocessor {
         id
         name
-        logoFile {
-          base64
-        }
+        logoFileID
         logoRemoteURL
       }
     }
@@ -33,9 +31,7 @@ export const GET_SUBPROCESSORS = gql`
           id
           name
           description
-          logoFile {
-            base64
-          }
+          logoFileID
           logoRemoteURL
         }
       }

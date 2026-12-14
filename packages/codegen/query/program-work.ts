@@ -15,9 +15,7 @@ export const GET_PROGRAM_WORK_TASKS = gql`
             id
             displayName
             avatarRemoteURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
           }
           controls(first: 1) {
             edges {

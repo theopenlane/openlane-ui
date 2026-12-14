@@ -17,6 +17,7 @@ type TStandardCatalogCardProps = {
   description?: string | null
   isCustom: boolean
   logoSrc?: string | null
+  logoFileId?: string | null
   isRecommended?: boolean
   footer?: React.ReactNode
 }
@@ -31,6 +32,7 @@ export const StandardCatalogCard: React.FC<TStandardCatalogCardProps> = ({
   description,
   isCustom,
   logoSrc,
+  logoFileId,
   isRecommended,
   footer,
 }) => (
@@ -61,7 +63,7 @@ export const StandardCatalogCard: React.FC<TStandardCatalogCardProps> = ({
           )}
         </div>
       </div>
-      <StandardsIconMapper shortName={shortName} logoSrc={logoSrc} isCustom={isCustom} />
+      <StandardsIconMapper shortName={shortName} logoSrc={logoSrc} logoFileId={logoFileId} isCustom={isCustom} />
     </div>
     {!!tags?.length && (
       <div className="border-t pt-3 mb-3 flex flex-wrap gap-2">

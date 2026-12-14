@@ -102,9 +102,7 @@ export const GET_DOCUMENTATION_TASKS = gql`
             id
             displayName
             avatarRemoteURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
           }
         }
       }

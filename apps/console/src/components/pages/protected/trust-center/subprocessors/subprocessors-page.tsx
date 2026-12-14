@@ -29,7 +29,6 @@ import { EmbedSubprocessorSheet } from './sheet/embed-subprocessor-sheet'
 import { useGetTrustCenter, useUpdateTrustCenter } from '@/lib/graphql-hooks/trust-center'
 import { useHandleUpdateSetting } from '../branding/helpers/useHandleUpdateSetting'
 import { Switch } from '@repo/ui/switch'
-import { toBase64DataUri } from '@/lib/image-utils'
 import { useNotification } from '@/hooks/useNotification'
 import { Input } from '@repo/ui/input'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
@@ -193,7 +192,8 @@ const SubprocessorsPage = () => {
         id: item?.id ?? '',
         name: item?.subprocessor?.name ?? '',
         description: item?.subprocessor?.description ?? '',
-        logo: (item?.subprocessor?.logoFile?.base64 ? toBase64DataUri(item.subprocessor.logoFile.base64) : null) ?? item?.subprocessor?.logoRemoteURL ?? null,
+        logoFileId: item?.subprocessor?.logoFileID ?? null,
+        logoRemoteURL: item?.subprocessor?.logoRemoteURL ?? null,
         category: item?.trustCenterSubprocessorKindName ?? '',
         countries: item?.countries ?? [],
         createdAt: item?.createdAt ?? null,

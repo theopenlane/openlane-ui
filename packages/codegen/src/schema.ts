@@ -2250,10 +2250,10 @@ export type ControlListFieldsFragment = {
   updatedBy?: string | null
   createdAt?: any
   createdBy?: string | null
-  controlOwner?: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
+  controlOwner?: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
   subcontrols?: { totalCount: number; edges: Array<{ node: { id: string; refCode: string } | null } | null> | null }
-  delegate?: { displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
-  responsibleParty?: { id: string; displayName: string | null; name: string | null; logoFile: { base64: string | null } | null } | null
+  delegate?: { displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
+  responsibleParty?: { id: string; displayName: string | null; name: string | null; logoFileID: string | null } | null
   controlImplementations?: { edges: Array<{ node: { details: string | null } | null } | null> | null }
   comments?: { totalCount: number }
   controlObjectives?: { edges: Array<{ node: { desiredOutcome: string | null } | null } | null> | null }
@@ -2312,9 +2312,9 @@ export type ControlDetailsFieldsFragment = {
   title: string | null
   externalUUID: string | null
   aliases: Array<string> | null
-  delegate: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
-  controlOwner: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
-  responsibleParty: { id: string; displayName: string | null; name: string | null; logoFile: { base64: string | null } | null } | null
+  delegate: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
+  controlOwner: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
+  responsibleParty: { id: string; displayName: string | null; name: string | null; logoFileID: string | null } | null
 }
 
 export type GetAllControlsQueryVariables = Exact<{
@@ -2376,10 +2376,10 @@ export interface GetAllControlsQuery {
         updatedBy?: string | null
         createdAt?: any
         createdBy?: string | null
-        controlOwner?: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
+        controlOwner?: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
         subcontrols?: { totalCount: number; edges: Array<{ node: { id: string; refCode: string } | null } | null> | null }
-        delegate?: { displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
-        responsibleParty?: { id: string; displayName: string | null; name: string | null; logoFile: { base64: string | null } | null } | null
+        delegate?: { displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
+        responsibleParty?: { id: string; displayName: string | null; name: string | null; logoFileID: string | null } | null
         controlImplementations?: { edges: Array<{ node: { details: string | null } | null } | null> | null }
         comments?: { totalCount: number }
         controlObjectives?: { edges: Array<{ node: { desiredOutcome: string | null } | null } | null> | null }
@@ -2429,9 +2429,9 @@ export interface GetControlByIdQuery {
     title: string | null
     externalUUID: string | null
     aliases: Array<string> | null
-    delegate: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
-    controlOwner: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
-    responsibleParty: { id: string; displayName: string | null; name: string | null; logoFile: { base64: string | null } | null } | null
+    delegate: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
+    controlOwner: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
+    responsibleParty: { id: string; displayName: string | null; name: string | null; logoFileID: string | null } | null
   }
 }
 
@@ -2484,7 +2484,7 @@ export interface GetControlAssociationsByIdQuery {
           name: string
           displayID: string
           summary: string | null
-          approver: { gravatarLogoURL: string | null; logoURL: string | null; displayName: string; avatarFile: { base64: string | null } | null } | null
+          approver: { gravatarLogoURL: string | null; logoURL: string | null; displayName: string; avatarLocalFileID: string | null } | null
         } | null
       } | null> | null
     }
@@ -2496,7 +2496,7 @@ export interface GetControlAssociationsByIdQuery {
           name: string
           displayID: string
           summary: string | null
-          approver: { gravatarLogoURL: string | null; logoURL: string | null; displayName: string; avatarFile: { base64: string | null } | null } | null
+          approver: { gravatarLogoURL: string | null; logoURL: string | null; displayName: string; avatarLocalFileID: string | null } | null
         } | null
       } | null> | null
     }
@@ -2508,7 +2508,7 @@ export interface GetControlAssociationsByIdQuery {
           title: string
           displayID: string
           details: string | null
-          assignee: { displayName: string; avatarRemoteURL: string | null; avatarFile: { base64: string | null } | null } | null
+          assignee: { displayName: string; avatarLocalFileID: string | null; avatarRemoteURL: string | null } | null
         } | null
       } | null> | null
     }
@@ -2676,7 +2676,7 @@ export interface GetAuditorDashboardControlsQuery {
         id: string
         refCode: string
         title: string | null
-        controlOwner: { displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null
+        controlOwner: { displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
         internalPolicies: { totalCount: number; edges: Array<{ node: { id: string; name: string } | null } | null> | null }
         evidence: { totalCount: number; edges: Array<{ node: { id: string; name: string; status: Types.EvidenceEvidenceStatus | null } | null } | null> | null }
         reviews: { edges: Array<{ node: { id: string; status: Types.ReviewReviewStatus | null; reviewedAt: string | null } | null } | null> | null }
@@ -2753,7 +2753,7 @@ export type ControlReportFieldsFragment = {
   category: string | null
   subcategory: string | null
   referenceFramework: string | null
-  controlOwner: { displayName: string; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
+  controlOwner: { displayName: string; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
   relatedControls: Array<{ id: string; refCode: string; status: Types.ControlControlStatus | null; referenceFramework: string | null; isSubcontrol: boolean }> | null
   linkedPolicies: { totalCount: number; internalPolicies: Array<{ id: string; name: string; status: Types.InternalPolicyDocumentStatus }> | null } | null
   evidenceStatus: {
@@ -2790,7 +2790,7 @@ export interface ControlReportsByCategoryQuery {
         category: string | null
         subcategory: string | null
         referenceFramework: string | null
-        controlOwner: { displayName: string; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
+        controlOwner: { displayName: string; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
         relatedControls: Array<{ id: string; refCode: string; status: Types.ControlControlStatus | null; referenceFramework: string | null; isSubcontrol: boolean }> | null
         linkedPolicies: { totalCount: number; internalPolicies: Array<{ id: string; name: string; status: Types.InternalPolicyDocumentStatus }> | null } | null
         evidenceStatus: {
@@ -2800,7 +2800,7 @@ export interface ControlReportsByCategoryQuery {
           countByStatus: Array<{ status: Types.EvidenceEvidenceStatus; totalCount: number }> | null
         } | null
       }> | null
-      controlOwner: { displayName: string; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
+      controlOwner: { displayName: string; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
       relatedControls: Array<{ id: string; refCode: string; status: Types.ControlControlStatus | null; referenceFramework: string | null; isSubcontrol: boolean }> | null
       linkedPolicies: { totalCount: number; internalPolicies: Array<{ id: string; name: string; status: Types.InternalPolicyDocumentStatus }> | null } | null
       evidenceStatus: {
@@ -2843,7 +2843,7 @@ export interface ControlReportsQuery {
           category: string | null
           subcategory: string | null
           referenceFramework: string | null
-          controlOwner: { displayName: string; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
+          controlOwner: { displayName: string; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
           relatedControls: Array<{ id: string; refCode: string; status: Types.ControlControlStatus | null; referenceFramework: string | null; isSubcontrol: boolean }> | null
           linkedPolicies: { totalCount: number; internalPolicies: Array<{ id: string; name: string; status: Types.InternalPolicyDocumentStatus }> | null } | null
           evidenceStatus: {
@@ -2853,7 +2853,7 @@ export interface ControlReportsQuery {
             countByStatus: Array<{ status: Types.EvidenceEvidenceStatus; totalCount: number }> | null
           } | null
         }> | null
-        controlOwner: { displayName: string; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
+        controlOwner: { displayName: string; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
         relatedControls: Array<{ id: string; refCode: string; status: Types.ControlControlStatus | null; referenceFramework: string | null; isSubcontrol: boolean }> | null
         linkedPolicies: { totalCount: number; internalPolicies: Array<{ id: string; name: string; status: Types.InternalPolicyDocumentStatus }> | null } | null
         evidenceStatus: {
@@ -3733,7 +3733,7 @@ export interface GetDocumentationTasksQuery {
         status: Types.TaskTaskStatus
         due: string | null
         updatedAt: any
-        assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarFile: { base64: string | null } | null } | null
+        assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
       } | null
     } | null> | null
     pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
@@ -4785,6 +4785,16 @@ export interface GetFileContentsQuery {
   files: { edges: Array<{ node: { id: string; base64: string | null } | null } | null> | null }
 }
 
+export type GetAvatarFileContentsQueryVariables = Exact<{
+  fileIds: Array<string> | string
+  first: number
+}>
+
+export interface GetAvatarFileContentsQuery {
+  orgMemberships: { edges: Array<{ node: { user: { avatarFile: { id: string; base64: string | null } | null } } | null } | null> | null }
+  groups: { edges: Array<{ node: { avatarFile: { id: string; base64: string | null } | null } | null } | null> | null }
+}
+
 export type GetFilesQueryVariables = Exact<{
   where?: Types.FileWhereInput | null | undefined
   orderBy?: Array<Types.FileOrder> | Types.FileOrder | null | undefined
@@ -5349,18 +5359,18 @@ export interface GetAllGroupsQuery {
         displayName: string
         gravatarLogoURL: string | null
         logoURL: string | null
+        avatarLocalFileID: string | null
         tags: Array<string> | null
         updatedAt: any
         updatedBy: string | null
         createdAt: any
         createdBy: string | null
-        avatarFile: { base64: string | null } | null
         members: {
           edges: Array<{
             node: {
               id: string
               role: Types.GroupMembershipRole
-              user: { id: string; displayName: string; avatarRemoteURL: string | null; role: Types.UserRole | null; avatarFile: { base64: string | null } | null }
+              user: { id: string; avatarLocalFileID: string | null; displayName: string; avatarRemoteURL: string | null; role: Types.UserRole | null }
             } | null
           } | null> | null
         }
@@ -5419,16 +5429,16 @@ export interface GetGroupDetailsQuery {
     displayName: string
     logoURL: string | null
     gravatarLogoURL: string | null
+    avatarLocalFileID: string | null
     isManaged: boolean | null
     tags: Array<string> | null
     additionalRoles: Array<string> | null
-    avatarFile: { base64: string | null } | null
     members: {
       edges: Array<{
         node: {
           id: string
           role: Types.GroupMembershipRole
-          user: { id: string; displayName: string; avatarRemoteURL: string | null; role: Types.UserRole | null; avatarFile: { base64: string | null } | null }
+          user: { id: string; displayName: string; avatarLocalFileID: string | null; avatarRemoteURL: string | null; role: Types.UserRole | null }
         } | null
       } | null> | null
     }
@@ -6452,8 +6462,8 @@ export interface GetInternalPoliciesListQuery {
         revision: string | null
         status: Types.InternalPolicyDocumentStatus | null
         tags: Array<string> | null
-        approver: { displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null
-        delegate: { displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null
+        approver: { displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
+        delegate: { displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
         controls: { edges: Array<{ node: { id: string; refCode: string } | null } | null> | null }
         procedures: { edges: Array<{ node: { id: string; name: string } | null } | null> | null }
       } | null
@@ -6533,8 +6543,8 @@ export type InternalPolicyByIdFragment = {
   externalFileID: string | null
   sourceDefinitionID: string | null
   file: { id: string; presignedURL: string | null; providedFileName: string; providedFileExtension: string; detectedMimeType: string | null } | null
-  approver: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null
-  delegate: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null
+  approver: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
+  delegate: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
 }
 
 export type GetInternalPolicyByIdMinifiedQueryVariables = Exact<{
@@ -6574,8 +6584,8 @@ export interface GetInternalPolicyDetailsByIdQuery {
     externalFileID: string | null
     sourceDefinitionID: string | null
     file: { id: string; presignedURL: string | null; providedFileName: string; providedFileExtension: string; detectedMimeType: string | null } | null
-    approver: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null
-    delegate: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null
+    approver: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
+    delegate: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
   }
 }
 
@@ -6599,7 +6609,7 @@ export interface GetInternalPolicyAssociationsByIdQuery {
           status: Types.ProcedureDocumentStatus | null
           details: string | null
           detailsJSON: Array<any> | null
-          approver: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null
+          approver: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
         } | null
       } | null> | null
     }
@@ -7029,7 +7039,7 @@ export interface OrgMembershipsQuery {
           email: string
           role: Types.UserRole | null
           createdAt: any
-          avatarFile: { id: string; base64: string | null } | null
+          avatarLocalFileID: string | null
         }
       } | null
     } | null> | null
@@ -7041,7 +7051,7 @@ export type OrgMembershipsByIdsQueryVariables = Exact<{
 }>
 
 export interface OrgMembershipsByIdsQuery {
-  orgMemberships: { edges: Array<{ node: { user: { id: string; displayName: string; avatarRemoteURL: string | null; avatarFile: { base64: string | null } | null } } | null } | null> | null }
+  orgMemberships: { edges: Array<{ node: { user: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } } | null } | null> | null }
 }
 
 export type OrgMembershipsExportQueryVariables = Exact<{
@@ -8109,8 +8119,8 @@ export interface GetProceduresTableListQuery {
         revision: string | null
         status: Types.ProcedureDocumentStatus | null
         tags: Array<string> | null
-        approver: { displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null
-        delegate: { displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null
+        approver: { displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
+        delegate: { displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
         internalPolicies: { edges: Array<{ node: { id: string; name: string } | null } | null> | null }
         controls: { edges: Array<{ node: { id: string; refCode: string } | null } | null> | null }
       } | null
@@ -8155,8 +8165,8 @@ export type ProcedureByIdFragment = {
   approvalRequired: boolean | null
   procedureKindName: string | null
   detailsJSON: Array<any> | null
-  approver: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null
-  delegate: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null
+  approver: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
+  delegate: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
 }
 
 export type GetProcedureAssociationsByIdQueryVariables = Exact<{
@@ -8206,8 +8216,8 @@ export interface GetProcedureDetailsByIdQuery {
     approvalRequired: boolean | null
     procedureKindName: string | null
     detailsJSON: Array<any> | null
-    approver: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null
-    delegate: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null
+    approver: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
+    delegate: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
   }
 }
 
@@ -8368,7 +8378,7 @@ export interface GetProgramWorkTasksQuery {
         status: Types.TaskTaskStatus
         due: string | null
         createdAt: any
-        assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarFile: { base64: string | null } | null } | null
+        assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
         controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
         internalPolicies: { edges: Array<{ node: { id: string; name: string } | null } | null> | null }
         procedures: { edges: Array<{ node: { id: string; name: string } | null } | null> | null }
@@ -8640,16 +8650,12 @@ export type GetProgramSettingsQueryVariables = Exact<{
 
 export interface GetProgramSettingsQuery {
   program: {
-    viewers: { edges: Array<{ node: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null } | null> | null }
-    editors: { edges: Array<{ node: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarFile: { base64: string | null } | null } | null } | null> | null }
+    viewers: { edges: Array<{ node: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null } | null> | null }
+    editors: { edges: Array<{ node: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null } | null> | null }
     members: {
       totalCount: number
       edges: Array<{
-        node: {
-          id: string
-          role: Types.ProgramMembershipRole
-          user: { email: string; id: string; displayName: string; avatarRemoteURL: string | null; avatarFile: { id: string; base64: string | null } | null }
-        } | null
+        node: { id: string; role: Types.ProgramMembershipRole; user: { email: string; id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } } | null
       } | null> | null
     }
   }
@@ -8668,11 +8674,7 @@ export interface GetProgramMembersQuery {
     totalCount: number
     pageInfo: { endCursor: any; hasNextPage: boolean; hasPreviousPage: boolean; startCursor: any }
     edges: Array<{
-      node: {
-        id: string
-        role: Types.ProgramMembershipRole
-        user: { id: string; displayName: string; email: string; avatarRemoteURL: string | null; avatarFile: { base64: string | null } | null }
-      } | null
+      node: { id: string; role: Types.ProgramMembershipRole; user: { id: string; displayName: string; email: string; avatarLocalFileID: string | null; avatarRemoteURL: string | null } } | null
     } | null> | null
   }
 }
@@ -8687,29 +8689,13 @@ export interface GetProgramGroupsQuery {
     viewers: {
       totalCount: number
       edges: Array<{
-        node: {
-          name: string
-          displayName: string
-          id: string
-          gravatarLogoURL: string | null
-          logoURL: string | null
-          avatarFile: { base64: string | null } | null
-          members: { totalCount: number }
-        } | null
+        node: { name: string; displayName: string; id: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null; members: { totalCount: number } } | null
       } | null> | null
     }
     editors: {
       totalCount: number
       edges: Array<{
-        node: {
-          name: string
-          displayName: string
-          id: string
-          gravatarLogoURL: string | null
-          logoURL: string | null
-          avatarFile: { base64: string | null } | null
-          members: { totalCount: number }
-        } | null
+        node: { name: string; displayName: string; id: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null; members: { totalCount: number } } | null
       } | null> | null
     }
   }
@@ -10337,7 +10323,7 @@ export interface GetStandardsCatalogQuery {
         tags: Array<string> | null
         description: string | null
         systemOwned: boolean | null
-        logoFile: { base64: string | null } | null
+        logoFileID: string | null
         controls: { totalCount: number }
       } | null
     } | null> | null
@@ -10372,9 +10358,9 @@ export interface GetStandardDetailsQuery {
     framework: string | null
     governingBody: string | null
     systemOwned: boolean | null
+    logoFileID: string | null
     controls: { totalCount: number }
     controlsWithSubcontrols: { totalCount: number }
-    logoFile: { base64: string | null } | null
   }
 }
 
@@ -10415,7 +10401,7 @@ export interface GetStandardsPaginatedQuery {
   standards: {
     totalCount: number
     edges: Array<{
-      node: { id: string; shortName: string | null; description: string | null; systemOwned: boolean | null; governingBodyLogoURL: string | null; logoFile: { base64: string | null } | null } | null
+      node: { id: string; shortName: string | null; description: string | null; systemOwned: boolean | null; governingBodyLogoURL: string | null; logoFileID: string | null } | null
     } | null> | null
     pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
   }
@@ -10510,9 +10496,9 @@ export interface GetSubcontrolByIdQuery {
     }
     controlImplementations: { edges: Array<{ node: { details: string | null; status: Types.ControlImplementationDocumentStatus | null; verificationDate: any } | null } | null> | null }
     evidence: { edges: Array<{ node: { id: string; displayID: string; name: string; creationDate: string } | null } | null> | null }
-    delegate: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
-    controlOwner: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarFile: { base64: string | null } | null } | null
-    responsibleParty: { id: string; displayName: string | null; name: string | null; logoFile: { base64: string | null } | null } | null
+    delegate: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
+    controlOwner: { id: string; displayName: string; logoURL: string | null; gravatarLogoURL: string | null; avatarLocalFileID: string | null } | null
+    responsibleParty: { id: string; displayName: string | null; name: string | null; logoFileID: string | null } | null
   }
 }
 
@@ -10527,23 +10513,13 @@ export interface GetSubcontrolAssociationsByIdQuery {
     internalPolicies: {
       totalCount: number
       edges: Array<{
-        node: {
-          id: string
-          name: string
-          displayID: string
-          approver: { gravatarLogoURL: string | null; logoURL: string | null; displayName: string; avatarFile: { base64: string | null } | null } | null
-        } | null
+        node: { id: string; name: string; displayID: string; approver: { gravatarLogoURL: string | null; logoURL: string | null; displayName: string; avatarLocalFileID: string | null } | null } | null
       } | null> | null
     }
     procedures: {
       totalCount: number
       edges: Array<{
-        node: {
-          id: string
-          name: string
-          displayID: string
-          approver: { gravatarLogoURL: string | null; logoURL: string | null; displayName: string; avatarFile: { base64: string | null } | null } | null
-        } | null
+        node: { id: string; name: string; displayID: string; approver: { gravatarLogoURL: string | null; logoURL: string | null; displayName: string; avatarLocalFileID: string | null } | null } | null
       } | null> | null
     }
     tasks: {
@@ -10554,7 +10530,7 @@ export interface GetSubcontrolAssociationsByIdQuery {
           title: string
           displayID: string
           details: string | null
-          assignee: { displayName: string; avatarRemoteURL: string | null; avatarFile: { base64: string | null } | null } | null
+          assignee: { displayName: string; avatarLocalFileID: string | null; avatarRemoteURL: string | null } | null
         } | null
       } | null> | null
     }
@@ -10862,7 +10838,7 @@ export type CreateSubprocessorMutationVariables = Exact<{
 }>
 
 export interface CreateSubprocessorMutation {
-  createSubprocessor: { subprocessor: { id: string; name: string; logoRemoteURL: string | null; logoFile: { base64: string | null } | null } }
+  createSubprocessor: { subprocessor: { id: string; name: string; logoFileID: string | null; logoRemoteURL: string | null } }
 }
 
 export type UpdateSubprocessorMutationVariables = Exact<{
@@ -10887,7 +10863,7 @@ export type GetSubprocessorsQueryVariables = Exact<{
 export interface GetSubprocessorsQuery {
   subprocessors: {
     totalCount: number
-    edges: Array<{ node: { id: string; name: string; description: string | null; logoRemoteURL: string | null; logoFile: { base64: string | null } | null } | null } | null> | null
+    edges: Array<{ node: { id: string; name: string; description: string | null; logoFileID: string | null; logoRemoteURL: string | null } | null } | null> | null
     pageInfo: { endCursor: any; hasNextPage: boolean; hasPreviousPage: boolean; startCursor: any }
   }
 }
@@ -11249,8 +11225,8 @@ export interface TasksWithFilterQuery {
         source: string | null
         sourceKey: string | null
         metadata: any
-        assigner: { displayName: string; avatarRemoteURL: string | null; avatarFile: { base64: string | null } | null } | null
-        assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarFile: { base64: string | null } | null } | null
+        assigner: { displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
+        assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
       } | null
     } | null> | null
     pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
@@ -11302,13 +11278,7 @@ export interface TaskQuery {
     tasks: Array<{ id: string; title: string; displayID: string; details: string | null }> | null
     comments: {
       edges: Array<{
-        node: {
-          id: string
-          createdAt: any
-          createdBy: string | null
-          text: string
-          owner: { avatarRemoteURL: string | null; displayName: string; avatarFile: { base64: string | null } | null } | null
-        } | null
+        node: { id: string; createdAt: any; createdBy: string | null; text: string; owner: { avatarRemoteURL: string | null; avatarLocalFileID: string | null; displayName: string } | null } | null
       } | null> | null
     }
   }
@@ -11754,7 +11724,7 @@ export type GetTrustCenterEntitiesQueryVariables = Exact<{
 }>
 
 export interface GetTrustCenterEntitiesQuery {
-  trustCenterEntities: { edges: Array<{ node: { id: string; name: string; url: string | null; logoFile: { base64: string | null } | null } | null } | null> | null }
+  trustCenterEntities: { edges: Array<{ node: { id: string; name: string; url: string | null; logoFileID: string | null } | null } | null> | null }
 }
 
 export type CreateTrustCenterEntityMutationVariables = Exact<{
@@ -11957,7 +11927,7 @@ export interface GetTrustCenterNdaRequestsQuery {
         autoApproved: boolean | null
         signedAt: string | null
         status: Types.TrustCenterNdaRequestTrustCenterNdaRequestStatus | null
-        approvedByUser: { id: string; displayName: string; avatarRemoteURL: string | null; avatarFile: { base64: string | null } | null } | null
+        approvedByUser: { id: string; displayName: string; avatarLocalFileID: string | null; avatarRemoteURL: string | null } | null
       } | null
     } | null> | null
   }
@@ -12019,7 +11989,7 @@ export interface GetTrustCenterSubprocessorsQuery {
         createdBy: string | null
         updatedAt: any
         updatedBy: string | null
-        subprocessor: { id: string; name: string; description: string | null; logoRemoteURL: string | null; systemOwned: boolean | null; logoFile: { base64: string | null } | null }
+        subprocessor: { id: string; name: string; description: string | null; logoRemoteURL: string | null; systemOwned: boolean | null; logoFileID: string | null }
       } | null
     } | null> | null
     pageInfo: { startCursor: any; endCursor: any; hasNextPage: boolean; hasPreviousPage: boolean }
@@ -12068,7 +12038,7 @@ export interface GetTrustCenterSubprocessorByIdQuery {
     id: string
     trustCenterSubprocessorKindName: string | null
     countries: Array<string> | null
-    subprocessor: { id: string; name: string; description: string | null; logoRemoteURL: string | null; systemOwned: boolean | null; logoFile: { base64: string | null } | null }
+    subprocessor: { id: string; name: string; description: string | null; logoRemoteURL: string | null; systemOwned: boolean | null; logoFileID: string | null }
   }
 }
 
@@ -12135,8 +12105,8 @@ export interface GetTrustCenterQuery {
           notifySubscribersOnSubprocessorChange: boolean | null
           allowSubscribers: boolean | null
           ndaApproverGroupID: string | null
-          logoFile: { id: string; base64: string | null } | null
-          faviconFile: { id: string; base64: string | null } | null
+          logoFile: { id: string } | null
+          faviconFile: { id: string } | null
           ndaApproverGroup: { id: string; displayName: string; name: string } | null
         } | null
         previewSetting: {
@@ -12159,8 +12129,8 @@ export interface GetTrustCenterQuery {
           logoRemoteURL: string | null
           securityContact: string | null
           updatedAt: any
-          logoFile: { id: string; base64: string | null } | null
-          faviconFile: { id: string; base64: string | null } | null
+          logoFile: { id: string } | null
+          faviconFile: { id: string } | null
         } | null
         watermarkConfig: {
           id: string
@@ -12839,13 +12809,13 @@ export interface VulnerabilityQuery {
     fixedAt: string | null
     autoDismissedAt: string | null
     publishedAt: string | null
-    assignedToUser: { id: string; displayName: string; avatarRemoteURL: string | null; avatarFile: { base64: string | null } | null } | null
+    assignedToUser: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
     assignedToGroup: { id: string; displayName: string } | null
     assignedToIdentityHolder: { id: string; fullName: string; email: string } | null
-    reviewedByUser: { id: string; displayName: string; avatarRemoteURL: string | null; avatarFile: { base64: string | null } | null } | null
+    reviewedByUser: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
     reviewedByGroup: { id: string; displayName: string } | null
     reviewedByIdentityHolder: { id: string; fullName: string; email: string } | null
-    internalOwnerUser: { id: string; displayName: string; avatarRemoteURL: string | null; avatarFile: { base64: string | null } | null } | null
+    internalOwnerUser: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
     internalOwnerGroup: { id: string; displayName: string } | null
     internalOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
     remediations: { totalCount: number; edges: Array<{ node: { id: string } | null } | null> | null }

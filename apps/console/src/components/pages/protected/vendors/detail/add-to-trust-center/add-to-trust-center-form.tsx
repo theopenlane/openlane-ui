@@ -18,7 +18,7 @@ import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { useOrganizationRoles } from '@/lib/query-hooks/permissions'
 import { hasPermission } from '@/lib/authz/utils'
 import { AccessEnum } from '@/lib/authz/enums/access-enum'
-import { useLoadVendorLogoUrl } from '@/lib/graphql-hooks/vendor-logo'
+import { useLoadStoredFileUrl } from '@/lib/graphql-hooks/stored-image'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import {
@@ -45,7 +45,7 @@ export const AddToTrustCenterForm = ({ vendor, canLinkVendor, existingTarget, on
   const canCreateCategory = hasPermission(orgPermission?.roles, AccessEnum.CanCreateCustomTypeEnum, session)
   const canCreateSubprocessor = hasPermission(orgPermission?.roles, AccessEnum.CanCreateSubprocessor, session)
   const { successNotification, errorNotification, warningNotification } = useNotification()
-  const loadLogoUrl = useLoadVendorLogoUrl()
+  const loadLogoUrl = useLoadStoredFileUrl()
   const { mutateAsync: createSubprocessor } = useCreateSubprocessor()
   const { mutateAsync: updateSubprocessor } = useUpdateSubprocessor()
   const { mutateAsync: createTrustCenterSubprocessor } = useCreateTrustCenterSubprocessor()

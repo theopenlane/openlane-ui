@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
 import Image from 'next/image'
+import { useStoredImage } from '@/lib/graphql-hooks/stored-image'
+import Skeleton from '@/components/shared/skeleton/skeleton'
 import Iso27001 from '@/assets/standards/iso27001'
 import Iso27002 from '@/assets/standards/iso27002'
 import Nist80053 from '@/assets/standards/nist80053'
@@ -25,13 +27,16 @@ type TStandardsIconMapperProps = {
   height?: number
   width?: number
   logoSrc?: string | null
+  logoFileId?: string | null
   isCustom?: boolean
 }
 
 export const STANDARD_ICON_WIDTH = 101
 export const STANDARD_ICON_HEIGHT = 110
 
-export const StandardsIconMapper = ({ shortName, height, width, logoSrc, isCustom = false }: TStandardsIconMapperProps) => {
+export const StandardsIconMapper = ({ shortName, height, width, logoSrc: providedLogoSrc, logoFileId, isCustom = false }: TStandardsIconMapperProps) => {
+  const storedLogo = useStoredImage('file', providedLogoSrc ? null : logoFileId)
+  const logoSrc = providedLogoSrc ?? storedLogo.src
   const icon = useMemo(() => {
     const sizeProps = { height, width }
     if (logoSrc) {
@@ -74,5 +79,6 @@ export const StandardsIconMapper = ({ shortName, height, width, logoSrc, isCusto
     }
     return iconMap[shortName] || <Custom {...sizeProps} />
   }, [shortName, width, height, logoSrc, isCustom])
+  if (storedLogo.isLoading) return <Skeleton width={width ?? STANDARD_ICON_WIDTH} height={height ?? STANDARD_ICON_HEIGHT} className="shrink-0 rounded-md" />
   return <>{icon}</>
 }

@@ -13,6 +13,33 @@ export const GET_FILE_CONTENTS = gql`
   }
 `
 
+export const GET_AVATAR_FILE_CONTENTS = gql`
+  query GetAvatarFileContents($fileIds: [ID!]!, $first: Int!) {
+    orgMemberships(where: { hasUserWith: [{ avatarLocalFileIDIn: $fileIds }] }, first: $first) {
+      edges {
+        node {
+          user {
+            avatarFile {
+              id
+              base64
+            }
+          }
+        }
+      }
+    }
+    groups(where: { avatarLocalFileIDIn: $fileIds, isManaged: false }, first: $first) {
+      edges {
+        node {
+          avatarFile {
+            id
+            base64
+          }
+        }
+      }
+    }
+  }
+`
+
 export const GET_FILES = gql`
   query GetFiles($where: FileWhereInput, $orderBy: [FileOrder!], $first: Int, $last: Int, $before: Cursor, $after: Cursor, $withEvidence: Boolean! = false) {
     files(where: $where, orderBy: $orderBy, first: $first, last: $last, before: $before, after: $after) {

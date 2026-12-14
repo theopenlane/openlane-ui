@@ -24,9 +24,7 @@ export const CONTROL_LIST_FIELDS_FRAGMENT = gql`
       displayName
       logoURL
       gravatarLogoURL
-      avatarFile {
-        base64
-      }
+      avatarLocalFileID
     }
     subcontrols @include(if: $includeSubcontrols) {
       totalCount
@@ -41,17 +39,13 @@ export const CONTROL_LIST_FIELDS_FRAGMENT = gql`
       displayName
       logoURL
       gravatarLogoURL
-      avatarFile {
-        base64
-      }
+      avatarLocalFileID
     }
     responsibleParty @include(if: $includeResponsibleParty) {
       id
       displayName
       name
-      logoFile {
-        base64
-      }
+      logoFileID
     }
     controlImplementations @include(if: $includeControlImplementations) {
       edges {
@@ -189,26 +183,20 @@ export const CONTROL_DETAILS_FIELDS_FRAGMENT = gql`
       displayName
       logoURL
       gravatarLogoURL
-      avatarFile {
-        base64
-      }
+      avatarLocalFileID
     }
     controlOwner {
       id
       displayName
       logoURL
       gravatarLogoURL
-      avatarFile {
-        base64
-      }
+      avatarLocalFileID
     }
     responsibleParty {
       id
       displayName
       name
-      logoFile {
-        base64
-      }
+      logoFileID
     }
     externalUUID
     aliases
@@ -343,9 +331,7 @@ export const GET_CONTROL_ASSOCIATIONS_BY_ID = gql`
               gravatarLogoURL
               logoURL
               displayName
-              avatarFile {
-                base64
-              }
+              avatarLocalFileID
             }
           }
         }
@@ -363,9 +349,7 @@ export const GET_CONTROL_ASSOCIATIONS_BY_ID = gql`
               gravatarLogoURL
               logoURL
               displayName
-              avatarFile {
-                base64
-              }
+              avatarLocalFileID
             }
           }
         }
@@ -381,9 +365,7 @@ export const GET_CONTROL_ASSOCIATIONS_BY_ID = gql`
             details
             assignee {
               displayName
-              avatarFile {
-                base64
-              }
+              avatarLocalFileID
               avatarRemoteURL
             }
           }
@@ -705,9 +687,7 @@ export const GET_AUDITOR_DASHBOARD_CONTROLS = gql`
             displayName
             gravatarLogoURL
             logoURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
           }
           internalPolicies {
             totalCount
@@ -804,9 +784,7 @@ export const CONTROL_REPORT_FIELDS_FRAGMENT = gql`
     controlOwner {
       displayName
       gravatarLogoURL
-      avatarFile {
-        base64
-      }
+      avatarLocalFileID
     }
     relatedControls {
       id

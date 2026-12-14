@@ -1,13 +1,13 @@
 'use client'
 
 import React, { useState, useRef } from 'react'
-import { Avatar, AvatarFallback, AvatarImage } from '@repo/ui/avatar'
 import { Popover, PopoverTrigger, PopoverContent } from '@repo/ui/popover'
+import { Avatar } from '@/components/shared/avatar/avatar'
 
 interface AvatarListData {
   id: string
-  imageUrl?: string
-  fallback?: string
+  avatarLocalFileID?: string | null
+  avatarRemoteURL?: string | null
   displayName?: string
 }
 
@@ -36,10 +36,8 @@ const AvatarList = ({ data, max = 10 }: AvatarListProps) => {
 
   return (
     <div className="relative flex">
-      {visibleAvatars.map(({ id, imageUrl, fallback, displayName }, index) => (
-        <Avatar key={id} className={`w-[30px] h-[30px] border border-white bg-white ${index !== 0 ? '-ml-2' : ''}`}>
-          {imageUrl ? <AvatarImage src={imageUrl} alt={displayName} /> : <AvatarFallback>{fallback}</AvatarFallback>}
-        </Avatar>
+      {visibleAvatars.map((item, index) => (
+        <Avatar key={item.id} entity={item} className={`w-[30px] h-[30px] border border-white bg-white ${index !== 0 ? '-ml-2' : ''}`} />
       ))}
 
       {hiddenCount > 0 && (
@@ -51,10 +49,10 @@ const AvatarList = ({ data, max = 10 }: AvatarListProps) => {
           </PopoverTrigger>
 
           <PopoverContent onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} className="max-h-80 w-60 p-0">
-            {hiddenAvatars.map(({ id, displayName, imageUrl, fallback }, index) => (
-              <div key={id} className={`flex items-center gap-2 p-2 ${index !== hiddenAvatars.length - 1 ? 'border-b' : ''}`}>
-                <Avatar className="w-5 h-5">{imageUrl ? <AvatarImage src={imageUrl} alt={displayName} /> : <AvatarFallback>{fallback}</AvatarFallback>}</Avatar>
-                <span className="text-sm">{displayName}</span>
+            {hiddenAvatars.map((item, index) => (
+              <div key={item.id} className={`flex items-center gap-2 p-2 ${index !== hiddenAvatars.length - 1 ? 'border-b' : ''}`}>
+                <Avatar entity={item} className="w-5 h-5" />
+                <span className="text-sm">{item.displayName}</span>
               </div>
             ))}
           </PopoverContent>

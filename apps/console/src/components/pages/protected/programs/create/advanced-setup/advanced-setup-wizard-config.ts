@@ -66,7 +66,7 @@ export const memberUserSchema = z
     email: z.string().email().optional(),
     role: z.string().optional(),
     createdAt: z.string().optional(),
-    avatarFile: z.object({ base64: z.string().nullable().optional() }).nullable().optional(),
+    avatarLocalFileID: z.string().nullable().optional(),
   })
   .passthrough()
 
@@ -95,7 +95,7 @@ export const groupSchema = z
     displayName: z.string().nullable().optional(),
     gravatarLogoURL: z.string().nullable().optional(),
     logoURL: z.string().nullable().optional(),
-    avatarFile: z.object({ base64: z.string().nullable().optional() }).nullable().optional(),
+    avatarLocalFileID: z.string().nullable().optional(),
     members: z
       .object({
         edges: z.array(groupMemberSchema),
