@@ -2,26 +2,29 @@ import type { Page, Response } from '@playwright/test'
 
 import { test, expect } from '../fixtures/auth'
 import { waitForMutation } from '../utils/mutations'
+import { FAKE_IDP_ORIGIN, isOrganizationsQuery, readSessionIdentity, stubSsoAuthorize, stubSsoEnforcedMembership } from '../utils/sso-enforcement'
 import { uniqueName } from '../utils/unique'
 
 interface FakeGrant {
   id: string
   clientName: string
   isActive: boolean
+  userID?: string
+  ssoAuthorizations?: Record<string, string>
 }
 
-const grantNode = ({ id, clientName, isActive }: FakeGrant) => ({
+const grantNode = ({ id, clientName, isActive, userID, ssoAuthorizations }: FakeGrant) => ({
   id,
   clientID: 'https://app.example.com/oauth/client.json',
   clientName,
   clientURI: null,
   logoURI: null,
-  kind: 'ORGANIZATION',
-  accessLevel: null,
+  kind: userID ? 'USER' : 'ORGANIZATION',
+  accessLevel: userID ? 'READ' : null,
   scopes: ['evidence:read', 'evidence:write'],
-  ssoAuthorizations: null,
-  installedByUserID: 'e2e-unknown-user',
-  userID: null,
+  ssoAuthorizations: ssoAuthorizations ?? null,
+  installedByUserID: userID ?? 'e2e-unknown-user',
+  userID: userID ?? null,
   lastUsedAt: null,
   isActive,
   revokedReason: null,
@@ -106,5 +109,37 @@ test.describe('connected apps', () => {
 
     expect(variablesOf(await mutation)).toEqual({ deleteOauthGrantId: 'e2e-grant-delete' })
     await expect(rowFor(page, clientName)).toHaveCount(0)
+  })
+
+  test('a personal app not yet authorized for SSO warns, and the warning starts the authorization', async ({ page }) => {
+    const clientName = uniqueName('E2E App')
+    const { userId, organizationId } = await readSessionIdentity(page)
+    await stubGrants(page, { id: 'e2e-grant-sso', clientName, isActive: true, userID: userId })
+    await stubSsoEnforcedMembership(page)
+    const authorizeBodies = await stubSsoAuthorize(page)
+    await openConnectedApps(page, clientName)
+
+    await rowFor(page, clientName)
+      .getByRole('button', { name: `requires SSO, so ${clientName} can't access it yet` })
+      .click()
+
+    await expect(page).toHaveURL(`${FAKE_IDP_ORIGIN}/authorize`)
+    expect(authorizeBodies).toEqual([{ organization_id: organizationId, token_id: 'e2e-grant-sso', token_type: 'oauth' }])
+  })
+
+  test('a personal app already authorized for SSO shows no warning', async ({ page }) => {
+    const clientName = uniqueName('E2E App')
+    const { userId, organizationId } = await readSessionIdentity(page)
+    await stubGrants(page, { id: 'e2e-grant-sso-ok', clientName, isActive: true, userID: userId, ssoAuthorizations: { [organizationId]: '2026-01-15T00:00:00Z' } })
+    await stubSsoEnforcedMembership(page)
+    const organizationsLoaded = page.waitForResponse((response) => isOrganizationsQuery(response.request().postData()))
+    await openConnectedApps(page, clientName)
+    await organizationsLoaded
+
+    await expect(rowFor(page, clientName).getByText('Active')).toBeVisible()
+    await expect(rowFor(page, clientName).getByRole('button', { name: /requires SSO/ })).toHaveCount(0)
+    await page.getByRole('button', { name: `Actions for ${clientName}` }).click()
+    await expect(page.getByRole('menuitem', { name: 'Revoke access' })).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: 'Authorize for SSO' })).toHaveCount(0)
   })
 })

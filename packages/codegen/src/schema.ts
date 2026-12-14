@@ -7547,8 +7547,8 @@ export interface GetAllOrganizationsQuery {
         avatarRemoteURL: string | null
         personalOrg: boolean | null
         avatarFile: { id: string; base64: string | null } | null
-        setting: { identityProviderLoginEnforced: boolean } | null
-        members: { edges: Array<{ node: { id: string; role: Types.OrgMembershipRole } | null } | null> | null }
+        setting: { identityProviderLoginEnforced: boolean; ssoExemptDomains: Array<string> | null } | null
+        members: { edges: Array<{ node: { id: string; role: Types.OrgMembershipRole; ssoExempt: boolean | null } | null } | null> | null }
       } | null
     } | null> | null
   }

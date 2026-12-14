@@ -20,6 +20,7 @@ import { useModuleAccess } from '@/lib/subscription-plan/hooks/use-module-access
 import { PlanEnum } from '@/lib/subscription-plan/plan-enum'
 import { useSSOAuthorizeResultNotification } from '../hooks/use-sso-authorize-result'
 import { getConnectedAppsColumns } from './connected-apps-columns'
+import { useGrantSSOContext } from './grant-sso'
 import { CONNECTED_APPS_FILTER_FIELDS, CONNECTED_APPS_SORT_FIELDS } from './connected-apps-config'
 
 const TABLE_KEY = TableKeyEnum.OAUTH_GRANT
@@ -45,7 +46,8 @@ const ConnectedAppsTableContent: React.FC = () => {
   useQueryErrorNotification({ error, description: 'Failed to load connected apps' })
 
   const { authorMaps } = useAuthorMaps(oauthGrantsNodes.map((grant) => grant.installedByUserID))
-  const columns = useMemo(() => getConnectedAppsColumns({ authorMaps, canManageOrganization }), [authorMaps, canManageOrganization])
+  const ssoContext = useGrantSSOContext()
+  const columns = useMemo(() => getConnectedAppsColumns({ authorMaps, canManageOrganization, ssoContext }), [authorMaps, canManageOrganization, ssoContext])
 
   return (
     <TableEmptyStateProvider noun="connected app">

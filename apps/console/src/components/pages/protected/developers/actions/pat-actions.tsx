@@ -6,7 +6,9 @@ import { usePathname } from 'next/navigation'
 import { useDeleteApiToken, useDeletePersonalAccessToken } from '@/lib/graphql-hooks/tokens'
 import { useNotification } from '@/hooks/useNotification'
 import { useOrganization } from '@/hooks/useOrganization'
+import { useSession } from 'next-auth/react'
 import { useSSOAuthorize } from '../hooks/sso'
+import { userMustSSO } from '@/lib/auth/utils/sso-enforcement'
 import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import PersonalApiKeyDialog from '../personal-access-token-crud-slideout'
@@ -28,6 +30,7 @@ export const TokenAction = ({ tokenId, tokenName, tokenDescription, tokenExpires
   const { mutateAsync: deleteApiToken } = useDeleteApiToken()
   const { successNotification, errorNotification } = useNotification()
   const { allOrgs } = useOrganization()
+  const { data: session } = useSession()
   const path = usePathname()
   const isApiTokens = path.includes('/api-tokens')
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
@@ -37,7 +40,7 @@ export const TokenAction = ({ tokenId, tokenName, tokenDescription, tokenExpires
   const orgsNeedingSSO = isApiTokens
     ? []
     : allOrgs.filter(
-        (org) => tokenAuthorizedOrganizations?.some((authOrg) => authOrg.id === org?.node?.id) && org?.node?.setting?.identityProviderLoginEnforced && !tokenSsoAuthorizations?.[org?.node?.id ?? ''],
+        (org) => tokenAuthorizedOrganizations?.some((authOrg) => authOrg.id === org?.node?.id) && userMustSSO(org?.node, session?.user?.email) && !tokenSsoAuthorizations?.[org?.node?.id ?? ''],
       )
 
   const handleDeleteToken = async () => {

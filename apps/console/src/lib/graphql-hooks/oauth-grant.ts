@@ -1,7 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import {
+  OauthGrantOAuthGrantKind,
   type OauthGrantsWithFilterQuery,
+  type OauthGrantWhereInput,
   type OauthGrantsWithFilterQueryVariables,
   type UpdateOauthGrantMutation,
   type UpdateOauthGrantMutationVariables,
@@ -11,6 +13,7 @@ import {
 
 import { type TPagination } from '@repo/ui/pagination-types'
 import { GET_ALL_OAUTH_GRANTS, UPDATE_OAUTH_GRANT, DELETE_OAUTH_GRANT } from '@repo/codegen/query/oauth-grant'
+import { getNodes } from '@/lib/graphql-hooks/connection'
 
 type GetAllOauthGrantsArgs = {
   where?: OauthGrantsWithFilterQueryVariables['where']
@@ -39,6 +42,21 @@ export const useOauthGrantsWithFilter = ({ where, orderBy, pagination, enabled =
   const oauthGrantsNodes: OauthGrantsNodeNonNull[] = edges.filter((edge) => edge != null).map((edge) => edge?.node as OauthGrantsNodeNonNull)
 
   return { ...queryResult, oauthGrantsNodes }
+}
+
+type TPersonalGrantMatch = { [K in 'clientID' | 'userID' | 'ownerID']-?: NonNullable<OauthGrantWhereInput[K]> }
+
+export const useFetchActivePersonalOauthGrant = () => {
+  const { client } = useGraphQLClient()
+
+  return async (match: TPersonalGrantMatch): Promise<OauthGrantsNodeNonNull | undefined> => {
+    const variables: OauthGrantsWithFilterQueryVariables = {
+      where: { ...match, kind: OauthGrantOAuthGrantKind.USER, isActive: true },
+      first: 1,
+    }
+    const result = await client.request<OauthGrantsWithFilterQuery>(GET_ALL_OAUTH_GRANTS, variables)
+    return getNodes(result.oauthGrants)[0]
+  }
 }
 
 export const useUpdateOauthGrant = () => {

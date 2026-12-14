@@ -1,6 +1,8 @@
+import { TriangleAlert } from 'lucide-react'
 import { OauthGrantOAuthGrantKind } from '@repo/codegen/src/schema'
 import { type ColumnDef } from '@repo/ui/table-types'
 import { Badge } from '@repo/ui/badge'
+import { Button } from '@repo/ui/button'
 import { SystemTooltip } from '@repo/ui/system-tooltip'
 import { DateCell } from '@/components/shared/crud-base/columns/date-cell'
 import { Link } from '@/components/shared/link/link'
@@ -11,12 +13,15 @@ import { USER_SCOPE } from '@/lib/oauth/consent-access'
 import { formatDate } from '@/utils/date'
 import { isValidUrl, toHostname } from '@/utils/normalizeUrl'
 import { ScopesCell } from '../table/scopes-cell'
+import { useSSOAuthorize } from '../hooks/sso'
 import { ConnectedAppActions } from './connected-app-actions'
 import { getAccessLevelLabel, getGrantKindLabel } from './connected-apps-config'
+import { grantNeedsSSO, type TGrantSSOContext } from './grant-sso'
 
 type ColumnParams = {
   authorMaps: AuthorMaps
   canManageOrganization: boolean
+  ssoContext: TGrantSSOContext
 }
 
 const AppCell: React.FC<{ grant: OauthGrantsNodeNonNull }> = ({ grant }) => (
@@ -32,8 +37,31 @@ const AppCell: React.FC<{ grant: OauthGrantsNodeNonNull }> = ({ grant }) => (
   </div>
 )
 
-const StatusCell: React.FC<{ grant: OauthGrantsNodeNonNull }> = ({ grant }) => {
-  if (grant.isActive) return <Badge variant="green">Active</Badge>
+const SSORequiredWarning: React.FC<{ grant: OauthGrantsNodeNonNull }> = ({ grant }) => {
+  const { handleSSOAuthorize, isAuthorizingSSO } = useSSOAuthorize({ tokenType: 'oauth', tokenId: grant.id })
+
+  return (
+    <Button
+      type="button"
+      variant="transparent"
+      size="icon-sm"
+      icon={<TriangleAlert className="text-warning" />}
+      disabled={isAuthorizingSSO}
+      onClick={() => handleSSOAuthorize()}
+      descriptiveTooltipText={`Your organization requires SSO, so ${grant.clientName} can't access it yet. Click to authorize this connection for SSO.`}
+    />
+  )
+}
+
+const StatusCell: React.FC<{ grant: OauthGrantsNodeNonNull; needsSSO: boolean }> = ({ grant, needsSSO }) => {
+  if (grant.isActive) {
+    return (
+      <div className="flex items-center gap-2">
+        <Badge variant="green">Active</Badge>
+        {needsSSO && <SSORequiredWarning grant={grant} />}
+      </div>
+    )
+  }
 
   const revoked = <Badge variant="red">Revoked</Badge>
   if (!grant.revokedAt) return revoked
@@ -42,7 +70,7 @@ const StatusCell: React.FC<{ grant: OauthGrantsNodeNonNull }> = ({ grant }) => {
   return <SystemTooltip icon={<span>{revoked}</span>} content={`Revoked on ${formatDate(grant.revokedAt)}${reason}`} />
 }
 
-export const getConnectedAppsColumns = ({ authorMaps, canManageOrganization }: ColumnParams): ColumnDef<OauthGrantsNodeNonNull>[] => [
+export const getConnectedAppsColumns = ({ authorMaps, canManageOrganization, ssoContext }: ColumnParams): ColumnDef<OauthGrantsNodeNonNull>[] => [
   {
     accessorKey: 'clientName',
     header: 'App',
@@ -74,7 +102,7 @@ export const getConnectedAppsColumns = ({ authorMaps, canManageOrganization }: C
     accessorKey: 'isActive',
     header: 'Status',
     size: 130,
-    cell: ({ row }) => <StatusCell grant={row.original} />,
+    cell: ({ row }) => <StatusCell grant={row.original} needsSSO={grantNeedsSSO(row.original, ssoContext)} />,
   },
   {
     accessorKey: 'installedByUserID',
@@ -98,6 +126,6 @@ export const getConnectedAppsColumns = ({ authorMaps, canManageOrganization }: C
     id: 'actions',
     header: '',
     size: 72,
-    cell: ({ row }) => <ConnectedAppActions grant={row.original} canManageOrganization={canManageOrganization} />,
+    cell: ({ row }) => <ConnectedAppActions grant={row.original} canManageOrganization={canManageOrganization} ssoContext={ssoContext} />,
   },
 ]

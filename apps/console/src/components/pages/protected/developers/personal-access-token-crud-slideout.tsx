@@ -10,7 +10,9 @@ import { Checkbox } from '@repo/ui/checkbox'
 import { Switch } from '@repo/ui/switch'
 import { CopyIcon, SquarePlus } from 'lucide-react'
 import { useNotification } from '@/hooks/useNotification'
+import { useSession } from 'next-auth/react'
 import { useOrganization } from '@/hooks/useOrganization'
+import { userMustSSO } from '@/lib/auth/utils/sso-enforcement'
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@repo/ui/form'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@repo/ui/dropdown-menu'
 import { useWatch } from 'react-hook-form'
@@ -90,6 +92,7 @@ const PersonalApiKeyDialog = ({ triggerText, editToken, open: controlledOpen, on
   }
 
   const { currentOrgId, allOrgs: orgs } = useOrganization()
+  const { data: session } = useSession()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { mutateAsync: createPersonalAccessToken } = useCreatePersonalAccessToken()
   const { mutateAsync: createApiToken } = useCreateAPIToken()
@@ -204,7 +207,7 @@ const PersonalApiKeyDialog = ({ triggerText, editToken, open: controlledOpen, on
     : orgs.some(
         (org) =>
           (isEditMode ? editToken?.authorizedOrganizations?.some((authOrg) => authOrg.id === org?.node?.id) : form.getValues('organizationIDs')?.includes(org?.node?.id ?? '')) &&
-          org?.node?.setting?.identityProviderLoginEnforced,
+          userMustSSO(org?.node, session?.user?.email),
       )
 
   const renderForm = () => (

@@ -116,7 +116,7 @@ export const useGetOrganizationsForCurrentUser = () => {
   return { ...query, isLoadingOrganizations: !!userId && query.isPending }
 }
 
-type TCurrentUserOrganization = NonNullable<NonNullable<NonNullable<GetAllOrganizationsQuery['organizations']['edges']>[number]>['node']>
+export type TCurrentUserOrganization = NonNullable<NonNullable<NonNullable<GetAllOrganizationsQuery['organizations']['edges']>[number]>['node']>
 
 export const getCurrentUserOrgRole = (org: TCurrentUserOrganization | null | undefined) => getNodes(org?.members)[0]?.role
 
