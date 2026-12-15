@@ -8,6 +8,7 @@ import { FormMessage } from '@repo/ui/form'
 import { Button } from '@repo/ui/button'
 import { SendHorizontal } from 'lucide-react'
 import { useSendCampaignTestEmail } from '@/lib/graphql-hooks/campaign'
+import { useGetCurrentUser } from '@/lib/graphql-hooks/user'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { isValidEmail } from '@/lib/validators'
@@ -24,11 +25,22 @@ interface SendTestEmailDialogProps {
 export const SendTestEmailDialog: React.FC<SendTestEmailDialogProps> = ({ campaignId, open, onOpenChange }) => {
   const { data: session } = useSession()
   const [value, setValue] = useState<string>(session?.user?.email ?? '')
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
   const recipientsId = useId()
+  const firstNameId = useId()
+  const lastNameId = useId()
+  const { data: userData } = useGetCurrentUser(session?.user?.userId)
 
   useEffect(() => {
     if (open && session?.user?.email) setValue(session.user.email)
   }, [open, session?.user?.email])
+
+  useEffect(() => {
+    if (!open) return
+    setFirstName('')
+    setLastName('')
+  }, [open])
 
   const { mutateAsync: sendTest, isPending } = useSendCampaignTestEmail()
   const { successNotification, errorNotification } = useNotification()
@@ -48,7 +60,8 @@ export const SendTestEmailDialog: React.FC<SendTestEmailDialogProps> = ({ campai
   const handleSend = async () => {
     if (!allValid) return
     try {
-      const result = await sendTest({ input: { campaignID: campaignId, emails } })
+      const recipients = emails.map((email) => ({ email, firstName: firstName.trim() || undefined, lastName: lastName.trim() || undefined }))
+      const result = await sendTest({ input: { campaignID: campaignId, recipients } })
       const { queuedCount, skippedCount } = result.sendCampaignTestEmail
       successNotification({ title: 'Test email sent', description: `Queued ${queuedCount}${skippedCount ? `, skipped ${skippedCount}` : ''}.` })
       onOpenChange(false)
@@ -74,6 +87,24 @@ export const SendTestEmailDialog: React.FC<SendTestEmailDialogProps> = ({ campai
           {value.trim() !== '' && hasInvalidEmail && <FormMessage>Enter one or more valid email addresses.</FormMessage>}
           {exceedsLimit && <FormMessage>You can send a test email to a maximum of {MAX_TEST_RECIPIENTS} recipients.</FormMessage>}
           {!hasInvalidEmail && !exceedsLimit && <p className="text-xs text-muted-foreground">Your email address is prefilled. Add other email addresses if needed.</p>}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium" htmlFor={firstNameId}>
+                First name
+              </label>
+              <Input id={firstNameId} value={firstName} onChange={(e) => setFirstName(e.currentTarget.value)} placeholder={userData?.user?.firstName ?? ''} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium" htmlFor={lastNameId}>
+                Last name
+              </label>
+              <Input id={lastNameId} value={lastName} onChange={(e) => setLastName(e.currentTarget.value)} placeholder={userData?.user?.lastName ?? ''} />
+            </div>
+          </div>
+          <span className="text-xs text-muted-foreground">Leave blank to use each recipient&apos;s name from your organization.</span>
         </div>
 
         <Callout variant="info" title="About test emails" compact>

@@ -9,6 +9,7 @@ export const GET_EMAIL_TEMPLATE_CATALOG = gql`
         configSchema
         uiSchema
         exampleValues
+        defaultValues
         htmlPreview
         variables {
           name

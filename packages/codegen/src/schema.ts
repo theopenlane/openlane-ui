@@ -3778,7 +3778,16 @@ export type EmailTemplateCatalogQueryVariables = Exact<{ [key: string]: never }>
 
 export interface EmailTemplateCatalogQuery {
   emailTemplateCatalog: {
-    entries: Array<{ key: string; description: string; configSchema: any; uiSchema: any; exampleValues: any; htmlPreview: string; variables: Array<{ name: string; description: string }> }>
+    entries: Array<{
+      key: string
+      description: string
+      configSchema: any
+      uiSchema: any
+      exampleValues: any
+      defaultValues: any
+      htmlPreview: string
+      variables: Array<{ name: string; description: string }>
+    }>
   }
 }
 

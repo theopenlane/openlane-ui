@@ -8,7 +8,7 @@ import { SaveButton } from '@/components/shared/save-button/save-button'
 import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
 import { useCreateEmailTemplate, useEmailTemplateCatalog, usePreviewEmailTemplateHtml, type EmailTemplateCatalogEntryNode } from '@/lib/graphql-hooks/email-template'
 import { buildCampaignEmailTemplateInput } from '@/lib/email-template-input'
-import { catalogEntryForType, EmailTemplateType } from '@/lib/email-template-type'
+import { catalogEntryForType, catalogInitialConfig, EmailTemplateType } from '@/lib/email-template-type'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
@@ -49,7 +49,7 @@ export const InlineEmailTemplateCreator: React.FC<InlineEmailTemplateCreatorProp
 type InlineEmailTemplateFormProps = InlineEmailTemplateCreatorProps & { entry: EmailTemplateCatalogEntryNode }
 
 const InlineEmailTemplateForm: React.FC<InlineEmailTemplateFormProps> = ({ type, entry, draft, defaultDraft, onDraftChange, onCreated, onCancel }) => {
-  const initialDraft = useMemo(() => ({ name: defaultDraft?.name ?? '', configData: { ...entry.exampleValues, ...defaultDraft?.configData } }), [defaultDraft, entry.exampleValues])
+  const initialDraft = useMemo(() => ({ name: defaultDraft?.name ?? '', configData: { ...catalogInitialConfig(entry), ...defaultDraft?.configData } }), [defaultDraft, entry])
   const { name, configData } = draft ?? initialDraft
   const setName = (nextName: string) => onDraftChange({ name: nextName, configData })
   const setConfigData = (nextConfigData: Record<string, unknown>) => onDraftChange({ name, configData: nextConfigData })

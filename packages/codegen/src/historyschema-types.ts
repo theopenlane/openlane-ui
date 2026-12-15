@@ -6316,6 +6316,16 @@ export interface CampaignTestEmailPayload {
   skippedCount: Scalars['Int']['output']
 }
 
+/** A test email recipient with optional name overrides */
+export interface CampaignTestRecipientInput {
+  /** Recipient email address */
+  email: Scalars['String']['input']
+  /** Recipient first name, defaults to the matching organization member's first name */
+  firstName?: InputMaybe<Scalars['String']['input']>
+  /** Recipient last name, defaults to the matching organization member's last name */
+  lastName?: InputMaybe<Scalars['String']['input']>
+}
+
 /** Return response for updateCampaign mutation */
 export interface CampaignUpdatePayload {
   __typename?: 'CampaignUpdatePayload'
@@ -20205,6 +20215,13 @@ export interface EmailTemplateCatalogEntry {
    * the EmailTemplate defaults field.
    */
   configSchema: Scalars['Map']['output']
+  /**
+   * Organization-sourced starting values for a new template form, such as the
+   * organization display name and billing address, keyed by the same field
+   * names as configSchema. Only keys present in this entry's configSchema are
+   * included.
+   */
+  defaultValues?: Maybe<Scalars['Map']['output']>
   /** Human-readable description of the template type. */
   description: Scalars['String']['output']
   /**
@@ -60248,8 +60265,16 @@ export interface SeedDemoDataPayload {
 export interface SendCampaignTestEmailInput {
   /** ID of the campaign */
   campaignID: Scalars['ID']['input']
-  /** List of recipient emails to send the test to */
-  emails: Array<Scalars['String']['input']>
+  /**
+   * List of recipient emails to send the test to
+   * @deprecated Use recipients
+   */
+  emails?: InputMaybe<Array<Scalars['String']['input']>>
+  /**
+   * Recipients to send the test to with optional name overrides, when a name is
+   * omitted the matching organization member's name is used
+   */
+  recipients?: InputMaybe<Array<CampaignTestRecipientInput>>
 }
 
 export interface ShareLink extends Node {

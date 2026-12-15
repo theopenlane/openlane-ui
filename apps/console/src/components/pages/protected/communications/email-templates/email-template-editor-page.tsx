@@ -16,7 +16,7 @@ import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { diffBuiltInput } from '@/utils/input-diff'
 import { type UpdateEmailTemplateInput } from '@repo/codegen/src/schema'
 import { buildCampaignEmailTemplateInput } from '@/lib/email-template-input'
-import { catalogEntryForType, EmailTemplateType, emailTemplateTypeForKey, emailTemplateTypesInCatalog } from '@/lib/email-template-type'
+import { catalogEntryForType, catalogInitialConfig, EmailTemplateType, emailTemplateTypeForKey, emailTemplateTypesInCatalog } from '@/lib/email-template-type'
 import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
 import { EmailTemplateBasicFields } from './email-template-basic-fields'
 import { useEmailTemplateSaveBlockedReason } from './email-template-config-form'
@@ -121,7 +121,7 @@ export const EmailTemplateEditorPage: React.FC = () => {
     if (selectedKey || entries.length === 0) return
     const initial = catalogEntryForType(entries, requestedType ?? EmailTemplateType.GENERAL) ?? entries[0]
     setSelectedKey(initial.key)
-    setConfigData(initial.exampleValues ?? {})
+    setConfigData(catalogInitialConfig(initial))
   }, [isEditMode, selectedKey, entries, requestedType])
 
   useEffect(() => {
@@ -141,7 +141,7 @@ export const EmailTemplateEditorPage: React.FC = () => {
     const entry = catalogEntryForType(entries, type)
     if (!entry || entry.key === selectedKey) return
     setSelectedKey(entry.key)
-    setConfigData(entry.exampleValues ?? {})
+    setConfigData(catalogInitialConfig(entry))
   }
 
   const applyBranding = (suggestions: TEmailBrandingSuggestion[]) => setConfigData((current) => applyEmailBranding(current, suggestions))
