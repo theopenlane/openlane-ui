@@ -74,6 +74,8 @@ const CreatePolicyForm: React.FC = () => {
           detailsJSON: data.detailsJSON,
           details: await plateEditorHelper.convertToHtml(data.detailsJSON as Value),
           tags: data?.tags ?? [],
+          approverID: data.approverID || undefined,
+          delegateID: data.delegateID || undefined,
           ...(mapControlIds.length ? { controlIDs: [...new Set([...(data.controlIDs ?? []), ...mapControlIds])] } : {}),
         },
       }
