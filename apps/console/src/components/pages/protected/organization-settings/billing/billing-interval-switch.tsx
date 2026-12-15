@@ -1,5 +1,5 @@
 import React, { useId, useMemo, useState } from 'react'
-import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
+import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { findManageableSchedule, useSwitchIntervalMutation } from '@/lib/query-hooks/stripe'
 import { useNotification } from '@/hooks/useNotification'
 import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'

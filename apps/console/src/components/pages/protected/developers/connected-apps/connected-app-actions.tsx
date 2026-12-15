@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import { Ban, KeyRound, MoreHorizontal, Trash2 } from 'lucide-react'
-import { Button } from '@repo/ui/button'
-import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@repo/ui/dropdown-menu'
+import { Button } from '@theopenlane/ui/button'
+import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@theopenlane/ui/dropdown-menu'
 import { useNotification } from '@/hooks/useNotification'
 import { type OauthGrantsNodeNonNull, useDeleteOauthGrant, useUpdateOauthGrant } from '@/lib/graphql-hooks/oauth-grant'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'

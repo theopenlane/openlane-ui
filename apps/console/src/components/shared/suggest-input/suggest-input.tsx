@@ -1,9 +1,9 @@
 'use client'
 
 import React, { useId, useState } from 'react'
-import { Input, type InputProps } from '@repo/ui/input'
-import { Popover, PopoverAnchor, PopoverContent } from '@repo/ui/popover'
-import { cn } from '@repo/ui/lib/utils'
+import { Input, type InputProps } from '@theopenlane/ui/input'
+import { Popover, PopoverAnchor, PopoverContent } from '@theopenlane/ui/popover'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { normalizeFieldName } from '@/utils/strings'
 
 interface SuggestInputProps extends Omit<InputProps, 'value' | 'onChange' | 'role'> {

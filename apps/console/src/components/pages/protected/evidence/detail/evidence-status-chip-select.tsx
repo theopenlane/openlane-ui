@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { type EvidenceEvidenceStatus } from '@repo/codegen/src/schema'
-import { Badge } from '@repo/ui/badge'
+import { Badge } from '@theopenlane/ui/badge'
 import { ChipSelect } from '@/components/shared/chip-select/chip-select'
 import { EvidenceStatusBadge, EvidenceStatusOptions, getEvidenceStatusStyle } from '@/components/shared/enum-mapper/evidence-enum'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'

@@ -21,7 +21,7 @@ import { DocsSourceLink } from '@/components/shared/docs-help/suggestion-card'
 import { docsHelpQuery } from '@/components/shared/docs-help/docs-help-query'
 import { type TMappingSource } from '@/lib/query-hooks/use-suggest-controls'
 import { MappedControlSuggestions } from './mapped-control-suggestions'
-import { Form } from '@repo/ui/form'
+import { Form } from '@theopenlane/ui/form'
 import { buildResponsibilityCreatePayload } from '@/components/shared/crud-base/form-fields/responsibility-field-utils'
 import { CONTROL_IMPLEMENTATION_DELEGATE, CONTROL_IMPLEMENTATION_OWNER } from '@/components/pages/protected/control-implementations/control-implementation-responsibility'
 

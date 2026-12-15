@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useMemo, useRef } from 'react'
 import { type UpdateVulnerabilityInput } from '@repo/codegen/src/schema'
-import { ToastAction } from '@repo/ui/toast'
+import { ToastAction } from '@theopenlane/ui/toast'
 import { useBulkUpdateFeedback } from '@/components/shared/crud-base/use-bulk-update-feedback'
 import { useGatedAssetOptions } from '@/lib/graphql-hooks/asset'
 import { useBulkEditVulnerability } from '@/lib/graphql-hooks/vulnerability'

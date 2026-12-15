@@ -41,5 +41,5 @@ link = "/".join(["https://buildkite.com/organizations", os.environ["BUILDKITE_OR
                  "jobs", *job_artifact[:1], "artifacts", *job_artifact[1:2]])
 
 summarize("Unit tests", "unit", "test-results/junit-unit.xml", ["unit"])
-summarize("E2E tests", "e2e", "console/apps/console/e2e/results/junit-*.xml", ["e2e"], optional_steps=["billing"],
+summarize("E2E tests", "e2e", "console/apps/console/e2e/results/junit-*.xml", ["e2e"], optional_steps=["billing", "billing-files-changed"],
           extra=f":bar_chart: [HTML report]({link}) (traces and videos for failures)" if job_artifact else "No HTML report for this build.")

@@ -1,4 +1,4 @@
-import { cn } from '@repo/ui/lib/utils'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { PROPERTY_ROW_CLASS_NAME } from '@/components/shared/property-row/property-row'
 
 export type TFieldLayout = 'vertical' | 'horizontal' | 'property-row' | 'cell'

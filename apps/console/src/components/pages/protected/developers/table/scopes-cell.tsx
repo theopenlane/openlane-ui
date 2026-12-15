@@ -1,11 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { Badge } from '@repo/ui/badge'
-import { Button } from '@repo/ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@repo/ui/dialog'
+import { Badge } from '@theopenlane/ui/badge'
+import { Button } from '@theopenlane/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@theopenlane/ui/dialog'
 import { parseScope } from '@/lib/oauth/scopes'
-import { cn } from '@repo/ui/lib/utils'
+import { cn } from '@theopenlane/ui/lib/utils'
 
 const DEFAULT_VISIBLE_SCOPES = 3
 const TWO_COLUMN_THRESHOLD = 5

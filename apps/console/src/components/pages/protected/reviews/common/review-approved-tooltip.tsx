@@ -1,5 +1,5 @@
 import React from 'react'
-import { SystemTooltip } from '@repo/ui/system-tooltip'
+import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import { formatDateTimeWithZone } from '@/utils/date'
 
 type TReviewApprovedTooltipProps = {

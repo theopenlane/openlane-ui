@@ -36,7 +36,7 @@ import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql'
 import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
 import { fetchAllConnectionNodes } from './fetch-all-connection-nodes'
 import { useModuleGatedQuery } from './use-module-gated-query'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { getNodes } from '@/lib/graphql-hooks/connection'
 import {
   GET_ALL_ASSETS,

@@ -25,7 +25,7 @@ import {
 
 import { type QueryKey } from '@tanstack/react-query'
 import { type RequestDocument } from 'graphql-request'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
 import {
   GET_ALL_PLATFORMS,

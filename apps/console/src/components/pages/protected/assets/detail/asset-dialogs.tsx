@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef } from 'react'
 import { useSession } from 'next-auth/react'
-import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
+import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { ReviewReviewStatus } from '@repo/codegen/src/schema'
 import EvidenceCreateSheet from '@/components/pages/protected/evidence/evidence-create-sheet'
 import { type TFormEvidenceData } from '@/components/pages/protected/evidence/types/TFormEvidenceData'

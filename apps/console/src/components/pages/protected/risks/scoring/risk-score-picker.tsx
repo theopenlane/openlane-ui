@@ -2,8 +2,8 @@
 
 import React, { useId } from 'react'
 import { useWatch, type UseFormReturn } from 'react-hook-form'
-import { Card } from '@repo/ui/cardpanel'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/select'
+import { Card } from '@theopenlane/ui/cardpanel'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@theopenlane/ui/select'
 import { type RiskRiskImpact, type RiskRiskLikelihood } from '@repo/codegen/src/schema'
 import Skeleton from '@/components/shared/skeleton/skeleton'
 import { useRiskScoringMatrix } from '@/lib/graphql-hooks/risk'

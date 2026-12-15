@@ -1,4 +1,4 @@
-import { Settings2, UserRoundPen } from 'lucide-react'
+import { PlugZapIcon, Settings2, UserRoundPen } from 'lucide-react'
 import { CONTROL_IMPLEMENTATIONS_HREF } from '@/utils/control-implementation'
 import { EMAIL_TEMPLATES_HREF } from '@/constants/email-template-routes'
 import {
@@ -40,7 +40,6 @@ import {
   MessageSquareMoreIcon,
   MonitorCogIcon,
   PenToolIcon,
-  PlugZapIcon,
   RouteIcon,
   SatelliteDishIcon,
   ScanTextIcon,

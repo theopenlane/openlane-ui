@@ -49,7 +49,7 @@ import {
   type GetExistingSubcontrolsForOrganizationQuery,
 } from '@repo/codegen/src/schema'
 import { useEffect, useMemo } from 'react'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { useModuleGatedQuery } from '@/lib/graphql-hooks/use-module-gated-query'
 import { evidenceAssociationsQueryKey } from '@/lib/graphql-hooks/evidence-association-keys'

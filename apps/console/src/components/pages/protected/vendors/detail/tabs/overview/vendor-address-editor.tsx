@@ -2,9 +2,9 @@
 
 import React from 'react'
 import { useFormContext } from 'react-hook-form'
-import { FormControl, FormField, FormItem, FormLabel } from '@repo/ui/form'
-import { Input } from '@repo/ui/input'
-import { cn } from '@repo/ui/lib/utils'
+import { FormControl, FormField, FormItem, FormLabel } from '@theopenlane/ui/form'
+import { Input } from '@theopenlane/ui/input'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { AddressAutocompleteInput } from '@/components/shared/address-autocomplete-input/address-autocomplete-input'
 import { useNotification } from '@/hooks/useNotification'
 import { ADDRESS_DETAIL_FIELDS, ADDRESS_LINE1_FIELD } from '@/utils/address'
