@@ -6,7 +6,6 @@ import { signIn, useSession } from 'next-auth/react'
 import { getCookie } from '@/lib/auth/utils/getCookie'
 import { buildTfaRedirect, sanitizeLoginRedirect } from '@/lib/auth/utils/redirect'
 import { CONNECTED_APPS_HREF } from '@/constants/oauth-routes'
-import { SSO_TOKEN_TFA_UNSUPPORTED } from '@/lib/auth/utils/sso-callback-error'
 import { clearSsoIntent, clearSsoReturnPath, readSsoIntent, readSsoReturnPath, type SsoIntent, type SsoTokenType } from '@/lib/auth/utils/sso-intent'
 
 const ORG_SETTINGS_URL = '/organization-settings/authentication'
@@ -92,7 +91,8 @@ const SSOCallbackPage: React.FC = () => {
           }
 
           if (data.tfa_required || (data.tfa_enabled && !data.access_token)) {
-            router.replace(tokenReturnPath ? redirectTo(SSO_TOKEN_TFA_UNSUPPORTED) : buildTfaRedirect(sanitizeLoginRedirect(returnPath ?? data.redirect_url)))
+            const destination = tokenReturnPath ? redirectTo(undefined, true) : sanitizeLoginRedirect(returnPath ?? data.redirect_url)
+            router.replace(buildTfaRedirect(destination))
             return
           }
 
