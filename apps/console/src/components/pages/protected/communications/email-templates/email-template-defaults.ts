@@ -1,7 +1,14 @@
+import type { EmailTemplateCatalogEntryNode } from '@/lib/graphql-hooks/email-template'
 import { isEmptyInputValue } from '@/hooks/useDirtyInput'
 import { isDeepEqual } from '@/utils/input-diff'
+import { configSchemaProperties } from './email-template-layout'
 
 export type TConfigData = Record<string, unknown>
+
+export const catalogInitialConfig = ({ configSchema, exampleValues, defaultValues }: Pick<EmailTemplateCatalogEntryNode, 'configSchema' | 'exampleValues' | 'defaultValues'>): TConfigData => {
+  const properties = configSchemaProperties(configSchema)
+  return Object.fromEntries(Object.entries({ ...exampleValues, ...defaultValues }).filter(([field]) => Object.hasOwn(properties, field)))
+}
 
 const comparable = (value: unknown) => (isEmptyInputValue(value) ? undefined : value)
 

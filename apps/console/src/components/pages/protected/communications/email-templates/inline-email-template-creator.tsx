@@ -8,13 +8,14 @@ import { SaveButton } from '@/components/shared/save-button/save-button'
 import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
 import { useCreateEmailTemplate, useEmailTemplateCatalog, usePreviewEmailTemplateHtml, type EmailTemplateCatalogEntryNode } from '@/lib/graphql-hooks/email-template'
 import { buildCampaignEmailTemplateInput } from '@/lib/email-template-input'
-import { catalogEntryForType, catalogInitialConfig, EmailTemplateType } from '@/lib/email-template-type'
+import { catalogEntryForType, EmailTemplateType } from '@/lib/email-template-type'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { EmailTemplateConfigForm, useEmailTemplateSaveBlockedReason } from './email-template-config-form'
 import { EmailTemplatePreview } from './email-template-preview'
 import { EmailTemplateNameField } from './email-template-basic-fields'
+import { catalogInitialConfig } from './email-template-defaults'
 
 export type InlineEmailTemplateDraft = { name: string; configData: Record<string, unknown> }
 

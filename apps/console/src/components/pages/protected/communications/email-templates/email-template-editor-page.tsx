@@ -15,9 +15,10 @@ import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { diffBuiltInput } from '@/utils/input-diff'
 import { type UpdateEmailTemplateInput } from '@repo/codegen/src/schema'
 import { buildCampaignEmailTemplateInput } from '@/lib/email-template-input'
-import { catalogEntryForType, catalogInitialConfig, EmailTemplateType, emailTemplateTypeForKey, emailTemplateTypesInCatalog } from '@/lib/email-template-type'
+import { catalogEntryForType, EmailTemplateType, emailTemplateTypeForKey, emailTemplateTypesInCatalog } from '@/lib/email-template-type'
 import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
 import { EmailTemplateBasicFields } from './email-template-basic-fields'
+import { catalogInitialConfig } from './email-template-defaults'
 import { useEmailTemplateSaveBlockedReason } from './email-template-config-form'
 import { EmailTemplateConfiguration } from './email-template-configuration'
 import { EmailTemplatePreview, type EmailPreviewViewport } from './email-template-preview'
@@ -42,7 +43,7 @@ const PREVIEW_VIEWPORTS: Array<{ value: EmailPreviewViewport; label: string; ico
   { value: 'mobile', label: 'Mobile', icon: <Smartphone size={14} /> },
 ]
 
-export const EmailTemplateEditorPage: React.FC = () => {
+const EmailTemplateEditor: React.FC = () => {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { id: templateId, type: requestedType } = readEmailTemplateEditorParams(searchParams)
@@ -65,7 +66,6 @@ export const EmailTemplateEditorPage: React.FC = () => {
   const { mutateAsync: createEmailTemplate, isPending: isCreating } = useCreateEmailTemplate()
   const { mutateAsync: updateEmailTemplate, isPending: isUpdating } = useUpdateEmailTemplate()
   const { successNotification, errorNotification } = useNotification()
-  const { currentOrgId } = useOrganization()
 
   const isPending = isCreating || isUpdating
   const title = isEditMode ? 'Edit Email Template' : 'Create Email Template'
@@ -200,7 +200,7 @@ export const EmailTemplateEditorPage: React.FC = () => {
                 configData={configData}
                 onConfigChange={setConfigData}
                 readOnly={false}
-                action={selectedEntry && <EmailTemplateBrandingDetect key={currentOrgId} schema={selectedEntry.configSchema} onApply={applyBranding} />}
+                action={selectedEntry && <EmailTemplateBrandingDetect schema={selectedEntry.configSchema} onApply={applyBranding} />}
               />
             </div>
 
@@ -240,6 +240,11 @@ export const EmailTemplateEditorPage: React.FC = () => {
       )}
     </div>
   )
+}
+
+export const EmailTemplateEditorPage: React.FC = () => {
+  const { currentOrgId } = useOrganization()
+  return <EmailTemplateEditor key={currentOrgId ?? 'no-organization'} />
 }
 
 export default EmailTemplateEditorPage

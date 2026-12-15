@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { RJSFSchema, UiSchema } from '@rjsf/utils'
 import { useMemo } from 'react'
+import { useSession } from 'next-auth/react'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import {
   type EmailTemplatesWithFilterQuery,
@@ -153,10 +154,13 @@ export type EmailTemplateCatalogEntryNode = Omit<EmailTemplateCatalogEntry, 'con
   defaultValues?: Record<string, unknown> | null
 }
 
+export const EMAIL_TEMPLATE_CATALOG_QUERY_ROOT = 'emailTemplateCatalog'
+
 export const useEmailTemplateCatalog = () => {
   const { client } = useGraphQLClient()
+  const { data: session } = useSession()
   const queryResult = useQuery<EmailTemplateCatalogQueryResult, unknown>({
-    queryKey: ['emailTemplateCatalog'],
+    queryKey: [EMAIL_TEMPLATE_CATALOG_QUERY_ROOT, session?.user?.activeOrganizationId],
     queryFn: async (): Promise<EmailTemplateCatalogQueryResult> => {
       const result = await client.request<EmailTemplateCatalogQueryResult>(GET_EMAIL_TEMPLATE_CATALOG)
       return result
