@@ -2,11 +2,11 @@
 
 import { useState } from 'react'
 import { Search } from 'lucide-react'
-import { Button } from '@repo/ui/button'
-import { Checkbox } from '@repo/ui/checkbox'
-import { Input } from '@repo/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@repo/ui/table'
-import { Tabs, TabsList, TabsTrigger } from '@repo/ui/tabs'
+import { Button } from '@theopenlane/ui/button'
+import { Checkbox } from '@theopenlane/ui/checkbox'
+import { Input } from '@theopenlane/ui/input'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@theopenlane/ui/table'
+import { Tabs, TabsList, TabsTrigger } from '@theopenlane/ui/tabs'
 import { type AccessRow, type AccessSelection, type AccessVerb, canToggle, getDefaultSelection, getEffectiveAccess, getInheritedAccess, NO_ACCESS, setRowAccess } from '@/lib/oauth/consent-access'
 import { NeverAllowed } from './never-allowed'
 

@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useState } from 'react'
 import { Ellipsis, SquareTerminal } from 'lucide-react'
-import { Logo } from '@repo/ui/logo'
+import { Logo } from '@theopenlane/ui/logo'
 
 const TILE_CLASS_NAME = 'flex size-12 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted'
 

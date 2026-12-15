@@ -2,9 +2,9 @@
 
 import React, { useState } from 'react'
 import { Plus, ListChecks } from 'lucide-react'
-import { Panel } from '@repo/ui/panel'
-import { Badge } from '@repo/ui/badge'
-import { Button } from '@repo/ui/button'
+import { Panel } from '@theopenlane/ui/panel'
+import { Badge } from '@theopenlane/ui/badge'
+import { Button } from '@theopenlane/ui/button'
 import { type TaskTaskStatus } from '@repo/codegen/src/schema'
 import ObjectSheetLink from '@/components/shared/object-sheet-link/object-sheet-link'
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'

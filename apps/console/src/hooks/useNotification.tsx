@@ -1,6 +1,6 @@
 import { type GqlError } from '@/types'
-import { toast } from '@repo/ui/use-toast'
-import { type ToastActionElement } from '@repo/ui/toast'
+import { toast } from '@theopenlane/ui/use-toast'
+import { type ToastActionElement } from '@theopenlane/ui/toast'
 import type React from 'react'
 import { useCallback } from 'react'
 

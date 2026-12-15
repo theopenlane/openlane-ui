@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { FormMessage } from '@repo/ui/form'
+import { FormMessage } from '@theopenlane/ui/form'
 import { LoadingSpinner } from '@/components/shared/loading/loading-spinner'
 import { describeSsoTokenError } from '@/lib/auth/utils/sso-callback-error'
 import { clearPendingOAuthRedirect, readPendingOAuthRedirect, type TPendingOAuthRedirect } from '@/lib/oauth/pending-redirect'

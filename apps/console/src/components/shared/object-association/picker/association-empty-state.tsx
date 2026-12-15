@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { ExternalLink } from 'lucide-react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { CREATE_MENU_ITEMS } from '@/components/shared/sidebar/create-menu/create-menu-items'
 import { getAssociationTypeLabel, OBJECT_QUERY_CONFIG, type ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
 import { hasPermission } from '@/lib/authz/utils'

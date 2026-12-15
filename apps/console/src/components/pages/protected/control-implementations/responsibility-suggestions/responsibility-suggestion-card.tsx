@@ -2,9 +2,9 @@
 
 import React from 'react'
 import { Check, ChevronDown } from 'lucide-react'
-import { Button } from '@repo/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@repo/ui/dropdown-menu'
-import { SystemTooltip } from '@repo/ui/system-tooltip'
+import { Button } from '@theopenlane/ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@theopenlane/ui/dropdown-menu'
+import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import { Callout } from '@/components/shared/callout/callout'
 import { DismissButton } from '@/components/shared/docs-help/suggestion-card'
 import { type ResponsibilityChoice } from '@/components/shared/crud-base/form-fields/responsibility-field-utils'

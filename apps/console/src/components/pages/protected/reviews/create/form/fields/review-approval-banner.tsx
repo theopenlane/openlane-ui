@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from 'react'
 import { Check } from 'lucide-react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { ReviewReviewStatus, type ReviewQuery, type UpdateReviewInput } from '@repo/codegen/src/schema'
 import { Callout } from '@/components/shared/callout/callout'
 import { usePersistFormField, type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'

@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { Card } from '@repo/ui/cardpanel'
+import { Card } from '@theopenlane/ui/cardpanel'
 import { CheckboxField } from '@/components/shared/crud-base/form-fields/checkbox-field'
 import { SelectField } from '@/components/shared/crud-base/form-fields/select-field'
 import { TextField } from '@/components/shared/crud-base/form-fields/text-field'

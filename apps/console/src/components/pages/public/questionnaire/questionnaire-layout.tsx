@@ -3,7 +3,7 @@
 import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Logo } from '@repo/ui/logo'
+import { Logo } from '@theopenlane/ui/logo'
 import { OPENLANE_WEBSITE_URL } from '@/constants'
 import OfficialOnly from '@/components/shared/official-only/official-only'
 

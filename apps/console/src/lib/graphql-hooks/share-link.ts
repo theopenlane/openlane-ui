@@ -13,7 +13,7 @@ import {
   type ShareLinkQueryVariables,
 } from '@repo/codegen/src/schema'
 
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { GET_ALL_SHARE_LINKS, CREATE_SHARE_LINK, UPDATE_SHARE_LINK, DELETE_SHARE_LINK, SHARE_LINK } from '@repo/codegen/query/share-link'
 
 type GetAllShareLinksArgs = {

@@ -1,7 +1,7 @@
 'use client'
 
 import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
-import { DataTable } from '@repo/ui/data-table'
+import { DataTable } from '@theopenlane/ui/data-table'
 import React, { useEffect, useMemo } from 'react'
 import { type EntityWhereInput, type EntityOrderField } from '@repo/codegen/src/schema'
 import { type EntitiesNodeNonNull, useVendorsWithFilter } from '@/lib/graphql-hooks/entity'

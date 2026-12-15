@@ -1,7 +1,7 @@
 import React from 'react'
 import { type RiskRiskImpact } from '@repo/codegen/src/schema'
-import { cn } from '@repo/ui/lib/utils'
-import { SystemTooltip } from '@repo/ui/system-tooltip'
+import { cn } from '@theopenlane/ui/lib/utils'
+import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import { formatRiskBandRange, riskLevelMeta, type TRiskBand } from '@/lib/risk-scoring'
 import { riskLevelSurfaceStyle } from './risk-score-badge'
 

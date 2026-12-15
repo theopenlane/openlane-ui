@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { Sparkles } from 'lucide-react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { ResponsibilityPicker } from '@/components/shared/crud-base/form-fields/responsibility-picker'
 import { suggestionLabel } from '@/components/shared/crud-base/form-fields/responsibility-suggestion-option-item'
 import { type TBulkResponsibilityPickerProps } from '@/components/shared/crud-base/dialog/bulk-edit'

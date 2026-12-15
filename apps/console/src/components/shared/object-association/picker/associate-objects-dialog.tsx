@@ -1,7 +1,7 @@
 'use client'
 
 import { useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@repo/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@theopenlane/ui/dialog'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog'
 import { SaveButton } from '@/components/shared/save-button/save-button'

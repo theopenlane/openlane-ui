@@ -9,11 +9,11 @@ import { useOrganization } from '@/hooks/useOrganization'
 import { useSession } from 'next-auth/react'
 import { useSSOAuthorize } from '../hooks/sso'
 import { userMustSSO } from '@/lib/auth/utils/sso-enforcement'
-import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
+import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import PersonalApiKeyDialog from '../personal-access-token-crud-slideout'
-import { Button } from '@repo/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@repo/ui/dropdown-menu'
+import { Button } from '@theopenlane/ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@theopenlane/ui/dropdown-menu'
 
 type TokenActionProps = {
   tokenId: string

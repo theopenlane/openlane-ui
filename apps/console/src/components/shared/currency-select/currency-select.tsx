@@ -2,10 +2,10 @@
 
 import React, { useState } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
-import { Button } from '@repo/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/popover'
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@repo/ui/command'
-import { cn } from '@repo/ui/lib/utils'
+import { Button } from '@theopenlane/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@theopenlane/ui/popover'
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@theopenlane/ui/command'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { findCurrency, getCurrencyOptions, INVALID_CURRENCY_SYMBOL, invalidCurrencyMessage } from '@/utils/currency'
 
 interface CurrencySelectProps {

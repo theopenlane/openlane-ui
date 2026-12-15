@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState, type SetStateAction } from 'react'
 import { useQuery, type Query } from '@tanstack/react-query'
 import { useSession } from 'next-auth/react'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { extractTableRows, generateWhere, getPagination, OBJECT_QUERY_CONFIG, type ObjectTypeObjects, type QueryResponse, type TableRow } from './object-association-config'
 import { useVirtualPagination } from './use-virtual-pagination'

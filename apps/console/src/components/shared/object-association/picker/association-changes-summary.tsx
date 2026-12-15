@@ -2,10 +2,10 @@
 
 import { useState } from 'react'
 import { ChevronDown, ChevronUp, Minus, Plus, X } from 'lucide-react'
-import { Button } from '@repo/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/popover'
-import { TruncatedCell } from '@repo/ui/truncated-cell'
-import { cn } from '@repo/ui/lib/utils'
+import { Button } from '@theopenlane/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@theopenlane/ui/popover'
+import { TruncatedCell } from '@theopenlane/ui/truncated-cell'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { toAssociationKey, type TAssociationChange, type TAssociationChanges } from './use-association-changes'
 
 const VISIBLE_CHIPS = 3

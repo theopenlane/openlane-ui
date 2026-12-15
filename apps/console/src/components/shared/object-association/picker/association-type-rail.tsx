@@ -1,5 +1,5 @@
-import { Button } from '@repo/ui/button'
-import { cn } from '@repo/ui/lib/utils'
+import { Button } from '@theopenlane/ui/button'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { getAssociationTypeLabel, type ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
 import { pluralizeWithCount } from '@/utils/strings'
 import { type TAssociationTypeGroup } from './association-type-groups'

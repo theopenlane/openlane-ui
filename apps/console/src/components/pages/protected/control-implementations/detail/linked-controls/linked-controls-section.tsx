@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react'
 import { aiEnabled } from '@repo/dally/ai'
 import { Link2, Sparkles } from 'lucide-react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { LINKABLE_CONTROL_TYPES } from '@/components/shared/object-association/association-configs'
 import { ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
 import { LinkedControlsPanel } from '@/components/shared/linked-controls/linked-controls-panel'

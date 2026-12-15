@@ -11,7 +11,7 @@ import {
   type DeleteOauthGrantMutationVariables,
 } from '@repo/codegen/src/schema'
 
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { GET_ALL_OAUTH_GRANTS, UPDATE_OAUTH_GRANT, DELETE_OAUTH_GRANT } from '@repo/codegen/query/oauth-grant'
 import { getNodes } from '@/lib/graphql-hooks/connection'
 

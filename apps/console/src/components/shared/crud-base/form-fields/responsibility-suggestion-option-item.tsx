@@ -1,7 +1,7 @@
 'use client'
 
 import { Check } from 'lucide-react'
-import { CommandItem } from '@repo/ui/command'
+import { CommandItem } from '@theopenlane/ui/command'
 import { type TResponsibilitySuggestionOption } from './responsibility-field-utils'
 import { ResponsibilityTypeIcon } from './responsibility-type-icon'
 

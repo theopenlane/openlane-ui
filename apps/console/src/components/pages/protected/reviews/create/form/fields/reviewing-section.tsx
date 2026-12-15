@@ -2,7 +2,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react'
 import { Plus, X } from 'lucide-react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { type ReviewQuery, type UpdateReviewInput } from '@repo/codegen/src/schema'
 import { useGetReviewAssociations, useUpdateReview } from '@/lib/graphql-hooks/review'
 import Skeleton from '@/components/shared/skeleton/skeleton'

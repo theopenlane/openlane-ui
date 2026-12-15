@@ -1,7 +1,7 @@
 'use client'
 
-import { Button } from '@repo/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui/tabs'
+import { Button } from '@theopenlane/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@theopenlane/ui/tabs'
 import CountBadge from '@/components/shared/count-badge/count-badge'
 import { getAssociationTypeLabel, type ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
 import { pluralizeWithCount, toLowerLabel } from '@/utils/strings'

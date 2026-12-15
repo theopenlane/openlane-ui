@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { type AccessRow, type AccessSelection } from '@/lib/oauth/consent-access'
 import { AccessEditor } from './access-editor'
 import { AccessSummary } from './access-summary'
