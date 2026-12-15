@@ -2,12 +2,11 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useDebounce, useCopyToClipboard } from '@uidotdev/usehooks'
+import { useDebounce } from '@uidotdev/usehooks'
 import { Button } from '@theopenlane/ui/button'
-import { Switch } from '@theopenlane/ui/switch'
+import { Tabs, TabsList, TabsTrigger } from '@theopenlane/ui/tabs'
 import { PageHeading } from '@theopenlane/ui/page-heading'
-import { SaveIcon } from 'lucide-react'
-import { cn } from '@theopenlane/ui/lib/utils'
+import { Monitor, SaveIcon, Smartphone } from 'lucide-react'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import { useCreateEmailTemplate, useUpdateEmailTemplate, useEmailTemplate, useEmailTemplateCatalog, usePreviewEmailTemplateHtml } from '@/lib/graphql-hooks/email-template'
 import { useNotification } from '@/hooks/useNotification'
@@ -21,8 +20,7 @@ import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-toolt
 import { EmailTemplateBasicFields } from './email-template-basic-fields'
 import { useEmailTemplateSaveBlockedReason } from './email-template-config-form'
 import { EmailTemplateConfiguration } from './email-template-configuration'
-import { EmailTemplateVariables } from './email-template-variables'
-import { EmailTemplatePreview } from './email-template-preview'
+import { EmailTemplatePreview, type EmailPreviewViewport } from './email-template-preview'
 import { EmailTemplateBrandingDetect } from './email-template-branding-detect'
 import { applyEmailBranding, type TEmailBrandingSuggestion } from './email-template-branding'
 import { EMAIL_TEMPLATES_HREF, readEmailTemplateEditorParams } from '@/constants/email-template-routes'
@@ -39,21 +37,10 @@ const buildUpdateInput = (values: EmailTemplateEditorValues): UpdateEmailTemplat
   active: values.active,
 })
 
-const EditorCard: React.FC<{ title: string; action?: React.ReactNode; children: React.ReactNode; className?: string; bodyClassName?: string }> = ({
-  title,
-  action,
-  children,
-  className,
-  bodyClassName,
-}) => (
-  <div className={cn('flex flex-col rounded-lg border border-border bg-card overflow-hidden', className)}>
-    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-3">
-      <span className="text-sm font-semibold">{title}</span>
-      {action}
-    </div>
-    <div className={cn('min-h-0 border-t border-border px-4 py-4', bodyClassName)}>{children}</div>
-  </div>
-)
+const PREVIEW_VIEWPORTS: Array<{ value: EmailPreviewViewport; label: string; icon: React.ReactNode }> = [
+  { value: 'desktop', label: 'Desktop', icon: <Monitor size={14} /> },
+  { value: 'mobile', label: 'Mobile', icon: <Smartphone size={14} /> },
+]
 
 export const EmailTemplateEditorPage: React.FC = () => {
   const router = useRouter()
@@ -67,6 +54,7 @@ export const EmailTemplateEditorPage: React.FC = () => {
   const [active, setActive] = useState(true)
   const [name, setName] = useState('')
   const [selectedKey, setSelectedKey] = useState('')
+  const [viewport, setViewport] = useState<EmailPreviewViewport>('desktop')
   const [configData, setConfigData] = useState<Record<string, unknown>>({})
   const initializedIdRef = useRef<string | null>(null)
   const baselineRef = useRef<EmailTemplateEditorValues | undefined>(undefined)
@@ -78,7 +66,6 @@ export const EmailTemplateEditorPage: React.FC = () => {
   const { mutateAsync: updateEmailTemplate, isPending: isUpdating } = useUpdateEmailTemplate()
   const { successNotification, errorNotification } = useNotification()
   const { currentOrgId } = useOrganization()
-  const [, copyToClipboard] = useCopyToClipboard()
 
   const isPending = isCreating || isUpdating
   const title = isEditMode ? 'Edit Email Template' : 'Create Email Template'
@@ -146,11 +133,6 @@ export const EmailTemplateEditorPage: React.FC = () => {
 
   const applyBranding = (suggestions: TEmailBrandingSuggestion[]) => setConfigData((current) => applyEmailBranding(current, suggestions))
 
-  const copyVariableToken = (variableName: string) => {
-    copyToClipboard(`{{ .${variableName} }}`)
-    successNotification({ title: `Copied {{ .${variableName} }}` })
-  }
-
   const handleSave = async () => {
     if (saveBlockedReason || !selectedKey || savingRef.current) return
 
@@ -194,18 +176,22 @@ export const EmailTemplateEditorPage: React.FC = () => {
       {isEditMode && isLoadingTemplate ? (
         <div className="flex items-center justify-center py-12 text-muted-foreground">Loading...</div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 items-start">
-          <div className="flex flex-col gap-6 min-w-0">
-            <div className="flex items-center justify-between rounded-lg border border-border bg-card p-4">
-              <span className="text-sm font-semibold">Active</span>
-              <Switch aria-label="Active" checked={active} onCheckedChange={setActive} />
-            </div>
+        <>
+          <div className="rounded-lg border border-border bg-card p-4">
+            <EmailTemplateBasicFields
+              name={name}
+              onNameChange={setName}
+              type={selectedType}
+              typeOptions={typeOptions}
+              onTypeChange={handleTypeChange}
+              typeLocked={isEditMode}
+              active={active}
+              onActiveChange={setActive}
+            />
+          </div>
 
-            <EditorCard title="Basic">
-              <EmailTemplateBasicFields name={name} onNameChange={setName} type={selectedType} typeOptions={typeOptions} onTypeChange={handleTypeChange} typeLocked={isEditMode} />
-            </EditorCard>
-
-            <EditorCard title="Configuration" action={selectedEntry && <EmailTemplateBrandingDetect key={currentOrgId} schema={selectedEntry.configSchema} onApply={applyBranding} />}>
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+            <div className="min-w-0 rounded-lg border border-border bg-card p-4">
               <EmailTemplateConfiguration
                 isCatalogLoading={isCatalogLoading}
                 isCatalogDrift={isCatalogDrift}
@@ -214,26 +200,43 @@ export const EmailTemplateEditorPage: React.FC = () => {
                 configData={configData}
                 onConfigChange={setConfigData}
                 readOnly={false}
+                action={selectedEntry && <EmailTemplateBrandingDetect key={currentOrgId} schema={selectedEntry.configSchema} onApply={applyBranding} />}
               />
-            </EditorCard>
+            </div>
 
-            {!!selectedEntry?.variables?.length && (
-              <EditorCard title="Variables">
-                <EmailTemplateVariables variables={selectedEntry.variables} onCopy={copyVariableToken} />
-              </EditorCard>
-            )}
+            <div className="flex min-w-0 flex-col rounded-lg border border-border bg-card xl:sticky xl:top-6 xl:max-h-[calc(100vh-13rem)]">
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2">
+                <span className="text-sm font-semibold">Preview</span>
+                <Tabs variant="solid" panelless value={viewport} onValueChange={(value) => setViewport(value === 'mobile' ? 'mobile' : 'desktop')}>
+                  <TabsList aria-label="Preview size" className="w-fit">
+                    {PREVIEW_VIEWPORTS.map(({ value, label, icon }) => (
+                      <TabsTrigger key={value} value={value}>
+                        <span className="inline-flex items-center gap-1.5">
+                          {icon}
+                          {label}
+                        </span>
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                </Tabs>
+              </div>
+              <div className="flex min-h-0 flex-1 flex-col p-4">
+                {mounted ? (
+                  <EmailTemplatePreview
+                    previewHtml={previewHtml}
+                    isFetching={isPreviewFetching}
+                    errorMessage={previewErrorMessage}
+                    isCatalogDrift={isCatalogDrift}
+                    selectedKey={selectedKey}
+                    viewport={viewport}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">Loading preview...</p>
+                )}
+              </div>
+            </div>
           </div>
-
-          <div className="xl:sticky xl:top-6 min-w-0 flex flex-col xl:max-h-[calc(100vh-13rem)]">
-            <EditorCard title="Preview" className="min-h-0" bodyClassName="flex flex-1 flex-col">
-              {mounted ? (
-                <EmailTemplatePreview previewHtml={previewHtml} isFetching={isPreviewFetching} errorMessage={previewErrorMessage} isCatalogDrift={isCatalogDrift} selectedKey={selectedKey} />
-              ) : (
-                <p className="text-sm text-muted-foreground">Loading preview...</p>
-              )}
-            </EditorCard>
-          </div>
-        </div>
+        </>
       )}
     </div>
   )

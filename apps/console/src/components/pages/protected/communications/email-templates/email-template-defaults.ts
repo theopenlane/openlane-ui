@@ -1,7 +1,7 @@
 import { isEmptyInputValue } from '@/hooks/useDirtyInput'
 import { isDeepEqual } from '@/utils/input-diff'
 
-type TConfigData = Record<string, unknown>
+export type TConfigData = Record<string, unknown>
 
 const comparable = (value: unknown) => (isEmptyInputValue(value) ? undefined : value)
 

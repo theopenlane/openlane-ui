@@ -10,6 +10,7 @@ import { cn } from '@theopenlane/ui/lib/utils'
 import { type ReactNode, useId, useRef, useState } from 'react'
 import { findCustomTypeEnumOption } from '@/lib/graphql-hooks/custom-type-enum'
 import { CustomTypeEnumOptionChip, CustomTypeEnumValue } from '../custom-type-enum-chip/custom-type-enum-chip'
+import { matchesSubstring } from '@/utils/strings'
 
 interface SearchableSingleSelectProps {
   value?: string
@@ -26,11 +27,6 @@ interface SearchableSingleSelectProps {
   triggerClassName?: string
   renderOption?: (option: Option, isSelected?: boolean) => ReactNode
   substringSearch?: boolean
-}
-
-const matchesSubstring = (value: string, search: string, keywords: string[] = []): number => {
-  const query = search.trim().toLowerCase()
-  return [value, ...keywords].some((text) => text.toLowerCase().includes(query)) ? 1 : 0
 }
 
 export const SearchableSingleSelect = ({

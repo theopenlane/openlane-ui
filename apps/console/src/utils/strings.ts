@@ -199,3 +199,8 @@ export const formatFileSize = (bytes: number): string => {
 }
 
 export const formatScoreValue = (score: number) => (Number.isInteger(score) ? String(score) : score.toFixed(1))
+
+export const matchesSubstring = (value: string, search: string, keywords: string[] = []): number => {
+  const query = search.trim().toLowerCase()
+  return [value, ...keywords].some((text) => text.toLowerCase().includes(query)) ? 1 : 0
+}

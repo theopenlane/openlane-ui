@@ -2,10 +2,15 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { sanitizeHtml, HTML_DOCUMENT_SANITIZE_CONFIG } from '@/lib/html/sanitize-html'
 import { Callout } from '@/components/shared/callout/callout'
 
 const MIN_PREVIEW_HEIGHT = 240
+const MIN_DESKTOP_WIDTH = 680
+const MOBILE_WIDTH = 375
+
+export type EmailPreviewViewport = 'desktop' | 'mobile'
 
 interface EmailTemplatePreviewProps {
   previewHtml: string
@@ -13,12 +18,23 @@ interface EmailTemplatePreviewProps {
   errorMessage?: string | null
   isCatalogDrift: boolean
   selectedKey: string
+  viewport?: EmailPreviewViewport
 }
 
-export const EmailTemplatePreview: React.FC<EmailTemplatePreviewProps> = ({ previewHtml, isFetching, errorMessage, isCatalogDrift, selectedKey }) => {
+export const EmailTemplatePreview: React.FC<EmailTemplatePreviewProps> = ({ previewHtml, isFetching, errorMessage, isCatalogDrift, selectedKey, viewport = 'desktop' }) => {
   const frameRef = useRef<HTMLIFrameElement>(null)
   const observerRef = useRef<ResizeObserver | null>(null)
   const [frameHeight, setFrameHeight] = useState(MIN_PREVIEW_HEIGHT)
+  const [availableWidth, setAvailableWidth] = useState(MIN_DESKTOP_WIDTH)
+  const frameWidth = viewport === 'mobile' ? MOBILE_WIDTH : Math.max(availableWidth, MIN_DESKTOP_WIDTH)
+  const scale = Math.min(1, availableWidth / frameWidth)
+
+  const observeAvailableWidth = useCallback((element: HTMLDivElement | null) => {
+    if (!element) return
+    const observer = new ResizeObserver(([entry]) => setAvailableWidth(entry.contentRect.width))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
 
   const sanitizedPreview = useMemo(() => {
     if (!previewHtml) return ''
@@ -54,7 +70,7 @@ export const EmailTemplatePreview: React.FC<EmailTemplatePreviewProps> = ({ prev
   if (sanitizedPreview) {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border bg-white">
+        <div className={cn('relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border', viewport === 'mobile' ? 'bg-background' : 'bg-white')}>
           {isFetching && (
             <div className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-background/90 px-2 py-1 text-xs text-muted-foreground shadow-sm">
               <Loader2 size={12} className="animate-spin" />
@@ -62,18 +78,22 @@ export const EmailTemplatePreview: React.FC<EmailTemplatePreviewProps> = ({ prev
             </div>
           )}
           <div role="region" aria-label="Email template preview" tabIndex={0} className="min-h-0 flex-1 overflow-y-auto">
-            <iframe
-              ref={frameRef}
-              srcDoc={sanitizedPreview}
-              title="Email template preview"
-              sandbox="allow-same-origin"
-              onLoad={handleFrameLoad}
-              style={{ height: frameHeight }}
-              className="block w-full"
-            />
+            <div ref={observeAvailableWidth} className="overflow-hidden">
+              <div className="mx-auto overflow-hidden bg-white" style={{ width: frameWidth * scale, height: frameHeight * scale }}>
+                <iframe
+                  ref={frameRef}
+                  srcDoc={sanitizedPreview}
+                  title="Email template preview"
+                  sandbox="allow-same-origin"
+                  onLoad={handleFrameLoad}
+                  style={{ width: frameWidth, height: frameHeight, transform: `scale(${scale})` }}
+                  className="block origin-top-left"
+                />
+              </div>
+            </div>
           </div>
         </div>
-        <p className="mt-2 shrink-0 text-xs text-muted-foreground">Live preview — updates as you edit the configuration above. Unfilled fields fall back to demo values.</p>
+        <p className="mt-2 shrink-0 text-xs text-muted-foreground">Updates as you type. Empty fields use sample values.</p>
       </div>
     )
   }
