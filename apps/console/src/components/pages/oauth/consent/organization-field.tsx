@@ -1,8 +1,8 @@
 'use client'
 
 import { Building2 } from 'lucide-react'
-import { Label } from '@repo/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger } from '@repo/ui/select'
+import { Label } from '@theopenlane/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@theopenlane/ui/select'
 import Skeleton from '@/components/shared/skeleton/skeleton'
 
 export type ConsentOrganization = { id: string; name: string }

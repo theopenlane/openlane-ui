@@ -2,9 +2,9 @@
 
 import React from 'react'
 import { ChevronDown, ChevronUp, CircleCheck, CircleHelp, TriangleAlert, type LucideIcon } from 'lucide-react'
-import { Button } from '@repo/ui/button'
-import { Card } from '@repo/ui/cardpanel'
-import { cn } from '@repo/ui/lib/utils'
+import { Button } from '@theopenlane/ui/button'
+import { Card } from '@theopenlane/ui/cardpanel'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { SkeletonRows } from '@/components/shared/skeleton/skeleton-rows'
 import { useOrganization } from '@/hooks/useOrganization'
 import { createOrgPersistedStore, parseStringRecord, useOrgPersistedState } from '@/lib/storage/org-persisted-store'

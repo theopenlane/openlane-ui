@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { type ShareLinkAccessEventsWithFilterQuery, type ShareLinkAccessEventsWithFilterQueryVariables } from '@repo/codegen/src/schema'
 
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { GET_ALL_SHARE_LINK_ACCESS_EVENTS } from '@repo/codegen/query/share-link-access-event'
 
 type GetAllShareLinkAccessEventsArgs = {

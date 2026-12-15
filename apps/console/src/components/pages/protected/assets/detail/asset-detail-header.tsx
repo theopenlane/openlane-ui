@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { Badge } from '@repo/ui/badge'
+import { Badge } from '@theopenlane/ui/badge'
 import CopyableText from '@/components/shared/copyable-text/copyable-text'
 import { ResponsibilityField } from '@/components/shared/crud-base/form-fields/responsibility-field'
 import { SelectField } from '@/components/shared/crud-base/form-fields/select-field'

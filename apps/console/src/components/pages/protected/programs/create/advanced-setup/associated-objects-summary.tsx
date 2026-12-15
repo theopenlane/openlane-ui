@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
-import { Button } from '@repo/ui/button'
-import { TruncatedCell } from '@repo/ui/truncated-cell'
+import { Button } from '@theopenlane/ui/button'
+import { TruncatedCell } from '@theopenlane/ui/truncated-cell'
 import { getAssociationTypeLabel } from '@/components/shared/object-association/object-association-config'
 import { type TAssociationChanges, toAssociationKey } from '@/components/shared/object-association/picker/use-association-changes'
 import { useSelectableAssociationTypes } from '@/components/shared/object-association/picker/use-association-picker-state'

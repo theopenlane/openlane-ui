@@ -2,10 +2,10 @@
 
 import React, { useId, useState } from 'react'
 import { Check, Clock } from 'lucide-react'
-import { Button } from '@repo/ui/button'
-import { Textarea } from '@repo/ui/textarea'
-import { FormMessage } from '@repo/ui/form'
-import { Label } from '@repo/ui/label'
+import { Button } from '@theopenlane/ui/button'
+import { Textarea } from '@theopenlane/ui/textarea'
+import { FormMessage } from '@theopenlane/ui/form'
+import { Label } from '@theopenlane/ui/label'
 import { Callout } from '@/components/shared/callout/callout'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 

@@ -10,7 +10,7 @@ import {
   type UpdateControlImplementationInput,
   type UpdateControlImplementationMutation,
 } from '@repo/codegen/src/schema'
-import { TableKeyEnum } from '@repo/ui/table-key'
+import { TableKeyEnum } from '@theopenlane/ui/table-key'
 import { ObjectNames, ObjectTypes } from '@repo/codegen/src/type-names'
 import { type ControlImplementationListNode } from '@/lib/graphql-hooks/control-implementation'
 import { type TFormData } from '../../controls/tabs/implementation/control-implementation-components/form/use-form-schema'

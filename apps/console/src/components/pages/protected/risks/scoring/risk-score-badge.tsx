@@ -1,7 +1,7 @@
 import React from 'react'
 import { tv } from 'tailwind-variants'
 import { type RiskRiskImpact } from '@repo/codegen/src/schema'
-import { cn } from '@repo/ui/lib/utils'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { hasRiskScore, riskLevelColor, riskLevelMeta } from '@/lib/risk-scoring'
 import { tintedSurfaceStyle } from '@/utils/color-contrast'
 import { formatScoreValue } from '@/utils/strings'

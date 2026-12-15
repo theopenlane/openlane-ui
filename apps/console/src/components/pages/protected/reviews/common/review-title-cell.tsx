@@ -1,6 +1,6 @@
 import React from 'react'
 import { MessageSquare } from 'lucide-react'
-import { SystemTooltip } from '@repo/ui/system-tooltip'
+import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import { type ReviewsNodeNonNull } from '@/lib/graphql-hooks/review'
 import { getNodes } from '@/lib/graphql-hooks/connection'
 import { htmlToText } from '@/lib/html/html-to-text'

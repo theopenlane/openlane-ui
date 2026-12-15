@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { type TDemoDataTypeKey } from '@/constants/demo-data-types'
 import { DemoDataTypeGroup } from './demo-data-type-group'
 import { DemoDataTypePreview } from './demo-data-type-preview'

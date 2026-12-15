@@ -1,5 +1,5 @@
-import { Button } from '@repo/ui/button'
-import { FormMessage } from '@repo/ui/form'
+import { Button } from '@theopenlane/ui/button'
+import { FormMessage } from '@theopenlane/ui/form'
 import { ConnectedAppsLink } from '../shared/connected-apps-link'
 
 type SSOAuthorizationFailedProps = {

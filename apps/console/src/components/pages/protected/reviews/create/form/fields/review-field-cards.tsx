@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { isEmptyInputValue } from '@/hooks/useDirtyInput'
-import { Card } from '@repo/ui/cardpanel'
+import { Card } from '@theopenlane/ui/cardpanel'
 import CollapsibleSection from '@/components/shared/collapsible-section/collapsible-section'
 import { type UpdateReviewInput } from '@repo/codegen/src/schema'
 import { CheckboxField } from '@/components/shared/crud-base/form-fields/checkbox-field'

@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { PersonalAccessTokenTable } from './table/personal-access-tokens-table'
 import { ConnectedAppsTable } from './connected-apps/connected-apps-table'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
-import { PageHeading } from '@repo/ui/page-heading'
+import { PageHeading } from '@theopenlane/ui/page-heading'
 
 const PAGE_CONFIG = [
   {

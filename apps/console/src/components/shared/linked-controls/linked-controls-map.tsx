@@ -1,4 +1,4 @@
-import { cn } from '@repo/ui/lib/utils'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { CUSTOM_STANDARD_FILTER_VALUE } from '@/components/shared/table-filter/custom-standard-filter'
 import StandardChip from '@/components/pages/protected/standards/shared/standard-chip'
 import { type TFrameworkGroup, type TLinkedControlRow } from './linked-control-groups'

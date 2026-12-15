@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import { useAsset } from '@/lib/graphql-hooks/asset'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'

@@ -1,4 +1,4 @@
-import { Badge } from '@repo/ui/badge'
+import { Badge } from '@theopenlane/ui/badge'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { RecordPreviewTable } from '@/components/shared/record-preview/record-preview-table'
 import Skeleton from '@/components/shared/skeleton/skeleton'

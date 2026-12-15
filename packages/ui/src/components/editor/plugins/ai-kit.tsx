@@ -7,15 +7,15 @@ import { useEffect, useRef } from 'react'
 import { useNotification } from 'console/src/hooks/useNotification'
 import { AI_COMMAND_ERRORS } from 'console/src/lib/ai-command/messages'
 
-import { applyAIEdit, beginAIInsert, renderAIInsert } from '@repo/ui/components/editor/ai-preview.ts'
-import { AILoadingBar, AIMenu } from '@repo/ui/components/ui/ai-menu.tsx'
-import { AIAnchorElement, AILeaf } from '@repo/ui/components/ui/ai-node.tsx'
+import { applyAIEdit, beginAIInsert, renderAIInsert } from '@theopenlane/ui/components/editor/ai-preview.ts'
+import { AILoadingBar, AIMenu } from '@theopenlane/ui/components/ui/ai-menu.tsx'
+import { AIAnchorElement, AILeaf } from '@theopenlane/ui/components/ui/ai-node.tsx'
 
 import { getMessageText, useChat } from '../use-chat'
 import { CursorOverlayKit } from './cursor-overlay-kit'
 import { MarkdownKit } from './markdown-kit'
 import { SuggestionPlugin } from '@platejs/suggestion/react'
-import { SuggestionLeaf } from '@repo/ui/components/ui/suggestion-node.tsx'
+import { SuggestionLeaf } from '@theopenlane/ui/components/ui/suggestion-node.tsx'
 
 export const aiChatPlugin = AIChatPlugin.extend({
   options: {

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
-import { Button } from '@repo/ui/button'
-import { cn } from '@repo/ui/lib/utils'
+import { Button } from '@theopenlane/ui/button'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { type RiskRiskImpact, type RiskRiskLikelihood } from '@repo/codegen/src/schema'
 import { riskCellScore, riskLevelForScore, riskLevelMeta, riskLikelihoodLabel, type TRiskScoringModel } from '@/lib/risk-scoring'
 import { formatScoreValue } from '@/utils/strings'

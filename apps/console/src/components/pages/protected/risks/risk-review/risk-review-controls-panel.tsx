@@ -1,9 +1,9 @@
 'use client'
 
 import React, { useState } from 'react'
-import { Panel } from '@repo/ui/panel'
-import { Badge } from '@repo/ui/badge'
-import { Button } from '@repo/ui/button'
+import { Panel } from '@theopenlane/ui/panel'
+import { Badge } from '@theopenlane/ui/badge'
+import { Button } from '@theopenlane/ui/button'
 import { type TLinkedControlRow } from '@/components/shared/linked-controls/linked-control-groups'
 import { LinkedControlRef } from '@/components/shared/linked-controls/linked-control-ref'
 import { LinkedControlStatus } from '@/components/shared/linked-controls/linked-control-status'

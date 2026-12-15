@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useRef } from 'react'
-import { Popover, PopoverTrigger, PopoverContent } from '@repo/ui/popover'
+import { Popover, PopoverTrigger, PopoverContent } from '@theopenlane/ui/popover'
 import { Avatar } from '@/components/shared/avatar/avatar'
 
 interface AvatarListData {

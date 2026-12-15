@@ -2,8 +2,8 @@
 
 import React from 'react'
 import { ArrowRight } from 'lucide-react'
-import { Card } from '@repo/ui/cardpanel'
-import { Button } from '@repo/ui/button'
+import { Card } from '@theopenlane/ui/cardpanel'
+import { Button } from '@theopenlane/ui/button'
 import { type GetRiskByIdQuery } from '@repo/codegen/src/schema'
 import Skeleton from '@/components/shared/skeleton/skeleton'
 import { effectiveRiskScore, hasRiskScore, riskImpactWeight, riskLevelForScore, riskLevelMeta, riskLikelihoodLabel, riskLikelihoodWeight, riskWeightLabel } from '@/lib/risk-scoring'

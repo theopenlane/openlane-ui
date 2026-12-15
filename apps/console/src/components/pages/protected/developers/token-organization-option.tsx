@@ -2,9 +2,9 @@
 
 import { useId } from 'react'
 import { TriangleAlert } from 'lucide-react'
-import { DropdownMenuCheckboxItem } from '@repo/ui/dropdown-menu'
-import { SystemTooltip } from '@repo/ui/system-tooltip'
-import { cn } from '@repo/ui/lib/utils'
+import { DropdownMenuCheckboxItem } from '@theopenlane/ui/dropdown-menu'
+import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { Avatar, type AvatarEntityLike } from '@/components/shared/avatar/avatar'
 
 const MISSING_PAYMENT_METHOD_REASON = 'This organization does not have a payment method on file. Add one in its billing settings to authorize it.'
