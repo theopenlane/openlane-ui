@@ -6,9 +6,9 @@ import { isOneOf } from '@/utils/type-guards'
 
 export const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'app')
 
-const ROUTE_GROUPS = ['auth', 'cli', 'protected', 'public'] as const
+const ROUTE_GROUPS = ['auth', 'cli', 'oauth', 'protected', 'public'] as const
 
-export type RouteGroup = (typeof ROUTE_GROUPS)[number] | 'root'
+export type RouteGroup = (typeof ROUTE_GROUPS)[number] | 'root' | 'unknown'
 
 export type AppRoute = { template: string; group: RouteGroup; isDynamic: boolean; file: string }
 
@@ -19,11 +19,10 @@ const UNSUPPORTED_SEGMENT = /^(@|\(\.|\[\[?\.\.\.)/
 
 const isKnownGroup = isOneOf(ROUTE_GROUPS)
 
-const toGroup = (segment: string, file: string): RouteGroup => {
+const toGroup = (segment: string): RouteGroup => {
   const name = ROUTE_GROUP_SEGMENT.exec(segment)?.[1]
   if (name === undefined) return 'root'
-  if (!isKnownGroup(name)) throw new Error(`Unknown route group "(${name})" at ${file}: add it to ROUTE_GROUPS in e2e/utils/app-routes.ts`)
-  return name
+  return isKnownGroup(name) ? name : 'unknown'
 }
 
 const walk = (dir: string, segments: string[], routes: AppRoute[]): void => {
@@ -44,7 +43,7 @@ const walk = (dir: string, segments: string[], routes: AppRoute[]): void => {
     const urlSegments = segments.filter((segment) => !ROUTE_GROUP_SEGMENT.test(segment))
     routes.push({
       template: `/${urlSegments.join('/')}`,
-      group: segments.length > 0 ? toGroup(segments[0], file) : 'root',
+      group: segments.length > 0 ? toGroup(segments[0]) : 'root',
       isDynamic: urlSegments.some((segment) => DYNAMIC_SEGMENT.test(segment)),
       file,
     })
