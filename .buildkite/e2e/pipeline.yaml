@@ -95,10 +95,11 @@ steps:
       automatic:
         limit: 2
 
-  - label: ':credit_card: billing e2e (Stripe sandbox)'
+  - &billing_e2e
+    label: ':credit_card: billing e2e (Stripe sandbox)'
     key: 'billing'
     depends_on: ['unit', 'build']
-    if: build.pull_request.repository.fork != true
+    if: build.pull_request.repository.fork != true && (build.source == 'trigger_job' || '${STRIPE_VERSION_CHANGED:-false}' == 'true')
     timeout_in_minutes: 30
     secrets:
       - E2E_STRIPE_SECRET_KEY
@@ -122,6 +123,28 @@ steps:
     retry:
       automatic:
         limit: 1
+
+  - <<: *billing_e2e
+    key: 'billing-files-changed'
+    if: build.pull_request.repository.fork != true && build.source != 'trigger_job' && '${STRIPE_VERSION_CHANGED:-false}' != 'true'
+    if_changed:
+      - '.buildkite/e2e/docker-compose.billing.yml'
+      - 'apps/console/playwright.stripe-sandbox.config.ts'
+      - 'apps/console/e2e/tests/billing*.spec.ts'
+      - 'apps/console/e2e/utils/billing-*.ts'
+      - 'apps/console/e2e/utils/stripe-*.ts'
+      - 'apps/console/src/app/(protected)/organization-settings/billing/**'
+      - 'apps/console/src/app/api/stripe/**'
+      - 'apps/console/src/components/pages/protected/organization-settings/billing/**'
+      - 'apps/console/src/components/pages/protected/subscription/**'
+      - 'apps/console/src/components/shared/billing-expired/**'
+      - 'apps/console/src/hooks/useBillingPortal.ts'
+      - 'apps/console/src/lib/billing/**'
+      - 'apps/console/src/lib/query-hooks/stripe.ts'
+      - 'apps/console/src/lib/server/billing-customer.ts'
+      - 'apps/console/src/lib/stripe*.ts'
+      - 'apps/console/src/lib/subscription-plan/**'
+      - 'apps/console/src/types/stripe.ts'
 
   - wait: ~
     continue_on_failure: true
