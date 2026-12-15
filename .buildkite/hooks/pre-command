@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[[ ${BUILDKITE_PIPELINE_SLUG:-} == openlane-ui-e2e && ${BUILDKITE_COMMAND:-} == *"pipeline upload"* ]] || exit 0
+[[ ${BUILDKITE_SOURCE:-} != trigger_job ]] || exit 0
+
+base="origin/${BUILDKITE_PULL_REQUEST_BASE_BRANCH:-main}"
+if [[ ${BUILDKITE_SOURCE:-} == webhook && ${BUILDKITE_BRANCH:-} == main ]]; then
+  base=HEAD^
+fi
+
+if git diff -U0 "$base...HEAD" -- apps/console/package.json bun.lock | grep -E '^[+-][[:space:]]*"stripe":' >/dev/null; then
+  export STRIPE_VERSION_CHANGED=true
+fi

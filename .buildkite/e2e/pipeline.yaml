@@ -99,7 +99,7 @@ steps:
     label: ':credit_card: billing e2e (Stripe sandbox)'
     key: 'billing'
     depends_on: ['unit', 'build']
-    if: build.pull_request.repository.fork != true && build.source == 'trigger_job'
+    if: build.pull_request.repository.fork != true && (build.source == 'trigger_job' || '${STRIPE_VERSION_CHANGED:-false}' == 'true')
     timeout_in_minutes: 30
     secrets:
       - E2E_STRIPE_SECRET_KEY
@@ -126,7 +126,7 @@ steps:
 
   - <<: *billing_e2e
     key: 'billing-files-changed'
-    if: build.pull_request.repository.fork != true && build.source != 'trigger_job'
+    if: build.pull_request.repository.fork != true && build.source != 'trigger_job' && '${STRIPE_VERSION_CHANGED:-false}' != 'true'
     if_changed:
       - '.buildkite/e2e/docker-compose.billing.yml'
       - 'apps/console/playwright.stripe-sandbox.config.ts'
