@@ -6,12 +6,12 @@ import { useDebounce } from '@uidotdev/usehooks'
 import { Button } from '@theopenlane/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@theopenlane/ui/tabs'
 import { PageHeading } from '@theopenlane/ui/page-heading'
-import { Monitor, SaveIcon, Smartphone } from 'lucide-react'
+import { ArrowLeft, Monitor, SaveIcon, Smartphone } from 'lucide-react'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import { useCreateEmailTemplate, useUpdateEmailTemplate, useEmailTemplate, useEmailTemplateCatalog, usePreviewEmailTemplateHtml } from '@/lib/graphql-hooks/email-template'
 import { useNotification } from '@/hooks/useNotification'
 import { useOrganization } from '@/hooks/useOrganization'
-import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
+import { isNotFoundError, parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { diffBuiltInput } from '@/utils/input-diff'
 import { type UpdateEmailTemplateInput } from '@repo/codegen/src/schema'
 import { buildCampaignEmailTemplateInput } from '@/lib/email-template-input'
@@ -62,7 +62,7 @@ const EmailTemplateEditor: React.FC = () => {
   const savingRef = useRef(false)
 
   const { entries, isLoading: isCatalogLoading } = useEmailTemplateCatalog()
-  const { data: templateData, isLoading: isLoadingTemplate } = useEmailTemplate(isEditMode ? templateId : undefined)
+  const { data: templateData, isPending: isTemplatePending, error: templateError } = useEmailTemplate(isEditMode ? templateId : undefined)
   const { mutateAsync: createEmailTemplate, isPending: isCreating } = useCreateEmailTemplate()
   const { mutateAsync: updateEmailTemplate, isPending: isUpdating } = useUpdateEmailTemplate()
   const { successNotification, errorNotification } = useNotification()
@@ -157,6 +157,17 @@ const EmailTemplateEditor: React.FC = () => {
     }
   }
 
+  if (isEditMode && !isTemplatePending && !templateData?.emailTemplate) {
+    return (
+      <div className="py-16 text-center text-muted-foreground">
+        <p>{templateError && !isNotFoundError(templateError) ? 'Email template could not be loaded. Please try again later.' : 'Email template not found.'}</p>
+        <Button variant="secondary" className="mt-4" icon={<ArrowLeft size={16} />} iconPosition="left" onClick={handleCancel}>
+          Back to Email Templates
+        </Button>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
@@ -173,7 +184,7 @@ const EmailTemplateEditor: React.FC = () => {
         </div>
       </div>
 
-      {isEditMode && isLoadingTemplate ? (
+      {isEditMode && isTemplatePending ? (
         <div className="flex items-center justify-center py-12 text-muted-foreground">Loading...</div>
       ) : (
         <>
