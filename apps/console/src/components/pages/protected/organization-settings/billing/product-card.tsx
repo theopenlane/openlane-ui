@@ -52,9 +52,10 @@ export const ProductCard = ({
 
   const renderPriceOptions = (prices: BillingPrice[]) => {
     const monthly = prices.find((pr) => pr.interval === 'month')
+    const quarterly = currentInterval === 'quarter' && prices.find((pr) => pr.interval === 'quarter')
     const yearly = prices.find((pr) => pr.interval === 'year')
 
-    if (!monthly && !yearly) return null
+    if (!monthly && !quarterly && !yearly) return null
 
     const savingPct = monthly && yearly ? Math.round(((monthly.unit_amount * 12 - yearly.unit_amount) / (monthly.unit_amount * 12)) * 100) : 0
 
@@ -64,6 +65,12 @@ export const ProductCard = ({
           <span>
             Monthly: {'$'}
             {monthly.unit_amount / 100}
+          </span>
+        )}
+        {quarterly && (
+          <span>
+            Quarterly: {'$'}
+            {quarterly.unit_amount / 100}
           </span>
         )}
         {yearly && (
