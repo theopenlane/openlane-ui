@@ -146,10 +146,11 @@ export const useEmailTemplate = (emailTemplateId?: EmailTemplateQueryVariables['
 type EmailTemplateCatalogQueryResult = Pick<Query, 'emailTemplateCatalog'>
 type PreviewEmailTemplateResult = Pick<Query, 'previewEmailTemplate'>
 
-export type EmailTemplateCatalogEntryNode = Omit<EmailTemplateCatalogEntry, 'configSchema' | 'uiSchema' | 'exampleValues'> & {
+export type EmailTemplateCatalogEntryNode = Omit<EmailTemplateCatalogEntry, 'configSchema' | 'uiSchema' | 'exampleValues' | 'defaultValues'> & {
   configSchema: RJSFSchema
   uiSchema: UiSchema
   exampleValues?: Record<string, unknown> | null
+  defaultValues?: Record<string, unknown> | null
 }
 
 export const useEmailTemplateCatalog = () => {

@@ -42641,6 +42641,58 @@
         "possibleTypes": null
       },
       {
+        "kind": "INPUT_OBJECT",
+        "name": "CampaignTestRecipientInput",
+        "description": "A test email recipient with optional name overrides",
+        "isOneOf": false,
+        "fields": null,
+        "inputFields": [
+          {
+            "name": "email",
+            "description": "Recipient email address",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": "String",
+                "kind": "SCALAR",
+                "ofType": null
+              }
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "firstName",
+            "description": "Recipient first name, defaults to the matching organization member's first name",
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "lastName",
+            "description": "Recipient last name, defaults to the matching organization member's last name",
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          }
+        ],
+        "interfaces": null,
+        "enumValues": null,
+        "possibleTypes": null
+      },
+      {
         "kind": "OBJECT",
         "name": "CampaignUpdatePayload",
         "description": "Return response for updateCampaign mutation",
@@ -157641,6 +157693,18 @@
                 "kind": "SCALAR",
                 "ofType": null
               }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "defaultValues",
+            "description": "Organization-sourced starting values for a new template form, such as the\norganization display name and billing address, keyed by the same field\nnames as configSchema. Only keys present in this entry's configSchema are\nincluded.",
+            "args": [],
+            "type": {
+              "kind": "SCALAR",
+              "name": "Map",
+              "ofType": null
             },
             "isDeprecated": false,
             "deprecationReason": null
@@ -451846,19 +451910,35 @@
             "name": "emails",
             "description": "List of recipient emails to send the test to",
             "type": {
-              "kind": "NON_NULL",
+              "kind": "LIST",
               "name": null,
               "ofType": {
                 "name": null,
-                "kind": "LIST",
+                "kind": "NON_NULL",
                 "ofType": {
-                  "name": null,
-                  "kind": "NON_NULL",
-                  "ofType": {
-                    "name": "String",
-                    "kind": "SCALAR",
-                    "ofType": null
-                  }
+                  "name": "String",
+                  "kind": "SCALAR",
+                  "ofType": null
+                }
+              }
+            },
+            "defaultValue": null,
+            "isDeprecated": true,
+            "deprecationReason": "Use recipients"
+          },
+          {
+            "name": "recipients",
+            "description": "Recipients to send the test to with optional name overrides, when a name is\nomitted the matching organization member's name is used",
+            "type": {
+              "kind": "LIST",
+              "name": null,
+              "ofType": {
+                "name": null,
+                "kind": "NON_NULL",
+                "ofType": {
+                  "name": "CampaignTestRecipientInput",
+                  "kind": "INPUT_OBJECT",
+                  "ofType": null
                 }
               }
             },
