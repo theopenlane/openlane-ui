@@ -78,6 +78,8 @@ const ROUTE_SCANS: Readonly<Record<string, RouteScan>> = {
   '/verify': { ready: (page) => page.getByText(/Thank you for signing up/) },
   '/questionnaire': { ready: (page) => page.getByText(/unable to load questionnaire/i) },
   '/orgs/[slug]/sso': { params: { slug: 'e2e-a11y' } },
+  '/oauth/consent': { ready: (page) => page.getByText(/^This link is missing its authorization request/) },
+  '/oauth/complete': { ready: (page) => page.getByText(/^This authorization link expired or was already used/) },
 }
 
 const control = (r: SeededRecords) => ({ id: r.control })
@@ -164,6 +166,7 @@ const collectProblems = (routes: AppRoute[]): string[] => {
 
   for (const route of routes) {
     const { template } = route
+    if (route.group === 'unknown') problems.push(`${route.file} is under a route group missing from ROUTE_GROUPS in e2e/utils/app-routes.ts`)
     const excluded = template in EXCLUDED_ROUTES
     const scanned = template in ROUTE_SCANS || template in RECORD_SCANS
     if (excluded && scanned) problems.push(`"${template}" is both excluded and scanned`)
@@ -202,7 +205,12 @@ const hasEveryParam = (template: string, params: Readonly<Record<string, string>
 
 export const scanCasesFor = (suite: Exclude<RouteSuite, 'records'>): ScanCase[] =>
   ROUTES.filter(
-    (route) => suiteOf(route) === suite && !(route.template in EXCLUDED_ROUTES) && !(route.template in RECORD_SCANS) && hasEveryParam(route.template, ROUTE_SCANS[route.template]?.params),
+    (route) =>
+      route.group !== 'unknown' &&
+      suiteOf(route) === suite &&
+      !(route.template in EXCLUDED_ROUTES) &&
+      !(route.template in RECORD_SCANS) &&
+      hasEveryParam(route.template, ROUTE_SCANS[route.template]?.params),
   ).map(({ template }) => {
     const { ready, query, params } = ROUTE_SCANS[template] ?? {}
     const path = withQuery(fillRouteParams(template, params), query)
