@@ -304,7 +304,7 @@ export const GET_ENTITY_FILES_PAGINATED = gql`
             providedFileExtension
             id
             uri
-            presignedURL
+            downloadURL
             categoryName
             createdAt
           }

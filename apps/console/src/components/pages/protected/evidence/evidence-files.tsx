@@ -10,7 +10,7 @@ import { EVIDENCE_FILES_SORT_FIELDS } from '@/components/pages/protected/control
 import { EvidenceAddFilesDialog } from '@/components/pages/protected/evidence/evidence-add-files-dialog'
 import { Download, Trash2 } from 'lucide-react'
 import { Button } from '@theopenlane/ui/button'
-import { fileDownload } from '@/components/shared/lib/export.ts'
+import { useDownloadStoredFiles } from '@/lib/graphql-hooks/stored-file'
 import { useNotification } from '@/hooks/useNotification'
 import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
@@ -42,14 +42,8 @@ const EvidenceFiles: React.FC<TControlEvidenceFiles> = ({ evidenceID, editAllowe
   ])
   const { files, isLoading: fetching, isError, pageInfo, totalCount } = useGetEvidenceWithFilesPaginated({ evidenceId: evidenceID, orderBy: orderBy, pagination: pagination })
   const { mutateAsync: updateEvidence } = useUpdateEvidence()
-
-  const handleDownloadAll = async () => {
-    for (const file of files) {
-      if (file?.presignedURL) {
-        await fileDownload(file.presignedURL, file.providedFileName, errorNotification)
-      }
-    }
-  }
+  const presentFiles = files.filter((file) => !!file)
+  const { mutate: downloadFiles, isPending: isDownloading } = useDownloadStoredFiles()
 
   const handleDeleteFile = async () => {
     if (!deleteFileInfo.id) {
@@ -112,7 +106,14 @@ const EvidenceFiles: React.FC<TControlEvidenceFiles> = ({ evidenceID, editAllowe
         <p className="text-lg">Provided files</p>
         <div className="flex items-center gap-2">
           {editAllowed && <EvidenceAddFilesDialog evidenceID={evidenceID} />}
-          <Button variant="secondary" icon={<Download />} iconPosition="left" onClick={() => handleDownloadAll()} disabled={files?.length === 0}>
+          <Button
+            variant="secondary"
+            icon={<Download />}
+            iconPosition="left"
+            onClick={() => downloadFiles(presentFiles)}
+            loading={isDownloading}
+            disabled={isDownloading || !presentFiles.some((file) => file.downloadURL)}
+          >
             Download All
           </Button>
         </div>
@@ -123,7 +124,7 @@ const EvidenceFiles: React.FC<TControlEvidenceFiles> = ({ evidenceID, editAllowe
         sortFields={EVIDENCE_FILES_SORT_FIELDS}
         sorting={orderBy}
         onSortChange={setOrderBy}
-        data={files.filter((f) => !!f)}
+        data={presentFiles}
         loading={fetching}
         pagination={pagination}
         onPaginationChange={setPagination}

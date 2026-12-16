@@ -31,9 +31,6 @@ type WatermarkConfigUI = {
   rotation?: number | null
   isEnabled?: boolean | null
   font?: TrustCenterWatermarkConfigFont | null
-  file?: {
-    presignedURL?: string | null
-  } | null
 }
 
 enum WatermarkTypeEnum {

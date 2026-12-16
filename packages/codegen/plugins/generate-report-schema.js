@@ -15,7 +15,7 @@ const isOrgScoped = (nodeType) => {
   return names.has(OWNER_FIELD) || ORG_SCOPED_PARENT_EDGES.some((edge) => names.has(edge) && names.has(`${edge}ID`))
 }
 
-const SENSITIVE_FIELDS = ['credentials', 'credentialSet', 'secretName', 'secretValue', 'clientSecret', 'privateKey', 'password']
+const SENSITIVE_FIELDS = ['credentials', 'credentialSet', 'secretName', 'secretValue', 'clientSecret', 'privateKey', 'password', 'presignedURL', 'downloadURL']
 
 const SENSITIVE_EDGE_TARGETS = ['Hush', 'APIToken', 'PersonalAccessToken', 'Webauthn', 'TFASetting']
 

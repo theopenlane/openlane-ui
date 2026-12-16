@@ -13,8 +13,7 @@ import 'react-pdf/dist/Page/AnnotationLayer.css'
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/legacy/build/pdf.worker.min.mjs', import.meta.url).toString()
 
 type Props = {
-  // source is the pdf itself or a url to it, such as a blob: url
-  source: Blob | string
+  source: Blob
   title: string
   // className overrides the default preview height and frame
   className?: string

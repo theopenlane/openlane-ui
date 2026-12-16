@@ -11,8 +11,7 @@ import { type StagedUpload } from './staged-upload'
 import { useGetCustomTypeEnums, FILE_CATEGORY_ENUM } from '@/lib/graphql-hooks/custom-type-enum'
 import { Download, Trash2 } from 'lucide-react'
 import { Button } from '@theopenlane/ui/button'
-import { fileDownload } from '@/components/shared/lib/export'
-import { useNotification } from '@/hooks/useNotification'
+import { useDownloadStoredFiles } from '@/lib/graphql-hooks/stored-file'
 import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import type { Row } from '@theopenlane/ui/table-types'
@@ -54,15 +53,8 @@ const DocumentsSection: React.FC<DocumentsSectionProps> = ({
   const { enumOptions: categoryOptions } = useGetCustomTypeEnums({ where: FILE_CATEGORY_ENUM })
   const [deleteDialogIsOpen, setDeleteDialogIsOpen] = useState(false)
   const [deleteFileInfo, setDeleteFileInfo] = useState<{ id: string | null; name: string | null }>({ id: null, name: null })
-  const { errorNotification } = useNotification()
-
-  const handleDownloadAll = async () => {
-    for (const file of files) {
-      if (file?.presignedURL) {
-        await fileDownload(file.presignedURL, file.providedFileName, errorNotification)
-      }
-    }
-  }
+  const { mutate: downloadFiles, isPending: isDownloading } = useDownloadStoredFiles()
+  const presentFiles = files.filter((file): file is TFile => !!file)
 
   const handleDeleteFile = async () => {
     if (!deleteFileInfo.id) {
@@ -80,7 +72,7 @@ const DocumentsSection: React.FC<DocumentsSectionProps> = ({
         <div role="presentation" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()} className="flex gap-4">
           <SystemTooltip
             icon={
-              <p className="flex items-center gap-1 cursor-pointer" {...activatable(() => fileDownload(row?.original?.presignedURL || '', row.original.providedFileName, errorNotification))}>
+              <p className="flex items-center gap-1 cursor-pointer" {...activatable(() => downloadFiles([row.original]))}>
                 <Download size={16} />
               </p>
             }
@@ -120,7 +112,15 @@ const DocumentsSection: React.FC<DocumentsSectionProps> = ({
         <p className="text-lg">Documents</p>
         <div className="flex items-center gap-2">
           {editAllowed && upload && <DocumentsUploadDialog onUpload={upload.onUpload} isUploading={upload.isUploading} />}
-          <Button type="button" variant="secondary" icon={<Download />} iconPosition="left" onClick={() => handleDownloadAll()} disabled={files?.length === 0}>
+          <Button
+            type="button"
+            variant="secondary"
+            icon={<Download />}
+            iconPosition="left"
+            onClick={() => downloadFiles(presentFiles)}
+            loading={isDownloading}
+            disabled={isDownloading || !presentFiles.some((file) => file.downloadURL)}
+          >
             Download All
           </Button>
         </div>
@@ -131,7 +131,7 @@ const DocumentsSection: React.FC<DocumentsSectionProps> = ({
         sortFields={FILE_SORT_FIELDS}
         sorting={defaultSorting}
         onSortChange={onSortChange}
-        data={files.filter((f): f is TFile => !!f)}
+        data={presentFiles}
         loading={isLoading}
         pagination={pagination}
         onPaginationChange={onPaginationChange}

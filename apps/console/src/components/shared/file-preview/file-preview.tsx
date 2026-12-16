@@ -12,28 +12,19 @@ import { SanitizedHtml } from '@/components/shared/sanitized-html/sanitized-html
 import CsvPreview from '@/components/shared/file-preview/csv-preview'
 import { isFetchedPreviewKind, resolveFileKind, type TFetchedPreviewKind, type TPreviewFileShape } from '@/components/shared/file-preview/preview-mime'
 import { InfoCard } from '@/components/shared/file-preview/preview-chrome'
-import { fetchFile } from '@/components/shared/lib/export'
 import { LoadingSpinner } from '@/components/shared/loading/loading-spinner'
+import { useDownloadStoredFiles, useStoredFileBlob } from '@/lib/graphql-hooks/stored-file'
+import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 
 // pdf.js needs the browser, so the pdf preview only loads on the client
 const PdfPreview = dynamic(() => import('@/components/shared/file-preview/pdf-preview'), { ssr: false, loading: () => <LoadingSpinner label="Loading file preview" /> })
 
 export { isSafeLinkHref, SAFE_LINK_PROTOCOLS } from '@/lib/html/sanitize-html'
 
-type PreviewFile = Pick<GqlFile, 'presignedURL' | 'providedFileName' | 'providedFileExtension' | 'detectedMimeType'>
+type PreviewFile = Pick<GqlFile, 'id' | 'downloadURL' | 'providedFileName' | 'providedFileExtension' | 'detectedMimeType'>
 
 type FetchedFormat = TFetchedPreviewKind
 type Format = FetchedFormat | 'unsupported'
-
-type LoadState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'pdf'; blob: Blob }
-  | { status: 'docx'; blob: Blob }
-  | { status: 'markdown'; text: string }
-  | { status: 'html'; text: string }
-  | { status: 'text'; text: string }
-  | { status: 'csv'; text: string }
 
 const PREVIEW_SCROLL_CLASS = 'docx-preview-container overflow-auto rounded-md border bg-card p-4 [&_.docx-wrapper]:bg-transparent!'
 const PROSE_CARD_CLASS = 'prose prose-sm dark:prose-invert max-w-none rounded-md border bg-card p-6'
@@ -46,14 +37,6 @@ const DOCX_OPTIONS = {
   useBase64URL: true,
 }
 
-const FETCH_TIMEOUT_MS = 30_000
-
-const EXPIRED_URL_MESSAGE = 'Preview link has expired. Refresh the page to load a new one.'
-
-const NETWORK_ERROR_MESSAGE = "Couldn't load preview. The file may be unavailable from this environment. Try downloading it instead."
-
-const isNetworkError = (err: unknown): boolean => err instanceof TypeError && /failed to fetch/i.test(err.message)
-
 export const detectFormat = (file: TPreviewFileShape): Format => {
   const kind = resolveFileKind(file)
 
@@ -62,9 +45,10 @@ export const detectFormat = (file: TPreviewFileShape): Format => {
 
 type Props = {
   file: PreviewFile
+  className?: string
 }
 
-const FilePreview: React.FC<Props> = ({ file }) => {
+const FilePreview: React.FC<Props> = ({ file, className }) => {
   const { detectedMimeType, providedFileExtension, providedFileName } = file
   const format = useMemo(() => detectFormat({ detectedMimeType, providedFileExtension, providedFileName }), [detectedMimeType, providedFileExtension, providedFileName])
 
@@ -72,86 +56,62 @@ const FilePreview: React.FC<Props> = ({ file }) => {
     return <UnsupportedPreview file={file} />
   }
 
-  return <FetchingPreview file={file} format={format} />
+  return <FetchingPreview file={file} format={format} className={className} />
 }
 
-const FetchingPreview: React.FC<{ file: PreviewFile; format: FetchedFormat }> = ({ file, format }) => {
-  const [state, setState] = useState<LoadState>({ status: 'loading' })
+const FetchingPreview: React.FC<Props & { format: FetchedFormat }> = ({ file, format, className }) => {
+  const { data: blob, error } = useStoredFileBlob(file)
+
+  if (error) return <InfoCard tone="error" message={parseErrorMessage(error)} action={<DownloadButton file={file} />} />
+  if (!blob) return <LoadingSpinner label="Loading file preview" />
+
+  switch (format) {
+    case 'pdf':
+      return <PdfPreview source={blob} title={file.providedFileName} className={className} errorAction={<DownloadButton file={file} />} />
+    case 'docx':
+      return <DocxPreview blob={blob} file={file} />
+    default:
+      return <TextualPreview blob={blob} format={format} />
+  }
+}
+
+const TextualPreview: React.FC<{ blob: Blob; format: Exclude<FetchedFormat, 'pdf' | 'docx'> }> = ({ blob, format }) => {
+  const [text, setText] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    const url = file.presignedURL
-    if (!url) {
-      setState({ status: 'error', message: 'No preview URL is available for this file.' })
-      return
-    }
-
-    setState({ status: 'loading' })
-    const controller = new AbortController()
-    const timeoutId = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
     let cancelled = false
-
-    const load = async () => {
-      try {
-        const res = await fetchFile(url, { signal: controller.signal })
-        if (!res.ok) {
-          if (res.status === 401 || res.status === 403) throw new Error(EXPIRED_URL_MESSAGE)
-          throw new Error(`Failed to fetch file (HTTP ${res.status})`)
-        }
-        const fetched = await res.blob()
-        if (cancelled) return
-
-        if (format === 'pdf' || format === 'docx') {
-          setState({ status: format, blob: fetched })
-          return
-        }
-        const asText = await fetched.text()
-        if (cancelled) return
-        setState({ status: format, text: asText })
-      } catch (err) {
-        if (cancelled) return
-        if (err instanceof DOMException && err.name === 'AbortError') {
-          setState({ status: 'error', message: 'Preview timed out. The file may be too large or the network is slow.' })
-          return
-        }
-        if (isNetworkError(err)) {
-          setState({ status: 'error', message: NETWORK_ERROR_MESSAGE })
-          return
-        }
-        setState({ status: 'error', message: err instanceof Error ? err.message : 'Failed to load file' })
-      }
-    }
-
-    void load()
+    blob
+      .text()
+      .then((content) => {
+        if (!cancelled) setText(content)
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true)
+      })
     return () => {
       cancelled = true
-      window.clearTimeout(timeoutId)
-      controller.abort()
     }
-  }, [file.presignedURL, format])
+  }, [blob])
 
-  switch (state.status) {
-    case 'loading':
-      return <LoadingSpinner label="Loading file preview" />
-    case 'error':
-      return <InfoCard tone="error" message={state.message} action={<DownloadButton file={file} />} />
-    case 'pdf':
-      return <PdfPreview source={state.blob} title={file.providedFileName} errorAction={<DownloadButton file={file} />} />
-    case 'docx':
-      return <DocxPreview blob={state.blob} file={file} />
+  if (failed) return <InfoCard tone="error" message="Could not read this file." />
+  if (text === null) return <LoadingSpinner label="Loading file preview" />
+
+  switch (format) {
     case 'markdown':
       return (
         <div className={PROSE_CARD_CLASS}>
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{state.text}</ReactMarkdown>
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
         </div>
       )
     case 'html':
-      return <HtmlPreview text={state.text} />
+      return <HtmlPreview text={text} />
     case 'csv':
-      return <CsvPreview text={state.text} />
+      return <CsvPreview text={text} />
     case 'text':
       return (
         <div className={PROSE_CARD_CLASS}>
-          <pre className="whitespace-pre-wrap wrap-break-word font-mono text-sm">{state.text}</pre>
+          <pre className="whitespace-pre-wrap wrap-break-word font-mono text-sm">{text}</pre>
         </div>
       )
   }
@@ -230,21 +190,13 @@ const UnsupportedPreview: React.FC<{ file: PreviewFile }> = ({ file }) => {
   )
 }
 
-const triggerDownload = (file: PreviewFile) => {
-  if (!file.presignedURL) return
-  const a = document.createElement('a')
-  a.href = file.presignedURL
-  a.download = file.providedFileName
-  a.rel = 'noreferrer noopener'
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-}
-
 export const DownloadButton: React.FC<{ file: PreviewFile; variant?: 'secondary' | 'outline' }> = ({ file, variant = 'secondary' }) => {
-  if (!file.presignedURL) return null
+  const { mutate: downloadFiles, isPending: isDownloading } = useDownloadStoredFiles()
+
+  if (!file.downloadURL) return null
+
   return (
-    <Button variant={variant} icon={<Download className="h-4 w-4" />} iconPosition="left" onClick={() => triggerDownload(file)}>
+    <Button variant={variant} icon={<Download className="h-4 w-4" />} iconPosition="left" loading={isDownloading} disabled={isDownloading} onClick={() => downloadFiles([file])}>
       Download
     </Button>
   )

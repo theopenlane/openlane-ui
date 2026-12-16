@@ -304,7 +304,7 @@ export const GET_CONTROL_UPLOADED_EVIDENCE = gql`
                 node {
                   id
                   providedFileName
-                  presignedURL
+                  downloadURL
                 }
               }
             }

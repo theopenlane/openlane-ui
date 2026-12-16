@@ -80,7 +80,7 @@ export const PLATFORM_DIAGRAM_FILE_FIELDS_FRAGMENT = gql`
   fragment PlatformDiagramFileFields on File {
     id
     providedFileName
-    presignedURL
+    downloadURL
     createdAt
   }
 `
