@@ -168,6 +168,6 @@ export const config = {
      * - public/icons (images)
      */
 
-    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|backgrounds|backgrounds/|icons|icons/|images|images/).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|backgrounds|backgrounds/|icons|icons/|images|images/|oauth/chrome-extension\\.json$).*)',
   ],
 }

@@ -1,3 +1,5 @@
+import { getRequestHost } from '@/lib/auth/utils/request-origin'
+
 const parseHost = (origin: string): string | null => {
   try {
     return new URL(origin).host
@@ -17,9 +19,7 @@ export const isCrossSiteRequest = (request: Request): boolean => {
     return false
   }
 
-  const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0].trim()
-  const requestHost = forwardedHost || request.headers.get('host') || new URL(request.url).host
-  return parseHost(origin) !== requestHost
+  return parseHost(origin) !== getRequestHost(request)
 }
 
 export const withSameOriginGuard =
