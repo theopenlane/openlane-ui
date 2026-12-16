@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { fetchFile } from '@/components/shared/lib/export'
 import { PDF_MIME_TYPE } from './preview-mime'
 
 export type TPdfPreviewState = { status: 'idle' } | { status: 'loading' } | { status: 'error' } | { status: 'ready'; blobUrl: string }
@@ -25,7 +26,7 @@ export const usePdfBlobPreview = (url: string, enabled: boolean): TPdfPreviewSta
 
     setState(LOADING)
 
-    fetch(url, { signal: controller.signal })
+    fetchFile(url, { signal: controller.signal })
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         return res.blob()
