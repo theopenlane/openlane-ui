@@ -5,9 +5,30 @@
   "minimumReleaseAge": "7 days",
   "packageRules": [
     {
-      "description": "Hold Plate on the 53.3 line: platejs 53.3.18+ and 53.5 pin slate 0.146, which breaks editor slash-menu filtering (udecode/plate#5149). Remove together with the @platejs/core, @platejs/slate and @platejs/utils resolutions in package.json once a fixed release ships.",
+      "description": "Hold Plate on the 53.3 line: platejs 53.3.18+ and 53.5 pin slate 0.146, which breaks editor slash-menu filtering (udecode/plate#5149, fixed only in 54.0.0-beta.3). Remove together with the @platejs/core, @platejs/slate and @platejs/utils resolutions in package.json once a stable Plate 54 ships.",
       "matchPackageNames": ["platejs", "@platejs/**"],
       "allowedVersions": "<53.3.17"
+    },
+    {
+      "description": "Hold effect on 3.x: uploadthing 7.7.4 imports effect/Micro, which effect 4 removed. Remove together with the effect resolution in package.json once uploadthing supports effect 4.",
+      "matchPackageNames": ["effect"],
+      "allowedVersions": "<4"
+    },
+    {
+      "description": "Hold cross-spawn on 7.x: 8.0 removed the default export that eslint, dotenv-cli and @ai-sdk/mcp call. Remove together with the cross-spawn resolution in package.json once they request 8.x.",
+      "matchPackageNames": ["cross-spawn"],
+      "allowedVersions": "<8"
+    },
+    {
+      "description": "Hold motion on 14.x: @theopenlane/animated-icons 0.3.0 has peer motion ^14, so 15 installs a second copy. Remove together with the motion resolution in package.json once animated-icons accepts 15.",
+      "matchPackageNames": ["motion"],
+      "allowedVersions": "<15"
+    },
+    {
+      "description": "Hold TypeScript on 6.x outside apps/console: typescript-eslint throws on TypeScript 7 (typescript-eslint#10940, peer range <6.1.0). There is no resolution for this, because apps/console runs TypeScript 7 and a resolution would force one version everywhere.",
+      "matchPackageNames": ["typescript"],
+      "matchFileNames": ["package.json", "packages/**"],
+      "allowedVersions": "<6.1.0"
     },
     {
       "description": "Stay on Node 24 (the Vercel runtime and .nvmrc). Node major upgrades are a deliberate decision, so Renovate does not propose them; patch and minor updates within 24.x still come through.",

@@ -8,8 +8,6 @@ import {
   useNodesState,
   useEdgesState,
   addEdge,
-  applyNodeChanges,
-  applyEdgeChanges,
   ConnectionLineType,
   type Node,
   type Edge,
@@ -231,7 +229,7 @@ export const WorkflowVisualEditor = ({ triggers, conditions, actions, objectType
     (changes) => {
       isInternalUpdateRef.current = true
       setNodes((nds) => {
-        const newNodes = applyNodeChanges(changes, nds)
+        const newNodes = changes.applyTo(nds)
         saveHistory(newNodes, edges)
         return newNodes
       })
@@ -242,7 +240,7 @@ export const WorkflowVisualEditor = ({ triggers, conditions, actions, objectType
   const handleEdgesChange: OnEdgesChange = useCallback(
     (changes) => {
       setEdges((eds) => {
-        const newEdges = applyEdgeChanges(changes, eds)
+        const newEdges = changes.applyTo(eds)
         saveHistory(nodes, newEdges)
         return newEdges
       })
@@ -451,7 +449,9 @@ export const WorkflowVisualEditor = ({ triggers, conditions, actions, objectType
               snapToGrid={true}
               snapGrid={[15, 15]}
               fitView
-              fitViewOptions={{ padding: 0.2 }}
+              fitViewOptions={{ padding: '8.33334%' }}
+              forceColorMode="light"
+              elevateEdgesOnSelect={false}
               defaultEdgeOptions={{ type: EDGE_TYPE }}
               connectionLineType={ConnectionLineType.SmoothStep}
               attributionPosition="bottom-left"
@@ -460,7 +460,7 @@ export const WorkflowVisualEditor = ({ triggers, conditions, actions, objectType
               onDrop={readOnly ? undefined : onDrop}
             >
               <Background />
-              <Controls className="[&>button]:bg-background! [&>button]:border-border!" />
+              <Controls className="[&>button]:bg-background! [&>button]:border-border! [&>button]:text-inherit!" fitViewOptions={{ padding: '4.54546%' }} />
             </ReactFlow>
           </div>
         </div>

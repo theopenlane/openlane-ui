@@ -14,7 +14,7 @@ import AdvancedSetupStep2 from './advanced-setup-steps/advanced-setup-step2'
 import AdvancedSetupStep3 from './advanced-setup-steps/advanced-setup-step3'
 import AdvancedSetupStep4 from './advanced-setup-steps/advanced-setup-step4'
 import AdvancedSetupStep5 from './advanced-setup-steps/advanced-setup-step5'
-import { categoriesStepSchema, fullSchema, step1Schema, step2Schema, step3Schema, step4Schema, validateFullAndNotify, validateStepAndNotify, type WizardValues } from './advanced-setup-wizard-config'
+import { fullSchema, validateFullAndNotify, validateStepAndNotify, type WizardValues } from './advanced-setup-wizard-config'
 import { type CreateProgramWithMembersInput, ProgramMembershipRole } from '@repo/codegen/src/schema'
 import { useNotification } from '@/hooks/useNotification'
 import { useCreateProgramWithMembers } from '@/lib/graphql-hooks/program'
@@ -38,11 +38,11 @@ const oneYearFromToday = addYears(today, 1)
 const ASSOCIATION_STEP_ID = '5'
 
 const { useStepper } = defineStepper([
-  { id: '0', label: 'Select a Program Type', schema: step1Schema },
-  { id: '1', label: 'General Information', schema: step2Schema },
-  { id: '2', label: 'Select SOC 2 Categories', schema: categoriesStepSchema },
-  { id: '3', label: 'Auditors', schema: step3Schema },
-  { id: '4', label: 'Add Team Members', schema: step4Schema },
+  { id: '0', label: 'Select a Program Type' },
+  { id: '1', label: 'General Information' },
+  { id: '2', label: 'Select SOC 2 Categories' },
+  { id: '3', label: 'Auditors' },
+  { id: '4', label: 'Add Team Members' },
   { id: ASSOCIATION_STEP_ID, label: 'Associate Existing Objects' },
 ])
 

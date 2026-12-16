@@ -11,7 +11,6 @@ import TeamSetupStep from '../shared/steps/team-setup-step'
 import StartTypeStep from '../shared/steps/start-type-step'
 import SelectFrameworkStep from '../shared/steps/select-framework-step'
 import { validateFullAndNotify, wizardSchema, type WizardValues } from './framework-based-wizard-config'
-import { suggestedControlsStepSchema } from '../shared/suggested-controls-schema'
 import { ProgramMembershipRole, type CreateProgramWithMembersInput } from '@repo/codegen/src/schema'
 import { useNotification } from '@/hooks/useNotification'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
@@ -49,12 +48,10 @@ const FrameworkBasedWizard = () => {
 
   const [{ useStepper }] = useState(() =>
     defineStepper([
-      { id: '0', label: 'Select Framework', schema: wizardSchema.pick({ framework: true, standardID: true, name: true }) },
-      ...(includeSuggestedControls
-        ? [{ id: '1', label: 'Import Controls', schema: suggestedControlsStepSchema }]
-        : [{ id: '1', label: 'Select Categories', schema: wizardSchema.pick({ categories: true }) }]),
-      ...(!isOnboardingFlow ? [{ id: '2', label: 'Team Setup', schema: wizardSchema.pick({ programAdmins: true, programMembers: true, viewerIDs: true, editorIDs: true }) }] : []),
-      { id: '3', label: 'Program Type', schema: wizardSchema.pick({ programKindName: true }) },
+      { id: '0', label: 'Select Framework' },
+      { id: '1', label: includeSuggestedControls ? 'Import Controls' : 'Select Categories' },
+      ...(!isOnboardingFlow ? [{ id: '2', label: 'Team Setup' }] : []),
+      { id: '3', label: 'Program Type' },
     ]),
   )
 

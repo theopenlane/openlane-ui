@@ -13,6 +13,7 @@ export const STATIC_FLOW_PROPS = {
   nodesFocusable: false,
   edgesFocusable: false,
   preventScrolling: false,
+  forceColorMode: 'light',
   proOptions: { hideAttribution: true },
 } satisfies ReactFlowProps
 

@@ -1,5 +1,6 @@
 'use client'
 import { defineStepper } from '@stepperize/react'
+import { goToPrecedingStep } from '@/utils/stepper'
 import { useForm, FormProvider } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@theopenlane/ui/button'
@@ -11,7 +12,7 @@ import { StepHeader } from '@/components/shared/step-header/step-header'
 import { type CreateProgramWithMembersInput, ProgramMembershipRole } from '@repo/codegen/src/schema'
 import TeamSetupStep from '../shared/steps/team-setup-step'
 import SelectFrameworkStep from '../shared/steps/select-framework-step'
-import { programInviteSchema, selectFrameworkSchema, wizardSchema, type WizardValues } from './risk-assessment-wizard-config'
+import { wizardSchema, type WizardValues } from './risk-assessment-wizard-config'
 import AssociateRisksStep from './associate-risk-step'
 import { useNotification } from '@/hooks/useNotification'
 import { useCreateProgramWithMembers } from '@/lib/graphql-hooks/program'
@@ -27,8 +28,8 @@ const oneYearFromToday = addYears(today, 1)
 const currentYear = getYear(today)
 
 const { useStepper } = defineStepper([
-  { id: '0', label: 'Pick Categories', schema: selectFrameworkSchema },
-  { id: '1', label: 'Team Setup', schema: programInviteSchema },
+  { id: '0', label: 'Pick Categories' },
+  { id: '1', label: 'Team Setup' },
   { id: '2', label: 'Associate Existing Risks' },
 ])
 
@@ -116,7 +117,7 @@ export default function RiskAssessmentWizard() {
     if (stepper.isFirst) {
       setShowExitConfirm(true)
     } else {
-      stepper.prev()
+      goToPrecedingStep(stepper)
     }
   }
 
