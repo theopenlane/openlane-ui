@@ -20,11 +20,6 @@
       "allowedVersions": "<8"
     },
     {
-      "description": "Hold motion on 14.x: @theopenlane/animated-icons 0.3.0 has peer motion ^14, so 15 installs a second copy. Remove together with the motion resolution in package.json once animated-icons accepts 15.",
-      "matchPackageNames": ["motion"],
-      "allowedVersions": "<15"
-    },
-    {
       "description": "Hold TypeScript on 6.x outside apps/console: typescript-eslint throws on TypeScript 7 (typescript-eslint#10940, peer range <6.1.0). There is no resolution for this, because apps/console runs TypeScript 7 and a resolution would force one version everywhere.",
       "matchPackageNames": ["typescript"],
       "matchFileNames": ["package.json", "packages/**"],

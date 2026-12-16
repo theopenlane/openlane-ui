@@ -64,8 +64,7 @@
     "@platejs/core": "53.3.15",
     "@platejs/slate": "53.3.15",
     "@platejs/utils": "53.3.15",
-    "cross-spawn": "^7.1.1",
-    "motion": "^14.14.0"
+    "cross-spawn": "^7.1.1"
   },
   "resolutionsRationale": {
     "react": "DEDUPE. 240+ transitive peer ranges span ^16..^19 and some still cap at ^18 (emblor, its nested @radix-ui/react-dialog, cmdk). Without the pin bun installs a second React and hooks throw \"Invalid hook call\". Bump in lockstep with react-dom, @types/react and @types/react-dom.",
@@ -85,8 +84,7 @@
     "@platejs/core": "HOLD on the 53.3.15 line. Plate 53.3.18 and later bring in slate 0.146 or newer, which breaks the editor slash menu: after Enter then \"/\" in an empty paragraph the menu opens but typed characters never reach its search (udecode/plate#5149). 53.5.8 with slate 0.147.7 still fails (tried 2026-12-16); the fix is only in 54.0.0-beta.3 and later. platejs 53.3.15 depends on @platejs/core ^53.3.15, so without this pin a fresh install floats core and pulls the broken slate back in. Renovate is held by the matching packageRule in renovate.json. Plate 54 is a rewrite that moves the @platejs/* packages into platejs subpaths, so lifting the hold means following its migration guide and re-checking the slash menu, not bumping these packages.",
     "@platejs/slate": "HOLD, same reason as @platejs/core (plate#5149). Moves in lockstep with it; 53.3.15 pins slate 0.126.2 and slate-dom 0.126.0.",
     "@platejs/utils": "HOLD, same reason as @platejs/core (plate#5149). Moves in lockstep with it so platejs, core, slate and utils stay on one Plate release.",
-    "cross-spawn": "HOLD on 7.x + SECURITY FLOOR. @ai-sdk/mcp, dotenv-cli and eslint (all at latest) request ^7.0.6, which still allows versions with GHSA-w3gc-668g-rf8f (high, fixed in 7.1.1). 8.0 removed the default export, and all three call the module itself as a function: with 8.0.0 forced, dotenv-cli crashes with \"spawn is not a function\" (tried 2026-12-16). Renovate is held by the matching packageRule in renovate.json. Drop both once those three request 8.x.",
-    "motion": "HOLD on 14.x. @theopenlane/animated-icons 0.3.0 (latest) has peer motion ^14.0.0, so declaring 15 in apps/console installs a second motion and framer-motion next to the 14.x copy the icons use. Renovate is held by the matching packageRule in renovate.json. Drop both once animated-icons accepts motion 15."
+    "cross-spawn": "HOLD on 7.x + SECURITY FLOOR. @ai-sdk/mcp, dotenv-cli and eslint (all at latest) request ^7.0.6, which still allows versions with GHSA-w3gc-668g-rf8f (high, fixed in 7.1.1). 8.0 removed the default export, and all three call the module itself as a function: with 8.0.0 forced, dotenv-cli crashes with \"spawn is not a function\" (tried 2026-12-16). Renovate is held by the matching packageRule in renovate.json. Drop both once those three request 8.x."
   },
   "peerDependencies": {
     "react": "19.3.1",
