@@ -1,8 +1,10 @@
 import { useMemo } from 'react'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { getNodes } from '@/lib/graphql-hooks/connection'
+import { fetchAllConnectionNodes } from '@/lib/graphql-hooks/fetch-all-connection-nodes'
+import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
 import { useModuleGatedQuery } from '@/lib/graphql-hooks/use-module-gated-query'
-import { type InvalidateQueryFilters, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { type InvalidateQueryFilters, type QueryClient, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { isRecord } from '@/utils/type-guards'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import {
@@ -21,6 +23,8 @@ import {
   type ReviewQueryVariables,
   type GetReviewAssociationsQuery,
   type GetReviewFilesPaginatedQuery,
+  type GetReviewFileIdsQuery,
+  type GetReviewFileIdsQueryVariables,
   type GetProgramReviewStatsQuery,
   type FileOrder,
   type InputMaybe,
@@ -49,6 +53,7 @@ import {
   BULK_EDIT_REVIEW,
   GET_REVIEW_ASSOCIATIONS,
   GET_REVIEW_FILES_PAGINATED,
+  GET_REVIEW_FILE_IDS,
   GET_PROGRAM_REVIEW_STATS,
   GET_REVIEW_ACTIVITY,
   GET_REVIEW_FOLLOW_UPS,
@@ -123,6 +128,11 @@ export const useCreateReview = () => {
 
 const REVIEW_COMMENTS_KEY = 'reviewComments'
 
+const invalidateReviewFileQueries = (queryClient: QueryClient) => {
+  queryClient.invalidateQueries({ queryKey: ['reviewFiles'] })
+  queryClient.invalidateQueries({ queryKey: ['getFiles'] })
+}
+
 export const useUpdateReview = () => {
   const { client } = useGraphQLClient()
   const queryClient = useQueryClient()
@@ -130,6 +140,9 @@ export const useUpdateReview = () => {
     mutationFn: async (variables) => client.request(UPDATE_REVIEW, variables),
     onSuccess: (_, { updateReviewId, input }) => {
       queryClient.invalidateQueries({ queryKey: ['reviews'] })
+      if (input.removeFileIDs?.length) {
+        invalidateReviewFileQueries(queryClient)
+      }
       if (input.addComment) {
         queryClient.invalidateQueries({ queryKey: [REVIEW_COMMENTS_KEY, updateReviewId] })
       }
@@ -143,7 +156,7 @@ export const useUploadReviewFiles = () => {
   return useMutation<UpdateReviewMutation, unknown, UpdateReviewMutationVariables>({
     mutationFn: async (variables) => fetchGraphQLWithUpload({ query: UPDATE_REVIEW, variables }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['reviewFiles'] })
+      invalidateReviewFileQueries(queryClient)
       queryClient.invalidateQueries({ queryKey: ['reviews'] })
     },
   })
@@ -236,6 +249,37 @@ export const useGetReviewFilesPaginated = ({ reviewId, orderBy, pagination }: Re
     files,
     pageInfo,
     totalCount,
+  }
+}
+
+const useReviewFileIdsQueryOptions = (reviewId: string) => {
+  const { client } = useGraphQLClient()
+
+  return {
+    queryKey: ['reviewFiles', reviewId, 'ids'],
+    queryFn: async () => {
+      const files = await fetchAllConnectionNodes(async (after) => {
+        const { review } = await client.request<GetReviewFileIdsQuery, GetReviewFileIdsQueryVariables>(GET_REVIEW_FILE_IDS, { reviewId, first: MAX_CONNECTION_RESULTS, after })
+        return review.files
+      })
+      return files.map((file) => file.id)
+    },
+  }
+}
+
+export const useReviewFileIds = (reviewId: string) => {
+  const options = useReviewFileIdsQueryOptions(reviewId)
+  return useQuery({ ...options, placeholderData: undefined })
+}
+
+export const useFilterUnlinkedReviewFiles = (reviewId: string) => {
+  const queryClient = useQueryClient()
+  const options = useReviewFileIdsQueryOptions(reviewId)
+
+  return async (fileIds: string[]): Promise<string[]> => {
+    if (fileIds.length === 0) return fileIds
+    const linked = new Set(await queryClient.fetchQuery({ ...options, staleTime: 0 }))
+    return fileIds.filter((id) => !linked.has(id))
   }
 }
 

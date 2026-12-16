@@ -451,6 +451,24 @@ export const GET_REVIEW_FILES_PAGINATED = gql`
   }
 `
 
+export const GET_REVIEW_FILE_IDS = gql`
+  query GetReviewFileIds($reviewId: ID!, $first: Int, $after: Cursor) {
+    review(id: $reviewId) {
+      files(first: $first, after: $after) {
+        pageInfo {
+          endCursor
+          hasNextPage
+        }
+        edges {
+          node {
+            id
+          }
+        }
+      }
+    }
+  }
+`
+
 export const GET_PROGRAM_REVIEW_STATS = gql`
   query GetProgramReviewStats($programId: ID!) {
     completed: reviews(where: { status: COMPLETED, hasProgramsWith: [{ id: $programId }] }) {
