@@ -86,9 +86,9 @@ const PropertiesCard: React.FC<PropertiesCardProps> = ({ data, isEditing, handle
   const [editingField, setEditingField] = useState<string | null>(null)
   const isGroupEditing = editingField === 'owner' || editingField === 'delegate'
   const isResponsiblePartyEditing = editingField === 'responsibleParty'
-  const { groupOptions: options } = useGroupSelect({ enabled: isEditing || isGroupEditing })
+  const { groupOptions: options, isLoading: isLoadingGroups } = useGroupSelect({ enabled: isEditing || isGroupEditing })
 
-  const { vendorNodes: vendors } = useVendorsWithFilter({
+  const { vendorNodes: vendors, isLoading: isLoadingVendors } = useVendorsWithFilter({
     enabled: isEditing || isResponsiblePartyEditing,
   })
 
@@ -170,6 +170,7 @@ const PropertiesCard: React.FC<PropertiesCardProps> = ({ data, isEditing, handle
           editingField={editingField}
           setEditingField={setEditingField}
           options={options}
+          isLoadingOptions={isLoadingGroups}
           handleUpdate={handleUpdateAdapter}
           tooltip="The group responsible for maintaining the control and ensuring it is up to date"
         />
@@ -184,6 +185,7 @@ const PropertiesCard: React.FC<PropertiesCardProps> = ({ data, isEditing, handle
           editingField={editingField}
           setEditingField={setEditingField}
           options={options}
+          isLoadingOptions={isLoadingGroups}
           handleUpdate={handleUpdateAdapter}
           tooltip="The group responsible for maintaining the control when the owner is unavailable, such as during a leave of absence"
         />
@@ -200,6 +202,7 @@ const PropertiesCard: React.FC<PropertiesCardProps> = ({ data, isEditing, handle
             editingField={editingField}
             setEditingField={setEditingField}
             options={vendorOptions}
+            isLoadingOptions={isLoadingVendors}
             handleUpdate={handleUpdateAdapter}
             tooltip="External vendor responsible for the control"
             hideAvatar
