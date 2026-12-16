@@ -12,6 +12,7 @@ import { SanitizedHtml } from '@/components/shared/sanitized-html/sanitized-html
 import CsvPreview from '@/components/shared/file-preview/csv-preview'
 import { isFetchedPreviewKind, resolveFileKind, type TFetchedPreviewKind, type TPreviewFileShape } from '@/components/shared/file-preview/preview-mime'
 import { InfoCard } from '@/components/shared/file-preview/preview-chrome'
+import { fetchFile } from '@/components/shared/lib/export'
 import { LoadingSpinner } from '@/components/shared/loading/loading-spinner'
 
 // pdf.js needs the browser, so the pdf preview only loads on the client
@@ -91,7 +92,7 @@ const FetchingPreview: React.FC<{ file: PreviewFile; format: FetchedFormat }> = 
 
     const load = async () => {
       try {
-        const res = await fetch(url, { signal: controller.signal })
+        const res = await fetchFile(url, { signal: controller.signal })
         if (!res.ok) {
           if (res.status === 401 || res.status === 403) throw new Error(EXPIRED_URL_MESSAGE)
           throw new Error(`Failed to fetch file (HTTP ${res.status})`)
