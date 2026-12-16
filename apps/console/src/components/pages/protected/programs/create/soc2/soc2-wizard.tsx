@@ -1,5 +1,6 @@
 'use client'
 import { defineStepper } from '@stepperize/react'
+import { goToPrecedingStep } from '@/utils/stepper'
 import { useForm, FormProvider } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@theopenlane/ui/button'
@@ -27,9 +28,9 @@ const oneYearFromToday = addYears(today, 1)
 const currentYear = getYear(today)
 
 const { useStepper } = defineStepper([
-  { id: '0', label: 'Pick Categories', schema: fullSchema.pick({ categories: true, standardID: true }) },
-  { id: '1', label: 'Team Setup', schema: fullSchema.pick({ programAdmins: true, programMembers: true, viewerIDs: true, editorIDs: true }) },
-  { id: '2', label: 'Access Control', schema: fullSchema.pick({ programKindName: true }) },
+  { id: '0', label: 'Pick Categories' },
+  { id: '1', label: 'Team Setup' },
+  { id: '2', label: 'Access Control' },
 ])
 
 export default function Soc2Wizard() {
@@ -122,7 +123,7 @@ export default function Soc2Wizard() {
     if (stepper.isFirst) {
       setShowExitConfirm(true)
     } else {
-      stepper.prev()
+      goToPrecedingStep(stepper)
     }
   }
 

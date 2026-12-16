@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { defineStepper } from '@stepperize/react'
+import { goToPrecedingStep } from '@/utils/stepper'
 import { Card } from '@theopenlane/ui/cardpanel'
 import { Logo } from '@theopenlane/ui/logo'
 import { DynamicStep } from '@/components/pages/protected/onboarding/dynamic-step'
@@ -28,7 +29,7 @@ type OnboardingGuidedFormProps = {
 
 const OnboardingGuidedForm = ({ startStep, guidedSteps, initialStepKey, submitStage, stageCard, onBackToStart, onSubmit, onExit, onIncompleteExit }: OnboardingGuidedFormProps) => {
   const [{ useStepper }] = useState(() => defineStepper(guidedSteps.map((step) => ({ id: step.key, label: step.title }))))
-  const stepper = useStepper({ defaultStep: initialStepKey })
+  const stepper = useStepper({ snapshot: { step: initialStepKey } })
   const methods = useFormContext()
   const values = useWatch({ control: methods.control }) as Record<string, unknown>
   const [isMounted, setIsMounted] = useState(false)
@@ -59,7 +60,7 @@ const OnboardingGuidedForm = ({ startStep, guidedSteps, initialStepKey, submitSt
     if (stepper.isFirst) {
       onBackToStart()
     } else {
-      stepper.prev()
+      goToPrecedingStep(stepper)
     }
   }
 

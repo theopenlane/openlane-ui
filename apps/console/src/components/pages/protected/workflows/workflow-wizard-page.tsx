@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react'
 import { defineStepper } from '@stepperize/react'
+import { goToPrecedingStep } from '@/utils/stepper'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@theopenlane/ui/button'
 import { Separator } from '@theopenlane/ui/separator'
@@ -67,7 +68,7 @@ const WorkflowWizardPage = ({ embedded = false }: WorkflowWizardPageProps) => {
       router.push('/automation/workflows')
       return
     }
-    stepper.prev()
+    goToPrecedingStep(stepper)
   }
 
   const handleNext = async () => {
