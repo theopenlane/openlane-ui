@@ -1,8 +1,9 @@
-import { findSchemaDefinition, type RJSFSchema } from '@rjsf/utils'
+import type { RJSFSchema } from '@rjsf/utils'
 import type { ScanBranding } from '@/components/pages/protected/scans/detail/openlane-domain-scan/scan-metadata'
 import { normalizeHexColor } from '@/utils/normalizeHexColor'
 import { isLightColor, meetsContrast, MIN_LARGE_TEXT_CONTRAST, MIN_TEXT_CONTRAST, readableTextColor, WHITE_HEX } from '@/utils/color-contrast'
 import { toHumanLabel } from '@/utils/strings'
+import { configSchemaProperties } from './email-template-layout'
 
 export type TEmailBrandingSuggestion = {
   field: string
@@ -74,7 +75,7 @@ const buildCandidates = (branding: ScanBranding): { candidates: TCandidate[]; is
 }
 
 export const buildEmailBrandingReview = (branding: ScanBranding, domain: string, schema: RJSFSchema): TEmailBrandingReview => {
-  const properties = (schema.$ref ? findSchemaDefinition(schema.$ref, schema) : schema).properties ?? {}
+  const properties = configSchemaProperties(schema)
   const { candidates, isDarkPalette } = buildCandidates(branding)
 
   const suggestions = candidates

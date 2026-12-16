@@ -64,6 +64,7 @@ import { fetchGraphQLWithUpload } from '../fetchGraphql'
 import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { useMemo } from 'react'
 import { getNodes } from './connection'
+import { EMAIL_TEMPLATE_CATALOG_QUERY_ROOT } from './email-template'
 import { CURRENT_USER_ORGANIZATIONS_QUERY_ROOT, invalidateCurrentUserOrganizations, invalidateMembershipQueries } from './membership-cache'
 
 export const useGetOrganizationNameById = (organizationId: string | undefined) => {
@@ -262,6 +263,7 @@ export const useUpdateOrganization = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['organizations'] })
       invalidateCurrentUserOrganizations(queryClient)
+      queryClient.removeQueries({ queryKey: [EMAIL_TEMPLATE_CATALOG_QUERY_ROOT] })
     },
   })
 }

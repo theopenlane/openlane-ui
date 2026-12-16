@@ -102,7 +102,7 @@ export const EmailTemplateBrandingDetect: React.FC<EmailTemplateBrandingDetectPr
             setOpen(true)
           }}
         >
-          {hasPendingReview ? 'Review Detected Branding' : isDetecting ? 'Detecting branding' : 'Detect Branding from Domain'}
+          {hasPendingReview ? 'Review Detected Branding' : isDetecting ? 'Detecting branding' : 'Detect Branding'}
         </Button>
       </DisabledReasonTooltip>
 

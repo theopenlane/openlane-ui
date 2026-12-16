@@ -97,6 +97,7 @@ export function StepperSheet({
           minWidth="40vw"
           initialWidth="60vw"
           onEscapeKeyDown={(e) => {
+            if (e.defaultPrevented) return
             e.preventDefault()
             handleClose()
           }}
