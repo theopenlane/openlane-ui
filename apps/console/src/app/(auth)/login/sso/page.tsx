@@ -5,23 +5,33 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { signIn, useSession } from 'next-auth/react'
 import { getCookie } from '@/lib/auth/utils/getCookie'
 import { buildTfaRedirect, sanitizeLoginRedirect } from '@/lib/auth/utils/redirect'
-import { clearSsoIntent, clearSsoReturnPath, readSsoIntent, readSsoReturnPath, type SsoIntent } from '@/lib/auth/utils/sso-intent'
+import { CONNECTED_APPS_HREF } from '@/constants/oauth-routes'
+import { SSO_TOKEN_TFA_UNSUPPORTED } from '@/lib/auth/utils/sso-callback-error'
+import { clearSsoIntent, clearSsoReturnPath, readSsoIntent, readSsoReturnPath, type SsoIntent, type SsoTokenType } from '@/lib/auth/utils/sso-intent'
 
 const ORG_SETTINGS_URL = '/organization-settings/authentication'
 const LOGIN_URL = '/login'
 
-const getRedirectUrl = (intent: SsoIntent | null, error?: string, isSuccess = false) => {
+const TOKEN_RETURN_PATHS: Record<SsoTokenType, string> = {
+  api: '/developers/api-tokens',
+  personal: '/developers/personal-access-tokens',
+  oauth: CONNECTED_APPS_HREF,
+}
+
+const withQueryParam = (path: string, key: string, value: string) => {
+  const url = new URL(path, window.location.origin)
+  url.searchParams.set(key, value)
+  return `${url.pathname}${url.search}${url.hash}`
+}
+
+const getRedirectUrl = (intent: SsoIntent | null, tokenReturnPath: string | null, error?: string, isSuccess = false) => {
+  if (tokenReturnPath) return isSuccess ? withQueryParam(tokenReturnPath, 'token_authorized', '1') : withQueryParam(tokenReturnPath, 'error', error ?? '')
+
   const encodedError = encodeURIComponent(error ?? '')
 
   if (intent === 'test') {
     if (isSuccess) return `${ORG_SETTINGS_URL}?ssotested=1`
     return `${ORG_SETTINGS_URL}?ssotested=0&error=${encodedError}`
-  }
-
-  if (intent) {
-    const basePath = intent === 'api' ? '/developers/api-tokens' : '/developers/personal-access-tokens'
-    if (isSuccess) return `${basePath}?token_authorized=1`
-    return `${basePath}?error=${encodedError}`
   }
 
   if (isSuccess) return '/'
@@ -38,6 +48,8 @@ const SSOCallbackPage: React.FC = () => {
     const handleSSOCallback = async () => {
       const intent = readSsoIntent()
       const returnPath = readSsoReturnPath()
+      const tokenReturnPath = intent && intent !== 'test' ? (returnPath ?? TOKEN_RETURN_PATHS[intent]) : null
+      const redirectTo = (error?: string, isSuccess = false) => getRedirectUrl(intent, tokenReturnPath, error, isSuccess)
 
       try {
         const state = searchParams?.get('state')
@@ -45,7 +57,7 @@ const SSOCallbackPage: React.FC = () => {
 
         if (!code || !state) {
           console.error('Missing required OAuth parameters')
-          router.push(getRedirectUrl(intent, 'missing_oauth_params'))
+          router.push(redirectTo('missing_oauth_params'))
           return
         }
 
@@ -53,7 +65,7 @@ const SSOCallbackPage: React.FC = () => {
         const organizationId = getCookie('organization_id')
 
         if (!organizationId) {
-          router.push(getRedirectUrl(intent, 'missing_organization_id'))
+          router.push(redirectTo('missing_organization_id'))
           return
         }
 
@@ -75,13 +87,12 @@ const SSOCallbackPage: React.FC = () => {
 
         if (response.ok && data.success) {
           if (intent === 'test') {
-            router.replace(getRedirectUrl('test', undefined, true))
+            router.replace(redirectTo(undefined, true))
             return
           }
 
           if (data.tfa_required || (data.tfa_enabled && !data.access_token)) {
-            const destination = intent ? getRedirectUrl(intent, undefined, true).split('?')[0] : sanitizeLoginRedirect(returnPath ?? data.redirect_url)
-            router.replace(buildTfaRedirect(destination))
+            router.replace(tokenReturnPath ? redirectTo(SSO_TOKEN_TFA_UNSUPPORTED) : buildTfaRedirect(sanitizeLoginRedirect(returnPath ?? data.redirect_url)))
             return
           }
 
@@ -107,20 +118,19 @@ const SSOCallbackPage: React.FC = () => {
               })
             }
 
-            const intentRedirect = getRedirectUrl(intent, undefined, true)
-            router.push(intent ? intentRedirect : sanitizeLoginRedirect(returnPath ?? data.redirect_url, intentRedirect))
+            router.push(tokenReturnPath ? redirectTo(undefined, true) : sanitizeLoginRedirect(returnPath ?? data.redirect_url, redirectTo(undefined, true)))
             return
           }
 
-          router.push(getRedirectUrl(intent, 'sso_signin_failed'))
+          router.push(redirectTo('sso_signin_failed'))
         } else {
           // surface the server's explanation (e.g. authenticated successfully but not a member of the
           // organization) instead of a generic failure code so the login page can guide the user
           const reason = data?.message ? data.message : 'sso_callback_failed'
-          router.push(getRedirectUrl(intent, reason))
+          router.push(redirectTo(reason))
         }
       } catch {
-        router.push(getRedirectUrl(intent, 'sso_callback_error'))
+        router.push(redirectTo('sso_callback_error'))
       } finally {
         clearSsoIntent()
         clearSsoReturnPath()

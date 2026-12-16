@@ -221,9 +221,7 @@ export const GET_PROGRAM_SETTINGS = gql`
             displayName
             gravatarLogoURL
             logoURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
           }
         }
       }
@@ -234,9 +232,7 @@ export const GET_PROGRAM_SETTINGS = gql`
             displayName
             gravatarLogoURL
             logoURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
           }
         }
       }
@@ -251,10 +247,7 @@ export const GET_PROGRAM_SETTINGS = gql`
               id
               displayName
               avatarRemoteURL
-              avatarFile {
-                id
-                base64
-              }
+              avatarLocalFileID
             }
           }
         }
@@ -280,9 +273,7 @@ export const GET_PROGRAM_MEMBERS = gql`
             id
             displayName
             email
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
             avatarRemoteURL
           }
         }
@@ -304,9 +295,7 @@ export const GET_PROGRAM_GROUPS = gql`
             id
             gravatarLogoURL
             logoURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
             members {
               totalCount
             }
@@ -322,9 +311,7 @@ export const GET_PROGRAM_GROUPS = gql`
             id
             gravatarLogoURL
             logoURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
             members {
               totalCount
             }

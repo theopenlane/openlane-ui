@@ -585,9 +585,7 @@ export const GET_ASSET_VENDORS = gql`
             hasSoc2
             soc2PeriodEnd
             lastReviewedAt
-            logoFile {
-              base64
-            }
+            logoFileID
             createdAt
             createdBy
             sourceDefinitionID

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { RJSFSchema, UiSchema } from '@rjsf/utils'
 import { useMemo } from 'react'
+import { useSession } from 'next-auth/react'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import {
   type EmailTemplatesWithFilterQuery,
@@ -27,7 +28,7 @@ import {
 } from '@repo/codegen/src/schema'
 import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import {
   GET_ALL_EMAIL_TEMPLATES,
   CREATE_EMAIL_TEMPLATE,
@@ -146,16 +147,20 @@ export const useEmailTemplate = (emailTemplateId?: EmailTemplateQueryVariables['
 type EmailTemplateCatalogQueryResult = Pick<Query, 'emailTemplateCatalog'>
 type PreviewEmailTemplateResult = Pick<Query, 'previewEmailTemplate'>
 
-export type EmailTemplateCatalogEntryNode = Omit<EmailTemplateCatalogEntry, 'configSchema' | 'uiSchema' | 'exampleValues'> & {
+export type EmailTemplateCatalogEntryNode = Omit<EmailTemplateCatalogEntry, 'configSchema' | 'uiSchema' | 'exampleValues' | 'defaultValues'> & {
   configSchema: RJSFSchema
   uiSchema: UiSchema
   exampleValues?: Record<string, unknown> | null
+  defaultValues?: Record<string, unknown> | null
 }
+
+export const EMAIL_TEMPLATE_CATALOG_QUERY_ROOT = 'emailTemplateCatalog'
 
 export const useEmailTemplateCatalog = () => {
   const { client } = useGraphQLClient()
+  const { data: session } = useSession()
   const queryResult = useQuery<EmailTemplateCatalogQueryResult, unknown>({
-    queryKey: ['emailTemplateCatalog'],
+    queryKey: [EMAIL_TEMPLATE_CATALOG_QUERY_ROOT, session?.user?.activeOrganizationId],
     queryFn: async (): Promise<EmailTemplateCatalogQueryResult> => {
       const result = await client.request<EmailTemplateCatalogQueryResult>(GET_EMAIL_TEMPLATE_CATALOG)
       return result

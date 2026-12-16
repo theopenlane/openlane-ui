@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { test, expect } from '../fixtures/auth'
 import { openFirstOpenlaneStandard } from '../utils/standards'
 
-const toast = (page: Page, title: string) => page.getByText(title, { exact: true })
+const controlsAddedToast = (page: Page) => page.getByText(/^Controls added to organization successfully!/)
 
 const gotoFirstStandard = async (page: Page) => {
   await openFirstOpenlaneStandard(page)
@@ -52,7 +52,7 @@ test.describe('standards — adopting controls into the organization', () => {
     await dialog.getByRole('button', { name: /^Cancel$/ }).click()
 
     await expect(dialog).toBeHidden({ timeout: 15_000 })
-    await expect(toast(page, 'Controls added to organization successfully!')).toBeHidden()
+    await expect(controlsAddedToast(page)).toBeHidden()
   })
 
   test('adopting a control from a standard reports success', async ({ page }) => {
@@ -65,7 +65,7 @@ test.describe('standards — adopting controls into the organization', () => {
     await expect(dialog.getByRole('button', { name: /^Add$/ })).toBeVisible({ timeout: 30_000 })
     await dialog.getByRole('button', { name: /^Add$/ }).click()
 
-    await expect(toast(page, 'Controls added to organization successfully!')).toBeVisible({ timeout: 60_000 })
+    await expect(controlsAddedToast(page)).toBeVisible({ timeout: 60_000 })
     await expect(dialog).toBeHidden({ timeout: 30_000 })
   })
 })

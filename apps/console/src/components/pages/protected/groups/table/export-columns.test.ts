@@ -25,7 +25,7 @@ const group = (overrides: Partial<GroupExportNode> = {}): GroupExportNode =>
     ...overrides,
   }) as unknown as GroupExportNode
 
-const authorMaps: AuthorMaps = { userMap: { usr_author: { id: 'usr_author', displayName: 'Alan Turing', avatarRemoteURL: null, avatarFile: null } } }
+const authorMaps: AuthorMaps = { userMap: { usr_author: { id: 'usr_author', displayName: 'Alan Turing', avatarRemoteURL: null, avatarLocalFileID: null } } }
 
 const allVisible = {}
 

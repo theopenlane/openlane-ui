@@ -1,4 +1,4 @@
-import { type ColumnDef } from '@repo/ui/table-types'
+import { type ColumnDef } from '@theopenlane/ui/table-types'
 import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import { type CampaignsNodeNonNull } from '@/lib/graphql-hooks/campaign'
 import { formatDate } from '@/utils/date'

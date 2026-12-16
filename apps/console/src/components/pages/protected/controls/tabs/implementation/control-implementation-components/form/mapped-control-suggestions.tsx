@@ -3,7 +3,7 @@
 import { useId } from 'react'
 import { useWatch, type UseFormReturn } from 'react-hook-form'
 import { Link2 } from 'lucide-react'
-import { Checkbox } from '@repo/ui/checkbox'
+import { Checkbox } from '@theopenlane/ui/checkbox'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import StandardChip from '@/components/pages/protected/standards/shared/standard-chip'
 import { ControlHoverCard } from '@/components/shared/control-tooltip/control-tooltip'

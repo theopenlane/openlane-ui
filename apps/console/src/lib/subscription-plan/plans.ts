@@ -18,6 +18,7 @@ const PLAN_NAMES: Record<PlanEnum, string> = {
   [PlanEnum.EXTRA_EVIDENCE_STORAGE_ADDON]: 'Extra Evidence Storage',
   [PlanEnum.POLICY_MANAGEMENT_ADDON]: 'Policy Management',
   [PlanEnum.RISK_MANAGEMENT_ADDON]: 'Risk Management',
+  [PlanEnum.MCP_ADDON]: 'MCP Server',
   [PlanEnum.WORKFLOW_ADDON]: 'Workflow',
 }
 

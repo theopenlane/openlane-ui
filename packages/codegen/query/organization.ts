@@ -16,12 +16,14 @@ export const GET_ALL_ORGANIZATIONS = gql`
           }
           setting {
             identityProviderLoginEnforced
+            ssoExemptDomains
           }
           members(where: { userID: $userId }) {
             edges {
               node {
                 id
                 role
+                ssoExempt
               }
             }
           }

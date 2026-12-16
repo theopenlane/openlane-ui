@@ -61,9 +61,10 @@ import {
 import { skipToken, useMutation, useQuery, type QueryClient } from '@tanstack/react-query'
 import { useSession } from 'next-auth/react'
 import { fetchGraphQLWithUpload } from '../fetchGraphql'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { useMemo } from 'react'
 import { getNodes } from './connection'
+import { EMAIL_TEMPLATE_CATALOG_QUERY_ROOT } from './email-template'
 import { CURRENT_USER_ORGANIZATIONS_QUERY_ROOT, invalidateCurrentUserOrganizations, invalidateMembershipQueries } from './membership-cache'
 
 export const useGetOrganizationNameById = (organizationId: string | undefined) => {
@@ -116,7 +117,7 @@ export const useGetOrganizationsForCurrentUser = () => {
   return { ...query, isLoadingOrganizations: !!userId && query.isPending }
 }
 
-type TCurrentUserOrganization = NonNullable<NonNullable<NonNullable<GetAllOrganizationsQuery['organizations']['edges']>[number]>['node']>
+export type TCurrentUserOrganization = NonNullable<NonNullable<NonNullable<GetAllOrganizationsQuery['organizations']['edges']>[number]>['node']>
 
 export const getCurrentUserOrgRole = (org: TCurrentUserOrganization | null | undefined) => getNodes(org?.members)[0]?.role
 
@@ -262,6 +263,7 @@ export const useUpdateOrganization = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['organizations'] })
       invalidateCurrentUserOrganizations(queryClient)
+      queryClient.removeQueries({ queryKey: [EMAIL_TEMPLATE_CATALOG_QUERY_ROOT] })
     },
   })
 }

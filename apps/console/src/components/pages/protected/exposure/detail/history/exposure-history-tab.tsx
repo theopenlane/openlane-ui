@@ -2,7 +2,7 @@
 
 import React, { useMemo } from 'react'
 import { type ObjectTypes } from '@repo/codegen/src/type-names'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import AssociationTimeline from '@/components/pages/protected/exposure/overview/association-timeline'
 import EmptyTabState from '@/components/shared/crud-base/tabs/empty-tab-state'

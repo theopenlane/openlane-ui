@@ -2,10 +2,10 @@
 
 import React from 'react'
 import { KeyRound } from 'lucide-react'
-import { Badge } from '@repo/ui/badge'
-import { SystemTooltip } from '@repo/ui/system-tooltip'
-import { Logo } from '@repo/ui/logo'
-import { cn } from '@repo/ui/lib/utils'
+import { Badge } from '@theopenlane/ui/badge'
+import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
+import { Logo } from '@theopenlane/ui/logo'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { Avatar, type AvatarProps } from '@/components/shared/avatar/avatar'
 import { type AuthorMaps, type ResolvedAuthor, resolveAuthor } from '@/lib/authors'
 

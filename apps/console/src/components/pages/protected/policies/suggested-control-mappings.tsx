@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Lightbulb, Link2 } from 'lucide-react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { DismissButton, SuggestionCard, SuggestionRow } from '@/components/shared/docs-help/suggestion-card'
 import { useDismissible } from '@/hooks/useDismissible'
 import { useSuggestionsEnabled } from '@/hooks/useSuggestionsEnabled'
@@ -11,6 +11,7 @@ import { useGetAllControls } from '@/lib/graphql-hooks/control'
 import { useUpdateInternalPolicy } from '@/lib/graphql-hooks/internal-policy'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
+import { splitFrontmatter } from '@/utils/markdown-frontmatter'
 import { usePolicyTemplates } from '@/components/pages/protected/policies/suggested-policy-coverage'
 import { findPolicyTemplate } from '@/components/pages/protected/policies/create-policy-actions'
 
@@ -28,7 +29,7 @@ type TSuggestedControl = {
 //       - CC5.2
 //       - CC6.1
 function parseSatisfiesFrontmatter(markdown: string): string[] {
-  const frontmatter = markdown.match(/^---\n([\s\S]*?)\n---/)?.[1]
+  const { frontmatter } = splitFrontmatter(markdown)
   if (!frontmatter) return []
   const satisfiesBlock = frontmatter.match(/^satisfies:\s*\n((?:[ \t]+.*\n?)*)/m)?.[1]
   if (!satisfiesBlock) return []

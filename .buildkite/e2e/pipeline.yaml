@@ -13,7 +13,7 @@ steps:
     agents:
       size: small
     plugins:
-      - docker#v5.14.0:
+      - docker#v5.15.0:
           image: oven/bun:1.4.4
           environment:
             - CI=1
@@ -33,7 +33,7 @@ steps:
     key: 'build'
     timeout_in_minutes: 30
     plugins:
-      - docker#v5.14.0:
+      - docker#v5.15.0:
           image: mcr.microsoft.com/playwright:v1.65.2-noble
           env-file:
             - .buildkite/e2e/console.env
@@ -61,7 +61,7 @@ steps:
     timeout_in_minutes: 75
     plugins:
       - &core_checkout
-        custom-checkout#v1.8.0:
+        custom-checkout#v1.9.0:
           skip_checkout: true
           interpolate_checkout_path: '$$BUILDKITE_BUILD_CHECKOUT_PATH-e2e'
           repos:
@@ -79,7 +79,7 @@ steps:
           download:
             - from: 'console-next.tgz'
               to: 'console/console-next.tgz'
-      - docker-compose#v5.16.0:
+      - docker-compose#v5.17.1:
           run: e2e
           config:
             - docker/docker-compose-redis.yml
@@ -95,10 +95,11 @@ steps:
       automatic:
         limit: 2
 
-  - label: ':credit_card: billing e2e (Stripe sandbox)'
+  - &billing_e2e
+    label: ':credit_card: billing e2e (Stripe sandbox)'
     key: 'billing'
     depends_on: ['unit', 'build']
-    if: build.pull_request.repository.fork != true
+    if: build.pull_request.repository.fork != true && (build.source == 'trigger_job' || '${STRIPE_VERSION_CHANGED:-false}' == 'true')
     timeout_in_minutes: 30
     secrets:
       - E2E_STRIPE_SECRET_KEY
@@ -106,7 +107,7 @@ steps:
       - *core_checkout
       - *core_dev_config
       - *console_build
-      - docker-compose#v5.16.0:
+      - docker-compose#v5.17.1:
           run: e2e
           config:
             - docker/docker-compose-redis.yml
@@ -123,6 +124,28 @@ steps:
       automatic:
         limit: 1
 
+  - <<: *billing_e2e
+    key: 'billing-files-changed'
+    if: build.pull_request.repository.fork != true && build.source != 'trigger_job' && '${STRIPE_VERSION_CHANGED:-false}' != 'true'
+    if_changed:
+      - '.buildkite/e2e/docker-compose.billing.yml'
+      - 'apps/console/playwright.stripe-sandbox.config.ts'
+      - 'apps/console/e2e/tests/billing*.spec.ts'
+      - 'apps/console/e2e/utils/billing-*.ts'
+      - 'apps/console/e2e/utils/stripe-*.ts'
+      - 'apps/console/src/app/(protected)/organization-settings/billing/**'
+      - 'apps/console/src/app/api/stripe/**'
+      - 'apps/console/src/components/pages/protected/organization-settings/billing/**'
+      - 'apps/console/src/components/pages/protected/subscription/**'
+      - 'apps/console/src/components/shared/billing-expired/**'
+      - 'apps/console/src/hooks/useBillingPortal.ts'
+      - 'apps/console/src/lib/billing/**'
+      - 'apps/console/src/lib/query-hooks/stripe.ts'
+      - 'apps/console/src/lib/server/billing-customer.ts'
+      - 'apps/console/src/lib/stripe*.ts'
+      - 'apps/console/src/lib/subscription-plan/**'
+      - 'apps/console/src/types/stripe.ts'
+
   - wait: ~
     continue_on_failure: true
 
@@ -131,7 +154,7 @@ steps:
     plugins:
       - artifacts#v1.11.0:
           download: 'console/apps/console/e2e/blob-report/*.zip'
-      - docker#v5.14.0:
+      - docker#v5.15.0:
           image: mcr.microsoft.com/playwright:v1.65.2-noble
           environment:
             - PLAYWRIGHT_HTML_OUTPUT_DIR=playwright-report
@@ -151,7 +174,7 @@ steps:
     depends_on: 'report'
     allow_dependency_failure: true
     plugins:
-      - docker#v5.14.0:
+      - docker#v5.15.0:
           image: python:3.13-alpine
           mount-buildkite-agent: true
           environment:

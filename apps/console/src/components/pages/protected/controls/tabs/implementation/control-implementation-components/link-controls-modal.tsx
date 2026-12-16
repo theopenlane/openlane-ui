@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import { useParams } from 'next/navigation'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
 import { AssociateObjectsDialog } from '@/components/shared/object-association/picker/associate-objects-dialog'
 import { type TAssociationUpdateInput } from '@/components/shared/object-association/types/TObjectAssociationMap'

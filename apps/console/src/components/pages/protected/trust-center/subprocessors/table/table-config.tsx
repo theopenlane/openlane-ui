@@ -1,23 +1,25 @@
 'use client'
 
-import { type ColumnDef } from '@repo/ui/table-types'
-import { Checkbox } from '@repo/ui/checkbox'
+import { type ColumnDef } from '@theopenlane/ui/table-types'
+import { Checkbox } from '@theopenlane/ui/checkbox'
 import { defineFilterFields } from '@/types'
 import { SubprocessorsFilterIcons } from '@/components/shared/enum-mapper/subprocessors-enum'
-import { CountryFlag } from '@repo/ui/country-flag'
+import { CountryFlag } from '@theopenlane/ui/country-flag'
 import { formatDate, formatTimeSince } from '@/utils/date'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
 import { type TrustCenterSubprocessorWhereInput } from '@repo/codegen/src/schema'
 import { type AuthorToken, type AuthorUser } from '@/lib/authors'
-import { TruncatedCell } from '@repo/ui/data-table'
+import { TruncatedCell } from '@theopenlane/ui/data-table'
 import { createRowActionsColumn } from '@/components/shared/crud-base/columns/row-actions-column'
 import { Pencil, Trash2 } from 'lucide-react'
+import { StoredLogoImage } from '@/components/shared/stored-logo/stored-logo-image'
 
 export type SubprocessorTableItem = {
   id: string
   name: string
   description: string
-  logo: string | null
+  logoFileId: string | null
+  logoRemoteURL: string | null
   category: string | null
   countries: string[]
   createdAt: string | null
@@ -97,11 +99,9 @@ export const getSubprocessorsColumns = ({ selectedRows, setSelectedRows, userMap
       maxSize: 300,
       minSize: 80,
       cell: ({ row }) => {
-        const logo = row.original.logo
         return (
           <div className="flex items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {!!logo && <img src={logo} alt={row.original.name} width={32} height={32} className="rounded-md object-contain bg-white border" />}
+            <StoredLogoImage fileId={row.original.logoFileId} remoteUrl={row.original.logoRemoteURL} alt={row.original.name} size={32} className="rounded-md object-contain bg-white border" />
             <span>{row.original.name}</span>
           </div>
         )

@@ -3,8 +3,8 @@
 import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { use, useCallback, useEffect, useId, useMemo, useState } from 'react'
-import { DataTable } from '@repo/ui/data-table'
-import { type ColumnDef, type RowData, type VisibilityState } from '@repo/ui/table-types'
+import { DataTable } from '@theopenlane/ui/data-table'
+import { type ColumnDef, type RowData, type VisibilityState } from '@theopenlane/ui/table-types'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { useOrgTablePagination } from '@/hooks/use-org-table-state'
 import {
@@ -18,7 +18,7 @@ import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import SubprocessorsTableToolbar from './table/subprocessors-table-toolbar'
 import { getSubprocessorsColumns, type SubprocessorTableItem } from './table/table-config'
 import { useAuthorMaps } from '@/lib/graphql-hooks/authors'
-import { TableKeyEnum } from '@repo/ui/table-key'
+import { TableKeyEnum } from '@theopenlane/ui/table-key'
 import { getInitialVisibility } from '@/components/shared/column-visibility-menu/column-visibility-menu'
 import { useSelectColumnVisibility } from '@/components/shared/column-visibility-menu/use-select-column-visibility'
 import { useStorageSearch } from '@/hooks/useStorageSearch'
@@ -28,17 +28,16 @@ import { EditTrustCenterSubprocessorSheet } from './sheet/edit-trust-center-subp
 import { EmbedSubprocessorSheet } from './sheet/embed-subprocessor-sheet'
 import { useGetTrustCenter, useUpdateTrustCenter } from '@/lib/graphql-hooks/trust-center'
 import { useHandleUpdateSetting } from '../branding/helpers/useHandleUpdateSetting'
-import { Switch } from '@repo/ui/switch'
-import { toBase64DataUri } from '@/lib/image-utils'
+import { Switch } from '@theopenlane/ui/switch'
 import { useNotification } from '@/hooks/useNotification'
-import { Input } from '@repo/ui/input'
+import { Input } from '@theopenlane/ui/input'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { getBulkActionFailureDescription } from '@/components/shared/crud-base/bulk-action-feedback'
 import { SaveButton } from '@/components/shared/save-button/save-button'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { Code } from 'lucide-react'
-import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
+import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useAccountRoles, useOrganizationRoles } from '@/lib/query-hooks/permissions'
 import { canEdit, hasPermission } from '@/lib/authz/utils'
@@ -193,7 +192,8 @@ const SubprocessorsPage = () => {
         id: item?.id ?? '',
         name: item?.subprocessor?.name ?? '',
         description: item?.subprocessor?.description ?? '',
-        logo: (item?.subprocessor?.logoFile?.base64 ? toBase64DataUri(item.subprocessor.logoFile.base64) : null) ?? item?.subprocessor?.logoRemoteURL ?? null,
+        logoFileId: item?.subprocessor?.logoFileID ?? null,
+        logoRemoteURL: item?.subprocessor?.logoRemoteURL ?? null,
         category: item?.trustCenterSubprocessorKindName ?? '',
         countries: item?.countries ?? [],
         createdAt: item?.createdAt ?? null,

@@ -1,28 +1,26 @@
 'use client'
 
 import React, { useState, useMemo, useEffect, use, useCallback } from 'react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { Loading } from '@/components/shared/loading/loading'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import { useCreateBulkTrustCenterCompliance, useDeleteBulkTrustCenterCompliance, useGetTrustCenterCompliances } from '@/lib/graphql-hooks/trust-center-compliance'
-import { Badge } from '@repo/ui/badge'
+import { Badge } from '@theopenlane/ui/badge'
 import { useDeleteStandard, useGetAllStandardsInfinite, useGetRecommendedStandards, type StandardNode } from '@/lib/graphql-hooks/standard'
 import { organizationStandardsWhere } from '@/constants/standards'
-import { Card, CardContent } from '@repo/ui/cardpanel'
-import { Switch } from '@repo/ui/switch'
-import InfiniteScroll from '@repo/ui/infinite-scroll'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Switch } from '@theopenlane/ui/switch'
+import InfiniteScroll from '@theopenlane/ui/infinite-scroll'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { CARD_DEFAULT_PAGINATION } from '@/constants/pagination'
 import { StandardsIconMapper } from '@/components/shared/standards-icon-mapper/standards-icon-mapper'
 import { BookUp2, PencilIcon, SquarePlus, Trash2 } from 'lucide-react'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { getBulkActionFailureDescription } from '@/components/shared/crud-base/bulk-action-feedback'
-import Image from 'next/image'
-import { toBase64DataUri } from '@/lib/image-utils'
 import { StandardDialog } from './create-framework-dialog/create-framework-dialog'
-import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
-import { Label } from '@repo/ui/label'
+import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
+import { Label } from '@theopenlane/ui/label'
 import { useGetTrustCenter } from '@/lib/graphql-hooks/trust-center'
 import { useAccountRoles } from '@/lib/query-hooks/permissions'
 import { canEdit, hasPermission } from '@/lib/authz/utils'
@@ -32,7 +30,7 @@ import { mergeWhere } from '@/lib/merge-where'
 import { useNavigationGuard } from 'nextjs-nav-guard'
 import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog'
 import { useOrganization } from '@/hooks/useOrganization'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@repo/ui/tooltip'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@theopenlane/ui/tooltip'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { useSession } from 'next-auth/react'
 import { entityActionAnchor } from '@/components/shared/element-anchor/element-anchor'
@@ -211,13 +209,7 @@ export default function FrameworksPage() {
       <Card key={standard.id} className="transition p-6">
         <div className="flex flex-row items-center p-0 ">
           <div className="flex gap-3 items-center">
-            {standard.systemOwned ? (
-              <StandardsIconMapper height={32} width={32} key={standard?.id} shortName={standard?.shortName ?? ''} />
-            ) : standard.logoFile?.base64 ? (
-              <Image src={toBase64DataUri(standard.logoFile.base64)} alt="logo" width={32} height={32} />
-            ) : (
-              <div className="h-8 w-8 rounded-full bg-white/20" />
-            )}
+            <StandardsIconMapper height={32} width={32} shortName={standard.shortName ?? ''} logoFileId={standard.logoFileID} isCustom={!standard.systemOwned} />
 
             <p className="text-base">{standard.shortName}</p>
 

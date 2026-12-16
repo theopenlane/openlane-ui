@@ -6,9 +6,7 @@ export const CREATE_SUBPROCESSOR = gql`
       subprocessor {
         id
         name
-        logoFile {
-          base64
-        }
+        logoFileID
         logoRemoteURL
       }
     }
@@ -33,9 +31,7 @@ export const GET_SUBPROCESSORS = gql`
           id
           name
           description
-          logoFile {
-            base64
-          }
+          logoFileID
           logoRemoteURL
         }
       }
@@ -156,9 +152,7 @@ export const GET_VENDOR_SUBPROCESSOR_CANDIDATES = gql`
           description
           tags
           providedServices
-          logoFile {
-            base64
-          }
+          logoFileID
           subprocessors(first: 100, orderBy: [{ field: created_at, direction: ASC }]) {
             edges {
               node {

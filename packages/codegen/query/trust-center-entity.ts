@@ -9,9 +9,7 @@ export const GET_ALL_TRUST_CENTER_ENTITIES = gql`
           id
           name
           url
-          logoFile {
-            base64
-          }
+          logoFileID
         }
       }
     }

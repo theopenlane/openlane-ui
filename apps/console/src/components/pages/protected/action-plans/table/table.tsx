@@ -2,7 +2,7 @@
 
 import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 import React, { useEffect, useMemo } from 'react'
-import { DataTable } from '@repo/ui/data-table'
+import { DataTable } from '@theopenlane/ui/data-table'
 import { type ActionPlanWhereInput, type ActionPlanOrderField } from '@repo/codegen/src/schema'
 import { getColumns } from './columns'
 import { useActionPlansWithFilter } from '@/lib/graphql-hooks/action-plan'

@@ -1,4 +1,4 @@
-import { type ColumnDef } from '@repo/ui/table-types'
+import { type ColumnDef } from '@theopenlane/ui/table-types'
 import { type RiskRiskStatus, type RiskTableFieldsFragment } from '@repo/codegen/src/schema.ts'
 import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import React from 'react'

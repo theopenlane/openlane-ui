@@ -12,7 +12,7 @@ import {
   UNKNOWN_AUTHOR_LABEL,
 } from './authors'
 
-const user = { id: '01HXAMPLEUSER0000000000000', displayName: 'Sarah Funkhouser', avatarRemoteURL: null, avatarFile: null }
+const user = { id: '01HXAMPLEUSER0000000000000', displayName: 'Sarah Funkhouser', avatarRemoteURL: null, avatarLocalFileID: null }
 const token = { id: '01HXAMPLETOKEN000000000000', name: 'ci-token' } as ApiToken
 
 const userMap = { [user.id]: user }
@@ -57,7 +57,7 @@ describe('resolveAuthor', () => {
   })
 
   it('falls back to - for users without a display name', () => {
-    const anon = { id: '01HXAMPLEANON0000000000000', avatarRemoteURL: null, avatarFile: null } as AuthorUser
+    const anon = { id: '01HXAMPLEANON0000000000000', avatarRemoteURL: null, avatarLocalFileID: null } as AuthorUser
     expect(resolveAuthorName(anon.id, { userMap: { [anon.id]: anon } })).toBe('-')
   })
 })

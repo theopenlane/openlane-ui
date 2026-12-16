@@ -25,7 +25,6 @@ const excludeFields = [
   'reviewedBy',
   'reviewedByGroup',
   'reviewedByUser',
-  'logoFile',
   'logoFileID',
   'entityTypeID',
   'entityRelationshipStateID',

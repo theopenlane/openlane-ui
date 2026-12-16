@@ -66,7 +66,7 @@ export const memberUserSchema = z
     email: z.string().email().optional(),
     role: z.string().optional(),
     createdAt: z.string().optional(),
-    avatarFile: z.object({ base64: z.string().nullable().optional() }).nullable().optional(),
+    avatarLocalFileID: z.string().nullable().optional(),
   })
   .passthrough()
 
@@ -95,7 +95,7 @@ export const groupSchema = z
     displayName: z.string().nullable().optional(),
     gravatarLogoURL: z.string().nullable().optional(),
     logoURL: z.string().nullable().optional(),
-    avatarFile: z.object({ base64: z.string().nullable().optional() }).nullable().optional(),
+    avatarLocalFileID: z.string().nullable().optional(),
     members: z
       .object({
         edges: z.array(groupMemberSchema),
@@ -124,18 +124,7 @@ export const step4Schema = z.object({
   readOnlyGroups: z.array(groupSchema).optional(),
 })
 
-const optionSchema = z.object({
-  label: z.string(),
-  value: z.string(),
-})
-
-export const step5Schema = z.object({
-  riskIDs: z.array(optionSchema).optional(),
-  internalPolicyIDs: z.array(optionSchema).optional(),
-  procedureIDs: z.array(optionSchema).optional(),
-})
-
-export const fullSchema = categoriesStepSchema.merge(step1Schema).merge(step3Schema).merge(step4Schema).merge(step5Schema).and(step2Schema)
+export const fullSchema = categoriesStepSchema.merge(step1Schema).merge(step3Schema).merge(step4Schema).and(step2Schema)
 
 export type WizardValues = z.infer<typeof fullSchema>
 

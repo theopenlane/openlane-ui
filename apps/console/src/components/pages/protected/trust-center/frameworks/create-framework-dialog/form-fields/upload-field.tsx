@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
-import { Label } from '@repo/ui/label'
+import { Label } from '@theopenlane/ui/label'
 import FileUpload from '@/components/shared/file-upload/file-upload'
 import { Eye } from 'lucide-react'
 import { type TUploadedFile } from '@/components/pages/protected/evidence/upload/types/TUploadedFile'
@@ -11,15 +11,10 @@ import { normalizeUrl } from '@/utils/normalizeUrl'
 export const UploadField = ({ initialUrl }: { initialUrl?: string | null }) => {
   const { setValue } = useFormContext()
 
-  const [preview, setPreview] = useState<string | null>(null)
+  const [stagedPreview, setStagedPreview] = useState<string | null>(null)
+  const preview = stagedPreview ?? (initialUrl ? normalizeUrl(initialUrl) : null)
 
   const blobUrlRef = useRef<string | null>(null)
-
-  useEffect(() => {
-    if (initialUrl) {
-      setPreview(normalizeUrl(initialUrl))
-    }
-  }, [initialUrl])
 
   const handleUpload = (uploaded: TUploadedFile) => {
     if (!uploaded?.file) return
@@ -33,7 +28,7 @@ export const UploadField = ({ initialUrl }: { initialUrl?: string | null }) => {
     blobUrlRef.current = blobUrl
 
     setValue('logoFile', uploaded.file, { shouldDirty: true })
-    setPreview(blobUrl)
+    setStagedPreview(blobUrl)
   }
 
   useEffect(() => {

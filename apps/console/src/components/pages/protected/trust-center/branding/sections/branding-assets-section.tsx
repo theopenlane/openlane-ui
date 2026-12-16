@@ -1,6 +1,6 @@
 'use client'
 
-import { Card, CardContent } from '@repo/ui/cardpanel'
+import { Card, CardContent } from '@theopenlane/ui/cardpanel'
 import { AssetInputGroup } from './asset-input-group'
 import { useFormContext } from 'react-hook-form'
 import { type BrandFormValues } from '../brand-schema'
@@ -8,7 +8,7 @@ import { useMemo, useState, useEffect } from 'react'
 import { type TUploadedFile } from '../../../evidence/upload/types/TUploadedFile'
 import { useGetTrustCenter } from '@/lib/graphql-hooks/trust-center'
 import { normalizeUrl } from '@/utils/normalizeUrl'
-import { toBase64DataUri } from '@/lib/image-utils'
+import { useStoredImageSrc } from '@/lib/graphql-hooks/stored-image'
 
 export enum InputTypeEnum {
   URL = 'url',
@@ -32,39 +32,28 @@ export const BrandingAssetsSection = ({ isReadOnly, warning }: BrandingAssetsSec
   const [faviconInputType, setFaviconInputType] = useState<InputTypeEnum>(InputTypeEnum.FILE)
 
   const formValues = watch()
+  const shownSetting = isReadOnly ? setting : previewSetting
+  const storedLogoUrl = useStoredImageSrc('file', shownSetting?.logoFile?.id, isReadOnly ? setting?.logoRemoteURL : formValues.logoRemoteURL)
+  const storedFaviconUrl = useStoredImageSrc('file', shownSetting?.faviconFile?.id, isReadOnly ? setting?.faviconRemoteURL : formValues.faviconRemoteURL)
 
-  const logoPreview = useMemo(() => {
-    if (isReadOnly) {
-      return (setting?.logoFile?.base64 ? toBase64DataUri(setting.logoFile.base64) : null) ?? setting?.logoRemoteURL ?? null
-    }
+  const stagedLogoUrl = useMemo(() => (!isReadOnly && formValues.logoFile ? URL.createObjectURL(formValues.logoFile) : null), [isReadOnly, formValues.logoFile])
+  const stagedFaviconUrl = useMemo(() => (!isReadOnly && formValues.faviconFile ? URL.createObjectURL(formValues.faviconFile) : null), [isReadOnly, formValues.faviconFile])
+  const logoPreview = stagedLogoUrl ?? storedLogoUrl ?? null
+  const faviconPreview = stagedFaviconUrl ?? storedFaviconUrl ?? null
 
-    if (formValues.logoFile) {
-      return URL.createObjectURL(formValues.logoFile)
-    }
+  useEffect(
+    () => () => {
+      if (stagedLogoUrl) URL.revokeObjectURL(stagedLogoUrl)
+    },
+    [stagedLogoUrl],
+  )
 
-    return (previewSetting?.logoFile?.base64 ? toBase64DataUri(previewSetting.logoFile.base64) : null) ?? formValues.logoRemoteURL ?? null
-  }, [isReadOnly, setting, formValues.logoFile, formValues.logoRemoteURL, previewSetting])
-
-  const faviconPreview = useMemo(() => {
-    if (isReadOnly) {
-      return (setting?.faviconFile?.base64 ? toBase64DataUri(setting.faviconFile.base64) : null) ?? setting?.faviconRemoteURL ?? null
-    }
-
-    if (formValues.faviconFile) {
-      return URL.createObjectURL(formValues.faviconFile)
-    }
-
-    return (previewSetting?.faviconFile?.base64 ? toBase64DataUri(previewSetting.faviconFile.base64) : null) ?? formValues.faviconRemoteURL ?? null
-  }, [isReadOnly, setting, formValues.faviconFile, formValues.faviconRemoteURL, previewSetting])
-
-  useEffect(() => {
-    if (isReadOnly) return
-
-    return () => {
-      if (logoPreview?.startsWith('blob:')) URL.revokeObjectURL(logoPreview)
-      if (faviconPreview?.startsWith('blob:')) URL.revokeObjectURL(faviconPreview)
-    }
-  }, [isReadOnly, logoPreview, faviconPreview])
+  useEffect(
+    () => () => {
+      if (stagedFaviconUrl) URL.revokeObjectURL(stagedFaviconUrl)
+    },
+    [stagedFaviconUrl],
+  )
 
   const handleUpload = (type: 'logo' | 'favicon', uploadedFile: TUploadedFile) => {
     if (!uploadedFile.file || isReadOnly) return

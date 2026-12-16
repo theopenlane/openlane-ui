@@ -2,10 +2,10 @@
 
 import React, { useState } from 'react'
 import { Link2, X } from 'lucide-react'
-import { Button } from '@repo/ui/button'
-import { Card } from '@repo/ui/cardpanel'
-import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
-import { Tabs, TabsList, TabsTrigger } from '@repo/ui/tabs'
+import { Button } from '@theopenlane/ui/button'
+import { Card } from '@theopenlane/ui/cardpanel'
+import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
+import { Tabs, TabsList, TabsTrigger } from '@theopenlane/ui/tabs'
 import { type UpdateAssetInput } from '@repo/codegen/src/schema'
 import EmptyTabState from '@/components/shared/crud-base/tabs/empty-tab-state'
 import { type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
@@ -14,10 +14,9 @@ import { VendorStatusBadge } from '@/components/shared/enum-mapper/vendor-enum'
 import { ExternalLinkValue } from '@/components/shared/external-link/external-link-value'
 import { SeverityChip } from '@/components/shared/severity/severity-chip'
 import Skeleton from '@/components/shared/skeleton/skeleton'
-import { VendorLogo } from '@/components/shared/vendor-logo/vendor-logo'
+import { StoredVendorLogo } from '@/components/shared/vendor-logo/stored-vendor-logo'
 import { type AssetVendorNode } from '@/lib/graphql-hooks/asset-detail'
 import { vendorDisplayName } from '@/lib/graphql-hooks/entity'
-import { getVendorLogoUrl } from '@/lib/vendor-logo'
 import { formatDate } from '@/utils/date'
 import { formatList } from '@/utils/strings'
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
@@ -108,7 +107,7 @@ const AssetVendorTab: React.FC<TAssetVendorTabProps> = ({ assetId, vendors, isPe
 
       <Card className="flex flex-wrap items-center justify-between gap-4 rounded-xl p-4">
         <div className="flex min-w-0 items-center gap-3">
-          <VendorLogo name={name} logoUrl={getVendorLogoUrl(vendor.logoFile)} />
+          <StoredVendorLogo name={name} logoFileId={vendor.logoFileID} />
           <div className="min-w-0">
             <h2 className="text-lg font-medium break-words">{name}</h2>
             {domain && <ExternalLinkValue value={domain} className="text-sm" />}

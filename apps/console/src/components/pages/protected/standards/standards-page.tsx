@@ -1,13 +1,13 @@
 'use client'
 
 import React, { use, useCallback, useEffect, useMemo, useState } from 'react'
-import { PageHeading } from '@repo/ui/page-heading'
-import { Card } from '@repo/ui/cardpanel'
-import { Button } from '@repo/ui/button'
+import { PageHeading } from '@theopenlane/ui/page-heading'
+import { Card } from '@theopenlane/ui/cardpanel'
+import { Button } from '@theopenlane/ui/button'
 import { Plus, SearchIcon } from 'lucide-react'
 import { useGetStandardsCatalog } from '@/lib/graphql-hooks/standard'
 import { TableFilter } from '@/components/shared/table-filter/table-filter'
-import { Input } from '@repo/ui/input'
+import { Input } from '@theopenlane/ui/input'
 import { useDebounce } from '@uidotdev/usehooks'
 import Link from 'next/link'
 import { INFO_EMAIL, INFO_EMAIL_ADDRESS } from '@/constants'
@@ -17,7 +17,7 @@ import { type StandardWhereInput } from '@repo/codegen/src/schema'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { StandardsPageSkeleton } from '@/components/pages/protected/standards/skeleton/standards-page-skeleton'
 import { getTasksFilterFields } from './table/table-config'
-import { TableKeyEnum } from '@repo/ui/table-key'
+import { TableKeyEnum } from '@theopenlane/ui/table-key'
 import { useOrganization } from '@/hooks/useOrganization'
 import { getOnboardingFrameworks } from '@/lib/storage/onboarding-frameworks'
 import { mergeWhere } from '@/lib/merge-where'
@@ -28,7 +28,7 @@ import { useSession } from 'next-auth/react'
 import { usePlugSupportWidget } from '@/hooks/usePlugSupportWidget'
 import { tableActionAnchor } from '@/components/shared/element-anchor/element-anchor'
 import { StandardCatalogCard } from './standard-catalog-card'
-import { CUSTOM_FRAMEWORK_CREATE_HREF, STANDARDS_CATALOG_HREF, isCustomStandard, standardHref, standardLogoSrc } from './custom-framework/custom-framework'
+import { CUSTOM_FRAMEWORK_CREATE_HREF, STANDARDS_CATALOG_HREF, isCustomStandard, standardHref } from './custom-framework/custom-framework'
 import { StandardSource, StandardSourceTabs, useStandardSourceFilter } from './standard-source-tabs'
 
 const filterFields = getTasksFilterFields()
@@ -80,7 +80,7 @@ const StandardsPage = () => {
   const catalogCards = useMemo(
     () =>
       standards
-        .map((standard) => ({ standard, isCustom: isCustomStandard(standard), isRecommended: isRecommended(standard.shortName), logoSrc: standardLogoSrc(standard) }))
+        .map((standard) => ({ standard, isCustom: isCustomStandard(standard), isRecommended: isRecommended(standard.shortName) }))
         .sort((a, b) => Number(b.isCustom) - Number(a.isCustom) || Number(b.isRecommended) - Number(a.isRecommended)),
     [standards, isRecommended],
   )
@@ -117,7 +117,7 @@ const StandardsPage = () => {
         <StandardsPageSkeleton />
       ) : (
         <div className="my-2 grid gap-7 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
-          {catalogCards.map(({ standard, isCustom, isRecommended: recommended, logoSrc }) => (
+          {catalogCards.map(({ standard, isCustom, isRecommended: recommended }) => (
             <StandardCatalogCard
               key={standard.id}
               shortName={standard.shortName ?? ''}
@@ -128,7 +128,7 @@ const StandardsPage = () => {
               tags={standard.tags}
               description={standard.description}
               isCustom={isCustom}
-              logoSrc={logoSrc}
+              logoFileId={standard.logoFileID}
               isRecommended={recommended}
               footer={
                 <Button asChild variant="primary" className="py-2 px-4">

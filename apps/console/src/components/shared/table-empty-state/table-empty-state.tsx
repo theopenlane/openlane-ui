@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useIsFetching } from '@tanstack/react-query'
 import { SearchX, X } from 'lucide-react'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import Skeleton from '@/components/shared/skeleton/skeleton'
 import { pluralizeWithCount } from '@/utils/strings'
 import { useTableEmptyState } from './table-empty-state-provider'

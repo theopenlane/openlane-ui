@@ -1,18 +1,20 @@
 'use client'
 
-import { activatable } from '@repo/ui/lib/a11y'
+import { activatable } from '@theopenlane/ui/lib/a11y'
 import React, { useEffect, useEffectEvent, useState } from 'react'
-import { Sheet, SheetContent, SheetTrigger } from '@repo/ui/sheet'
-import { Input } from '@repo/ui/input'
-import { Label } from '@repo/ui/label'
-import { Button } from '@repo/ui/button'
-import { Checkbox } from '@repo/ui/checkbox'
-import { Switch } from '@repo/ui/switch'
+import { Sheet, SheetContent, SheetTrigger } from '@theopenlane/ui/sheet'
+import { Input } from '@theopenlane/ui/input'
+import { Label } from '@theopenlane/ui/label'
+import { Button } from '@theopenlane/ui/button'
+import { Checkbox } from '@theopenlane/ui/checkbox'
+import { Switch } from '@theopenlane/ui/switch'
 import { CopyIcon, SquarePlus } from 'lucide-react'
 import { useNotification } from '@/hooks/useNotification'
+import { useSession } from 'next-auth/react'
 import { useOrganization } from '@/hooks/useOrganization'
-import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@repo/ui/form'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@repo/ui/dropdown-menu'
+import { userMustSSO } from '@/lib/auth/utils/sso-enforcement'
+import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@theopenlane/ui/form'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@theopenlane/ui/dropdown-menu'
 import { useWatch } from 'react-hook-form'
 import { associationsInput, omit, orClear, useDirtyInput, type TFieldMappers } from '@/hooks/useDirtyInput'
 import { usePathname } from 'next/navigation'
@@ -90,6 +92,7 @@ const PersonalApiKeyDialog = ({ triggerText, editToken, open: controlledOpen, on
   }
 
   const { currentOrgId, allOrgs: orgs } = useOrganization()
+  const { data: session } = useSession()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { mutateAsync: createPersonalAccessToken } = useCreatePersonalAccessToken()
   const { mutateAsync: createApiToken } = useCreateAPIToken()
@@ -106,7 +109,7 @@ const PersonalApiKeyDialog = ({ triggerText, editToken, open: controlledOpen, on
   const [confirmationChecked, setConfirmationChecked] = useState<boolean>(false)
   const [createdToken, setCreatedToken] = useState<string>('')
   const [createdTokenId, setCreatedTokenId] = useState<string>('')
-  const { handleSSOAuthorize, isAuthorizingSSO } = useSSOAuthorize({ isApiKeyPage, isEditMode, editTokenId: editToken?.id, createdTokenId })
+  const { handleSSOAuthorize, isAuthorizingSSO } = useSSOAuthorize({ tokenType: isApiKeyPage ? 'api' : 'personal', tokenId: editToken?.id ?? createdTokenId })
 
   const { form } = useFormSchema({ isApiKeyPage, isEditMode, editToken })
   const buildDirtyInput = useDirtyInput(form)
@@ -204,7 +207,7 @@ const PersonalApiKeyDialog = ({ triggerText, editToken, open: controlledOpen, on
     : orgs.some(
         (org) =>
           (isEditMode ? editToken?.authorizedOrganizations?.some((authOrg) => authOrg.id === org?.node?.id) : form.getValues('organizationIDs')?.includes(org?.node?.id ?? '')) &&
-          org?.node?.setting?.identityProviderLoginEnforced,
+          userMustSSO(org?.node, session?.user?.email),
       )
 
   const renderForm = () => (

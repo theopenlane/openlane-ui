@@ -3,27 +3,28 @@
 import { useMemo, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { ChevronDown, Check } from 'lucide-react'
-import { FormField, FormItem, FormControl, FormLabel, FormMessage } from '@repo/ui/form'
-import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/popover'
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@repo/ui/command'
-import { cn } from '@repo/ui/lib/utils'
+import { FormField, FormItem, FormControl, FormLabel, FormMessage } from '@theopenlane/ui/form'
+import { Popover, PopoverContent, PopoverTrigger } from '@theopenlane/ui/popover'
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@theopenlane/ui/command'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { useGetSubprocessors } from '@/lib/graphql-hooks/subprocessor'
 import { useAsyncCommandSearch } from '@/hooks/useAsyncCommandSearch'
 import { type CreateSubprocessorMutation } from '@repo/codegen/src/schema'
-import { toBase64DataUri } from '@/lib/image-utils'
+import { StoredLogoImage } from '@/components/shared/stored-logo/stored-logo-image'
 
 const MIN_SEARCH_LENGTH = 2
 
 type SubprocessorOption = {
   label: string
   value: string
-  logo?: string | null
+  logoFileId?: string | null
+  logoRemoteURL?: string | null
 }
 
 type SubprocessorSource = {
   id?: string | null
   name?: string | null
-  logoFile?: { base64?: string | null } | null
+  logoFileID?: string | null
   logoRemoteURL?: string | null
 }
 
@@ -32,9 +33,14 @@ const toOption = (source?: SubprocessorSource | null): SubprocessorOption | null
     ? {
         label: source.name ?? '',
         value: source.id,
-        logo: (source.logoFile?.base64 ? toBase64DataUri(source.logoFile.base64) : null) || source.logoRemoteURL,
+        logoFileId: source.logoFileID,
+        logoRemoteURL: source.logoRemoteURL,
       }
     : null
+
+const OptionLogo = ({ option }: { option?: SubprocessorOption | null }) => (
+  <StoredLogoImage fileId={option?.logoFileId} remoteUrl={option?.logoRemoteURL} alt="" size={20} className="h-5 w-5 rounded-md object-contain shrink-0" />
+)
 
 interface SubprocessorSelectFieldProps {
   isEditing: boolean
@@ -102,10 +108,7 @@ export const SubprocessorSelectField = ({ isEditing, createdSubprocessor }: Subp
                 <PopoverTrigger asChild>
                   <div className="flex text-sm h-10 px-3 justify-between border bg-input rounded-md items-center cursor-pointer w-full">
                     <div className="flex items-center gap-2 truncate">
-                      {selectedOption?.logo && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={selectedOption.logo} alt="" className="h-5 w-5 rounded-md object-contain shrink-0" />
-                      )}
+                      <OptionLogo option={selectedOption} />
                       <span className="truncate">{selectedOption?.label ?? 'Select subprocessor'}</span>
                     </div>
                     <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -133,10 +136,7 @@ export const SubprocessorSelectField = ({ isEditing, createdSubprocessor }: Subp
                           >
                             <Check className={cn('h-4 w-4', selectedValue === option.value ? 'opacity-100' : 'opacity-0')} />
 
-                            {option.logo && (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img src={option.logo} alt="" className="h-5 w-5 rounded-md object-contain shrink-0" />
-                            )}
+                            <OptionLogo option={option} />
 
                             <span className="truncate">{option.label}</span>
                           </CommandItem>
@@ -148,10 +148,7 @@ export const SubprocessorSelectField = ({ isEditing, createdSubprocessor }: Subp
               </Popover>
             ) : (
               <div className="flex items-center gap-2 text-sm text-muted-foreground py-2">
-                {selectedOption?.logo && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={selectedOption.logo} alt="" className="h-5 w-5 rounded-md object-contain shrink-0" />
-                )}
+                <OptionLogo option={selectedOption} />
                 <span>{selectedOption?.label ?? '—'}</span>
               </div>
             )}

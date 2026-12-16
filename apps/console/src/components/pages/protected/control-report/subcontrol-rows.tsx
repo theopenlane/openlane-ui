@@ -4,11 +4,10 @@ import React, { useMemo } from 'react'
 import { TriangleAlert } from 'lucide-react'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { type ControlReportItem, type ControlReportSubcontrolItem } from '@/lib/graphql-hooks/control'
-import { Avatar, AvatarFallback, AvatarImage } from '@repo/ui/avatar'
-import { Checkbox } from '@repo/ui/checkbox'
-import { cn } from '@repo/ui/lib/utils'
-import { toBase64DataUri } from '@/lib/image-utils'
-import { TruncatedCell } from '@repo/ui/data-table'
+import { Avatar } from '@/components/shared/avatar/avatar'
+import { Checkbox } from '@theopenlane/ui/checkbox'
+import { cn } from '@theopenlane/ui/lib/utils'
+import { TruncatedCell } from '@theopenlane/ui/data-table'
 import ControlChip from '../controls/map-controls/shared/control-chip'
 import RefCodeCell from './ref-code-cell'
 import LinkedPolicyChip from './linked-policy-chip'
@@ -59,14 +58,7 @@ export const SubcontrolRow = React.memo(({ sub, controlId, isCustomView, isSelec
       <div className="flex items-center gap-1.5 min-w-0">
         {controlOwner ? (
           <>
-            <Avatar variant="small">
-              {controlOwner.avatarFile?.base64 ? (
-                <AvatarImage src={toBase64DataUri(controlOwner.avatarFile.base64)} />
-              ) : controlOwner.gravatarLogoURL ? (
-                <AvatarImage src={controlOwner.gravatarLogoURL} />
-              ) : null}
-              <AvatarFallback>{controlOwner.displayName?.substring(0, 1) ?? '?'}</AvatarFallback>
-            </Avatar>
+            <Avatar variant="small" entity={controlOwner} />
             <span className="text-xs truncate">{controlOwner.displayName}</span>
           </>
         ) : (

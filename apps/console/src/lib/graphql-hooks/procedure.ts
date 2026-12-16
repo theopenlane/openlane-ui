@@ -47,7 +47,7 @@ import {
   type UpdateProcedureCommentMutation,
   type UpdateProcedureCommentMutationVariables,
 } from '@repo/codegen/src/schema'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql.ts'
 
 export const useGetAllProceduresWithDetails = () => {
@@ -94,17 +94,6 @@ export const useProcedures = ({ where, orderBy, pagination, enabled = true }: Us
     paginationMeta,
     isLoading: queryResult.isPending,
   }
-}
-
-export const useProcedureSelect = () => {
-  const { data, ...rest } = useProcedures({
-    where: {},
-    enabled: true,
-  })
-
-  const procedureOptions = data?.procedures?.edges?.flatMap((edge) => (edge?.node?.id && edge?.node?.name ? [{ label: edge.node.name, value: edge.node.id }] : [])) ?? []
-
-  return { procedureOptions, ...rest }
 }
 
 export const useGetProcedureDetailsById = (procedureId: string | null, enabled: boolean = true) => {

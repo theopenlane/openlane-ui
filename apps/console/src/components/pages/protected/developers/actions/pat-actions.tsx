@@ -6,12 +6,14 @@ import { usePathname } from 'next/navigation'
 import { useDeleteApiToken, useDeletePersonalAccessToken } from '@/lib/graphql-hooks/tokens'
 import { useNotification } from '@/hooks/useNotification'
 import { useOrganization } from '@/hooks/useOrganization'
+import { useSession } from 'next-auth/react'
 import { useSSOAuthorize } from '../hooks/sso'
-import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
+import { userMustSSO } from '@/lib/auth/utils/sso-enforcement'
+import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import PersonalApiKeyDialog from '../personal-access-token-crud-slideout'
-import { Button } from '@repo/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@repo/ui/dropdown-menu'
+import { Button } from '@theopenlane/ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@theopenlane/ui/dropdown-menu'
 
 type TokenActionProps = {
   tokenId: string
@@ -28,16 +30,17 @@ export const TokenAction = ({ tokenId, tokenName, tokenDescription, tokenExpires
   const { mutateAsync: deleteApiToken } = useDeleteApiToken()
   const { successNotification, errorNotification } = useNotification()
   const { allOrgs } = useOrganization()
+  const { data: session } = useSession()
   const path = usePathname()
   const isApiTokens = path.includes('/api-tokens')
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [isEditOpen, setIsEditOpen] = useState(false)
-  const { handleSSOAuthorize, isAuthorizingSSO } = useSSOAuthorize({ isApiKeyPage: isApiTokens, isEditMode: true, editTokenId: tokenId, createdTokenId: '' })
+  const { handleSSOAuthorize, isAuthorizingSSO } = useSSOAuthorize({ tokenType: isApiTokens ? 'api' : 'personal', tokenId })
 
   const orgsNeedingSSO = isApiTokens
     ? []
     : allOrgs.filter(
-        (org) => tokenAuthorizedOrganizations?.some((authOrg) => authOrg.id === org?.node?.id) && org?.node?.setting?.identityProviderLoginEnforced && !tokenSsoAuthorizations?.[org?.node?.id ?? ''],
+        (org) => tokenAuthorizedOrganizations?.some((authOrg) => authOrg.id === org?.node?.id) && userMustSSO(org?.node, session?.user?.email) && !tokenSsoAuthorizations?.[org?.node?.id ?? ''],
       )
 
   const handleDeleteToken = async () => {

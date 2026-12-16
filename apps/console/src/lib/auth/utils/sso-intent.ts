@@ -5,16 +5,20 @@ const SSO_INTENT_STORAGE_KEY = 'sso_intent'
 const SSO_RETURN_PATH_STORAGE_KEY = 'sso_return_path'
 const SSO_INTENT_TTL_MS = 10 * 60 * 1000 // 10min
 
-export type SsoTokenType = 'api' | 'personal'
+const SSO_TOKEN_TYPES = ['api', 'personal', 'oauth'] as const
+
+export type SsoTokenType = (typeof SSO_TOKEN_TYPES)[number]
 export type SsoIntent = 'test' | SsoTokenType
 
-const isFreshStartedAt = (startedAtMs: number) => {
+export const isFreshStartedAt = (startedAtMs: number, ttlMs = SSO_INTENT_TTL_MS) => {
   const ageMs = Date.now() - startedAtMs
 
-  return Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= SSO_INTENT_TTL_MS
+  return Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= ttlMs
 }
 
-const isSsoIntent = (value?: string): value is SsoIntent => value === 'test' || value === 'api' || value === 'personal'
+export const isSsoTokenType = (value?: string): value is SsoTokenType => SSO_TOKEN_TYPES.some((type) => type === value)
+
+const isSsoIntent = (value?: string): value is SsoIntent => value === 'test' || isSsoTokenType(value)
 
 export const readSsoIntent = (): SsoIntent | null => {
   const [intent, startedAt] = (safeGetItem(SSO_INTENT_STORAGE_KEY) ?? '').split(':')

@@ -1,4 +1,4 @@
-import { buildVendorLogoProxyUrl, getVendorLogoUrl, toVendorLogoHost, VENDOR_LOGO_SIZE } from './vendor-logo'
+import { buildVendorLogoProxyUrl, toVendorLogoHost, VENDOR_LOGO_SIZE } from './vendor-logo'
 
 /**
  * Decides whether a user-typed website value is safe to forward to the authenticated logo proxy. Anything
@@ -45,20 +45,6 @@ describe('buildVendorLogoProxyUrl', () => {
   test('never points at the third-party favicon service directly', () => {
     // The lookup must go through the authenticated proxy, not the browser.
     expect(buildVendorLogoProxyUrl('acme.com')).not.toContain('google.com')
-  })
-})
-
-describe('getVendorLogoUrl', () => {
-  test('returns a data uri for a stored logo', () => {
-    const base64 = btoa('<svg xmlns="http://www.w3.org/2000/svg"></svg>')
-    expect(getVendorLogoUrl({ base64 })).toBe(`data:image/svg+xml;base64,${base64}`)
-  })
-
-  test('returns undefined when there is no logo file', () => {
-    expect(getVendorLogoUrl(null)).toBeUndefined()
-    expect(getVendorLogoUrl(undefined)).toBeUndefined()
-    expect(getVendorLogoUrl({ base64: null })).toBeUndefined()
-    expect(getVendorLogoUrl({})).toBeUndefined()
   })
 })
 

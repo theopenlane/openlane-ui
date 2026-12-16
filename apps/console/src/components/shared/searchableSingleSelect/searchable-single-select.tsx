@@ -1,15 +1,16 @@
 'use client'
 
 import { ChevronDown, X } from 'lucide-react'
-import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/popover'
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@repo/ui/command'
+import { Popover, PopoverContent, PopoverTrigger } from '@theopenlane/ui/popover'
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@theopenlane/ui/command'
 import useClickOutsideWithPortal from '@/hooks/useClickOutsideWithPortal'
 import useEscapeKey from '@/hooks/useEscapeKey'
-import { type Option } from '@repo/ui/multiple-selector'
-import { cn } from '@repo/ui/lib/utils'
+import { type Option } from '@theopenlane/ui/multiple-selector'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { type ReactNode, useId, useRef, useState } from 'react'
 import { findCustomTypeEnumOption } from '@/lib/graphql-hooks/custom-type-enum'
 import { CustomTypeEnumOptionChip, CustomTypeEnumValue } from '../custom-type-enum-chip/custom-type-enum-chip'
+import { matchesSubstring } from '@/utils/strings'
 
 interface SearchableSingleSelectProps {
   value?: string
@@ -26,11 +27,6 @@ interface SearchableSingleSelectProps {
   triggerClassName?: string
   renderOption?: (option: Option, isSelected?: boolean) => ReactNode
   substringSearch?: boolean
-}
-
-const matchesSubstring = (value: string, search: string, keywords: string[] = []): number => {
-  const query = search.trim().toLowerCase()
-  return [value, ...keywords].some((text) => text.toLowerCase().includes(query)) ? 1 : 0
 }
 
 export const SearchableSingleSelect = ({

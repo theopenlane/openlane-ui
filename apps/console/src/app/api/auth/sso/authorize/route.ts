@@ -1,6 +1,7 @@
 import { auth } from '@/lib/auth/auth'
 import { type NextRequest, NextResponse } from 'next/server'
 import { serverSecureFetch } from '@/lib/server/core-fetch'
+import { isSsoTokenType } from '@/lib/auth/utils/sso-intent'
 import { parseAndSetResponseCookies } from '@/lib/auth/utils/parse-response-cookies'
 
 interface SSOTokenAuthorizeRequest {
@@ -17,8 +18,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'organization_id, token_id, and token_type are all required' }, { status: 400 })
     }
 
-    if (!['api', 'personal'].includes(body.token_type)) {
-      return NextResponse.json({ error: 'token_type must be either "api" or "personal"' }, { status: 400 })
+    if (!isSsoTokenType(body.token_type)) {
+      return NextResponse.json({ error: 'token_type must be "api", "personal", or "oauth"' }, { status: 400 })
     }
 
     const session = await auth()

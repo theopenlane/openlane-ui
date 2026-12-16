@@ -2,7 +2,7 @@
 
 import React, { useRef } from 'react'
 import { type FieldErrors, FormProvider } from 'react-hook-form'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@repo/ui/dialog'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@theopenlane/ui/dialog'
 import { type UpdateAssetInput } from '@repo/codegen/src/schema'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 import { SaveButton } from '@/components/shared/save-button/save-button'

@@ -2,11 +2,11 @@
 
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import React, { useEffect, useState } from 'react'
-import { Avatar, AvatarFallback, AvatarImage } from '@repo/ui/avatar'
-import { DataTable } from '@repo/ui/data-table'
-import { type ColumnDef } from '@repo/ui/table-types'
+import { Avatar } from '@/components/shared/avatar/avatar'
+import { DataTable } from '@theopenlane/ui/data-table'
+import { type ColumnDef } from '@theopenlane/ui/table-types'
 import { Trash2 } from 'lucide-react'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@theopenlane/ui/select'
 import { GroupMembershipRole, type User } from '@repo/codegen/src/schema'
 import { useGroupsStore } from '@/hooks/useGroupsStore'
 import { useSession } from 'next-auth/react'
@@ -14,17 +14,17 @@ import { useDeleteGroupMembership, useGetGroupDetails, useUpdateGroupMembership 
 import { useQueryClient } from '@tanstack/react-query'
 import { useNotification } from '@/hooks/useNotification.tsx'
 import { canEdit } from '@/lib/authz/utils'
-import { toBase64DataUri } from '@/lib/image-utils'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { useAccountRoles } from '@/lib/query-hooks/permissions'
-import { TableKeyEnum } from '@repo/ui/table-key'
+import { TableKeyEnum } from '@theopenlane/ui/table-key'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 
 interface Member {
   id: string
   name: string
   role: GroupMembershipRole
-  avatar?: string
+  avatarLocalFileID?: string | null
+  avatarRemoteURL?: string | null
   userId?: string
 }
 
@@ -55,7 +55,8 @@ const GroupsMembersTable = () => {
           id: member.membershipID || '',
           name: member.user.displayName || 'Unknown Member',
           role: member.role as GroupMembershipRole,
-          avatar: (member.user.avatarFile?.base64 ? toBase64DataUri(member.user.avatarFile.base64) : null) || member.user.avatarRemoteURL || '',
+          avatarLocalFileID: member.user.avatarLocalFileID,
+          avatarRemoteURL: member.user.avatarRemoteURL,
           userId: member.user.id,
         }))
         .sort((a, b) => {
@@ -111,10 +112,7 @@ const GroupsMembersTable = () => {
         const user = row.original
         return (
           <div className="flex items-center gap-3">
-            <Avatar variant="small">
-              {user.avatar ? <AvatarImage src={user.avatar} /> : null}
-              <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-            </Avatar>
+            <Avatar variant="small" entity={{ displayName: user.name, avatarLocalFileID: user.avatarLocalFileID, avatarRemoteURL: user.avatarRemoteURL }} />
             <span>{user.name}</span>
           </div>
         )

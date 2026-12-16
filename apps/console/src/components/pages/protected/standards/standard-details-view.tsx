@@ -1,6 +1,6 @@
 'use client'
 
-import { PageHeading } from '@repo/ui/page-heading'
+import { PageHeading } from '@theopenlane/ui/page-heading'
 import { useGetStandardDetails } from '@/lib/graphql-hooks/standard'
 import StandardDetailsCard from './standard-details-card'
 import StandardDetailsAccordion from './standard-details-accordion'
@@ -8,7 +8,7 @@ import { useEffect, use, useState } from 'react'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext.tsx'
 import { StandardsIconMapper } from '@/components/shared/standards-icon-mapper/standards-icon-mapper'
 import SlideBarLayout from '@/components/shared/slide-bar/slide-bar.tsx'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import Link from 'next/link'
 import DetailHeaderActions from '@/components/shared/detail-header-actions/detail-header-actions'
 import { hasPermission } from '@/lib/authz/utils.ts'
@@ -24,7 +24,7 @@ import { ObjectAssociationNodeEnum } from '@/components/shared/object-associatio
 import AddToOrganizationDialog from './add-to-organization-dialog'
 import ControlDetailsSheet from './control-details-sheet'
 import { CustomFrameworkHeaderActions } from './custom-framework/custom-framework-header-actions'
-import { STANDARDS_CATALOG_HREF, isCustomStandard, standardDisplayName, standardLogoSrc } from './custom-framework/custom-framework'
+import { STANDARDS_CATALOG_HREF, isCustomStandard, standardDisplayName } from './custom-framework/custom-framework'
 
 type TStandardDetailsViewProps = {
   standardId: string
@@ -83,7 +83,7 @@ const StandardDetailsView: React.FC<TStandardDetailsViewProps> = ({ standardId, 
     <div className="flex flex-col gap-7">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 flex-row items-center gap-7">
-          <StandardsIconMapper shortName={standard.shortName ?? ''} logoSrc={standardLogoSrc(standard)} isCustom={isCustom} />
+          <StandardsIconMapper shortName={standard.shortName ?? ''} logoFileId={standard.logoFileID} isCustom={isCustom} />
           <PageHeading heading={standard.name} />
         </div>
         {isCustom ? (

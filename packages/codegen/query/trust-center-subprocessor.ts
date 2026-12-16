@@ -12,9 +12,7 @@ export const GET_ALL_TRUST_CENTER_SUBPROCESSORS = gql`
             description
             logoRemoteURL
             systemOwned
-            logoFile {
-              base64
-            }
+            logoFileID
           }
           trustCenterSubprocessorKindName
           countries
@@ -86,9 +84,7 @@ export const GET_ALL_TRUST_CENTER_SUBPROCESSOR_BY_ID = gql`
         description
         logoRemoteURL
         systemOwned
-        logoFile {
-          base64
-        }
+        logoFileID
       }
     }
   }

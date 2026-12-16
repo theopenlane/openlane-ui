@@ -1,4 +1,4 @@
-import { Settings2, UserRoundPen } from 'lucide-react'
+import { PlugZapIcon, Settings2, UserRoundPen } from 'lucide-react'
 import { CONTROL_IMPLEMENTATIONS_HREF } from '@/utils/control-implementation'
 import { EMAIL_TEMPLATES_HREF } from '@/constants/email-template-routes'
 import {
@@ -538,6 +538,13 @@ export const bottomNavigationItems = (session: Session | null, orgPermission?: T
           href: '/developers/personal-access-tokens',
           icon: KeyCircleIcon,
           hidden: isImpersonation,
+        },
+        {
+          title: 'Connected apps',
+          anchor: 'connected-apps',
+          href: '/developers/connected-apps',
+          icon: PlugZapIcon,
+          hidden: !featureUtil.hasModule(session?.user?.modules ?? [], PlanEnum.MCP_ADDON, session),
         },
       ],
     },

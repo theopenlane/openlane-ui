@@ -1,13 +1,13 @@
 'use client'
 import { useFormContext } from 'react-hook-form'
-import { Label } from '@repo/ui/label'
+import { Label } from '@theopenlane/ui/label'
 import FileUpload from '@/components/shared/file-upload/file-upload'
 import { trustCenterDocAcceptedFileTypes, trustCenterDocAcceptedFileTypesShort } from '@/components/shared/file-upload/file-upload-config'
 import { type TUploadedFile } from '@/components/pages/protected/evidence/upload/types/TUploadedFile'
 import { FileText, Repeat2 } from 'lucide-react'
-import { Card } from '@repo/ui/cardpanel'
-import { Button } from '@repo/ui/button'
-import { FormMessage } from '@repo/ui/form'
+import { Card } from '@theopenlane/ui/cardpanel'
+import { Button } from '@theopenlane/ui/button'
+import { FormMessage } from '@theopenlane/ui/form'
 
 interface Props {
   isEditing: boolean
@@ -44,7 +44,7 @@ export const FileField = ({ onFileUpload, uploadedFile }: Props) => {
                   <div className="text-xs font-normal leading-4 text-muted-foreground">Size: {Math.round((uploadedFile.size ?? 0) / 1024)} KB</div>
                 </div>
               </div>
-              <Button icon={<Repeat2 />} iconPosition="left" onClick={handleRemoveFile} variant="secondary">
+              <Button type="button" icon={<Repeat2 />} iconPosition="left" onClick={handleRemoveFile} variant="secondary">
                 Replace
               </Button>
             </div>

@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@repo/dally', '@repo/ui', '@repo/codegen', 'survey-core', 'survey-react-ui'],
+  transpilePackages: ['@repo/dally', '@theopenlane/ui', '@repo/codegen', 'survey-core', 'survey-react-ui'],
   experimental: {
     useTypeScriptCli: true,
   },
@@ -12,15 +12,13 @@ const nextConfig = {
     },
   },
   async headers() {
-    return [
-      {
-        source: '/cli/:path*',
-        headers: [
-          { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
-        ],
-      },
-    ]
+    return ['/cli/:path*', '/oauth/:path*'].map((source) => ({
+      source,
+      headers: [
+        { key: 'X-Frame-Options', value: 'DENY' },
+        { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+      ],
+    }))
   },
   async redirects() {
     return [

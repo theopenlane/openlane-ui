@@ -90,6 +90,7 @@ export const SEGMENTS: Record<string, string[]> = {
   'trust-center': ['trust-center-crud.spec.ts', 'trust-center-documents-flows.spec.ts', 'trust-center-settings-flows.spec.ts', 'trust-center.spec.ts'],
 
   admin: [
+    'connected-apps.spec.ts',
     'custom-data-crud.spec.ts',
     'developers-tokens.spec.ts',
     'developers.spec.ts',
@@ -98,6 +99,7 @@ export const SEGMENTS: Record<string, string[]> = {
     'integrations-health-filter.spec.ts',
     'integrations-operation-config.spec.ts',
     'integrations.spec.ts',
+    'oauth-consent.spec.ts',
     'org-authentication-domains.spec.ts',
     'organization-settings.spec.ts',
     'organization.spec.ts',

@@ -8,7 +8,7 @@ export const supportUser = (): AuthorUser => ({
   id: OPENLANE_SUPPORT_USER_ID,
   displayName: OPENLANE_SUPPORT_USER_NAME,
   avatarRemoteURL: null,
-  avatarFile: null,
+  avatarLocalFileID: null,
 })
 
-export const SUPPORT_BLOCKED_PAGES = ['/user-settings/profile', '/developers/personal-access-tokens', '/cli/authorize']
+export const SUPPORT_BLOCKED_PAGES = ['/user-settings/profile', '/developers/personal-access-tokens', '/cli/authorize', '/oauth/consent', '/oauth/complete']

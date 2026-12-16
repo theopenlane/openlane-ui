@@ -6316,6 +6316,16 @@ export interface CampaignTestEmailPayload {
   skippedCount: Scalars['Int']['output']
 }
 
+/** A test email recipient with optional name overrides */
+export interface CampaignTestRecipientInput {
+  /** Recipient email address */
+  email: Scalars['String']['input']
+  /** Recipient first name, defaults to the matching organization member's first name */
+  firstName?: InputMaybe<Scalars['String']['input']>
+  /** Recipient last name, defaults to the matching organization member's last name */
+  lastName?: InputMaybe<Scalars['String']['input']>
+}
+
 /** Return response for updateCampaign mutation */
 export interface CampaignUpdatePayload {
   __typename?: 'CampaignUpdatePayload'
@@ -7310,6 +7320,8 @@ export interface CloneControlInput {
   categories?: InputMaybe<Array<Scalars['String']['input']>>
   /** controlIDs are the ids of the control to clone. If standardID or standardShortName are passed, this is ignored */
   controlIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** optionally choose to import existing template mappings for the cloned controls */
+  importTemplateMappings?: InputMaybe<Scalars['Boolean']['input']>
   /** organization ID that the controls will be under */
   ownerID?: InputMaybe<Scalars['ID']['input']>
   /** optional program ID to associate to the controls */
@@ -14895,6 +14907,8 @@ export interface CreateShareLinkInput {
   maxUses?: InputMaybe<Scalars['Int']['input']>
   /** a display name for the share link */
   name?: InputMaybe<Scalars['String']['input']>
+  /** Whether to email the share URL to the recipients */
+  notifyRecipients?: InputMaybe<Scalars['Boolean']['input']>
   ownerID?: InputMaybe<Scalars['ID']['input']>
   /** the email addresses the share link is bound to; when set a recipient must verify one of them before downloading */
   recipientEmails?: InputMaybe<Array<Scalars['String']['input']>>
@@ -20201,6 +20215,13 @@ export interface EmailTemplateCatalogEntry {
    * the EmailTemplate defaults field.
    */
   configSchema: Scalars['Map']['output']
+  /**
+   * Organization-sourced starting values for a new template form, such as the
+   * organization display name and billing address, keyed by the same field
+   * names as configSchema. Only keys present in this entry's configSchema are
+   * included.
+   */
+  defaultValues?: Maybe<Scalars['Map']['output']>
   /** Human-readable description of the template type. */
   description: Scalars['String']['output']
   /**
@@ -24971,6 +24992,8 @@ export interface File extends Node {
   /** the mime type detected by the system */
   detectedMimeType?: Maybe<Scalars['String']['output']>
   document?: Maybe<Array<DocumentData>>
+  /** URL the file is served from, usable only within the session of the caller that requested it */
+  downloadURL?: Maybe<Scalars['String']['output']>
   entity?: Maybe<Array<Entity>>
   environment?: Maybe<CustomTypeEnum>
   /** the environment of the file */
@@ -30616,7 +30639,10 @@ export interface IdentityHolder extends Node {
   internalPolicies: InternalPolicyConnection
   /** whether the identity holder record is active */
   isActive: Scalars['Boolean']['output']
-  /** whether the identity holder record is linked to an Openlane user account */
+  /**
+   * whether the identity holder record is linked to an Openlane user account
+   * @deprecated is_openlane_user will be automatically set if it matches an existing user in the org
+   */
   isOpenlaneUser?: Maybe<Scalars['Boolean']['output']>
   /** location or office for the identity holder */
   location?: Maybe<Scalars['String']['output']>
@@ -30977,7 +31003,10 @@ export interface IdentityHolderHistory extends Node {
   internalOwnerUserID?: Maybe<Scalars['String']['output']>
   /** whether the identity holder record is active */
   isActive: Scalars['Boolean']['output']
-  /** whether the identity holder record is linked to an Openlane user account */
+  /**
+   * whether the identity holder record is linked to an Openlane user account
+   * @deprecated is_openlane_user will be automatically set if it matches an existing user in the org
+   */
   isOpenlaneUser?: Maybe<Scalars['Boolean']['output']>
   /** location or office for the identity holder */
   location?: Maybe<Scalars['String']['output']>
@@ -32298,6 +32327,7 @@ export interface IntegrationRun extends Node {
   /** the ID of the organization owner of the object */
   ownerID?: Maybe<Scalars['ID']['output']>
   procedures: ProcedureConnection
+  remediations: RemediationConnection
   risks: RiskConnection
   /** run type such as MANUAL, SCHEDULED, WEBHOOK, or EVENT */
   runType?: Maybe<IntegrationRunIntegrationRunType>
@@ -32411,6 +32441,15 @@ export interface IntegrationRunProceduresArgs {
   last?: InputMaybe<Scalars['Int']['input']>
   orderBy?: InputMaybe<Array<ProcedureOrder>>
   where?: InputMaybe<ProcedureWhereInput>
+}
+
+export interface IntegrationRunRemediationsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<RemediationOrder>>
+  where?: InputMaybe<RemediationWhereInput>
 }
 
 export interface IntegrationRunRisksArgs {
@@ -32593,6 +32632,9 @@ export interface IntegrationRunWhereInput {
   /** procedures edge predicates */
   hasProcedures?: InputMaybe<Scalars['Boolean']['input']>
   hasProceduresWith?: InputMaybe<Array<ProcedureWhereInput>>
+  /** remediations edge predicates */
+  hasRemediations?: InputMaybe<Scalars['Boolean']['input']>
+  hasRemediationsWith?: InputMaybe<Array<RemediationWhereInput>>
   /** risks edge predicates */
   hasRisks?: InputMaybe<Scalars['Boolean']['input']>
   hasRisksWith?: InputMaybe<Array<RiskWhereInput>>
@@ -60223,8 +60265,16 @@ export interface SeedDemoDataPayload {
 export interface SendCampaignTestEmailInput {
   /** ID of the campaign */
   campaignID: Scalars['ID']['input']
-  /** List of recipient emails to send the test to */
-  emails: Array<Scalars['String']['input']>
+  /**
+   * List of recipient emails to send the test to
+   * @deprecated Use recipients
+   */
+  emails?: InputMaybe<Array<Scalars['String']['input']>>
+  /**
+   * Recipients to send the test to with optional name overrides, when a name is
+   * omitted the matching organization member's name is used
+   */
+  recipients?: InputMaybe<Array<CampaignTestRecipientInput>>
 }
 
 export interface ShareLink extends Node {
@@ -82947,7 +82997,9 @@ export interface WorkflowAssignmentHistoryWhereInput {
 /** WorkflowAssignmentHistoryWorkflowAssignmentStatus is enum for the field status */
 export enum WorkflowAssignmentHistoryWorkflowAssignmentStatus {
   APPROVED = 'APPROVED',
+  CANCELLED = 'CANCELLED',
   CHANGES_REQUESTED = 'CHANGES_REQUESTED',
+  COMPLETED = 'COMPLETED',
   PENDING = 'PENDING',
   REJECTED = 'REJECTED',
 }
@@ -82996,6 +83048,8 @@ export interface WorkflowAssignmentTarget extends Node {
   resolverKey?: Maybe<Scalars['String']['output']>
   /** tags associated with the object */
   tags?: Maybe<Array<Scalars['String']['output']>>
+  /** Email address of the target, for a person reached by email such as an identity holder */
+  targetEmail?: Maybe<Scalars['String']['output']>
   /** Group target when target_type is GROUP */
   targetGroupID?: Maybe<Scalars['ID']['output']>
   /** Type of the target (USER, GROUP, ROLE, RESOLVER) */
@@ -83050,6 +83104,8 @@ export interface WorkflowAssignmentTargetHistory extends Node {
   resolverKey?: Maybe<Scalars['String']['output']>
   /** tags associated with the object */
   tags?: Maybe<Array<Scalars['String']['output']>>
+  /** Email address of the target, for a person reached by email such as an identity holder */
+  targetEmail?: Maybe<Scalars['String']['output']>
   /** Group target when target_type is GROUP */
   targetGroupID?: Maybe<Scalars['String']['output']>
   /** Type of the target (USER, GROUP, ROLE, RESOLVER) */
@@ -83326,6 +83382,18 @@ export interface WorkflowAssignmentTargetWhereInput {
   resolverKeyNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** Filter for tagsHas to contain a specific value */
   tagsHas?: InputMaybe<Scalars['String']['input']>
+  /** target_email field predicates */
+  targetEmail?: InputMaybe<Scalars['String']['input']>
+  targetEmailContains?: InputMaybe<Scalars['String']['input']>
+  targetEmailContainsFold?: InputMaybe<Scalars['String']['input']>
+  targetEmailEqualFold?: InputMaybe<Scalars['String']['input']>
+  targetEmailHasPrefix?: InputMaybe<Scalars['String']['input']>
+  targetEmailHasSuffix?: InputMaybe<Scalars['String']['input']>
+  targetEmailIn?: InputMaybe<Array<Scalars['String']['input']>>
+  targetEmailIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  targetEmailNEQ?: InputMaybe<Scalars['String']['input']>
+  targetEmailNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  targetEmailNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** target_group_id field predicates */
   targetGroupID?: InputMaybe<Scalars['ID']['input']>
   targetGroupIDContains?: InputMaybe<Scalars['ID']['input']>
@@ -83621,7 +83689,9 @@ export interface WorkflowAssignmentWhereInput {
 /** WorkflowAssignmentWorkflowAssignmentStatus is enum for the field status */
 export enum WorkflowAssignmentWorkflowAssignmentStatus {
   APPROVED = 'APPROVED',
+  CANCELLED = 'CANCELLED',
   CHANGES_REQUESTED = 'CHANGES_REQUESTED',
+  COMPLETED = 'COMPLETED',
   PENDING = 'PENDING',
   REJECTED = 'REJECTED',
 }
@@ -84417,6 +84487,7 @@ export enum WorkflowEventWorkflowEventType {
   ACTION = 'ACTION',
   ACTION_COMPLETED = 'ACTION_COMPLETED',
   ACTION_FAILED = 'ACTION_FAILED',
+  ACTION_PROGRESS = 'ACTION_PROGRESS',
   ACTION_SKIPPED = 'ACTION_SKIPPED',
   ACTION_STARTED = 'ACTION_STARTED',
   ASSIGNMENT_COMPLETED = 'ASSIGNMENT_COMPLETED',
@@ -84430,6 +84501,7 @@ export enum WorkflowEventWorkflowEventType {
   INSTANCE_PAUSED = 'INSTANCE_PAUSED',
   INSTANCE_RESUMED = 'INSTANCE_RESUMED',
   TRIGGER = 'TRIGGER',
+  WORKFLOW_CANCELLED = 'WORKFLOW_CANCELLED',
   WORKFLOW_COMPLETED = 'WORKFLOW_COMPLETED',
   WORKFLOW_TRIGGERED = 'WORKFLOW_TRIGGERED',
 }
@@ -85086,9 +85158,11 @@ export interface WorkflowInstanceWhereInput {
 
 /** WorkflowInstanceWorkflowInstanceState is enum for the field state */
 export enum WorkflowInstanceWorkflowInstanceState {
+  CANCELLED = 'CANCELLED',
   COMPLETED = 'COMPLETED',
   FAILED = 'FAILED',
   PAUSED = 'PAUSED',
+  PENDING_RESPONSE = 'PENDING_RESPONSE',
   RUNNING = 'RUNNING',
 }
 

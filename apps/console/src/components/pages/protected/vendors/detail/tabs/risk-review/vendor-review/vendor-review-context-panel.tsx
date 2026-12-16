@@ -4,10 +4,10 @@ import React, { useMemo } from 'react'
 import Image from 'next/image'
 import { type UseFormReturn } from 'react-hook-form'
 import { Building2 } from 'lucide-react'
-import { Panel } from '@repo/ui/panel'
-import { Input } from '@repo/ui/input'
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@repo/ui/form'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/select'
+import { Panel } from '@theopenlane/ui/panel'
+import { Input } from '@theopenlane/ui/input'
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@theopenlane/ui/form'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@theopenlane/ui/select'
 import { type EntityQuery } from '@repo/codegen/src/schema'
 import { TIER_OPTIONS, TierBadge } from '@/components/pages/protected/reviews/common/risk-review-config'
 import { ReadOnlyField } from '@/components/shared/read-only-field/read-only-field'
@@ -15,7 +15,7 @@ import { riskRatingFromScore } from '@/lib/vendor-risk-rating'
 import { useVendorRiskThresholds } from '@/lib/graphql-hooks/vendor-scoring-config'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
-import { getVendorLogoUrl } from '@/lib/vendor-logo'
+import { useStoredFileUrl } from '@/lib/graphql-hooks/stored-image'
 import { type VendorReviewFormData } from './use-vendor-review-form-schema'
 
 type TVendorReviewContextPanelProps = {
@@ -26,7 +26,7 @@ type TVendorReviewContextPanelProps = {
 
 const VendorReviewContextPanel: React.FC<TVendorReviewContextPanelProps> = ({ vendor, form, isEditing }) => {
   const { convertToReadOnly } = usePlateEditor()
-  const logoUrl = getVendorLogoUrl(vendor.logoFile)
+  const logoUrl = useStoredFileUrl(vendor.logoFileID)
   const description = useMemo(() => (vendor.description ? convertToReadOnly(vendor.description) : null), [vendor.description, convertToReadOnly])
   const draftRiskScore = form.watch('riskScore')
   const riskThresholds = useVendorRiskThresholds()

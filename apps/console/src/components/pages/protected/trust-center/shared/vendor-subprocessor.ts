@@ -3,15 +3,17 @@ import { type CustomTypeEnumOption } from '@/lib/graphql-hooks/custom-type-enum'
 import { vendorDisplayName } from '@/lib/graphql-hooks/entity'
 import { htmlToText } from '@/lib/html/html-to-text'
 import { type TVendorSubprocessorCandidate } from '@/lib/graphql-hooks/subprocessor'
-import { fetchLogoAsFile, getVendorLogoUrl } from '@/lib/vendor-logo'
+import { fetchLogoAsFile } from '@/lib/vendor-logo'
 
-type TSubprocessorVendor = Pick<TVendorSubprocessorCandidate | EntityQuery['entity'], 'id' | 'name' | 'displayName' | 'description' | 'tags' | 'providedServices' | 'logoFile'>
+type TSubprocessorVendor = Pick<TVendorSubprocessorCandidate | EntityQuery['entity'], 'id' | 'name' | 'displayName' | 'description' | 'tags' | 'providedServices' | 'logoFileID'>
 
 export const vendorSubprocessorName = (vendor: TSubprocessorVendor): string => vendorDisplayName(vendor).trim()
 
 export const vendorSubprocessorDescription = (vendor: TSubprocessorVendor): string => (vendor.description ? htmlToText(vendor.description).trim() : '')
 
 type TVendorLinkOption = { linkVendor: boolean }
+
+type TVendorSubprocessorOptions = TVendorLinkOption & { logoUrl: string | null }
 
 const toVendorSubprocessorInput = (vendor: TSubprocessorVendor, { linkVendor }: TVendorLinkOption): CreateSubprocessorInput => {
   const description = vendorSubprocessorDescription(vendor)
@@ -23,10 +25,10 @@ const toVendorSubprocessorInput = (vendor: TSubprocessorVendor, { linkVendor }: 
   }
 }
 
-export const toVendorSubprocessorVariables = async (vendor: TSubprocessorVendor, options: TVendorLinkOption): Promise<CreateSubprocessorMutationVariables> => {
-  const logoUrl = getVendorLogoUrl(vendor.logoFile)
-  return { input: toVendorSubprocessorInput(vendor, options), logoFile: logoUrl ? await fetchLogoAsFile(logoUrl) : undefined }
-}
+export const toVendorSubprocessorVariables = async (vendor: TSubprocessorVendor, { linkVendor, logoUrl }: TVendorSubprocessorOptions): Promise<CreateSubprocessorMutationVariables> => ({
+  input: toVendorSubprocessorInput(vendor, { linkVendor }),
+  logoFile: logoUrl ? await fetchLogoAsFile(logoUrl) : undefined,
+})
 
 export const matchVendorCategory = (vendor: TSubprocessorVendor, options: CustomTypeEnumOption[]): string => {
   const services = new Set((vendor.providedServices ?? []).map((service) => service.trim().toLowerCase()))

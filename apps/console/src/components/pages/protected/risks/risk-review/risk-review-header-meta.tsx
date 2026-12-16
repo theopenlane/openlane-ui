@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import { Check } from 'lucide-react'
-import { Badge } from '@repo/ui/badge'
+import { Badge } from '@theopenlane/ui/badge'
 import { ChipSelect } from '@/components/shared/chip-select/chip-select'
 import { ReviewReviewStatus } from '@repo/codegen/src/schema'
 import { ReviewStatusIconMapper } from '@/components/shared/enum-mapper/review-enum'

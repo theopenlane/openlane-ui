@@ -1,7 +1,7 @@
 'use client'
 
 import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
-import { DataTable } from '@repo/ui/data-table'
+import { DataTable } from '@theopenlane/ui/data-table'
 import React, { useEffect, useMemo } from 'react'
 import { type AssetWhereInput, type AssetOrderField } from '@repo/codegen/src/schema'
 import { getColumns } from '@/components/pages/protected/assets/table/columns.tsx'

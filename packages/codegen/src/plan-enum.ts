@@ -13,5 +13,6 @@ export enum PlanEnum {
   EXTRA_EVIDENCE_STORAGE_ADDON = 'extra_evidence_storage_addon',
   POLICY_MANAGEMENT_ADDON = 'policy_management_addon',
   RISK_MANAGEMENT_ADDON = 'risk_management_addon',
+  MCP_ADDON = 'mcp_addon',
   WORKFLOW_ADDON = 'workflow_addon',
 }

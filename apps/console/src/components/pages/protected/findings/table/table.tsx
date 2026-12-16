@@ -1,7 +1,7 @@
 'use client'
 
 import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
-import { DataTable } from '@repo/ui/data-table'
+import { DataTable } from '@theopenlane/ui/data-table'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { type FindingWhereInput, type FindingOrderField } from '@repo/codegen/src/schema'
 import { getColumns } from '@/components/pages/protected/findings/table/columns.tsx'

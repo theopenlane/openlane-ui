@@ -5,7 +5,7 @@ import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { omit, orClear, useDirtyInput, type TFieldMappers, passthrough } from '@/hooks/useDirtyInput'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Sheet, SheetContent } from '@repo/ui/sheet'
+import { Sheet, SheetContent } from '@theopenlane/ui/sheet'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { TrustCenterDocTrustCenterDocumentVisibility, TrustCenterDocWatermarkStatus, type UpdateTrustCenterDocInput } from '@repo/codegen/src/schema'
@@ -13,7 +13,7 @@ import { useCreateTrustCenterDoc, useDeleteTrustCenterDoc, useGetTrustCenterDocB
 import { useGetTrustCenter } from '@/lib/graphql-hooks/trust-center'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
-import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
+import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { DocumentFiles } from './document-files'
 import { TitleField } from './form-fields/title-field'
 import { CategoryField } from '../../shared/category-field'
@@ -22,10 +22,10 @@ import { TagsField } from './form-fields/tags-field'
 import { FileField } from './form-fields/file-field'
 import { pdfAcceptedFileTypes } from '@/components/shared/file-upload/file-upload-config'
 import { type TUploadedFile } from '@/components/pages/protected/evidence/upload/types/TUploadedFile'
-import { Label } from '@repo/ui/label'
+import { Label } from '@theopenlane/ui/label'
 import { useAccountRoles } from '@/lib/query-hooks/permissions'
 import { canDelete, canEdit } from '@/lib/authz/utils'
-import { Switch } from '@repo/ui/switch'
+import { Switch } from '@theopenlane/ui/switch'
 import DocumentsWatermarkStatusChip from '../../documents-watermark-status-chip.'
 import { deleteMenuAction, copyLinkMenuAction, SlideoutHeader, type SlideoutMenuAction } from '@/components/shared/crud-base/slideout-header'
 import { SlideoutFormActions } from '@/components/shared/crud-base/slideout-form-actions'
@@ -187,8 +187,6 @@ export const CreateDocumentSheet: React.FC = () => {
         title: isEditMode ? 'Error Updating Document' : 'Error Uploading Document',
         description: message,
       })
-    } finally {
-      handleFileUpload(null)
     }
   }
 

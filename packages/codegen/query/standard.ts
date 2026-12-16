@@ -43,9 +43,7 @@ export const GET_STANDARDS_CATALOG = gql`
           tags
           description
           systemOwned
-          logoFile {
-            base64
-          }
+          logoFileID
           controls(where: { or: [{ ownerIDIsNil: true }, { hasStandardWith: [{ or: [{ systemOwned: false }, { systemOwnedIsNil: true }] }] }] }) {
             totalCount
           }
@@ -87,9 +85,7 @@ export const GET_STANDARD_DETAILS = gql`
       controlsWithSubcontrols: controls(where: { hasSubcontrols: true, or: [{ ownerIDIsNil: true }, { hasStandardWith: [{ or: [{ systemOwned: false }, { systemOwnedIsNil: true }] }] }] }) {
         totalCount
       }
-      logoFile {
-        base64
-      }
+      logoFileID
     }
   }
 `
@@ -140,9 +136,7 @@ export const GET_STANDARDS_PAGINATED = gql`
           description
           systemOwned
           governingBodyLogoURL
-          logoFile {
-            base64
-          }
+          logoFileID
         }
       }
       pageInfo {

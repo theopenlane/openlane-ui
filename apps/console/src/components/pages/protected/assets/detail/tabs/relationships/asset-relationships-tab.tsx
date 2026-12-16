@@ -2,8 +2,8 @@
 
 import React, { useMemo, useState } from 'react'
 import { ArrowLeft, Link2, Plus } from 'lucide-react'
-import { Button } from '@repo/ui/button'
-import { Card } from '@repo/ui/cardpanel'
+import { Button } from '@theopenlane/ui/button'
+import { Card } from '@theopenlane/ui/cardpanel'
 import { type UpdateAssetInput } from '@repo/codegen/src/schema'
 import EmptyTabState from '@/components/shared/crud-base/tabs/empty-tab-state'
 import Skeleton from '@/components/shared/skeleton/skeleton'

@@ -74,6 +74,8 @@ const toGraphQlErrorInfos = (error: unknown): TGraphQlErrorInfo[] => {
 
 export const isModuleAccessError = (error: unknown): boolean => toGraphQlErrorInfo(error)?.code === GraphQlResponseError.NoAccessToModuleErrorCode
 
+export const isNotFoundError = (error: unknown): boolean => toGraphQlErrorInfos(error).some((info) => info.code === GraphQlResponseError.NotFoundErrorCode)
+
 const RETRYABLE_CLIENT_STATUSES = new Set([408, 425, 429])
 
 const PERMANENT_ERROR_CODES = new Set<string>([

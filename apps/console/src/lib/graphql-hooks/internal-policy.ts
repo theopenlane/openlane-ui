@@ -70,7 +70,7 @@ import {
   type GetPolicyCommentCountQuery,
   type GetPolicyCommentCountQueryVariables,
 } from '@repo/codegen/src/schema'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql.ts'
 import { useSession } from 'next-auth/react'
 import { useEntityComments } from '@/lib/graphql-hooks/entity-comments'
@@ -135,17 +135,6 @@ export const useInternalPolicies = ({ where, orderBy, pagination, enabled }: Use
     paginationMeta,
     isLoading: queryResult.isPending,
   }
-}
-
-export const usePolicySelect = () => {
-  const { data, ...rest } = useInternalPolicies({
-    where: {},
-    enabled: true,
-  })
-
-  const policyOptions = data?.internalPolicies?.edges?.flatMap((edge) => (edge?.node?.id && edge?.node?.name ? [{ label: edge.node.name, value: edge.node.id }] : [])) ?? []
-
-  return { policyOptions, ...rest }
 }
 
 export const useGetInternalPolicyDetailsById = (internalPolicyId: string | null, enabled: boolean = true) => {

@@ -4,14 +4,14 @@ import { TableEmptyState } from '@/components/shared/table-empty-state/table-emp
 import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { useState } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
-import { type VisibilityState } from '@repo/ui/table-types'
-import { DataTable } from '@repo/ui/data-table'
-import { TableKeyEnum } from '@repo/ui/table-key'
-import { Card, CardContent } from '@repo/ui/cardpanel'
-import { Button } from '@repo/ui/button'
-import { Input } from '@repo/ui/input'
+import { type VisibilityState } from '@theopenlane/ui/table-types'
+import { DataTable } from '@theopenlane/ui/data-table'
+import { TableKeyEnum } from '@theopenlane/ui/table-key'
+import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Button } from '@theopenlane/ui/button'
+import { Input } from '@theopenlane/ui/input'
 import { Clock, ClipboardCheck, CalendarClock, SearchIcon } from 'lucide-react'
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem } from '@repo/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem } from '@theopenlane/ui/dropdown-menu'
 import { EntityFrequency, type EntityQuery, type UpdateEntityInput } from '@repo/codegen/src/schema'
 import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
 import { riskRatingFromScore, vendorRiskRatingLevel, vendorRiskScoreInput, withRiskRating } from '@/lib/vendor-risk-rating'
@@ -31,7 +31,6 @@ import { useReviewHistoryColumns } from '@/components/pages/protected/reviews/ho
 import { Callout } from '@/components/shared/callout/callout'
 import { RiskScoringPanel } from './risk-scoring/risk-scoring-panel'
 import { vendorDisplayName } from '@/lib/graphql-hooks/entity'
-import { getVendorLogoUrl } from '@/lib/vendor-logo'
 
 interface RiskReviewTabProps {
   vendor: EntityQuery['entity']
@@ -161,7 +160,7 @@ const RiskReviewTab: React.FC<RiskReviewTabProps> = ({ vendor, handleUpdateField
       <RiskScoringPanel
         vendorId={vendor.id}
         vendorName={vendorDisplayName(vendor)}
-        vendorLogoUrl={getVendorLogoUrl(vendor.logoFile)}
+        vendorLogoFileId={vendor.logoFileID}
         vendorRiskScore={vendor.riskScore}
         vendorRiskRating={vendor.riskRating}
         canEdit={canEdit}

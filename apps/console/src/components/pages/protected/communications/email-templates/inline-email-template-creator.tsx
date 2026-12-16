@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef } from 'react'
 import { useDebounce } from '@uidotdev/usehooks'
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { Callout } from '@/components/shared/callout/callout'
 import { SaveButton } from '@/components/shared/save-button/save-button'
 import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
@@ -15,6 +15,7 @@ import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { EmailTemplateConfigForm, useEmailTemplateSaveBlockedReason } from './email-template-config-form'
 import { EmailTemplatePreview } from './email-template-preview'
 import { EmailTemplateNameField } from './email-template-basic-fields'
+import { catalogInitialConfig } from './email-template-defaults'
 
 export type InlineEmailTemplateDraft = { name: string; configData: Record<string, unknown> }
 
@@ -49,7 +50,7 @@ export const InlineEmailTemplateCreator: React.FC<InlineEmailTemplateCreatorProp
 type InlineEmailTemplateFormProps = InlineEmailTemplateCreatorProps & { entry: EmailTemplateCatalogEntryNode }
 
 const InlineEmailTemplateForm: React.FC<InlineEmailTemplateFormProps> = ({ type, entry, draft, defaultDraft, onDraftChange, onCreated, onCancel }) => {
-  const initialDraft = useMemo(() => ({ name: defaultDraft?.name ?? '', configData: { ...entry.exampleValues, ...defaultDraft?.configData } }), [defaultDraft, entry.exampleValues])
+  const initialDraft = useMemo(() => ({ name: defaultDraft?.name ?? '', configData: { ...catalogInitialConfig(entry), ...defaultDraft?.configData } }), [defaultDraft, entry])
   const { name, configData } = draft ?? initialDraft
   const setName = (nextName: string) => onDraftChange({ name: nextName, configData })
   const setConfigData = (nextConfigData: Record<string, unknown>) => onDraftChange({ name, configData: nextConfigData })
@@ -109,7 +110,7 @@ const InlineEmailTemplateForm: React.FC<InlineEmailTemplateFormProps> = ({ type,
 
       <EmailTemplateNameField name={name} onNameChange={setName} placeholder="e.g. Policy sign-off email" />
 
-      <EmailTemplateConfigForm schema={entry.configSchema} uiSchema={entry.uiSchema} formData={configData} defaultValues={entry.exampleValues} onChange={setConfigData} />
+      <EmailTemplateConfigForm schema={entry.configSchema} uiSchema={entry.uiSchema} formData={configData} variables={entry.variables} defaultValues={entry.exampleValues} onChange={setConfigData} />
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-semibold">Preview</span>

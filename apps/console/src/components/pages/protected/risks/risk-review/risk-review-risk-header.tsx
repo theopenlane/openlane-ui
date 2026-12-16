@@ -1,8 +1,8 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
-import { Button } from '@repo/ui/button'
-import { cn } from '@repo/ui/lib/utils'
+import { Button } from '@theopenlane/ui/button'
+import { cn } from '@theopenlane/ui/lib/utils'
 import { ObjectAssociationMap } from '@/components/shared/enum-mapper/object-association-enum'
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'

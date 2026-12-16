@@ -23,7 +23,7 @@ import {
   type OrgMembershipsExportQueryVariables,
   OrgMembershipRole,
 } from '@repo/codegen/src/schema'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { EXPORT_PAGE_SIZE, MAX_CONNECTION_RESULTS } from '@/constants/pagination'
 import { getNodes } from '@/lib/graphql-hooks/connection'
 import { fetchAllConnectionNodes } from '@/lib/graphql-hooks/fetch-all-connection-nodes'

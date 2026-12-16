@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { type QueryClient, useMutation, useQuery } from '@tanstack/react-query'
-import { type TPagination } from '@repo/ui/pagination-types'
+import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { useModuleGatedQuery } from '@/lib/graphql-hooks/use-module-gated-query'
 import { ObjectTypes } from '@repo/codegen/src/type-names'

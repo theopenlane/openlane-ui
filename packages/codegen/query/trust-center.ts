@@ -47,12 +47,10 @@ export const GET_ALL_TRUST_CENTERS = gql`
             statusPageURL
             logoFile {
               id
-              base64
             }
             faviconRemoteURL
             faviconFile {
               id
-              base64
             }
             logoRemoteURL
             securityContact
@@ -86,12 +84,10 @@ export const GET_ALL_TRUST_CENTERS = gql`
             statusPageURL
             logoFile {
               id
-              base64
             }
             faviconRemoteURL
             faviconFile {
               id
-              base64
             }
             logoRemoteURL
             securityContact

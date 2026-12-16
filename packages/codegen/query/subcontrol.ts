@@ -103,9 +103,7 @@ export const GET_SUBCONTROL_BY_ID = gql`
         displayName
         logoURL
         gravatarLogoURL
-        avatarFile {
-          base64
-        }
+        avatarLocalFileID
       }
 
       controlOwner {
@@ -113,17 +111,13 @@ export const GET_SUBCONTROL_BY_ID = gql`
         displayName
         logoURL
         gravatarLogoURL
-        avatarFile {
-          base64
-        }
+        avatarLocalFileID
       }
       responsibleParty {
         id
         displayName
         name
-        logoFile {
-          base64
-        }
+        logoFileID
       }
     }
   }
@@ -144,9 +138,7 @@ export const GET_SUBCONTROL_ASSOCIATIONS_BY_ID = gql`
               gravatarLogoURL
               logoURL
               displayName
-              avatarFile {
-                base64
-              }
+              avatarLocalFileID
             }
           }
         }
@@ -162,9 +154,7 @@ export const GET_SUBCONTROL_ASSOCIATIONS_BY_ID = gql`
               gravatarLogoURL
               logoURL
               displayName
-              avatarFile {
-                base64
-              }
+              avatarLocalFileID
             }
           }
         }
@@ -179,9 +169,7 @@ export const GET_SUBCONTROL_ASSOCIATIONS_BY_ID = gql`
             details
             assignee {
               displayName
-              avatarFile {
-                base64
-              }
+              avatarLocalFileID
               avatarRemoteURL
             }
           }

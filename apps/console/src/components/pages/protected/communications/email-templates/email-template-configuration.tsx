@@ -13,9 +13,19 @@ interface EmailTemplateConfigurationProps {
   configData: Record<string, unknown>
   onConfigChange: (data: Record<string, unknown>) => void
   readOnly: boolean
+  action?: React.ReactNode
 }
 
-export const EmailTemplateConfiguration: React.FC<EmailTemplateConfigurationProps> = ({ isCatalogLoading, isCatalogDrift, selectedKey, selectedEntry, configData, onConfigChange, readOnly }) => {
+export const EmailTemplateConfiguration: React.FC<EmailTemplateConfigurationProps> = ({
+  isCatalogLoading,
+  isCatalogDrift,
+  selectedKey,
+  selectedEntry,
+  configData,
+  onConfigChange,
+  readOnly,
+  action,
+}) => {
   if (isCatalogLoading) {
     return <p className="text-sm text-muted-foreground">Loading configuration...</p>
   }
@@ -40,9 +50,11 @@ export const EmailTemplateConfiguration: React.FC<EmailTemplateConfigurationProp
       schema={selectedEntry.configSchema}
       uiSchema={selectedEntry.uiSchema}
       formData={configData}
+      variables={selectedEntry.variables}
       defaultValues={selectedEntry.exampleValues}
       onChange={onConfigChange}
       readOnly={readOnly}
+      action={action}
     />
   )
 }

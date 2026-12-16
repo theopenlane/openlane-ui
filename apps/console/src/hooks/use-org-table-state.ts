@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
-import { type SortCondition } from '@repo/ui/data-table'
-import { type TableKeyValue } from '@repo/ui/table-key'
-import { type TPagination, type TPaginationQuery } from '@repo/ui/pagination-types'
+import { type SortCondition } from '@theopenlane/ui/data-table'
+import { type TableKeyValue } from '@theopenlane/ui/table-key'
+import { type TPagination, type TPaginationQuery } from '@theopenlane/ui/pagination-types'
 import { useOrganization } from '@/hooks/useOrganization'
 import { getOrganizationStorageItem, getOrganizationStorageKey, removeOrganizationStorageItem, setOrganizationStorageItem } from '@/lib/storage/organization-storage'
 import { safeSessionStorage } from '@/lib/storage/safe-local-storage'
@@ -85,6 +85,7 @@ type TPaginationState = {
 type TPageRestore = {
   where: object | null | undefined
   orderBy: object | null | undefined
+  groupBy?: { value: string; order: object } | null
   ready: boolean
 }
 
@@ -153,7 +154,7 @@ export const useOrgTablePagination = (fallback: TPagination, tableKey?: TableKey
   const [state, setState] = useState<TPaginationState>(() => readPaginationState(fallback, tableKey, currentOrgId, options))
   const { restorePage } = options
   const isRestorable = !!restorePage
-  const scope = restorePage?.ready ? JSON.stringify({ where: restorePage.where, orderBy: restorePage.orderBy }) : null
+  const scope = restorePage?.ready ? JSON.stringify({ where: restorePage.where, orderBy: restorePage.orderBy, groupBy: restorePage.groupBy }) : null
   const fallbackRef = useRef(fallback)
   const persistedPageSizeRef = useRef(state.pagination.pageSize)
 

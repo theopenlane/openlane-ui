@@ -2,12 +2,12 @@
 
 import React from 'react'
 import { GripVertical } from 'lucide-react'
-import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type Announcements, type DragEndEvent, type UniqueIdentifier } from '@dnd-kit/core'
-import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Button } from '@repo/ui/button'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@repo/ui/table'
-import { cn } from '@repo/ui/lib/utils'
+import { Button } from '@theopenlane/ui/button'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@theopenlane/ui/table'
+import { cn } from '@theopenlane/ui/lib/utils'
+import { ReorderContext } from '@/components/shared/reorder-context/reorder-context'
 
 export type TRecordPreviewReorder = {
   rowIds: string[]
@@ -64,30 +64,6 @@ const SortablePreviewRow = React.memo(({ id, headers, row, position, itemLabel }
 
 SortablePreviewRow.displayName = 'SortablePreviewRow'
 
-const ReorderContext: React.FC<{ reorder: TRecordPreviewReorder; children: React.ReactNode }> = ({ reorder: { rowIds, itemLabel, onMoveRow }, children }) => {
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
-  const positionOf = (id: UniqueIdentifier) => rowIds.indexOf(String(id)) + 1
-  const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up ${itemLabel} ${positionOf(active.id)}.`,
-    onDragOver: ({ active, over }) => (over ? `${itemLabel} ${positionOf(active.id)} is over position ${positionOf(over.id)}.` : undefined),
-    onDragEnd: ({ active, over }) => (over ? `${itemLabel} ${positionOf(active.id)} was moved to position ${positionOf(over.id)}.` : `${itemLabel} ${positionOf(active.id)} was dropped.`),
-    onDragCancel: ({ active }) => `Moving ${itemLabel} ${positionOf(active.id)} was cancelled.`,
-  }
-
-  const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!over || active.id === over.id) return
-    const from = rowIds.indexOf(String(active.id))
-    const to = rowIds.indexOf(String(over.id))
-    if (from !== -1 && to !== -1) onMoveRow(from, to)
-  }
-
-  return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} accessibility={{ announcements }} onDragEnd={handleDragEnd}>
-      {children}
-    </DndContext>
-  )
-}
-
 const SortableBody: React.FC<{ headers: string[]; rows: string[][]; reorder: TRecordPreviewReorder }> = ({ headers, rows, reorder: { rowIds, itemLabel } }) => (
   <SortableContext items={rowIds} strategy={verticalListSortingStrategy}>
     <TableBody>
@@ -140,7 +116,13 @@ export const RecordPreviewTable = React.memo(({ headers, rows, ariaLabel, captio
 
   return (
     <div className={cn('flex min-w-0 flex-col overflow-hidden', className)}>
-      {reorder ? <ReorderContext reorder={reorder}>{table}</ReorderContext> : table}
+      {reorder ? (
+        <ReorderContext itemIds={reorder.rowIds} itemLabel={reorder.itemLabel} onMove={reorder.onMoveRow}>
+          {table}
+        </ReorderContext>
+      ) : (
+        table
+      )}
       {caption && <div className="shrink-0 border-t px-4 py-2.5 text-xs text-muted-foreground">{caption}</div>}
     </div>
   )

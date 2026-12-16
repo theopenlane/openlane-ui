@@ -2,9 +2,9 @@
 
 import React, { useEffect, useState } from 'react'
 import { useWatch } from 'react-hook-form'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@repo/ui/dialog'
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } from '@repo/ui/form'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/select'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@theopenlane/ui/dialog'
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } from '@theopenlane/ui/form'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@theopenlane/ui/select'
 import { type GetStandardDetailsQuery, type UpdateStandardInput } from '@repo/codegen/src/schema'
 import { orClear, omit, passthrough, useDirtyInput, type TFieldMappers } from '@/hooks/useDirtyInput'
 import { useNotification } from '@/hooks/useNotification'
@@ -19,7 +19,7 @@ import { type TUploadedFile } from '@/components/pages/protected/evidence/upload
 import { FrameworkDetailsFields } from './framework-details-fields'
 import { FrameworkIconPicker } from './framework-icon-picker'
 import { type TEditFrameworkFormData, useEditFrameworkForm } from './hooks/use-custom-framework-form-schema'
-import { standardLogoSrc } from './custom-framework'
+import { useStoredFileUrl } from '@/lib/graphql-hooks/stored-image'
 
 type TStandardDetails = NonNullable<GetStandardDetailsQuery['standard']>
 
@@ -66,7 +66,8 @@ export const EditFrameworkDialog: React.FC<TEditFrameworkDialogProps> = ({ stand
   const [removeLogo, setRemoveLogo] = useState(false)
   const shortName = useWatch({ control: form.control, name: 'shortName' })
 
-  const existingLogoSrc = removeLogo ? null : standardLogoSrc(standard)
+  const storedLogoSrc = useStoredFileUrl(standard.logoFileID)
+  const existingLogoSrc = removeLogo ? null : (storedLogoSrc ?? null)
   const shortNameChanged = shortName !== (standard.shortName ?? '')
 
   useEffect(() => {

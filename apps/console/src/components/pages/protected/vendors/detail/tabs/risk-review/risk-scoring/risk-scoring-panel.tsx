@@ -1,8 +1,8 @@
 import React, { useId, useMemo, useState } from 'react'
 import { ClipboardCheck, FileText } from 'lucide-react'
-import { Badge } from '@repo/ui/badge'
-import { Button } from '@repo/ui/button'
-import { Card } from '@repo/ui/cardpanel'
+import { Badge } from '@theopenlane/ui/badge'
+import { Button } from '@theopenlane/ui/button'
+import { Card } from '@theopenlane/ui/cardpanel'
 import { OrderDirection, ReviewOrderField } from '@repo/codegen/src/schema'
 import { useReviewsWithFilter, type ReviewsNodeNonNull } from '@/lib/graphql-hooks/review'
 import { Callout } from '@/components/shared/callout/callout'
@@ -28,7 +28,7 @@ import { formatScoreValue } from '@/utils/strings'
 type TRiskScoringPanelProps = {
   vendorId: string
   vendorName: string
-  vendorLogoUrl?: string
+  vendorLogoFileId?: string | null
   vendorRiskScore: number | null | undefined
   vendorRiskRating: string | null | undefined
   canEdit: boolean
@@ -183,7 +183,7 @@ const NotScoredState = () => (
   </Card>
 )
 
-export const RiskScoringPanel: React.FC<TRiskScoringPanelProps> = ({ vendorId, vendorName, vendorLogoUrl, vendorRiskScore, vendorRiskRating, canEdit, onViewReview }) => {
+export const RiskScoringPanel: React.FC<TRiskScoringPanelProps> = ({ vendorId, vendorName, vendorLogoFileId, vendorRiskScore, vendorRiskRating, canEdit, onViewReview }) => {
   const { data: scores, isPending, error } = useVendorRiskScoring(vendorId)
   useQueryErrorNotification({ error, description: 'Failed to load risk scoring' })
   const { riskThresholds, questions, isPending: isConfigPending, isResolved: isConfigResolved, parsedConfig } = useOrganizationVendorScoringConfig()
@@ -254,7 +254,7 @@ export const RiskScoringPanel: React.FC<TRiskScoringPanelProps> = ({ vendorId, v
         onOpenChange={setIsAnswerSheetOpen}
         vendorId={vendorId}
         vendorName={vendorName}
-        vendorLogoUrl={vendorLogoUrl}
+        vendorLogoFileId={vendorLogoFileId}
         items={riskQuestions}
         riskScore={vendorRiskScore}
         riskRating={vendorRiskRating}

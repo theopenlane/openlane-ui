@@ -2,9 +2,9 @@
 
 import type { UpdateInternalPolicyInput } from '@repo/codegen/src/schema.ts'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
-import { stripUnsavedCommentMarks } from '@repo/ui/components/editor/comment-utils.ts'
-import { type CommentEntityType, discussionPlugin } from '@repo/ui/components/editor/plugins/discussion-kit.tsx'
-import { serializeCommentValue } from '@repo/ui/components/editor/plugins/mention-serialize.ts'
+import { stripUnsavedCommentMarks } from '@theopenlane/ui/components/editor/comment-utils.ts'
+import { type CommentEntityType, discussionPlugin } from '@theopenlane/ui/components/editor/plugins/discussion-kit.tsx'
+import { serializeCommentValue } from '@theopenlane/ui/components/editor/plugins/mention-serialize.ts'
 import { useInsertControlPlateComment, useUpdateControl } from 'console/src/lib/graphql-hooks/control'
 import { useInsertPolicyComment, useUpdateInternalPolicy } from 'console/src/lib/graphql-hooks/internal-policy'
 import { useInsertProcedureComment, useUpdateProcedure } from 'console/src/lib/graphql-hooks/procedure'

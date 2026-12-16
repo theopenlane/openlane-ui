@@ -81,17 +81,13 @@ export const GET_INTERNAL_POLICIES_LIST = gql`
             displayName
             gravatarLogoURL
             logoURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
           }
           delegate {
             displayName
             gravatarLogoURL
             logoURL
-            avatarFile {
-              base64
-            }
+            avatarLocalFileID
           }
           internalPolicyKindName
           reviewDue
@@ -151,14 +147,20 @@ export const SEARCH_INTERNAL_POLICY_DOCUMENTS = gql`
 `
 
 export const GET_ALL_INTERNAL_POLICIES = gql`
-  query GetAllInternalPolicies($where: InternalPolicyWhereInput, $first: Int, $after: Cursor, $last: Int, $before: Cursor) {
-    internalPolicies(where: $where, first: $first, after: $after, last: $last, before: $before) {
+  query GetAllInternalPolicies($where: InternalPolicyWhereInput, $orderBy: [InternalPolicyOrder!], $first: Int, $after: Cursor, $last: Int, $before: Cursor) {
+    internalPolicies(where: $where, orderBy: $orderBy, first: $first, after: $after, last: $last, before: $before) {
       edges {
         node {
           id
           name
           summary
           displayID
+          status
+          updatedAt
+          approver {
+            id
+            displayName
+          }
         }
       }
       pageInfo {
@@ -209,18 +211,14 @@ export const INTERNAL_POLICY_BY_ID = gql`
       displayName
       gravatarLogoURL
       logoURL
-      avatarFile {
-        base64
-      }
+      avatarLocalFileID
     }
     delegate {
       id
       displayName
       gravatarLogoURL
       logoURL
-      avatarFile {
-        base64
-      }
+      avatarLocalFileID
     }
   }
 `
@@ -262,9 +260,7 @@ export const GET_INTERNAL_POLICY_ASSOCIATIONS_BY_ID = gql`
               displayName
               gravatarLogoURL
               logoURL
-              avatarFile {
-                base64
-              }
+              avatarLocalFileID
             }
             details
             detailsJSON

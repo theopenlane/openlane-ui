@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from '@repo/ui/button'
+import { Button } from '@theopenlane/ui/button'
 import { FileTextIcon, X, Eye } from 'lucide-react'
 import { useState, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
@@ -10,6 +10,9 @@ import { formatFileName } from './naming'
 import Link from 'next/link'
 import { CancelButton } from '../cancel-button.tsx/cancel-button'
 import { wordTokens } from '@/utils/strings'
+import { splitFrontmatter } from '@/utils/markdown-frontmatter'
+
+const PREVIEW_LENGTH = 1000
 
 type GitHubItem = {
   name: string
@@ -87,8 +90,9 @@ export const PolicyTemplateBrowser = ({ isOpen, onClose, onFileSelect, initialSe
 
     try {
       const response = await fetch(item.download_url)
-      const content = await response.text()
-      setPreviewContent(content.slice(0, 1000) + (content.length > 1000 ? '...' : ''))
+      if (!response.ok) throw new Error(`Failed to load preview (${response.status})`)
+      const body = splitFrontmatter(await response.text()).body.trim()
+      setPreviewContent(body.length > PREVIEW_LENGTH ? `${body.slice(0, PREVIEW_LENGTH)}...` : body || 'No preview available for this template')
     } catch (err) {
       console.error('Failed to load preview:', err)
       setPreviewContent('Failed to load preview')

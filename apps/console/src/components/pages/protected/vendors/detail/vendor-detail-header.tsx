@@ -3,8 +3,8 @@
 import React, { useMemo, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { usePersistFormField, type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
-import { Input } from '@repo/ui/input'
-import { Badge } from '@repo/ui/badge'
+import { Input } from '@theopenlane/ui/input'
+import { Badge } from '@theopenlane/ui/badge'
 import { Building2, PencilIcon, CogIcon, CheckIcon, PlusIcon, ServerIcon } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
@@ -22,7 +22,7 @@ import { useNotification } from '@/hooks/useNotification'
 import { isEmptyInputValue } from '@/hooks/useDirtyInput'
 import type { TAccessRole } from '@/types/authz'
 import type { EntityQuery, UpdateEntityInput } from '@repo/codegen/src/schema'
-import { getVendorLogoUrl } from '@/lib/vendor-logo'
+import { useStoredFileUrl } from '@/lib/graphql-hooks/stored-image'
 import { MergeRecordsSheet } from '@/components/shared/merge-records/merge-records-sheet'
 import { vendorMergeConfig } from '@/components/shared/merge-records/configs/vendor-merge-config'
 import { deleteMenuAction, mergeMenuAction } from '@/components/shared/crud-base/slideout-header'
@@ -70,7 +70,7 @@ const VendorDetailHeader: React.FC<VendorDetailHeaderProps> = ({ vendor, isEditi
     [hasIntegration, vendor.name, vendor.displayName, providersData?.providers],
   )
 
-  const logoUrl = getVendorLogoUrl(vendor.logoFile)
+  const logoUrl = useStoredFileUrl(vendor.logoFileID)
   const headingField = vendor.displayName ? 'displayName' : 'name'
   const headingLabel = vendorDisplayName(vendor)
 

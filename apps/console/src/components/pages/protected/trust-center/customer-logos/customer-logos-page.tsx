@@ -3,13 +3,12 @@
 import React, { use, useEffect, useState } from 'react'
 import { Building2 } from 'lucide-react'
 
-import { ConfirmationDialog } from '@repo/ui/confirmation-dialog'
+import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { useGetTrustCenter } from '@/lib/graphql-hooks/trust-center'
 import { useDeleteTrustCenterEntity, useGetTrustCenterEntities, useUpdateTrustCenterEntity } from '@/lib/graphql-hooks/trust-center-entity'
-import { toBase64DataUri } from '@/lib/image-utils'
 import CreateCustomerLogo from './create-customer-logo'
 import CustomerLogoCard from './customer-logo-card'
 import { CustomerLogosSkeleton } from './customer-logos-skeleton'
@@ -98,7 +97,7 @@ export default function CustomerLogosPage() {
                   key={entity.id}
                   id={entity.id}
                   name={entity.name}
-                  logoUrl={entity.logoFile?.base64 ? toBase64DataUri(entity.logoFile.base64) : null}
+                  logoFileId={entity.logoFileID}
                   logoBackground={logoBackground}
                   onDelete={(id) => setEntityToDelete(id)}
                   url={entity.url}
