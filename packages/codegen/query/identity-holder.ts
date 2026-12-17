@@ -244,7 +244,7 @@ export const GET_IDENTITY_HOLDER_FILES_PAGINATED = gql`
             createdAt
             id
             uri
-            presignedURL
+            downloadURL
           }
         }
       }

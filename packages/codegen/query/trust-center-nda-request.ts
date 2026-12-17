@@ -12,7 +12,7 @@ export const GET_ALL_TRUST_CENTER_NDA_FILES = gql`
               node {
                 providedFileName
                 id
-                presignedURL
+                downloadURL
                 updatedAt
               }
             }

@@ -25,7 +25,7 @@ export const UPDATE_INTERNAL_POLICY = gql`
         managementMode
         file {
           id
-          presignedURL
+          downloadURL
           providedFileName
           providedFileExtension
           detectedMimeType
@@ -201,7 +201,7 @@ export const INTERNAL_POLICY_BY_ID = gql`
     sourceDefinitionID
     file {
       id
-      presignedURL
+      downloadURL
       providedFileName
       providedFileExtension
       detectedMimeType
@@ -596,7 +596,7 @@ export const GET_POLICY_COMMENTS_BY_ID = gql`
                   providedFileExtension
                   providedFileSize
                   detectedMimeType
-                  presignedURL
+                  downloadURL
                 }
               }
             }

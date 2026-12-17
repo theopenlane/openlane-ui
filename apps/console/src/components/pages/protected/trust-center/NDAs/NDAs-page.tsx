@@ -119,7 +119,7 @@ const NDAsPage = () => {
 
                 <div className="flex items-center justify-between">
                   <div className="flex gap-3">
-                    <Button variant="secondary" onClick={() => setIsPreviewOpen(true)} disabled={!latestFile.presignedURL}>
+                    <Button variant="secondary" onClick={() => setIsPreviewOpen(true)} disabled={!latestFile.downloadURL}>
                       <Eye className="h-4 w-4" />
                       View
                     </Button>

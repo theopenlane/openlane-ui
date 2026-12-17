@@ -13,7 +13,7 @@ export type TFile = {
   detectedMimeType?: string | null
   id: string
   uri?: string | null
-  presignedURL?: string | null
+  downloadURL?: string | null
   categoryName?: string | null
   createdAt?: string | null
 }

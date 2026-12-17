@@ -443,7 +443,7 @@ export const GET_REVIEW_FILES_PAGINATED = gql`
             categoryName
             id
             uri
-            presignedURL
+            downloadURL
           }
         }
       }

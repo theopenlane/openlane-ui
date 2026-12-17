@@ -95,9 +95,6 @@ export const GET_ALL_TRUST_CENTERS = gql`
           }
           watermarkConfig {
             id
-            file {
-              presignedURL
-            }
             text
             fontSize
             color

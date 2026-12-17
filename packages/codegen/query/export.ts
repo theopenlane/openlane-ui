@@ -51,7 +51,9 @@ export const GET_EXPORTS = gql`
           files {
             edges {
               node {
-                presignedURL
+                id
+                providedFileName
+                downloadURL
               }
             }
           }

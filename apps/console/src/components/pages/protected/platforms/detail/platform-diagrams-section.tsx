@@ -13,7 +13,8 @@ import { formatDate } from '@/utils/date'
 import { useUploadPlatformDiagram, useRemovePlatformDiagram, DIAGRAM_TYPES, type DiagramType, type PlatformDiagram } from '@/lib/graphql-hooks/platform'
 import { useGetEvidencesWithFileIds } from '@/lib/graphql-hooks/evidence'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
-import { fileDownload } from '@/components/shared/lib/export'
+import { useDownloadStoredFiles } from '@/lib/graphql-hooks/stored-file'
+import { StoredFileImage } from '@/components/shared/file-preview/stored-file-image'
 import FileUpload from '@/components/shared/file-upload/file-upload'
 import { imageAcceptedFileTypes, imageAcceptedFileTypesShort } from '@/components/shared/file-upload/file-upload-config'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
@@ -24,17 +25,6 @@ import Skeleton from '@/components/shared/skeleton/skeleton'
 const MAX_DIAGRAM_SIZE_MB = 20
 
 const diagramTypeLabel = (type: DiagramType) => `${toHumanLabel(type)} Diagram`
-
-interface DiagramImageProps {
-  src: string
-  alt: string
-  className: string
-}
-
-const DiagramImage: React.FC<DiagramImageProps> = ({ src, alt, className }) => (
-  /* eslint-disable-next-line @next/next/no-img-element */
-  <img src={src} alt={alt} className={className} />
-)
 
 interface DiagramUploadedAtProps {
   createdAt: string | null
@@ -96,8 +86,8 @@ const DiagramUploadDialog: React.FC<DiagramUploadDialogProps> = ({ replacing, re
             <div className="space-y-1.5">
               <span className="block text-sm font-medium">Current image</span>
               <div className="rounded-lg border overflow-hidden">
-                <DiagramImage src={replacing.url} alt={replacing.name} className="w-full max-h-40 object-contain bg-muted" />
-                <p className="text-xs text-muted-foreground px-2 py-1 truncate">{replacing.name}</p>
+                <StoredFileImage file={replacing} className="w-full max-h-40 object-contain bg-muted" />
+                <p className="text-xs text-muted-foreground px-2 py-1 truncate">{replacing.providedFileName}</p>
               </div>
               {replacingHasEvidence && <p className="text-xs text-muted-foreground">The existing evidence keeps the current image. The replacement will not be marked as evidence.</p>}
             </div>
@@ -118,7 +108,8 @@ const DiagramUploadDialog: React.FC<DiagramUploadDialogProps> = ({ replacing, re
               />
             ) : (
               <div className="relative rounded-lg border overflow-hidden">
-                <DiagramImage src={stagedFile.url} alt={stagedFile.name} className="w-full max-h-64 object-contain bg-muted" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={stagedFile.url} alt={stagedFile.name} className="w-full max-h-64 object-contain bg-muted" />
                 <Button
                   type="button"
                   variant="icon"
@@ -152,7 +143,7 @@ interface ExpandDiagramDialogProps {
 }
 
 const ExpandDiagramDialog: React.FC<ExpandDiagramDialogProps> = ({ diagram, onClose }) => {
-  const { errorNotification } = useNotification()
+  const { mutate: downloadFiles, isPending: isDownloading } = useDownloadStoredFiles()
 
   return (
     <Dialog open={!!diagram} onOpenChange={(open) => !open && onClose()}>
@@ -162,10 +153,18 @@ const ExpandDiagramDialog: React.FC<ExpandDiagramDialogProps> = ({ diagram, onCl
         </DialogHeader>
         {diagram && (
           <div className="space-y-3">
-            <DiagramImage src={diagram.url} alt={diagram.name} className="w-full object-contain max-h-[70vh] rounded-md bg-muted" />
+            <StoredFileImage file={diagram} className="w-full object-contain max-h-[70vh] rounded-md bg-muted" />
             <div className="flex items-center justify-between gap-2">
               <DiagramUploadedAt createdAt={diagram.createdAt} />
-              <Button className="ml-auto" variant="secondary" icon={<Download size={14} />} iconPosition="left" onClick={() => fileDownload(diagram.url, diagram.name, errorNotification)}>
+              <Button
+                className="ml-auto"
+                variant="secondary"
+                loading={isDownloading}
+                disabled={isDownloading}
+                icon={<Download size={14} />}
+                iconPosition="left"
+                onClick={() => downloadFiles([diagram])}
+              >
                 Download
               </Button>
             </div>
@@ -201,12 +200,12 @@ interface DiagramCardProps {
 }
 
 const DiagramCard: React.FC<DiagramCardProps> = ({ diagram, canEdit, hasEvidence, onExpand, onReplace, onDelete, onMarkEvidence, onUnmarkEvidence }) => {
-  const { errorNotification } = useNotification()
+  const { mutate: downloadFiles } = useDownloadStoredFiles()
 
   return (
     <div className="rounded-lg border bg-card overflow-hidden flex flex-col group">
       <button type="button" className="relative flex-1 bg-muted overflow-hidden cursor-pointer min-h-36" onClick={onExpand} aria-label="Expand diagram">
-        <DiagramImage src={diagram.url} alt={diagram.name} className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.02]" />
+        <StoredFileImage file={diagram} className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.02]" />
       </button>
       <div className="px-3 py-2 flex flex-col gap-1 border-t">
         <div className="flex flex-wrap items-center justify-between gap-x-2">
@@ -217,7 +216,7 @@ const DiagramCard: React.FC<DiagramCardProps> = ({ diagram, canEdit, hasEvidence
             <DiagramAction label="Expand" onClick={onExpand}>
               <Expand size={13} />
             </DiagramAction>
-            <DiagramAction label="Download" onClick={() => fileDownload(diagram.url, diagram.name, errorNotification)}>
+            <DiagramAction label="Download" onClick={() => downloadFiles([diagram])}>
               <Download size={13} />
             </DiagramAction>
             <DiagramAction
@@ -240,7 +239,7 @@ const DiagramCard: React.FC<DiagramCardProps> = ({ diagram, canEdit, hasEvidence
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-2">
-          <span className="min-w-0 flex-1 text-xs text-muted-foreground truncate">{diagram.name}</span>
+          <span className="min-w-0 flex-1 text-xs text-muted-foreground truncate">{diagram.providedFileName}</span>
           <DiagramUploadedAt createdAt={diagram.createdAt} />
         </div>
       </div>
@@ -362,14 +361,14 @@ const PlatformDiagramsSection: React.FC<PlatformDiagramsSectionProps> = ({ platf
       {markEvidenceDiagram && (
         <MarkAsDiagramEvidenceDialog
           fileId={markEvidenceDiagram.id}
-          fileName={markEvidenceDiagram.name}
+          fileName={markEvidenceDiagram.providedFileName}
           diagramType={markEvidenceDiagram.type}
           platformId={platformId}
           platformName={platformName}
           onClose={() => setMarkEvidenceDiagram(null)}
         />
       )}
-      {unmarkEvidenceDiagram && <UnmarkDiagramEvidenceDialog fileId={unmarkEvidenceDiagram.id} fileName={unmarkEvidenceDiagram.name} onClose={() => setUnmarkEvidenceDiagram(null)} />}
+      {unmarkEvidenceDiagram && <UnmarkDiagramEvidenceDialog fileId={unmarkEvidenceDiagram.id} fileName={unmarkEvidenceDiagram.providedFileName} onClose={() => setUnmarkEvidenceDiagram(null)} />}
     </div>
   )
 }
