@@ -7,6 +7,7 @@ type TCurrencyOption = {
   name: string
   symbol: string
   symbolFormatter: Intl.NumberFormat
+  priceFormatter: Intl.NumberFormat
   amountFormatter: Intl.NumberFormat
 }
 
@@ -26,6 +27,7 @@ const buildCurrency = (code: string): TCurrencyOption => {
     name: currencyNames.of(code) ?? code,
     symbol: symbolFormatter.formatToParts(0).find((part) => part.type === 'currency')?.value ?? code,
     symbolFormatter,
+    priceFormatter: new Intl.NumberFormat(LOCALE, { style: 'currency', currency: code, currencyDisplay: 'symbol', trailingZeroDisplay: 'stripIfInteger' }),
     amountFormatter: new Intl.NumberFormat(LOCALE, { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }),
   }
 }
@@ -60,11 +62,15 @@ const formatCurrencyAmount = (amount: number | string, code?: string | null): st
   return (findCurrency(code)?.amountFormatter ?? fallbackAmountFormatter).format(value)
 }
 
-export const formatCurrencyWithSymbol = (amount: number | string, code?: string | null): string => {
+const formatWith = (formatter: 'symbolFormatter' | 'priceFormatter', amount: number | string, code?: string | null): string => {
   const value = Number(amount)
   const currency = findCurrency(code)
   if (!currency || !Number.isFinite(value)) {
     return `${currency?.symbol ?? INVALID_CURRENCY_SYMBOL} ${formatCurrencyAmount(amount, code)}`
   }
-  return currency.symbolFormatter.format(value)
+  return currency[formatter].format(value)
 }
+
+export const formatCurrencyWithSymbol = (amount: number | string, code?: string | null): string => formatWith('symbolFormatter', amount, code)
+
+export const formatPrice = (amount: number | string, code?: string | null): string => formatWith('priceFormatter', amount, code)
