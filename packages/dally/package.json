@@ -14,7 +14,9 @@
   "exports": {
     "./auth": "./src/index.ts",
     "./user": "./src/lib/user.ts",
-    "./ai": "./src/lib/ai.ts"
+    "./ai": "./src/lib/ai.ts",
+    "./graphql-body": "./src/lib/graphql-body.ts",
+    "./connection": "./src/lib/connection.ts"
   },
   "peerDependencies": {
     "react": "^19.3.0"

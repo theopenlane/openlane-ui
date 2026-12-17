@@ -6,7 +6,7 @@ import { Button } from '@theopenlane/ui/button'
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@theopenlane/ui/command'
 import { Popover, PopoverContent, PopoverTrigger } from '@theopenlane/ui/popover'
 import { cn } from '@theopenlane/ui/lib/utils'
-import { useAsyncCommandSearch } from '@/hooks/useAsyncCommandSearch'
+import { useAsyncCommandSearch } from '@theopenlane/ui/use-async-command-search'
 import { toLowerLabel } from '@/utils/strings'
 import { type TAssociationFilter, type TFilterOption } from './association-filters'
 
