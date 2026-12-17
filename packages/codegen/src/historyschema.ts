@@ -3720,6 +3720,51 @@ export interface DeleteDirectoryAccountMutation {
   deleteDirectoryAccount: { deletedID: string }
 }
 
+export type GetDirectoriesQueryVariables = Exact<{
+  where?: Types.DirectoryAccountWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
+
+export interface GetDirectoriesQuery {
+  directoryAccountsGroupBy: {
+    pageInfo: { endCursor: any; hasNextPage: boolean }
+    edges: Array<{ node: { key: string | null; count: number; directoryAccounts: { edges: Array<{ node: { id: string; sourceDefinitionID: string | null } | null } | null> | null } } }>
+  }
+}
+
+export type GetAccessReviewAccountsQueryVariables = Exact<{
+  where?: Types.DirectoryAccountWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+  withPersonnel: boolean
+}>
+
+export interface GetAccessReviewAccountsQuery {
+  directoryAccounts: {
+    totalCount: number
+    pageInfo: { endCursor: any; hasNextPage: boolean }
+    edges: Array<{
+      node: {
+        id: string
+        displayName: string | null
+        givenName: string | null
+        familyName: string | null
+        canonicalEmail: string | null
+        externalID: string
+        accountType: Types.DirectoryAccountDirectoryAccountType | null
+        status: Types.DirectoryAccountDirectoryAccountStatus
+        mfaState: Types.DirectoryAccountDirectoryAccountMfaState
+        observedAt: any
+        integrationID: string | null
+        sourceDefinitionID: string | null
+        identityHolder?: { id: string; fullName: string; title: string | null; status: Types.IdentityHolderUserStatus; endDate: string | null } | null
+        memberships: { totalCount: number; edges: Array<{ node: { directoryGroup: { displayName: string | null } } | null } | null> | null }
+      } | null
+    } | null> | null
+  }
+}
+
 export type DirectoryGroupsWithFilterQueryVariables = Exact<{
   where?: Types.DirectoryGroupWhereInput | null | undefined
   orderBy?: Array<Types.DirectoryGroupOrder> | Types.DirectoryGroupOrder | null | undefined
@@ -6590,6 +6635,14 @@ export interface DeleteIntegrationMutation {
   deleteIntegration: { deletedID: string }
 }
 
+export type GetDirectorySyncIntegrationsQueryVariables = Exact<{
+  where?: Types.IntegrationWhereInput | null | undefined
+}>
+
+export interface GetDirectorySyncIntegrationsQuery {
+  integrations: { edges: Array<{ node: { id: string; name: string; status: Types.IntegrationIntegrationStatus; definitionID: string | null; operationConfig: any } | null } | null> | null }
+}
+
 export type CreateInternalPolicyMutationVariables = Exact<{
   input: Types.CreateInternalPolicyInput
 }>
@@ -9357,7 +9410,6 @@ export interface ReviewsWithFilterQuery {
         externalOwnerID: string | null
         externalURI: string | null
         id: string
-        metadata: any
         rawPayload: any
         reportedAt: string | null
         reviewedAt: string | null
@@ -9588,6 +9640,15 @@ export interface ReviewActivityQuery {
   reviews: { totalCount: number; edges: Array<{ node: { id: string; title: string; externalID: string | null; createdAt: any } | null } | null> | null }
 }
 
+export type GetReviewCompletionStatesQueryVariables = Exact<{
+  ids: Array<string> | string
+  first?: number | null | undefined
+}>
+
+export interface GetReviewCompletionStatesQuery {
+  reviews: { edges: Array<{ node: { id: string; status: Types.ReviewReviewStatus | null; metadata: any } | null } | null> | null }
+}
+
 export type GetReviewFollowUpsQueryVariables = Exact<{
   reviewId: string
 }>
@@ -9602,6 +9663,7 @@ export interface GetReviewFollowUpsQuery {
           id: string
           displayID: string
           title: string
+          details: string | null
           status: Types.TaskTaskStatus
           due: string | null
           taskKindName: string | null

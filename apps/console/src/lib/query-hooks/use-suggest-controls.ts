@@ -84,7 +84,7 @@ type TControlFields = SuggestionMappedControlFieldsFragment | SuggestionMappedSu
 
 const INACTIVE_CONTROL_STATUSES = [ControlControlStatus.ARCHIVED, ControlControlStatus.NOT_APPLICABLE]
 
-const CONTROL_ELIGIBILITY: ControlWhereInput = {
+export const CONTROL_ELIGIBILITY: ControlWhereInput = {
   systemOwned: false,
   isTrustCenterControl: false,
   or: [{ statusIsNil: true }, { statusNotIn: INACTIVE_CONTROL_STATUSES }],

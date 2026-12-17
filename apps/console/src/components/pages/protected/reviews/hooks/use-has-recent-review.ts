@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { isAfter, isFuture, startOfDay, subMonths } from 'date-fns'
 import { EntityFrequency } from '@repo/codegen/src/schema'
 import { useReviewsWithFilter } from '@/lib/graphql-hooks/review'
+import { REVIEW_KIND_NAMES } from '@/components/pages/protected/reviews/common/review-kinds'
 import { frequencyToMonths } from '@/components/shared/enum-mapper/frequency'
 
 const DEFAULT_REVIEW_FREQUENCY = EntityFrequency.YEARLY
@@ -25,6 +26,7 @@ export const useHasRecentReview = ({ entityId, lastReviewedAt, reviewFrequency, 
   const { reviewsNodes, isLoading, isPlaceholderData } = useReviewsWithFilter({
     where: {
       hasEntitiesWith: [{ id: entityId }],
+      and: [{ or: [{ reviewKindNameIsNil: true }, { not: { reviewKindNameEqualFold: REVIEW_KIND_NAMES.userAccess } }] }],
       ...(cutoff ? { or: [{ reviewedAtGTE: cutoff }, { reviewedAtIsNil: true, createdAtGTE: cutoff }] } : {}),
     },
     pagination: { page: 1, pageSize: 1, query: { first: 1 } },
