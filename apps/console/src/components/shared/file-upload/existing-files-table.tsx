@@ -21,11 +21,14 @@ import { type TUploadedFile } from './types'
 
 export type TExistingFileSelection = TUploadedFile & { type: 'existingFile'; id: string; name: string }
 
-type TProps = {
-  tableKey: TableKeyValue
+export type TExistingFilesPickerProps = {
   selectedFileIds: string[]
   onSelect: (file: TExistingFileSelection) => void
   onDeselect: (fileId: string) => void
+}
+
+type TProps = TExistingFilesPickerProps & {
+  tableKey: TableKeyValue
   where?: FileWhereInput
   defaultCategory?: string
 }

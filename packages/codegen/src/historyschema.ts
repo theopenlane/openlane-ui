@@ -9559,6 +9559,16 @@ export interface GetReviewFilesPaginatedQuery {
   }
 }
 
+export type GetReviewFileIdsQueryVariables = Exact<{
+  reviewId: string
+  first?: number | null | undefined
+  after?: any
+}>
+
+export interface GetReviewFileIdsQuery {
+  review: { files: { pageInfo: { endCursor: any; hasNextPage: boolean }; edges: Array<{ node: { id: string } | null } | null> | null } }
+}
+
 export type GetProgramReviewStatsQueryVariables = Exact<{
   programId: string
 }>
