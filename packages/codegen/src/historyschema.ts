@@ -7227,6 +7227,7 @@ export interface OrgMembershipsQuery {
     edges: Array<{
       node: {
         id: string
+        isDeleted: boolean | null
         createdAt: any
         role: Types.OrgMembershipRole
         additionalRoles: Array<string> | null
@@ -7286,10 +7287,11 @@ export interface OrgMembershipsExportQuery {
 export type GetOrgMemberNamesQueryVariables = Exact<{
   where?: Types.OrgMembershipWhereInput | null | undefined
   first?: number | null | undefined
+  after?: any
 }>
 
 export interface GetOrgMemberNamesQuery {
-  orgMemberships: { edges: Array<{ node: { id: string; user: { id: string; displayName: string } } | null } | null> | null }
+  orgMemberships: { pageInfo: { endCursor: any; hasNextPage: boolean }; edges: Array<{ node: { id: string; user: { id: string; displayName: string } } | null } | null> | null }
 }
 
 export type NarrativesWithFilterQueryVariables = Exact<{
@@ -8965,6 +8967,7 @@ export interface GetProgramDashboardQuery {
         status: Types.ProgramProgramStatus
         endDate: any
         startDate: any
+        programOwnerID: string | null
         programOwner: { id: string; displayName: string } | null
         openTasks: { totalCount: number }
         controls: { totalCount: number }

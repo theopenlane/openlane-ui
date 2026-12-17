@@ -25,7 +25,6 @@ import {
   type GetTrustCenterNdaRequestsQuery,
   type GetTrustCenterNdaRequestsQueryVariables,
   OrderDirection,
-  type TrustCenterNdaRequest,
   type TrustCenterNdaRequestOrder,
   TrustCenterNdaRequestOrderField,
   type TrustCenterNdaRequestWhereInput,
@@ -174,7 +173,7 @@ export const useGetTrustCenterNdaRequests = ({ where, pagination, orderBy, enabl
   })
 
   const edges = queryResult.data?.trustCenterNdaRequests?.edges ?? []
-  const requests = edges.map((edge) => edge?.node).filter(Boolean) as TrustCenterNdaRequest[]
+  const requests = edges.map((edge) => edge?.node).filter((node) => node != null)
   const paginationMeta = {
     totalCount: queryResult.data?.trustCenterNdaRequests?.totalCount ?? 0,
     pageInfo: queryResult.data?.trustCenterNdaRequests?.pageInfo ?? {},

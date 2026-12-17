@@ -11,6 +11,7 @@ export const GET_PROGRAM_WORK_TASKS = gql`
           status
           due
           createdAt
+          assigneeID
           assignee {
             id
             displayName

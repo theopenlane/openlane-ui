@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
+import type { ConnectionNode } from './connection'
 import {
   GET_PROGRAM_WORK_TASKS,
   GET_PROGRAM_WORK_CONTROLS,
@@ -34,8 +35,6 @@ import {
   type GetProgramWorkProcedureCountQuery,
   type GetProgramWorkProcedureCountQueryVariables,
 } from '@repo/codegen/src/schema'
-
-type ConnectionNode<TConnection extends { edges?: Array<{ node?: unknown } | null> | null }> = NonNullable<NonNullable<NonNullable<TConnection['edges']>[number]>['node']>
 
 export type TProgramWorkTaskNode = ConnectionNode<GetProgramWorkTasksQuery['tasks']>
 export type TProgramWorkControlNode = ConnectionNode<GetProgramWorkControlsQuery['controls']>
