@@ -26,6 +26,7 @@ import { Avatar } from '@/components/shared/avatar/avatar'
 import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { formatDateSince } from '@/utils/date'
+import { getAuthProviderLabel } from '@/components/shared/enum-mapper/auth-provider-enum'
 import { UserRoleIconMapper } from '@/components/shared/enum-mapper/user-role-enum'
 import { useGetOrgMemberships } from '@/lib/graphql-hooks/member'
 import { useOrgMemberPermissions } from '@/lib/authz/use-org-member-permissions'
@@ -234,11 +235,10 @@ export const MembersTable = () => {
       header: 'Provider',
       cell: ({ cell }) => {
         const provider = cell.getValue() as UserAuthProvider
-        const formattedProvider = provider.charAt(0).toUpperCase() + provider.slice(1).toLowerCase()
         return (
           <div className={nameRow()}>
             {providerIcon(provider)}
-            {formattedProvider}
+            {getAuthProviderLabel(provider)}
           </div>
         )
       },

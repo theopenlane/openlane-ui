@@ -1,3 +1,4 @@
+import { getAuthProviderLabel } from '@/components/shared/enum-mapper/auth-provider-enum'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { type OrgMembershipExportNode } from '@/lib/graphql-hooks/member'
 import { formatDateTime } from '@/utils/date'
@@ -21,7 +22,7 @@ export const getMemberExportColumns = ({ ssoEnforced, exemptDomains }: TGetMembe
     { label: 'Role', accessor: (member) => getEnumLabel(member.role) },
     { label: 'Additional Roles', accessor: (member) => (member.additionalRoles ?? []).join('; ') },
     { label: 'Joined', accessor: (member) => formatDateTime(member.createdAt) },
-    { label: 'Provider', accessor: (member) => getEnumLabel(member.user.authProvider) },
+    { label: 'Provider', accessor: (member) => getAuthProviderLabel(member.user.authProvider) },
     ...(ssoEnforced ? ssoColumns : []),
     { label: '2FA', accessor: (member) => (member.tfaEnforced ? 'Enforced' : 'Not enforced') },
     { label: '2FA Reason', accessor: (member) => (member.tfaEnforced ? getTfaEnforcedReason(member) : '') },

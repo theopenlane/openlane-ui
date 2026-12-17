@@ -1,15 +1,8 @@
+import { AUTH_PROVIDER_LABELS } from '@/components/shared/enum-mapper/auth-provider-enum'
 import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
 import { InvitesFilterIcons, MembersFilterIcons } from '@/components/shared/enum-mapper/members-enum'
 import { defineFilterFields } from '@/types'
 import { InviteInviteStatus, InviteRole, OrgMembershipRole, UserAuthProvider, type InviteWhereInput, type OrgMembershipWhereInput } from '@repo/codegen/src/schema'
-
-const AUTH_PROVIDER_LABELS: Partial<Record<UserAuthProvider, string>> = {
-  [UserAuthProvider.CREDENTIALS]: 'Credentials',
-  [UserAuthProvider.GITHUB]: 'GitHub',
-  [UserAuthProvider.GOOGLE]: 'Google',
-  [UserAuthProvider.OIDC]: 'SSO',
-  [UserAuthProvider.WEBAUTHN]: 'Passkeys',
-}
 
 const INVITE_STATUS_LABELS: Partial<Record<InviteInviteStatus, string>> = {
   [InviteInviteStatus.INVITATION_ACCEPTED]: 'Accepted',
