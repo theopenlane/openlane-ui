@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useState } from 'react'
+import React, { useId, useState } from 'react'
 import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { findManageableSchedule, useSwitchIntervalMutation } from '@/lib/query-hooks/stripe'
 import { useNotification } from '@/hooks/useNotification'
@@ -6,7 +6,6 @@ import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-toolt
 import {
   intervalAdjective,
   intervalSwitchBlockedReason,
-  oppositeInterval,
   planIntervalSwitch,
   scheduleSwitchBlockedReason,
   SWITCH_UNAVAILABLE_REASON,
@@ -41,20 +40,29 @@ const BillingIntervalSwitch = ({ catalog, schedules, currentInterval, pendingSwi
   const { errorNotification, successNotification } = useNotification()
   const { mutateAsync: switchInterval, isPending: switching } = useSwitchIntervalMutation()
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [targetInterval, setTargetInterval] = useState<BillingInterval | null>(null)
 
   const schedule = findManageableSchedule(schedules)
   const selectedInterval = pendingSwitch?.interval ?? currentInterval
-  const targetInterval = selectedInterval ? oppositeInterval(selectedInterval) : null
+  const cancellingSwitch = pendingSwitch && targetInterval === currentInterval
+
   const { current: currentPhase, next: nextPhase } = currentAndNextPhase(schedule)
   const switchDate = formatPhaseDate(pendingSwitch?.startsAt ?? nextPhase?.start_date ?? currentPhase?.end_date)
   const pendingNoteId = useId()
 
-  const blockedReason = useMemo(() => {
+  const blockedReasonFor = (interval: BillingInterval) => {
     const scheduleReason = scheduleSwitchBlockedReason(schedule)
-    if (scheduleReason || !schedule?.current_phase || !targetInterval) return scheduleReason ?? SWITCH_UNAVAILABLE_REASON
+
+    if (scheduleReason || !schedule?.current_phase || !currentInterval) return scheduleReason ?? SWITCH_UNAVAILABLE_REASON
     if (!catalog) return CATALOG_UNAVAILABLE_REASON
-    return intervalSwitchBlockedReason(planIntervalSwitch(catalog, switchingPriceIds(schedule), targetInterval), targetInterval)
-  }, [schedule, catalog, targetInterval])
+
+    return intervalSwitchBlockedReason(planIntervalSwitch(catalog, switchingPriceIds(schedule), interval), interval)
+  }
+
+  const options = INTERVAL_OPTIONS.map((option) => ({
+    ...option,
+    blockedReason: selectedInterval === option.value ? null : blockedReasonFor(option.value),
+  }))
 
   const handleSwitch = async () => {
     if (!schedule || !targetInterval) return
@@ -62,7 +70,7 @@ const BillingIntervalSwitch = ({ catalog, schedules, currentInterval, pendingSwi
     try {
       await switchInterval({ scheduleId: schedule.id, interval: targetInterval })
       successNotification(
-        pendingSwitch
+        cancellingSwitch
           ? { title: 'Interval switch cancelled', description: `Your subscription stays on ${intervalAdjective(targetInterval)} billing.` }
           : { title: 'Interval switch scheduled', description: `Your subscription switches to ${intervalAdjective(targetInterval)} billing on ${switchDate}.` },
       )
@@ -77,14 +85,20 @@ const BillingIntervalSwitch = ({ catalog, schedules, currentInterval, pendingSwi
   return (
     <div className="flex gap-3 items-center p-4 pt-5">
       <span className="font-medium text-base w-28">Billing interval</span>
+
+      {currentInterval === 'quarter' && <span className="text-sm">Billed quarterly</span>}
+
       <div className={toggle()} role="group" aria-label="Billing interval" aria-describedby={pendingSwitch ? pendingNoteId : undefined}>
-        {INTERVAL_OPTIONS.map(({ value, label }) => (
-          <DisabledReasonTooltip key={value} reason={selectedInterval === value ? null : blockedReason}>
+        {options.map(({ value, label, blockedReason }) => (
+          <DisabledReasonTooltip key={value} reason={blockedReason}>
             <button
               type="button"
               aria-pressed={selectedInterval === value}
               disabled={switching || !!blockedReason || selectedInterval === value}
-              onClick={() => setConfirmOpen(true)}
+              onClick={() => {
+                setTargetInterval(value)
+                setConfirmOpen(true)
+              }}
               className={option({ active: selectedInterval === value })}
             >
               {label}
@@ -104,11 +118,11 @@ const BillingIntervalSwitch = ({ catalog, schedules, currentInterval, pendingSwi
           setConfirmOpen(false)
           handleSwitch()
         }}
-        title={targetInterval ? (pendingSwitch ? `Keep ${intervalAdjective(targetInterval)} billing?` : `Switch to ${intervalAdjective(targetInterval)} billing?`) : 'Switch billing interval?'}
+        title={targetInterval ? (cancellingSwitch ? `Keep ${intervalAdjective(targetInterval)} billing?` : `Switch to ${intervalAdjective(targetInterval)} billing?`) : 'Switch billing interval?'}
         description={
           currentInterval &&
           targetInterval &&
-          (pendingSwitch ? (
+          (cancellingSwitch ? (
             <span className="block">
               Your switch to <strong>{intervalAdjective(pendingSwitch.interval)}</strong> billing on <strong>{switchDate}</strong> is cancelled, and your subscription stays on{' '}
               <strong>{intervalAdjective(targetInterval)}</strong> billing.
