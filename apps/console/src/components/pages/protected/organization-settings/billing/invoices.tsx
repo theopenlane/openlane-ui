@@ -2,6 +2,7 @@
 
 import { useInvoicesQuery } from '@/lib/query-hooks/stripe'
 import React from 'react'
+import { formatCurrencyWithSymbol } from '@/utils/currency'
 import { formatDate } from '@/utils/date'
 import { Button } from '@theopenlane/ui/button'
 import { type Invoice } from '@/types/stripe'
@@ -53,7 +54,7 @@ const Invoices = ({ stripeCustomerId }: { stripeCustomerId: string | null | unde
               </div>
 
               <div className="flex items-center gap-6">
-                <span className="text-base">${amount.toFixed(2)}</span>
+                <span className="text-base">{formatCurrencyWithSymbol(amount)}</span>
 
                 {invoice.status === 'paid' && <span className="text-green-500 font-medium">Paid</span>}
                 {invoice.status === 'open' && <span className="text-purple-400 font-medium">Pending</span>}
