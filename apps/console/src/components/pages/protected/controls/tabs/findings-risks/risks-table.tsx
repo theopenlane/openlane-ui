@@ -33,6 +33,8 @@ const HIDDEN_COLUMNS: Record<string, boolean> = {
   details: false,
   impact: false,
   likelihood: false,
+  residualImpact: false,
+  residualLikelihood: false,
   mitigation: false,
   createdBy: false,
   createdAt: false,
