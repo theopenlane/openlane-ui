@@ -163,7 +163,7 @@ const RISK_LIKELIHOOD_STYLE: Record<RiskRiskLikelihood, { icon: LucideIcon; clas
   [RiskRiskLikelihood.ALMOST_CERTAIN]: { icon: SquareArrowUp, className: 'text-red-500' },
 }
 
-const riskLikelihoodStyle = (likelihood: RiskRiskLikelihood, showIcon: boolean): React.ReactNode => {
+export const riskLikelihoodStyle = (likelihood: RiskRiskLikelihood, showIcon: boolean): React.ReactNode => {
   const style = RISK_LIKELIHOOD_STYLE[likelihood]
   const Icon = style?.icon ?? SquareArrowRight
   return (
