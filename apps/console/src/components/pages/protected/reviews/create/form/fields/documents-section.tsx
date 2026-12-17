@@ -1,16 +1,16 @@
 'use client'
 
 import React from 'react'
-import { useGetReviewFilesPaginated, useUpdateReview, useUploadReviewFiles } from '@/lib/graphql-hooks/review'
+import { useFilterUnlinkedReviewFiles, useGetReviewFilesPaginated, useUpdateReview, useUploadReviewFiles } from '@/lib/graphql-hooks/review'
 import { DocumentsSection } from '@/components/shared/documents-section/documents-section'
 import { toFileUploadArgs, type StagedUpload } from '@/components/shared/documents-section/staged-upload'
+import { ReviewExistingFiles } from './review-existing-files'
 import { DocumentsCreateSection } from '@/components/shared/documents-section/documents-create-section'
 import { FileOrderField, OrderDirection } from '@repo/codegen/src/schema'
 import { useOrgTablePagination, useOrgTableSort } from '@/hooks/use-org-table-state'
 import { type TableKeyValue } from '@theopenlane/ui/table-key'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { useNotification } from '@/hooks/useNotification'
-import { useQueryClient } from '@tanstack/react-query'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 
 type ReviewDocumentsSectionProps = {
@@ -32,7 +32,6 @@ const ReviewDocumentsSection: React.FC<ReviewDocumentsSectionProps> = ({ reviewI
     },
   ])
   const { successNotification, errorNotification } = useNotification()
-  const queryClient = useQueryClient()
 
   const { files, isLoading, isError, pageInfo, totalCount } = useGetReviewFilesPaginated({
     reviewId,
@@ -42,6 +41,7 @@ const ReviewDocumentsSection: React.FC<ReviewDocumentsSectionProps> = ({ reviewI
 
   const { mutateAsync: uploadFiles, isPending: isUploading } = useUploadReviewFiles()
   const { mutateAsync: updateReview } = useUpdateReview()
+  const filterUnlinkedFiles = useFilterUnlinkedReviewFiles(reviewId ?? '')
 
   if (isCreate || !reviewId) {
     if (isCreate && onStagedFilesChange) {
@@ -50,19 +50,22 @@ const ReviewDocumentsSection: React.FC<ReviewDocumentsSectionProps> = ({ reviewI
     return null
   }
 
-  const handleUpload = async (uploads: StagedUpload[]) => {
+  const handleUpload = async (uploads: StagedUpload[], existingFileIds: string[]) => {
     try {
       const { files: reviewFiles, metadata: reviewFilesMetadata } = toFileUploadArgs(uploads)
+      const addFileIDs = await filterUnlinkedFiles(existingFileIds)
 
-      await uploadFiles({
-        updateReviewId: reviewId,
-        input: {},
-        reviewFiles,
-        reviewFilesMetadata,
-      })
+      if (reviewFiles.length > 0 || addFileIDs.length > 0) {
+        await uploadFiles({
+          updateReviewId: reviewId,
+          input: { addFileIDs },
+          reviewFiles,
+          reviewFilesMetadata,
+        })
+      }
       successNotification({
-        title: 'Documents uploaded',
-        description: 'Documents have been successfully uploaded.',
+        title: 'Documents added',
+        description: 'Documents have been successfully added to this review.',
       })
     } catch (error) {
       const errorMessage = parseErrorMessage(error)
@@ -82,7 +85,6 @@ const ReviewDocumentsSection: React.FC<ReviewDocumentsSectionProps> = ({ reviewI
           removeFileIDs: [fileId],
         },
       })
-      queryClient.invalidateQueries({ queryKey: ['reviewFiles'] })
       successNotification({
         title: 'Document removed',
         description: 'The document has been successfully removed.',
@@ -110,7 +112,7 @@ const ReviewDocumentsSection: React.FC<ReviewDocumentsSectionProps> = ({ reviewI
       onPaginationChange={setPagination}
       defaultSorting={orderBy}
       onSortChange={setOrderBy}
-      upload={{ onUpload: handleUpload, isUploading }}
+      upload={{ onUpload: handleUpload, isUploading, renderExistingFiles: (picker) => <ReviewExistingFiles reviewId={reviewId} {...picker} /> }}
       onRemoveFile={handleRemoveFile}
     />
   )

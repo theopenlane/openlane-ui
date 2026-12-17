@@ -2,6 +2,7 @@
 
 import React, { use, useEffect, useState } from 'react'
 import { defineStepper } from '@stepperize/react'
+import { goToPrecedingStep } from '@/utils/stepper'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -124,7 +125,7 @@ const FromExistingProgramWizard = () => {
       return
     }
 
-    stepper.prev()
+    goToPrecedingStep(stepper)
   }
 
   const handleSubmit = async () => {

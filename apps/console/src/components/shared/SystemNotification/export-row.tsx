@@ -1,4 +1,5 @@
 import { activatable } from '@theopenlane/ui/lib/a11y'
+import { Button } from '@theopenlane/ui/button'
 import { formatTimeSince } from '@/utils/date'
 import { cn } from '@theopenlane/ui/lib/utils'
 import React from 'react'
@@ -6,6 +7,8 @@ import React from 'react'
 import { ShieldCheck, Fingerprint, AlertTriangle, FileCheck, NotebookPen, AlertCircleIcon, ListChecks, ScrollText, Download, CircleOff, CircleX } from 'lucide-react'
 import { type Notification } from '@/lib/graphql-hooks/websocket/use-websocket-notifications'
 import { type GetExportsQueryNode } from '@/lib/graphql-hooks/export'
+import { getNodes } from '@/lib/graphql-hooks/connection'
+import { useDownloadStoredFiles } from '@/lib/graphql-hooks/stored-file'
 
 interface ExportRowProps {
   notification: Notification
@@ -15,6 +18,8 @@ interface ExportRowProps {
 
 export const ExportRow = ({ notification, exportData, onRead }: ExportRowProps) => {
   const isUnread = !notification.readAt
+  const { mutate: downloadFiles, isPending: isDownloading } = useDownloadStoredFiles()
+  const exportFile = getNodes(exportData?.files)[0]
 
   const handleClick = () => {
     if (isUnread) {
@@ -33,16 +38,18 @@ export const ExportRow = ({ notification, exportData, onRead }: ExportRowProps) 
       </div>
       <div className="flex flex-col items-end gap-1">
         <span className="text-[10px] text-muted-foreground">{formatTimeSince(notification.createdAt)}</span>
-        {exportData?.files.edges?.[0]?.node?.presignedURL ? (
-          <a
-            href={exportData?.files.edges?.[0]?.node?.presignedURL}
-            target="_blank"
-            rel="noreferrer"
-            className="hover:bg-table-row-bg-hover inline-flex items-center gap-2 text-sm bg-panel-bg rounded-md border px-2 py-1 font-bold hover:bg-panel-bg/80 transition"
+        {exportFile ? (
+          <Button
+            type="button"
+            variant="secondary"
+            icon={<Download />}
+            iconPosition="left"
+            loading={isDownloading}
+            disabled={isDownloading || !exportFile.downloadURL}
+            onClick={() => downloadFiles([exportFile])}
           >
-            <Download className="w-4 h-4" />
-            <span>Download</span>
-          </a>
+            Download
+          </Button>
         ) : !notification.title?.includes('Failed') ? (
           <div className="hover:bg-table-row-bg-hover inline-flex items-center gap-2 text-sm bg-panel-bg rounded-md border px-2 py-1 font-bold hover:bg-panel-bg/80 transition">
             <CircleOff className="w-4 h-4" />

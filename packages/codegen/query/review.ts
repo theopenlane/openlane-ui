@@ -443,7 +443,25 @@ export const GET_REVIEW_FILES_PAGINATED = gql`
             categoryName
             id
             uri
-            presignedURL
+            downloadURL
+          }
+        }
+      }
+    }
+  }
+`
+
+export const GET_REVIEW_FILE_IDS = gql`
+  query GetReviewFileIds($reviewId: ID!, $first: Int, $after: Cursor) {
+    review(id: $reviewId) {
+      files(first: $first, after: $after) {
+        pageInfo {
+          endCursor
+          hasNextPage
+        }
+        edges {
+          node {
+            id
           }
         }
       }

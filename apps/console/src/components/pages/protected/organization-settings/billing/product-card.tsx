@@ -3,6 +3,7 @@ import { type Addon, type BillingInterval, type BillingPrice, type Module } from
 import { priceForInterval } from '@/lib/billing/product-catalog'
 import { useState } from 'react'
 import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
+import { formatPrice } from '@/utils/currency'
 import { formatDate } from '@/utils/date'
 import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import { Box, InfoIcon } from 'lucide-react'
@@ -61,22 +62,11 @@ export const ProductCard = ({
 
     return (
       <div className="flex flex-col text-text-paragraph">
-        {monthly && (
-          <span>
-            Monthly: {'$'}
-            {monthly.unit_amount / 100}
-          </span>
-        )}
-        {quarterly && (
-          <span>
-            Quarterly: {'$'}
-            {quarterly.unit_amount / 100}
-          </span>
-        )}
+        {monthly && <span>Monthly: {formatPrice(monthly.unit_amount / 100)}</span>}
+        {quarterly && <span>Quarterly: {formatPrice(quarterly.unit_amount / 100)}</span>}
         {yearly && (
           <span>
-            Annual: {'$'}
-            {yearly.unit_amount / 100}
+            Annual: {formatPrice(yearly.unit_amount / 100)}
             {savingPct > 0 && <span> (save {savingPct}%)</span>}
           </span>
         )}
@@ -97,8 +87,7 @@ export const ProductCard = ({
               </div>
               <div className="flex gap-5 items-center">
                 <p>
-                  {'$'}
-                  {priceForCurrentInterval.unit_amount / 100} / {priceForCurrentInterval.interval}
+                  {formatPrice(priceForCurrentInterval.unit_amount / 100)} / {priceForCurrentInterval.interval}
                 </p>
 
                 {alreadySubscribed ? (

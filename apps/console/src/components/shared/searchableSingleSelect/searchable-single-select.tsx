@@ -10,6 +10,7 @@ import { cn } from '@theopenlane/ui/lib/utils'
 import { type ReactNode, useId, useRef, useState } from 'react'
 import { findCustomTypeEnumOption } from '@/lib/graphql-hooks/custom-type-enum'
 import { CustomTypeEnumOptionChip, CustomTypeEnumValue } from '../custom-type-enum-chip/custom-type-enum-chip'
+import { matchesSubstring } from '@/utils/strings'
 
 interface SearchableSingleSelectProps {
   value?: string
@@ -26,11 +27,8 @@ interface SearchableSingleSelectProps {
   triggerClassName?: string
   renderOption?: (option: Option, isSelected?: boolean) => ReactNode
   substringSearch?: boolean
-}
-
-const matchesSubstring = (value: string, search: string, keywords: string[] = []): number => {
-  const query = search.trim().toLowerCase()
-  return [value, ...keywords].some((text) => text.toLowerCase().includes(query)) ? 1 : 0
+  inlineEdit?: boolean
+  loading?: boolean
 }
 
 export const SearchableSingleSelect = ({
@@ -48,8 +46,10 @@ export const SearchableSingleSelect = ({
   triggerClassName,
   renderOption,
   substringSearch = false,
+  inlineEdit = false,
+  loading = false,
 }: SearchableSingleSelectProps) => {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(inlineEdit)
   const labelId = useId()
   const valueId = useId()
   const triggerRef = useRef<HTMLDivElement>(null)
@@ -64,15 +64,20 @@ export const SearchableSingleSelect = ({
   useEscapeKey(() => onClose?.(), { enabled: Boolean(onClose) })
 
   return (
-    <div ref={triggerRef} className={cn('w-full', className)}>
+    <div ref={triggerRef} className={cn('w-full', inlineEdit && '-my-1.5', className)}>
       <Popover open={open} onOpenChange={(next) => !disabled && setOpen(next)}>
         <PopoverTrigger asChild>
           <button
             type="button"
             aria-labelledby={ariaLabel ? `${labelId} ${valueId}` : undefined}
             disabled={disabled}
+            onClick={(event) => {
+              const isSecondClickOfOpeningDoubleClick = inlineEdit && event.detail > 1
+              if (isSecondClickOfOpeningDoubleClick) event.preventDefault()
+            }}
             className={cn(
               'w-full flex text-sm text-left h-10 px-3 py-0! justify-between border bg-input rounded-md items-center cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
+              inlineEdit && 'h-8',
               triggerClassName,
             )}
           >
@@ -88,10 +93,19 @@ export const SearchableSingleSelect = ({
           </button>
         </PopoverTrigger>
         <PopoverContent ref={popoverRef} className="p-0 bg-input! border w-(--radix-popover-trigger-width) min-w-(--radix-popover-trigger-width)" side="bottom" align="start" sideOffset={4}>
-          <Command shouldFilter filter={substringSearch ? matchesSubstring : undefined} autoFocus={autoFocus}>
-            <CommandInput placeholder="Search..." />
+          <Command
+            shouldFilter
+            defaultValue={inlineEdit ? value || clearLabel : undefined}
+            filter={substringSearch ? matchesSubstring : undefined}
+            autoFocus={autoFocus}
+            onKeyDown={(event) => {
+              const isHeldEnter = event.key === 'Enter' && event.repeat
+              if (isHeldEnter) event.preventDefault()
+            }}
+          >
+            <CommandInput placeholder="Search..." searching={loading} />
             <CommandList>
-              <CommandEmpty>No results found.</CommandEmpty>
+              {!loading && <CommandEmpty>No results found.</CommandEmpty>}
               <CommandGroup>
                 {clearable && (
                   <CommandItem
@@ -131,6 +145,11 @@ export const SearchableSingleSelect = ({
                   </CommandItem>
                 ))}
               </CommandGroup>
+              {loading && (
+                <div role="status" className="py-6 text-center text-sm">
+                  Loading options...
+                </div>
+              )}
             </CommandList>
           </Command>
         </PopoverContent>

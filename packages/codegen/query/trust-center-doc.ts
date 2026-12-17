@@ -20,14 +20,14 @@ export const GET_ALL_TRUST_CENTER_DOCS = gql`
                 watermarkStatus
                 file {
                   id
-                  presignedURL
+                  downloadURL
                   providedFileName
                   providedFileExtension
                   detectedMimeType
                 }
                 originalFile {
                   id
-                  presignedURL
+                  downloadURL
                   providedFileName
                   providedFileExtension
                   detectedMimeType
@@ -80,7 +80,7 @@ export const GET_ALL_TRUST_CENTER_DOC_BY_ID = gql`
       tags
       file {
         id
-        presignedURL
+        downloadURL
         providedFileName
         providedFileSize
         providedFileExtension
@@ -88,7 +88,7 @@ export const GET_ALL_TRUST_CENTER_DOC_BY_ID = gql`
       }
       originalFile {
         id
-        presignedURL
+        downloadURL
         providedFileName
         providedFileSize
         providedFileExtension

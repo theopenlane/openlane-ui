@@ -84,4 +84,4 @@ const canPreviewInDialog = (file: TPreviewFileShape): boolean => {
   return kind !== null && KIND_CAPABILITIES[kind].inlineDialog
 }
 
-export const canOpenFilePreviewDialog = (file: TPreviewFileShape & Pick<TFile, 'presignedURL'>): boolean => !!file.presignedURL && canPreviewInDialog(file)
+export const canOpenFilePreviewDialog = (file: TPreviewFileShape & Pick<TFile, 'downloadURL'>): boolean => !!file.downloadURL && canPreviewInDialog(file)

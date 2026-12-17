@@ -1,8 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
 
 import { test, expect } from '../fixtures/auth'
-import { createControl, createReview, createRisk, createVendor, deleteControl, deleteReview, deleteRisk, getOwnerApi, gql, type ApiSession } from '../utils/api'
-import { readMutation, waitForMutation } from '../utils/mutations'
+import { createControl, createReview, createRisk, createVendor, deleteControl, deleteReview, deleteRisk, getOwnerApi, gql, gqlData, uploadFileTo, type ApiSession } from '../utils/api'
+import { readMutation, toast, waitForMutation } from '../utils/mutations'
 import { uniqueName } from '../utils/unique'
 import { expectSlideoutMenuAction, slideoutClose, slideoutEdit, slideoutMenuAction, slideoutReady } from '../utils/slideout'
 
@@ -352,5 +352,102 @@ test.describe('exposure — review Type filter (ISS-2748)', () => {
       await deleteReview(ownerApi, vendorReviewId)
       await deleteControl(ownerApi, controlId)
     }
+  })
+})
+
+interface EntityFileIds {
+  entity: { files: { edges: Array<{ node: { id: string; name: string | null } }> } }
+}
+
+const uploadReviewFile = (reviewId: string, displayName: string) =>
+  uploadFileTo(ownerApi, {
+    mutationField: 'updateReview',
+    inputType: 'UpdateReviewInput',
+    payloadField: 'review',
+    uploadField: 'reviewFiles',
+    metadataField: 'reviewFilesMetadata',
+    id: reviewId,
+    displayName,
+  })
+
+const uploadVendorFile = async (vendorId: string, displayName: string): Promise<string> => {
+  await uploadFileTo(ownerApi, {
+    mutationField: 'updateEntity',
+    inputType: 'UpdateEntityInput',
+    payloadField: 'entity',
+    uploadField: 'entityFiles',
+    metadataField: 'entityFilesMetadata',
+    id: vendorId,
+    displayName,
+  })
+  const { entity } = await gqlData<EntityFileIds>(ownerApi, 'entity files', `query($id: ID!){ entity(id: $id){ files { edges { node { id name } } } } }`, { id: vendorId })
+  const id = entity.files.edges.find(({ node }) => node.name === displayName)?.node.id
+  if (!id) throw new Error(`file ${displayName} is not readable back from vendor ${vendorId}`)
+  return id
+}
+
+const openExistingFiles = async (page: Page, vendorId: string, reviewTitle: string, search: string): Promise<{ sheet: Locator; dialog: Locator }> => {
+  await page.goto(`/registry/vendors/${vendorId}?tab=risk-review`, { waitUntil: 'domcontentloaded', timeout: 180_000 })
+  await page.getByRole('cell').filter({ hasText: reviewTitle }).first().click({ timeout: 60_000 })
+
+  const sheet = page.getByRole('dialog').first()
+  await slideoutReady(sheet)
+  await slideoutEdit(sheet).click()
+  await sheet.getByRole('button', { name: /^Add Files$/ }).click({ timeout: 30_000 })
+
+  const dialog = page.getByRole('dialog', { name: 'Add Documents' })
+  await expect(dialog.getByRole('button', { name: /^Add$/ })).toBeDisabled({ timeout: 15_000 })
+  await dialog.getByRole('tab', { name: 'Existing Files' }).click()
+  await dialog.getByPlaceholder('Search files...').fill(search, { timeout: 30_000 })
+  return { sheet, dialog }
+}
+
+test.describe('vendor review — add existing files (ISS-3826)', () => {
+  let vendorId: string
+  let reviewId: string
+  let reviewTitle: string
+
+  test.beforeEach(async () => {
+    reviewTitle = uniqueName('E2E Vendor review files')
+    vendorId = await createVendor(ownerApi, uniqueName('E2E Vendor files'))
+    reviewId = await createReview(ownerApi, reviewTitle, { entityIDs: [vendorId] })
+  })
+
+  test.afterEach(async () => {
+    await deleteReview(ownerApi, reviewId)
+    await gql(ownerApi, `mutation($id: ID!){ deleteEntity(id: $id){ deletedID } }`, { id: vendorId })
+  })
+
+  test('a file already on the vendor is attached to a saved review', async ({ page }) => {
+    test.slow()
+    const fileName = uniqueName('E2E Vendor Report')
+    const fileId = await uploadVendorFile(vendorId, fileName)
+    const { sheet, dialog } = await openExistingFiles(page, vendorId, reviewTitle, fileName)
+
+    await dialog.getByRole('row').filter({ hasText: fileName }).first().getByRole('checkbox').first().check({ timeout: 30_000 })
+
+    const reviewUpdate = waitForMutation(page, 'UpdateReview')
+    await dialog.getByRole('button', { name: /^Add$/ }).click()
+    const response = await reviewUpdate
+    expect((await readMutation(response)).errors).toEqual([])
+    expect(response.request().postDataJSON().variables.input).toEqual({ addFileIDs: [fileId] })
+
+    await expect(toast(page, 'Documents added')).toBeVisible({ timeout: 30_000 })
+    await expect(dialog).toBeHidden({ timeout: 30_000 })
+    await expect(sheet.getByRole('row').filter({ hasText: fileName }).first()).toBeVisible({ timeout: 30_000 })
+  })
+
+  test('a file already on this review is not offered again', async ({ page }) => {
+    test.slow()
+    const prefix = uniqueName('E2E Review Files')
+    const linked = `${prefix} linked`
+    const available = `${prefix} available`
+    await uploadReviewFile(reviewId, linked)
+    await uploadVendorFile(vendorId, available)
+
+    const { dialog } = await openExistingFiles(page, vendorId, reviewTitle, prefix)
+
+    await expect(dialog.getByRole('row').filter({ hasText: available }).first()).toBeVisible({ timeout: 30_000 })
+    await expect(dialog.getByRole('row').filter({ hasText: linked })).toHaveCount(0)
   })
 })

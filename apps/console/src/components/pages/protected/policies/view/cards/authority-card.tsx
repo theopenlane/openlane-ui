@@ -33,7 +33,7 @@ const AuthorityCard: React.FC<TAuthorityCardProps> = ({ form, isEditing, isCreat
   const editingField = isControlled ? activeField : internalEditingField
   const setEditingField = isControlled ? setActiveField : setInternalEditingField
 
-  const { groupOptions: options } = useGroupSelect({ enabled: isEditing || !!editingField })
+  const { groupOptions: options, isLoading: isLoadingOptions } = useGroupSelect({ enabled: isEditing || !!editingField })
 
   const toAuthorityInput = (field: 'approverID' | 'delegateID', value: string): UpdateInternalPolicyInput => {
     if (field === 'approverID') {
@@ -87,6 +87,8 @@ const AuthorityCard: React.FC<TAuthorityCardProps> = ({ form, isEditing, isCreat
                 options={options}
                 placeholder={`Select ${label.toLowerCase()}`}
                 autoFocus
+                inlineEdit={!isEditing}
+                loading={isLoadingOptions}
                 clearable
                 onClose={() => setEditingField(null)}
                 onChange={(val) => {
@@ -113,7 +115,7 @@ const AuthorityCard: React.FC<TAuthorityCardProps> = ({ form, isEditing, isCreat
               >
                 <TooltipTrigger
                   type="button"
-                  onDoubleClick={() => {
+                  onClick={() => {
                     if (!isEditing && editAllowed) {
                       setEditingField(editingKey)
                     }

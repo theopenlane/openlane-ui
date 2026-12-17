@@ -18,6 +18,7 @@ import {
   type Column as TanstackColumn,
   type ColumnDef as TanstackColumnDef,
   type ColumnVisibilityState,
+  type ExpandedState,
   type Header as TanstackHeader,
   type ReactTable as TanstackReactTable,
   type Row as TanstackRow,
@@ -60,4 +61,4 @@ export type Table<TData extends RowData> = TanstackReactTable<TableFeatureSet, T
 export type CoreTable<TData extends RowData> = TanstackTable<TableFeatureSet, TData>
 export type VisibilityState = ColumnVisibilityState
 
-export type { CellData, ColumnFiltersState, ColumnResizeDirection, ColumnResizeMode, ColumnSizingState, OnChangeFn, RowData } from '@tanstack/react-table'
+export type { CellData, ColumnFiltersState, ExpandedState, ColumnResizeDirection, ColumnResizeMode, ColumnSizingState, OnChangeFn, RowData } from '@tanstack/react-table'

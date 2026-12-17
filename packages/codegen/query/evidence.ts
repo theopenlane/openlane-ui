@@ -239,7 +239,7 @@ export const GET_EVIDENCE_FILES_PAGINATED = gql`
             detectedMimeType
             id
             uri
-            presignedURL
+            downloadURL
           }
         }
       }
@@ -449,7 +449,7 @@ export const GET_EVIDENCE_FILES_BY_ID = gql`
             detectedMimeType
             id
             uri
-            presignedURL
+            downloadURL
           }
         }
       }

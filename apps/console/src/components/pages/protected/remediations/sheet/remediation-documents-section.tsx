@@ -1,16 +1,15 @@
 'use client'
 
-import React, { useCallback, useMemo } from 'react'
+import React, { useCallback } from 'react'
 import { type UseFormReturn, useWatch } from 'react-hook-form'
 import { Panel } from '@theopenlane/ui/panel'
 import { TableKeyEnum } from '@theopenlane/ui/table-key'
-import { FileOrderField, OrderDirection, type FileWhereInput } from '@repo/codegen/src/schema'
+import { FileOrderField, OrderDirection } from '@repo/codegen/src/schema'
 import { DocumentsSection } from '@/components/shared/documents-section/documents-section'
 import { DocumentsCreateSection } from '@/components/shared/documents-section/documents-create-section'
 import { toFileUploadArgs, type StagedUpload } from '@/components/shared/documents-section/staged-upload'
-import ExistingFilesTable from '@/components/shared/file-upload/existing-files-table'
+import { UnlinkedFilesTable } from '@/components/shared/file-upload/unlinked-files-table'
 import CollapsibleSection from '@/components/shared/collapsible-section/collapsible-section'
-import { TableSkeleton } from '@/components/shared/skeleton/table-skeleton'
 import { useGetRemediationFilesPaginated, useRemediationFileIds, useUpdateRemediation, useUploadRemediationFiles } from '@/lib/graphql-hooks/remediation'
 import { useOrgTablePagination, useOrgTableSort } from '@/hooks/use-org-table-state'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
@@ -27,24 +26,19 @@ type TRemediationDocumentsSectionProps = {
 
 const AttachExistingFiles: React.FC<{ form: UseFormReturn<RemediationFormData>; remediationId: string }> = ({ form, remediationId }) => {
   const selectedFileIds = useWatch({ control: form.control, name: 'fileIDs' }) ?? []
-  const { data: linkedFileIds, isPending: isLoadingLinkedFileIds } = useRemediationFileIds(remediationId)
-  const where = useMemo<FileWhereInput | undefined>(() => (linkedFileIds?.length ? { idNotIn: linkedFileIds } : undefined), [linkedFileIds])
+  const { data: linkedFileIds, isError } = useRemediationFileIds(remediationId)
 
   const setSelected = (fileIds: string[]) => form.setValue('fileIDs', fileIds, { shouldDirty: true })
 
   return (
     <CollapsibleSection label={selectedFileIds.length > 0 ? `Attach existing files (${pluralizeWithCount(selectedFileIds.length, 'file')} selected)` : 'Attach existing files'}>
-      {isLoadingLinkedFileIds ? (
-        <TableSkeleton />
-      ) : (
-        <ExistingFilesTable
-          tableKey={TableKeyEnum.EXISTING_FILES}
-          selectedFileIds={selectedFileIds}
-          onSelect={(file) => setSelected([...(form.getValues('fileIDs') ?? []), file.id])}
-          onDeselect={(fileId) => setSelected((form.getValues('fileIDs') ?? []).filter((id) => id !== fileId))}
-          where={where}
-        />
-      )}
+      <UnlinkedFilesTable
+        linkedFileIds={linkedFileIds}
+        isError={isError}
+        selectedFileIds={selectedFileIds}
+        onSelect={(file) => setSelected([...(form.getValues('fileIDs') ?? []), file.id])}
+        onDeselect={(fileId) => setSelected((form.getValues('fileIDs') ?? []).filter((id) => id !== fileId))}
+      />
     </CollapsibleSection>
   )
 }

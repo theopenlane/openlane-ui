@@ -27,6 +27,7 @@ export const AuthorityField = ({
   editingField,
   setEditingField,
   options,
+  isLoadingOptions,
   handleUpdate,
   hideAvatar,
 }: {
@@ -41,6 +42,7 @@ export const AuthorityField = ({
   editingField: string | null
   setEditingField: (field: string | null) => void
   options: Option[]
+  isLoadingOptions: boolean
   handleUpdate?: (val: UpdateControlInput | UpdateSubcontrolInput, options?: TPersistOptions) => Promise<void>
   hideAvatar?: boolean
 }) => {
@@ -86,6 +88,7 @@ export const AuthorityField = ({
               onChange={(val) => {
                 setEditingField(null)
                 if (!isEditing && handleUpdate) {
+                  if (val === (field.value ?? value?.id ?? '')) return
                   const input = buildClearableUpdate(fieldKey, val, CONTROL_AUTHORITY_CLEAR_KEYS[fieldKey]) as UpdateControlInput | UpdateSubcontrolInput
                   void persistField(fieldKey, val, (options) => handleUpdate(input, options))
                   return
@@ -94,6 +97,8 @@ export const AuthorityField = ({
               }}
               onClose={() => setEditingField(null)}
               autoFocus
+              inlineEdit={!isEditing}
+              loading={isLoadingOptions}
               className="w-full"
             />
           )}
@@ -109,7 +114,7 @@ export const AuthorityField = ({
               <TooltipTrigger
                 type="button"
                 className={`max-w-45 ${isEditAllowed ? 'cursor-pointer ' : 'cursor-not-allowed'} bg-unset `}
-                onDoubleClick={() => {
+                onClick={() => {
                   if (!isEditing && isEditAllowed) setEditingField(editingKey)
                 }}
               >

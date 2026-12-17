@@ -4,8 +4,7 @@ import { type ColumnDef } from '@theopenlane/ui/table-types'
 import { Check, X, Download, Eye, Trash2 } from 'lucide-react'
 import { DateCell } from '@/components/shared/crud-base/columns/date-cell'
 import { createRowActionsColumn } from '@/components/shared/crud-base/columns/row-actions-column'
-import { fileDownload } from '@/components/shared/lib/export'
-import { useNotification, type TErrorProps } from '@/hooks/useNotification'
+import { useDownloadStoredFiles } from '@/lib/graphql-hooks/stored-file'
 import { type TExportColumn } from '@/utils/exportToCSV'
 import { useCreatableEnumOptions, type CustomTypeEnumOption, FILE_CATEGORY_ENUM } from '@/lib/graphql-hooks/custom-type-enum'
 import { createFileCategoryColumn, fileNameColumn, getFileCategory, getFileDisplayName, originalFileNameColumn, type TFile } from './columns'
@@ -21,11 +20,11 @@ type GetEvidenceId = (file: TFile) => string | undefined
 type DocumentColumnsOptions = {
   canEdit: boolean
   categoryOptions: CustomTypeEnumOption[]
-  errorNotification: (props: TErrorProps) => void
   getEvidenceId: GetEvidenceId
   onViewEvidence: (evidenceId: string) => void
   onMarkEvidence: (file: TFile) => void
   onUnmarkEvidence: (file: TFile) => void
+  onDownload: (file: TFile) => void
   onDelete: (file: TFile) => void
 }
 
@@ -37,16 +36,7 @@ export const getDocumentExportColumns = (fileToEvidenceMap: Map<string, string>)
   { label: 'Classified as Evidence', accessor: (file) => (fileToEvidenceMap.has(file.id) ? 'Yes' : 'No') },
 ]
 
-export const getDocumentColumns = ({
-  canEdit,
-  categoryOptions,
-  errorNotification,
-  getEvidenceId,
-  onViewEvidence,
-  onMarkEvidence,
-  onUnmarkEvidence,
-  onDelete,
-}: DocumentColumnsOptions): ColumnDef<TFile>[] => [
+export const getDocumentColumns = ({ canEdit, categoryOptions, getEvidenceId, onViewEvidence, onMarkEvidence, onUnmarkEvidence, onDownload, onDelete }: DocumentColumnsOptions): ColumnDef<TFile>[] => [
   fileNameColumn,
   originalFileNameColumn,
   createFileCategoryColumn(categoryOptions),
@@ -99,8 +89,8 @@ export const getDocumentColumns = ({
       {
         label: 'Download',
         icon: DOWNLOAD_ICON,
-        onClick: (file) => fileDownload(file.presignedURL || '', getFileDisplayName(file), errorNotification),
-        disabled: (file) => !file.presignedURL,
+        onClick: onDownload,
+        disabled: (file) => !file.downloadURL,
       },
       {
         label: 'Delete',
@@ -123,7 +113,7 @@ type DocumentTableColumnsOptions = {
 export const useDocumentTableColumns = ({ canEdit, fileToEvidenceMap, onMarkEvidence, onUnmarkEvidence, onDelete }: DocumentTableColumnsOptions): ColumnDef<TFile>[] => {
   const router = useRouter()
   const pathname = usePathname()
-  const { errorNotification } = useNotification()
+  const { mutate: downloadFiles } = useDownloadStoredFiles()
   const { enumOptions: categoryOptions } = useCreatableEnumOptions(FILE_CATEGORY_ENUM)
 
   return useMemo(
@@ -131,7 +121,6 @@ export const useDocumentTableColumns = ({ canEdit, fileToEvidenceMap, onMarkEvid
       getDocumentColumns({
         canEdit,
         categoryOptions,
-        errorNotification,
         getEvidenceId: (file) => fileToEvidenceMap.get(file.id),
         onViewEvidence: (evidenceId) => {
           const params = new URLSearchParams(window.location.search)
@@ -140,8 +129,9 @@ export const useDocumentTableColumns = ({ canEdit, fileToEvidenceMap, onMarkEvid
         },
         onMarkEvidence,
         onUnmarkEvidence,
+        onDownload: (file) => downloadFiles([{ ...file, providedFileName: getFileDisplayName(file) }]),
         onDelete,
       }),
-    [canEdit, categoryOptions, errorNotification, fileToEvidenceMap, onMarkEvidence, onUnmarkEvidence, onDelete, router, pathname],
+    [canEdit, categoryOptions, downloadFiles, fileToEvidenceMap, onMarkEvidence, onUnmarkEvidence, onDelete, router, pathname],
   )
 }

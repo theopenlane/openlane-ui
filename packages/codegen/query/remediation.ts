@@ -236,7 +236,7 @@ export const GET_REMEDIATION_FILES_PAGINATED = gql`
             categoryName
             id
             uri
-            presignedURL
+            downloadURL
           }
         }
       }

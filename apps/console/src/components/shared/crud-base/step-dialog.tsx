@@ -10,6 +10,7 @@ import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { type UseFormReturn, type FieldValues, FormProvider } from 'react-hook-form'
 import { type ObjectTypes } from '@repo/codegen/src/type-names'
 import { defineStepper } from '@stepperize/react'
+import { goToPrecedingStep } from '@/utils/stepper'
 import { StepHeader } from '@/components/shared/step-header/step-header'
 import { SaveButton } from '@/components/shared/save-button/save-button'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
@@ -105,7 +106,7 @@ export function StepDialog<TFormData extends FieldValues, TCreateInput, TCreateD
           {stepper.isFirst ? (
             <CancelButton onClick={onClose} />
           ) : (
-            <Button type="button" variant="secondary" icon={<ArrowLeft size={16} />} iconPosition="left" onClick={() => stepper.prev()}>
+            <Button type="button" variant="secondary" icon={<ArrowLeft size={16} />} iconPosition="left" onClick={() => goToPrecedingStep(stepper)}>
               Back
             </Button>
           )}
