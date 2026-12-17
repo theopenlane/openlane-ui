@@ -20,6 +20,7 @@ export const toUpperSnakeCase = (input: string): string => {
  * in the raw input (e.g. api_token → API Token, ssoAuthorization → SSO Authorization)
  */
 const ACRONYMS = new Set([
+  'ai',
   'api',
   'sso',
   'oauth',

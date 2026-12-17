@@ -1,4 +1,5 @@
 export const OPENLANE_WEBSITE_URL = 'https://www.theopenlane.io'
+export const CHANGELOG_URL = `${OPENLANE_WEBSITE_URL}/company/changelog`
 export const RESET_SUCCESS_STATE_MS = 3000
 export const SUPPORT_EMAIL_ADDRESS = 'support@theopenlane.io'
 export const SUPPORT_EMAIL = `mailto:${SUPPORT_EMAIL_ADDRESS}`
