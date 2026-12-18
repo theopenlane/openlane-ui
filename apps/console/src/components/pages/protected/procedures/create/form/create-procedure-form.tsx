@@ -33,12 +33,6 @@ import DraftRestoreModal from '@/components/shared/draft-restore-modal/draft-res
 
 const PROCEDURE_DRAFT_KEY = 'draft:procedure-create'
 
-export type TMetadata = {
-  createdAt: string
-  updatedAt: string
-  revision: string
-}
-
 const CreateProcedureForm: React.FC = () => {
   const { form } = useFormSchema()
   const procedureName = useWatch({ control: form.control, name: 'name' })
