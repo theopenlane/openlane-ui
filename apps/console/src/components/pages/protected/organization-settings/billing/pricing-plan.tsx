@@ -15,6 +15,7 @@ import {
 import { type Addon, type BillingInterval, type Module, type SubscriptionItem } from '@/types/stripe'
 import { isBillingInterval, pendingIntervalSwitch } from '@/lib/billing/interval-switch'
 import { currentAndNextPhase } from '@/lib/billing/schedule-phases'
+import { billsByInvoiceThroughout } from '@/lib/billing/payment-methods'
 import { FULL_CATALOG, isBaseModule, isProductActive, productKeyOfPrice } from '@/lib/billing/product-catalog'
 import { ProductCard } from './product-card'
 import { useNotification } from '@/hooks/useNotification'
@@ -107,7 +108,7 @@ const PricingPlan = () => {
   const addons = Object.values(openlaneProducts?.addons || {}).filter(isListed)
 
   const handleSubscribe = async (priceId: string) => {
-    if (!paymentData?.hasPaymentMethod) {
+    if (!paymentData?.hasPaymentMethod && !billsByInvoiceThroughout(schedules[0], subscription)) {
       errorNotification({
         title: 'Payment method required',
         description: 'Please add a payment method before subscribing.',
@@ -244,7 +245,7 @@ const PricingPlan = () => {
             </div>
           )}
         </>
-        <BillingSettings />
+        <BillingSettings subscription={subscription} />
       </div>
     </div>
   )
