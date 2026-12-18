@@ -5,13 +5,15 @@ import { ArrowRight } from 'lucide-react'
 import { Card } from '@theopenlane/ui/cardpanel'
 import { Button } from '@theopenlane/ui/button'
 import { type GetRiskByIdQuery } from '@repo/codegen/src/schema'
+import { PropertyRow } from '@/components/shared/property-row/property-row'
+import { PropertyList } from '@/components/shared/property-row/property-card'
 import Skeleton from '@/components/shared/skeleton/skeleton'
 import { effectiveRiskScore, hasRiskScore, riskImpactWeight, riskLevelForScore, riskLevelMeta, riskLikelihoodLabel, riskLikelihoodWeight, riskWeightLabel } from '@/lib/risk-scoring'
 import { formatScoreValue } from '@/utils/strings'
 import { useSmartRouter } from '@/hooks/useSmartRouter'
 import { type RiskTabValue } from '../view/detail/tabs/risk-detail-tabs'
 import { RiskScoreTile } from './risk-score-badge'
-import { RiskLevelScale, SuggestedResponse } from './risk-level-scale'
+import { RiskLevelScale } from './risk-level-scale'
 import { usePreferredRiskScore } from './preferred-risk-score'
 import { RiskScoringUnavailable } from './risk-scoring-unavailable'
 
@@ -28,6 +30,8 @@ export const RiskScoreCard: React.FC<TRiskScoreCardProps> = ({ risk, children })
   const isResidual = kind === 'residual'
   const inherentScore = effectiveRiskScore(scoring, risk, 'inherent')
   const inherentLevel = riskLevelForScore(inherentScore, scoring?.bands)
+
+  const levelMeta = level ? riskLevelMeta(level) : undefined
 
   const openScoringTab = () => replace({ tab: RISK_SCORING_TAB })
 
@@ -53,7 +57,7 @@ export const RiskScoreCard: React.FC<TRiskScoreCardProps> = ({ risk, children })
       ) : !scoring ? (
         <>
           <RiskScoringUnavailable />
-          {children}
+          <PropertyList>{children}</PropertyList>
         </>
       ) : (
         <div className="flex flex-col gap-4">
@@ -73,17 +77,15 @@ export const RiskScoreCard: React.FC<TRiskScoreCardProps> = ({ risk, children })
 
           <RiskLevelScale bands={scoring.bands} level={level} />
 
-          <div className="flex flex-col gap-2 border-t border-border pt-3">
-            <SuggestedResponse level={level} />
-            {!isResidual && (
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="text-muted-foreground">Residual score</span>
-                <span className="italic text-muted-foreground">Not set</span>
-              </div>
-            )}
+          <div className="border-t border-border pt-3">
+            <PropertyList>
+              <PropertyRow label="Suggested response" tooltip={levelMeta?.tooltip}>
+                {levelMeta?.response}
+              </PropertyRow>
+              {!isResidual && <PropertyRow label="Residual score" />}
+              {children}
+            </PropertyList>
           </div>
-
-          {children}
         </div>
       )}
     </Card>

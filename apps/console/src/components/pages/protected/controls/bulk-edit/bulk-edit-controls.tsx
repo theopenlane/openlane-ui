@@ -217,8 +217,6 @@ const BulkEditRecordsDialog: React.FC<BulkEditRecordsDialogProps> = ({ selectedI
                             name={item.selectedObject.name}
                             isEditAllowed
                             isEditing
-                            hasGap={false}
-                            gridColWidth="240"
                             icon={item.selectedObject.selectOptionEnum === SelectOptionBulkEditControls.Category ? controlIconsMap.Category : controlIconsMap.SubCategory}
                           />
                         </div>

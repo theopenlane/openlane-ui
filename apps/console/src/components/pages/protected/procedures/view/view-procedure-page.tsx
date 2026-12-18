@@ -9,7 +9,8 @@ import TitleField from '@/components/pages/protected/procedures/view/fields/titl
 import { LockOpen } from 'lucide-react'
 import AuthorityCard from '@/components/pages/protected/procedures/view/cards/authority-card.tsx'
 import PropertiesCard from '@/components/pages/protected/procedures/view/cards/properties-card.tsx'
-import HistoricalCard from '@/components/pages/protected/procedures/view/cards/historical-card.tsx'
+import { AuditPropertyRows } from '@/components/shared/property-row/audit-property-rows'
+import { PropertyCard } from '@/components/shared/property-row/property-card'
 import TagsCard from '@/components/pages/protected/procedures/view/cards/tags-card.tsx'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNotification } from '@/hooks/useNotification.tsx'
@@ -36,7 +37,6 @@ import { useAssociationRemoval } from '@/hooks/useAssociationRemoval'
 import { type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 import { ASSOCIATION_REMOVAL_CONFIG, PROCEDURE_ASSOCIATION_SECTIONS, buildAssociationSections } from '@/components/shared/object-association/object-association-config'
 import Loading from '@/app/(protected)/procedures/[id]/view/loading'
-import { Card } from '@theopenlane/ui/cardpanel'
 import { useAccountRoles } from '@/lib/query-hooks/permissions'
 import { type Value } from 'platejs'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
@@ -287,8 +287,7 @@ const ViewProcedurePage: React.FC = () => {
   const sidebarContent = (
     <>
       {memoizedCenterNode && <ObjectAssociationSwitch sections={memoizedSections} centerNode={memoizedCenterNode} canEdit={editAllowed} onRemoveAssociation={handleRemoveAssociation} />}
-      <Card className="p-4">
-        <h3 className="text-lg font-medium mb-2">Properties</h3>
+      <PropertyCard>
         <AuthorityCard
           form={form}
           approver={procedure.approver}
@@ -308,9 +307,9 @@ const ViewProcedurePage: React.FC = () => {
           activeField={editingField}
           setActiveField={setEditingField}
         />
-        <HistoricalCard procedure={procedure} />
+        <AuditPropertyRows record={procedure} />
         <TagsCard form={form} procedure={procedure} isEditing={isEditing} handleUpdate={handleUpdateField} editAllowed={editAllowed} activeField={editingField} setActiveField={setEditingField} />
-      </Card>
+      </PropertyCard>
     </>
   )
 

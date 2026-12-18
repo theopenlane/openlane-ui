@@ -127,6 +127,10 @@ export const PLATFORM = gql`
   query Platform($platformId: ID!) {
     platform(id: $platformId) {
       id
+      createdAt
+      createdBy
+      updatedAt
+      updatedBy
       name
       description
       status

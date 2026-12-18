@@ -1,12 +1,13 @@
 'use client'
 
-import { activatable } from '@theopenlane/ui/lib/a11y'
 import React, { useState } from 'react'
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@theopenlane/ui/form'
 import { Input } from '@theopenlane/ui/input'
 import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import { InfoIcon } from 'lucide-react'
 import { useFormContext } from 'react-hook-form'
+import { InlineEditDisplay } from './inline-edit-display'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import { normalizeUrl } from '@/utils/normalizeUrl'
 import { ExternalLinkValue } from '@/components/shared/external-link/external-link-value'
 
@@ -138,9 +139,9 @@ export const MultiStringField: React.FC<MultiStringFieldProps> = ({
                 )}
               </div>
               {!isFieldEditing && (
-                <div className={`text-sm py-2 rounded-md cursor-pointer px-1 w-full` + (type !== 'link' ? ' hover:bg-accent' : '')} {...activatable(isEditAllowed ? handleClick : undefined)}>
+                <InlineEditDisplay className={`text-sm py-2 rounded-md cursor-pointer px-1 w-full` + (type !== 'link' ? ' hover:bg-accent' : '')} onActivate={isEditAllowed ? handleClick : undefined}>
                   {values.length === 0 ? (
-                    <span className="text-muted-foreground italic">Not set</span>
+                    <EmptyValue />
                   ) : type === 'link' ? (
                     <div className="flex flex-wrap gap-2">
                       {values.map((value) => (
@@ -150,7 +151,7 @@ export const MultiStringField: React.FC<MultiStringFieldProps> = ({
                   ) : (
                     values.join(', ')
                   )}
-                </div>
+                </InlineEditDisplay>
               )}
             </div>
             <FormMessage>{error || validationError}</FormMessage>

@@ -623,7 +623,7 @@ test.describe('exposure — vulnerability assignment (ISS-3013)', () => {
       const rail = page.locator('body')
       await expect(page.getByRole('heading', { name: 'Properties' })).toBeVisible({ timeout: 60_000 })
 
-      await expect(responsibilityValue(rail, 'Assigned to')).toContainText('Not set', { timeout: 30_000 })
+      await expect(responsibilityValue(rail, 'Assigned to')).toContainText('—', { timeout: 30_000 })
       await setResponsibilityOption(page, rail, 'Assigned to', person, person, 'UpdateVulnerability')
       await expect(responsibilityValue(rail, 'Assigned to')).toContainText(person, { timeout: 30_000 })
 

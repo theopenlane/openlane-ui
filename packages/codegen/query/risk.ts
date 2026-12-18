@@ -59,6 +59,9 @@ const RISK_FIELDS = gql`
       email
     }
     createdAt
+    createdBy
+    updatedAt
+    updatedBy
   }
 `
 
