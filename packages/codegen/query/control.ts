@@ -629,15 +629,35 @@ export const GET_CONTROL_SELECT_OPTIONS = gql`
   }
 `
 
-export const GET_CONTROL_CATEGORIES = gql`
-  query GetControlCategories {
-    controlCategories
+export const GET_CONTROL_GROUPS = gql`
+  query GetControlGroups($field: ControlGroupByField!, $where: ControlWhereInput, $after: Cursor) {
+    controlsGroupBy(field: $field, where: $where, after: $after) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      edges {
+        node {
+          key
+        }
+      }
+    }
   }
 `
 
-export const GET_CONTROL_SUBCATEGORIES = gql`
-  query GetControlSubcategories {
-    controlSubcategories
+export const GET_SUBCONTROL_GROUPS = gql`
+  query GetSubcontrolGroups($field: SubcontrolGroupByField!, $after: Cursor) {
+    subcontrolsGroupBy(field: $field, after: $after) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      edges {
+        node {
+          key
+        }
+      }
+    }
   }
 `
 
@@ -1151,16 +1171,6 @@ export const GET_TEMPLATE_CONTROLS_WITH_MAPPINGS = gql`
             referenceFramework
           }
         }
-      }
-    }
-  }
-`
-
-export const GET_CONTROL_CATEGORIES_BY_FRAMEWORK = gql`
-  query GetControlCategoriesByFramework($where: ControlWhereInput) {
-    controlCategoriesByFramework(where: $where) {
-      node {
-        name
       }
     }
   }

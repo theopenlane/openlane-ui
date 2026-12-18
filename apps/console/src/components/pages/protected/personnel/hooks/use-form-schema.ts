@@ -17,7 +17,6 @@ const formSchema = z.object({
   status: z.enum(IdentityHolderUserStatus).optional(),
   identityHolderType: z.enum(IdentityHolderIdentityHolderType).optional(),
   isActive: z.boolean().optional(),
-  isOpenlaneUser: z.boolean().optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
   externalUserID: z.string().optional(),
@@ -40,7 +39,6 @@ export const bulkEditFieldSchema = z.object({
   identityHolderType: z.enum(IdentityHolderIdentityHolderType).optional(),
   internalOwner: responsibilityFieldSchema,
   isActive: z.boolean().optional(),
-  isOpenlaneUser: z.boolean().optional(),
   environmentName: z.string().optional(),
   scopeName: z.string().optional(),
 })

@@ -34,7 +34,7 @@ const MapControlsFormFilters: React.FC<Props> = ({ onFilterChange, enableSubcont
   const selectedCategoryValues = useMemo(() => categoryOpts.map((o) => o.value), [categoryOpts])
 
   const { data } = useGetControlCategories({})
-  const categories = data?.controlCategories ?? []
+  const categories = data ?? []
 
   const { standardOptions } = useStandardsSelect({
     where: organizationStandardsWhere(currentOrgId),

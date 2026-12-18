@@ -8,10 +8,10 @@ import {
   GET_ALL_CONTROLS,
   GET_CONTROL_BY_ID,
   GET_CONTROL_BY_ID_MINIFIED,
-  GET_CONTROL_CATEGORIES,
+  GET_CONTROL_GROUPS,
   GET_CONTROL_COUNTS_BY_STATUS,
   GET_CONTROL_SELECT_OPTIONS,
-  GET_CONTROL_SUBCATEGORIES,
+  GET_SUBCONTROL_GROUPS,
   GET_CONTROLS_PAGINATED,
   UPDATE_CONTROL,
   GET_CONTROLS_PAGINATED_WITH_LIST_FIELDS,
@@ -35,7 +35,6 @@ import {
   UPDATE_CSV_BULK_CONTROL,
   GET_EXISTING_CONTROLS_FOR_ORGANIZATION,
   GET_AUDITOR_DASHBOARD_CONTROLS,
-  GET_CONTROL_CATEGORIES_BY_FRAMEWORK,
   GET_CONTROL_IDS,
   GET_CONTROLS_FOR_IMPORT_PREVIEW,
   GET_CONTROL_ACTIVITY,
@@ -57,13 +56,17 @@ import {
   type GetTemplateControlsWithMappingsQuery,
   type GetControlByIdMinifiedQueryVariables,
   type GetControlByIdQuery,
-  type GetControlCategoriesQuery,
+  ControlGroupByField,
+  type GetControlGroupsQuery,
+  type GetControlGroupsQueryVariables,
   type GetControlCountsByStatusQuery,
   type GetControlSelectOptionsQuery,
   type GetControlSelectOptionsQueryVariables,
   type GetControlsPaginatedQuery,
   type GetControlsPaginatedQueryVariables,
-  type GetControlSubcategoriesQuery,
+  SubcontrolGroupByField,
+  type GetSubcontrolGroupsQuery,
+  type GetSubcontrolGroupsQueryVariables,
   type UpdateBulkCsvControlMutation,
   type UpdateBulkCsvControlMutationVariables,
   type UpdateControlMutation,
@@ -102,8 +105,6 @@ import {
   type ControlReportsQueryVariables,
   type GetAuditorDashboardControlsQuery,
   type GetAuditorDashboardControlsQueryVariables,
-  type GetControlCategoriesByFrameworkQuery,
-  type GetControlCategoriesByFrameworkQueryVariables,
   type GetControlIdsQuery,
   type GetControlIdsQueryVariables,
   ControlReportOrderField,
@@ -449,25 +450,35 @@ export const useControlSelect = ({ where, enabled = true }: { where?: ControlWhe
   }
 }
 
-export const useGetControlCategories = ({ enabled = true }: { enabled?: boolean }) => {
+const useCategoryNames = (field: ControlGroupByField, enabled: boolean, where?: ControlWhereInput, includeSubcontrols = true) => {
   const { client } = useGraphQLClient()
+  const key = field === ControlGroupByField.CATEGORY ? 'controlCategories' : 'controlSubcategories'
 
-  return useQuery<GetControlCategoriesQuery, Error>({
-    queryKey: ['controlCategories'],
-    queryFn: () => client.request<GetControlCategoriesQuery>(GET_CONTROL_CATEGORIES),
+  return useQuery({
+    queryKey: includeSubcontrols ? [key] : [key, 'by-framework', where],
+    queryFn: async () => {
+      const [controls, subcontrols] = await Promise.all([
+        fetchAllConnectionNodes(async (after) => {
+          const data = await client.request<GetControlGroupsQuery, GetControlGroupsQueryVariables>(GET_CONTROL_GROUPS, { field, where, after })
+          return data.controlsGroupBy
+        }),
+        includeSubcontrols
+          ? fetchAllConnectionNodes(async (after) => {
+              const data = await client.request<GetSubcontrolGroupsQuery, GetSubcontrolGroupsQueryVariables>(GET_SUBCONTROL_GROUPS, { field: SubcontrolGroupByField[field], after })
+              return data.subcontrolsGroupBy
+            })
+          : [],
+      ])
+      const names = [...controls, ...subcontrols].map(({ key }) => key).filter((name): name is string => !!name)
+      return Array.from(new Set(names)).sort()
+    },
     enabled,
   })
 }
 
-export const useGetControlSubcategories = ({ enabled = true }: { enabled?: boolean }) => {
-  const { client } = useGraphQLClient()
+export const useGetControlCategories = ({ enabled = true }: { enabled?: boolean }) => useCategoryNames(ControlGroupByField.CATEGORY, enabled)
 
-  return useQuery<GetControlSubcategoriesQuery, Error>({
-    queryKey: ['controlSubcategories'],
-    queryFn: () => client.request<GetControlSubcategoriesQuery>(GET_CONTROL_SUBCATEGORIES),
-    enabled,
-  })
-}
+export const useGetControlSubcategories = ({ enabled = true }: { enabled?: boolean }) => useCategoryNames(ControlGroupByField.SUBCATEGORY, enabled)
 
 export function useFetchAllControls(where?: ControlWhereInput, enabled = true) {
   const { client } = useGraphQLClient()
@@ -818,17 +829,9 @@ export const useTemplateControlsWithMappings = ({ where, enabled = true }: { whe
 }
 
 export const useGetControlCategoriesByFramework = ({ where, enabled = true }: { where?: ControlWhereInput; enabled?: boolean }) => {
-  const { client } = useGraphQLClient()
+  const queryResult = useCategoryNames(ControlGroupByField.CATEGORY, enabled, where, false)
 
-  const queryResult = useQuery<GetControlCategoriesByFrameworkQuery, Error>({
-    queryKey: ['controlCategories', 'by-framework', where],
-    queryFn: () => client.request<GetControlCategoriesByFrameworkQuery, GetControlCategoriesByFrameworkQueryVariables>(GET_CONTROL_CATEGORIES_BY_FRAMEWORK, { where }),
-    enabled,
-  })
-
-  const categories = useMemo(() => Array.from(new Set((queryResult.data?.controlCategoriesByFramework ?? []).map((edge) => edge.node.name))), [queryResult.data])
-
-  return { ...queryResult, categories }
+  return { ...queryResult, categories: queryResult.data ?? [] }
 }
 
 const CONTROL_IDS_PAGE_SIZE = 100

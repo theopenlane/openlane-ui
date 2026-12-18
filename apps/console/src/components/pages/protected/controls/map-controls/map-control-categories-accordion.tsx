@@ -47,7 +47,7 @@ const MapControlCategoriesAccordion = ({ controlData, droppedControls, expandedI
   })
 
   const categories = useMemo(() => {
-    const cats = data?.controlCategories?.filter((c): c is string => !!c) || []
+    const cats = data ?? []
     cats.push('Custom')
     return cats
   }, [data])
