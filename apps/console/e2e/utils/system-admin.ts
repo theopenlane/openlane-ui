@@ -30,9 +30,14 @@ const findStoreId = async (): Promise<string> => {
   return store.id
 }
 
-export const grantSystemAdmin = async (userId: string): Promise<void> => {
-  const storeId = await findStoreId()
-  const tupleKey = { user: `user:${userId}`, relation: SYSTEM_ADMIN_RELATION, object: SYSTEM_OBJECT }
+type TupleKey = { user: string; relation: string; object: string }
 
-  await fga('POST', `/stores/${storeId}/write`, { writes: { tuple_keys: [tupleKey], on_duplicate: 'ignore' } })
+const writeTuples = async (tupleKeys: TupleKey[]): Promise<void> => {
+  const storeId = await findStoreId()
+  await fga('POST', `/stores/${storeId}/write`, { writes: { tuple_keys: tupleKeys, on_duplicate: 'ignore' } })
 }
+
+export const grantSystemAdmin = (userId: string): Promise<void> => writeTuples([{ user: `user:${userId}`, relation: SYSTEM_ADMIN_RELATION, object: SYSTEM_OBJECT }])
+
+export const enableModules = (organizationId: string, modules: string[]): Promise<void> =>
+  writeTuples(modules.map((module) => ({ user: `organization:${organizationId}`, relation: 'enabled', object: `feature:${module}` })))

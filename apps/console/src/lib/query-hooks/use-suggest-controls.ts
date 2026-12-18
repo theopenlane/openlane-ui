@@ -24,7 +24,6 @@ import {
 } from '@repo/codegen/src/schema'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
-import { OPENLANE_TRUST_CENTER_STANDARD } from '@/constants/system-standards'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { useOrganization } from '@/hooks/useOrganization'
 import { useHasObjectType } from '@/lib/subscription-plan/hooks/use-module-access'
@@ -304,8 +303,7 @@ type TRelatedControl = NonNullable<GetControlRelatedControlsQuery['control']['re
 
 const isInherited = (control: TRelatedControl) => 'inheritedFromSubcontrolIDs' in control && !!control.inheritedFromSubcontrolIDs?.length
 
-const isDirectlyMappedAndLinkable = (control: TRelatedControl) =>
-  !isInherited(control) && !(control.status && INACTIVE_CONTROL_STATUSES.includes(control.status)) && control.referenceFramework !== OPENLANE_TRUST_CENTER_STANDARD.shortName
+const isDirectlyMappedAndLinkable = (control: TRelatedControl) => !isInherited(control) && !(control.status && INACTIVE_CONTROL_STATUSES.includes(control.status))
 
 const toMappingSuggestions = (sourceId: string, related: TRelatedControl[]): TSuggestedControl[] => {
   const suggestions = related

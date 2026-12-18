@@ -20,6 +20,7 @@ export const useModuleGatedQuery = <TData>({ objectType, queryKey, queryFn, enab
     data: hasFreshData ? queryResult.data : undefined,
     hasAccess,
     isError: isEnabled && queryResult.isError,
+    error: isEnabled ? queryResult.error : null,
     isLoading: enabled && (isAccessLoading || (hasAccess && (queryResult.isPending || queryResult.isPlaceholderData))),
   }
 }
