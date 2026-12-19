@@ -14,6 +14,8 @@ import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import { StatusLine } from '@/components/shared/status-line/status-line'
 import EmptyTabState from '@/components/shared/crud-base/tabs/empty-tab-state'
 import { pluralize } from '@/utils/strings'
+import { StartAccessReviewAction } from '@/components/pages/protected/reviews/access-review/start-access-review-action'
+import { useCanStartAccessReview } from '@/components/pages/protected/reviews/access-review/use-can-start-access-review'
 import DirectoryCoverageStats from './directory-coverage-stats'
 import DirectoryGroupCard from './directory-group-card'
 
@@ -42,6 +44,7 @@ const DirectoryTab: React.FC<DirectoryTabProps> = ({ vendor }) => {
 
   const listedGroups = useMemo(() => (target.group ? groups.filter((group) => group.id !== target.group?.id) : groups), [groups, target.group])
   const emptyGroupCount = coverage.emptyGroups ?? 0
+  const canStartAccessReview = useCanStartAccessReview()
   const { data: providersData } = useIntegrationProviders()
   const sourceLabelFor = useMemo(() => {
     const showSourceLabel = new Set([...groups, ...(target.group ? [target.group] : [])].map((group) => group.managedBy).filter(Boolean)).size > 1
@@ -65,17 +68,20 @@ const DirectoryTab: React.FC<DirectoryTabProps> = ({ vendor }) => {
   return (
     <div className="space-y-4">
       <DirectoryCoverageStats totalGroups={coverage.totalGroups} totalAccounts={coverage.totalAccounts} matchedAccounts={coverage.matchedAccounts} />
-      {emptyGroupCount > 0 && (
-        <div className="flex items-center justify-end">
-          <Button
-            type="button"
-            variant="outline"
-            icon={showEmptyGroups ? <EyeOff size={14} strokeWidth={2} /> : <Eye size={14} strokeWidth={2} />}
-            iconPosition="left"
-            onClick={() => setShowEmptyGroups((prev) => !prev)}
-          >
-            {showEmptyGroups ? `Hide empty groups (${emptyGroupCount})` : `Show empty groups (${emptyGroupCount})`}
-          </Button>
+      {(canStartAccessReview || emptyGroupCount > 0) && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <StartAccessReviewAction vendorId={vendor.id} />
+          {emptyGroupCount > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              icon={showEmptyGroups ? <EyeOff size={14} strokeWidth={2} /> : <Eye size={14} strokeWidth={2} />}
+              iconPosition="left"
+              onClick={() => setShowEmptyGroups((prev) => !prev)}
+            >
+              {showEmptyGroups ? `Hide empty groups (${emptyGroupCount})` : `Show empty groups (${emptyGroupCount})`}
+            </Button>
+          )}
         </div>
       )}
       {targetMissing && <div className="text-sm text-muted-foreground">The linked group is not part of this vendor’s directory.</div>}

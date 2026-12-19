@@ -21,9 +21,13 @@ export const accessReviewFollowUpTaskId = (metadata: unknown): string | null => 
   return typeof followUpTaskID === 'string' && followUpTaskID ? followUpTaskID : null
 }
 
-export const withFollowUpTaskId = (metadata: unknown, followUpTaskID: string): Record<string, unknown> => ({
+export const accessReviewIncludesInactive = (metadata: unknown): boolean => accessReviewDetails(metadata).includeInactive === true
+
+type TAccessReviewDetailsPatch = { followUpTaskID?: string; includeInactive?: boolean }
+
+export const withAccessReviewDetails = (metadata: unknown, patch: TAccessReviewDetailsPatch): Record<string, unknown> => ({
   ...(isRecord(metadata) ? metadata : {}),
-  [ACCESS_REVIEW_METADATA_KEY]: { ...accessReviewDetails(metadata), followUpTaskID },
+  [ACCESS_REVIEW_METADATA_KEY]: { ...accessReviewDetails(metadata), ...patch },
 })
 
 export const hasAccessReviewKind = ({ reviewKindName }: Pick<ReviewsNodeNonNull, 'reviewKindName'>): boolean => reviewKindName?.trim().toLowerCase() === REVIEW_KIND_NAMES.userAccess.toLowerCase()

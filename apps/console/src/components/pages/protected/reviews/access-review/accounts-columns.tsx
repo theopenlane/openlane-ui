@@ -4,12 +4,14 @@ import { type ColumnDef } from '@theopenlane/ui/table-types'
 import { Button } from '@theopenlane/ui/button'
 import { TruncatedCell } from '@theopenlane/ui/data-table'
 import { cn } from '@theopenlane/ui/lib/utils'
+import { BooleanCell } from '@/components/shared/crud-base/columns/boolean-cell'
 import { EmptyValue } from '@/components/shared/empty-value/empty-value'
+import { UserStatusLabel } from '@/components/shared/enum-mapper/user-status-enum'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
 import ObjectSheetLink from '@/components/shared/object-sheet-link/object-sheet-link'
 import { useOpenObjectSheet } from '@/providers/sheet-navigation-provider'
-import { formatGroups, type TAccessReviewRow } from './access-review-accounts'
+import { formatGroups, isActiveAccount, type TAccessReviewRow } from './access-review-accounts'
 import { ACCESS_DECISIONS, type TAccessDecision } from './access-review-decisions'
 import { DECISION_META, DecisionLabel } from './access-decision-meta'
 
@@ -106,6 +108,20 @@ export const buildAccountColumns = (handlers: TDecisionHandlers | null, withPers
     size: 90,
     minSize: 80,
     cell: ({ row }) => getEnumLabel(row.original.account.accountType ?? undefined) || <EmptyValue />,
+  },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    size: 130,
+    minSize: 110,
+    cell: ({ row }) => <UserStatusLabel status={row.original.account.status} />,
+  },
+  {
+    accessorKey: 'active',
+    header: 'Active',
+    size: 80,
+    minSize: 70,
+    cell: ({ row }) => <BooleanCell value={isActiveAccount(row.original)} />,
   },
   {
     accessorKey: 'decision',

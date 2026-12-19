@@ -24,11 +24,12 @@ import {
   buildAccessReviewRows,
   defaultAccessReviewSummary,
   followUpItems,
+  rowsInScope,
   followUpTitle,
   withDecisions,
   type TFollowUpItem,
 } from './access-review-accounts'
-import { accessReviewFollowUpTaskId, withFollowUpTaskId } from '@/components/pages/protected/reviews/common/access-review-target'
+import { accessReviewFollowUpTaskId, accessReviewIncludesInactive, withAccessReviewDetails } from '@/components/pages/protected/reviews/common/access-review-target'
 import { countDecisions, mergeDecisions, parseDecisions, toReviewMetadata } from './access-review-decisions'
 import { followUpChecklist, type TAccessFollowUp } from './access-review-follow-up'
 import { type TAccessReviewDraft } from './use-access-review-draft'
@@ -119,23 +120,30 @@ export const useAccessReviewActions = ({ review, directoryName, draft, loadAccou
     return latest
   }
 
-  const settleAfterRefresh = async ({ edits, summaryEdit }: Pick<TAccessReviewDraft, 'edits' | 'summaryEdit'>) => {
+  const settleAfterRefresh = async ({ edits, summaryEdit, includeInactiveEdit }: Pick<TAccessReviewDraft, 'edits' | 'summaryEdit' | 'includeInactiveEdit'>) => {
     const { isSuccess } = await refetch({ cancelRefetch: false })
-    if (isSuccess) draft.settleSaved(edits, summaryEdit)
+    if (isSuccess) draft.settleSaved(edits, summaryEdit, includeInactiveEdit)
   }
 
   const saveDraft = () =>
     run('draft', async () => {
-      const { edits, summaryEdit } = draft
+      const { edits, summaryEdit, includeInactiveEdit } = draft
       draft.commitNote()
       const latest = await loadOpenReview()
       const input: UpdateReviewInput = {
-        ...(draft.hasEdits ? { metadata: toReviewMetadata(latest.metadata, mergeDecisions(parseDecisions(latest.metadata), edits)) } : {}),
+        ...(draft.hasEdits || includeInactiveEdit !== null
+          ? {
+              metadata: toReviewMetadata(
+                includeInactiveEdit === null ? latest.metadata : withAccessReviewDetails(latest.metadata, { includeInactive: includeInactiveEdit }),
+                mergeDecisions(parseDecisions(latest.metadata), edits),
+              ),
+            }
+          : {}),
         ...(summaryEdit !== null ? summaryInput(summaryEdit) : {}),
         ...buildReviewActionUpdateInput('draft', latest, new Date().toISOString()),
       }
       await updateReview({ updateReviewId: review.id, input })
-      await settleAfterRefresh({ edits, summaryEdit })
+      await settleAfterRefresh({ edits, summaryEdit, includeInactiveEdit })
     })
 
   const saveFollowUpTask = async (metadata: unknown, items: TFollowUpItem[], { assigneeID, due }: TAccessFollowUp): Promise<unknown> => {
@@ -165,16 +173,19 @@ export const useAccessReviewActions = ({ review, directoryName, draft, loadAccou
     followUpTaskIdRef.current = taskId
     if (linkedTask) return metadata
 
-    const linkedMetadata = withFollowUpTaskId(metadata, taskId)
+    const linkedMetadata = withAccessReviewDetails(metadata, { followUpTaskID: taskId })
     await updateReview({ updateReviewId: review.id, input: { addTaskIDs: [taskId], metadata: linkedMetadata } })
     return linkedMetadata
   }
 
   const complete = (action: 'complete' | 'completeAndApprove', { writtenSummary, followUp, ...controls }: TCompletion) =>
     run(action, async () => {
-      const { edits, summaryEdit } = draft
+      const { edits, summaryEdit, includeInactive, includeInactiveEdit } = draft
       const latest = await loadOpenReview()
-      const rows = buildAccessReviewRows(await loadAccounts(), withPersonnel)
+      if ((includeInactiveEdit ?? accessReviewIncludesInactive(latest.metadata)) !== includeInactive) {
+        throw new UserFacingError('Someone else changed which accounts this review includes. Go back to accounts to check them.')
+      }
+      const rows = rowsInScope(buildAccessReviewRows(await loadAccounts(), withPersonnel), includeInactive)
       const finalRows = withDecisions(rows, mergeDecisions(parseDecisions(latest.metadata), edits))
       if (finalRows.length === 0 || countDecided(finalRows) < finalRows.length) {
         throw new UserFacingError('Some accounts still need a decision. Go back to accounts to finish them.')
@@ -191,14 +202,14 @@ export const useAccessReviewActions = ({ review, directoryName, draft, loadAccou
         input: {
           ...buildReviewActionUpdateInput(action, latest, now.toISOString()),
           ...summaryInput(writtenSummary ?? defaultAccessReviewSummary(directoryName, finalRows.length, countDecisions(Object.values(decisions)))),
-          metadata: toReviewMetadata(metadata, decisions),
+          metadata: toReviewMetadata(withAccessReviewDetails(metadata, { includeInactive }), decisions),
           ...(normalizeResponsibilityField(getReviewedBySource(latest)) ? {} : sessionReviewedByInput(session)),
           ...controlLinkInput(latest, controls),
         },
         reviewFiles: [file],
       })
       await stampLinkedRisks(now.toISOString())
-      await settleAfterRefresh({ edits, summaryEdit })
+      await settleAfterRefresh({ edits, summaryEdit, includeInactiveEdit })
     })
 
   return { pendingAction, saveDraft, complete, updateFields }

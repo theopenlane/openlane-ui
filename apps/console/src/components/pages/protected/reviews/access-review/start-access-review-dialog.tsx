@@ -29,20 +29,20 @@ import { pluralizeWithCount } from '@/utils/strings'
 import { defaultAccessReviewTitle } from './access-review-accounts'
 
 type TStartAccessReviewDialogProps = {
+  vendorId?: string
   onClose: () => void
 }
 
-export const StartAccessReviewDialog: React.FC<TStartAccessReviewDialogProps> = ({ onClose }) => {
+export const StartAccessReviewDialog: React.FC<TStartAccessReviewDialogProps> = ({ vendorId, onClose }) => {
   const labelId = useId()
   const router = useRouter()
   const { data: session } = useSession()
   const { errorNotification, warningNotification } = useNotification()
   const [selectedName, setSelectedName] = useState<string | null>(null)
   const { pending, runExclusive } = useExclusiveAction<'start'>()
-  const [isOpeningReview, setIsOpeningReview] = useState(false)
-  const isCreating = pending !== null || isOpeningReview
+  const isCreating = pending !== null
 
-  const { directories, isPending, isError } = useDirectories()
+  const { directories, isPending, isError } = useDirectories({ vendorId })
   const { data: providerData } = useIntegrationProviders()
   const hasVendors = useHasObjectType(ObjectTypes.ENTITY)
   const writableKindName = useWritableEnumName(REVIEW_KIND_ENUM)
@@ -55,7 +55,8 @@ export const StartAccessReviewDialog: React.FC<TStartAccessReviewDialogProps> = 
     where: { hasIntegrationsWith: [{ hasDirectoryAccountsWith: [{ directoryName }] }] },
     enabled: hasVendors && !!directoryName,
   })
-  const vendorIds = directoryName && hasVendors && !isVendorLoading ? vendorOptions.map(({ value }) => value) : []
+  const directoryVendorIds = directoryName && hasVendors && !isVendorLoading ? vendorOptions.map(({ value }) => value) : []
+  const vendorIds = vendorId && !directoryVendorIds.includes(vendorId) ? [vendorId, ...directoryVendorIds] : directoryVendorIds
 
   const reviewKindName = writableKindName(REVIEW_KIND_NAMES.userAccess)
   const isEmpty = !isPending && !isError && directories.length === 0
@@ -87,7 +88,7 @@ export const StartAccessReviewDialog: React.FC<TStartAccessReviewDialogProps> = 
         },
       })
       await linkVendors(created.review.id)
-      setIsOpeningReview(true)
+      onClose()
       router.push(accessReviewHref(created.review.id))
     } catch (error) {
       errorNotification({ title: 'Could not start the access review', description: parseErrorMessage(error) })

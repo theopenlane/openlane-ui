@@ -7,12 +7,12 @@ import { DataTable } from '@theopenlane/ui/data-table'
 import { Input } from '@theopenlane/ui/input'
 import { TableKeyEnum } from '@theopenlane/ui/table-key'
 import { type VisibilityState } from '@theopenlane/ui/table-types'
-import { DirectoryAccountDirectoryAccountType } from '@repo/codegen/src/schema'
+import { DirectoryAccountDirectoryAccountStatus, DirectoryAccountDirectoryAccountType } from '@repo/codegen/src/schema'
 import ColumnVisibilityMenu, { getInitialVisibility } from '@/components/shared/column-visibility-menu/column-visibility-menu'
 import { createSelectColumn } from '@/components/shared/crud-base/columns/select-column'
 import { getMappedColumns } from '@/components/shared/crud-base/columns/get-mapped-columns'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
-import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
+import { enumToOptions, enumValuesToOptions } from '@/components/shared/enum-mapper/common-enum'
 import { LinearBar } from '@/components/shared/linear-bar/linear-bar'
 import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
@@ -28,17 +28,28 @@ import { useLocalPages } from './use-local-pages'
 
 type TAccountsStepProps = {
   rows: TAccessReviewRow[]
+  inactiveCount: number
   decidedCount: number
   isLoading: boolean
   canEdit: boolean
   withPersonnel: boolean
-  draft: Pick<TAccessReviewDraft, 'openNote' | 'decide' | 'clearDecision' | 'startNote' | 'setNote' | 'commitNote' | 'cancelNote'>
+  draft: Pick<TAccessReviewDraft, 'openNote' | 'decide' | 'clearDecision' | 'startNote' | 'setNote' | 'commitNote' | 'cancelNote' | 'includeInactive' | 'setIncludeInactive'>
 }
 
 const UNDECIDED = 'UNDECIDED'
 const FLAGGED = 'FLAGGED'
 
-const FILTER_GROUPS: (TFilterGroup<string> & { valueOf: (row: TAccessReviewRow) => string })[] = [
+type TRowFilterGroup = TFilterGroup<string> & { valueOf: (row: TAccessReviewRow) => string }
+
+const STATUS_FILTER_GROUP: TRowFilterGroup = {
+  label: 'Status',
+  options: enumValuesToOptions(Object.values(DirectoryAccountDirectoryAccountStatus).filter((status) => status !== DirectoryAccountDirectoryAccountStatus.DELETED)),
+  valueOf: ({ account }) => account.status,
+}
+
+const STATUS_FILTER_VALUES = new Set(STATUS_FILTER_GROUP.options.map(({ value }) => value))
+
+const BASE_FILTER_GROUPS: TRowFilterGroup[] = [
   {
     label: 'Decision',
     options: [{ value: UNDECIDED, label: 'Needs a decision' }, ...ACCESS_DECISIONS.map((value) => ({ value, label: DECISION_META[value].label }))],
@@ -48,28 +59,32 @@ const FILTER_GROUPS: (TFilterGroup<string> & { valueOf: (row: TAccessReviewRow) 
   { label: 'Type', options: enumToOptions(DirectoryAccountDirectoryAccountType), valueOf: ({ account }) => account.accountType ?? '' },
 ]
 
-const matchesFilters = (row: TAccessReviewRow, filters: string[]) =>
-  FILTER_GROUPS.every(({ options, valueOf }) => {
-    const active = options.filter(({ value }) => filters.includes(value))
-    return active.length === 0 || active.some(({ value }) => value === valueOf(row))
+const SCOPED_FILTER_GROUPS = { activeOnly: BASE_FILTER_GROUPS, all: [...BASE_FILTER_GROUPS, STATUS_FILTER_GROUP] }
+
+const activeFilterGroups = (groups: TRowFilterGroup[], filters: string[]) =>
+  groups.flatMap(({ options, valueOf }) => {
+    const values = new Set(options.flatMap(({ value }) => (filters.includes(value) ? [value] : [])))
+    return values.size > 0 ? [{ values, valueOf }] : []
   })
 
 const matchesSearch = ({ name, email, groups }: TAccessReviewRow, term: string) => [name, email ?? '', ...groups].some((text) => text.toLowerCase().includes(term))
 
-export const AccountsStep: React.FC<TAccountsStepProps> = ({ rows, decidedCount, isLoading, canEdit, withPersonnel, draft }) => {
-  const { openNote, decide, clearDecision, startNote, setNote, commitNote, cancelNote } = draft
+export const AccountsStep: React.FC<TAccountsStepProps> = ({ rows, inactiveCount, decidedCount, isLoading, canEdit, withPersonnel, draft }) => {
+  const { openNote, decide, clearDecision, startNote, setNote, commitNote, cancelNote, includeInactive, setIncludeInactive } = draft
   const openRowId = openNote?.rowId ?? null
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState<string[]>([])
   const [selected, setSelected] = useState<{ id: string }[]>([])
   const [isBulkChangeOpen, setIsBulkChangeOpen] = useState(false)
   const [bulkNotes, setBulkNotes] = useState('')
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => getInitialVisibility(TableKeyEnum.ACCESS_REVIEW_ACCOUNTS, {}))
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => getInitialVisibility(TableKeyEnum.ACCESS_REVIEW_ACCOUNTS, { active: false }))
 
+  const filterGroups = includeInactive ? SCOPED_FILTER_GROUPS.all : SCOPED_FILTER_GROUPS.activeOnly
   const visibleRows = useMemo(() => {
     const term = search.trim().toLowerCase()
-    return rows.filter((row) => row.id === openRowId || (matchesFilters(row, filters) && (!term || matchesSearch(row, term))))
-  }, [rows, filters, search, openRowId])
+    const active = activeFilterGroups(filterGroups, filters)
+    return rows.filter((row) => row.id === openRowId || (active.every(({ values, valueOf }) => values.has(valueOf(row))) && (!term || matchesSearch(row, term))))
+  }, [rows, filterGroups, filters, search, openRowId])
   const { pageRows, pagination, setPagination, resetPage, paginationMeta } = useLocalPages(visibleRows)
 
   const onDecide = useCallback(
@@ -150,7 +165,19 @@ export const AccountsStep: React.FC<TAccountsStepProps> = ({ rows, decidedCount,
               storageKey={TableKeyEnum.ACCESS_REVIEW_ACCOUNTS}
             />
             <DecisionFilter
-              groups={FILTER_GROUPS}
+              groups={filterGroups}
+              toggle={{
+                label: 'Active',
+                optionLabel: 'Active accounts only',
+                checked: !includeInactive,
+                disabled: !canEdit,
+                onCheckedChange: (checked) => {
+                  setIncludeInactive(!checked)
+                  if (checked) setFilters((current) => current.filter((value) => !STATUS_FILTER_VALUES.has(value)))
+                  setSelected([])
+                  resetPage()
+                },
+              }}
               selected={filters}
               onChange={(next) => {
                 setFilters(next)
@@ -170,7 +197,15 @@ export const AccountsStep: React.FC<TAccountsStepProps> = ({ rows, decidedCount,
           pagination={pagination}
           onPaginationChange={setPagination}
           paginationMeta={paginationMeta}
-          noDataMarkup={<TableEmptyState fallback="This directory has no accounts to review." />}
+          noDataMarkup={
+            <TableEmptyState
+              fallback={
+                inactiveCount > 0 && !includeInactive
+                  ? `All ${pluralizeWithCount(inactiveCount, 'account')} in this directory are inactive. Turn off “Active accounts only” in Filter to review them.`
+                  : 'This directory has no accounts to review.'
+              }
+            />
+          }
           expansion={{ expanded: openRowId ? { [openRowId]: true } : {}, onExpandedChange: commitNote }}
           renderExpandedRow={({ original }) =>
             openNote?.rowId === original.id && (

@@ -36,6 +36,7 @@ import { getNodes } from '@/lib/graphql-hooks/connection'
 import { fetchAllConnectionNodes } from '@/lib/graphql-hooks/fetch-all-connection-nodes'
 import { compareNatural } from '@/lib/sort'
 import { useHasObjectType } from '@/lib/subscription-plan/hooks/use-module-access'
+import { vendorIntegrationWhere } from '@/lib/graphql-hooks/vendor-directory'
 
 type GetAllDirectoryAccountsArgs = {
   where?: DirectoryAccountsWithFilterQueryVariables['where']
@@ -117,9 +118,12 @@ const IN_DIRECTORY = { removedAtIsNil: true, statusNEQ: DirectoryAccountDirector
 
 const directoryWhere = (directoryName: string): DirectoryAccountWhereInput => ({ ...IN_DIRECTORY, directoryName })
 
-export const useDirectories = ({ directoryName }: { directoryName?: string } = {}) => {
+export const useDirectories = ({ directoryName, vendorId }: { directoryName?: string; vendorId?: string } = {}) => {
   const { client } = useGraphQLClient()
-  const where = directoryName ? directoryWhere(directoryName) : { ...IN_DIRECTORY, directoryNameNotNil: true }
+  const where: DirectoryAccountWhereInput = {
+    ...(directoryName ? directoryWhere(directoryName) : { ...IN_DIRECTORY, directoryNameNotNil: true }),
+    ...(vendorId ? { hasIntegrationWith: vendorIntegrationWhere(vendorId) } : {}),
+  }
 
   const queryResult = useQuery({
     queryKey: ['directoryAccounts', 'directories', where],

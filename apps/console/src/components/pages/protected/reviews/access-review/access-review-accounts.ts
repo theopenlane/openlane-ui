@@ -90,6 +90,10 @@ export const withDecisions = (rows: TAccessReviewRow[], decisions: TAccessDecisi
     return { ...row, decision: isForAnotherAccount ? undefined : entry }
   })
 
+export const isActiveAccount = ({ account }: Pick<TAccessReviewRow, 'account'>) => account.status === DirectoryAccountDirectoryAccountStatus.ACTIVE
+
+export const rowsInScope = (rows: TAccessReviewRow[], includeInactive: boolean) => (includeInactive ? rows : rows.filter(isActiveAccount))
+
 export const countDecided = (rows: TAccessReviewRow[]) => rows.filter(({ decision }) => isDecided(decision)).length
 
 export const defaultAccessReviewTitle = (directoryName: string, now: Date) => `Q${Math.floor(now.getMonth() / 3) + 1} ${directoryName} Access Review`

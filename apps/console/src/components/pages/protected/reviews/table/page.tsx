@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useMemo, useRef } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
+import { FilePlus, ShieldCheck } from 'lucide-react'
 import useFormSchema, { bulkEditFieldSchema, type ReviewBulkEditAssociations } from '../hooks/use-form-schema'
 
 import { type ReviewDetailNode, useReview, useCreateReview, useBulkDeleteReview, useBulkEditReview, useLoadReviewCompletionStates } from '@/lib/graphql-hooks/review'
@@ -20,8 +21,11 @@ import { REVIEW_BULK_RESPONSIBILITY_FIELDS } from '../review-responsibility'
 import { useReviewCreateDefaults } from '../hooks/use-review-create-defaults'
 import { accessReviewDirectoryName } from '../common/access-review-target'
 import { UserFacingError } from '@/utils/graphQlErrorMatcher'
+import { StartAccessReviewDialog } from '../access-review/start-access-review-dialog'
+import { useCanStartAccessReview } from '../access-review/use-can-start-access-review'
 import ReviewSheetResolver from '../common/review-sheet-resolver'
 import { AccessEnum } from '@/lib/authz/enums/access-enum'
+import { REVIEW_KIND_NAMES } from '../common/review-kinds'
 import { useProgramSelect } from '@/lib/graphql-hooks/program'
 
 const ReviewPage: React.FC = () => {
@@ -33,6 +37,8 @@ const ReviewPage: React.FC = () => {
   const isCreate = searchParams.get('create') === 'true'
   const { data, isLoading } = useReview(id || undefined)
   const plateEditorHelper = usePlateEditor()
+  const [isAccessReviewOpen, setIsAccessReviewOpen] = useState(false)
+  const canStartAccessReview = useCanStartAccessReview()
 
   const stagedFilesRef = useRef<File[]>([])
   const existingFileIdsRef = useRef<string[]>([])
@@ -140,12 +146,19 @@ const ReviewPage: React.FC = () => {
     enumOpts,
     responsibilityFields: REVIEW_BULK_RESPONSIBILITY_FIELDS,
     createPermission: AccessEnum.CanCreateReview,
+    createOptions: canStartAccessReview
+      ? [
+          { key: 'review', label: 'Review', icon: <FilePlus size={16} /> },
+          { key: 'user-access-review', label: REVIEW_KIND_NAMES.userAccess, icon: <ShieldCheck size={16} />, onSelect: () => setIsAccessReviewOpen(true) },
+        ]
+      : undefined,
   }
 
   return (
     <>
       <GenericTablePage {...tableConfig} />
       <ReviewSheetResolver reviewId={isCreate ? null : id} onClose={handleCloseViewSheet} />
+      {isAccessReviewOpen && <StartAccessReviewDialog onClose={() => setIsAccessReviewOpen(false)} />}
     </>
   )
 }

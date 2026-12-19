@@ -14,7 +14,7 @@ import { type ReviewDetailNode } from '@/lib/graphql-hooks/review'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import { formatDateTime } from '@/utils/date'
 import { pluralizeWithCount } from '@/utils/strings'
-import { accessReviewFileName, buildAccessReviewRows, countDecided, defaultAccessReviewSummary, withDecisions } from './access-review-accounts'
+import { accessReviewFileName, buildAccessReviewRows, countDecided, defaultAccessReviewSummary, isActiveAccount, rowsInScope, withDecisions } from './access-review-accounts'
 import { countDecisions } from './access-review-decisions'
 import { AccessReviewHeader } from './access-review-header'
 import { AccessReviewSourceCard } from './access-review-source-card'
@@ -45,7 +45,9 @@ export const AccessReviewEditor: React.FC<TAccessReviewEditorProps> = ({ review,
   useQueryErrorNotification({ error, description: 'Failed to load the directory accounts' })
 
   const baseRows = useMemo(() => buildAccessReviewRows(accounts, withPersonnel), [accounts, withPersonnel])
-  const rows = useMemo(() => withDecisions(baseRows, draft.decisions), [baseRows, draft.decisions])
+  const allRows = useMemo(() => withDecisions(baseRows, draft.decisions), [baseRows, draft.decisions])
+  const rows = useMemo(() => rowsInScope(allRows, draft.includeInactive), [allRows, draft.includeInactive])
+  const inactiveCount = useMemo(() => allRows.filter((row) => !isActiveAccount(row)).length, [allRows])
   const { decidedCount, counts } = useMemo(() => ({ decidedCount: countDecided(rows), counts: countDecisions(rows.flatMap(({ decision }) => (decision ? [decision] : []))) }), [rows])
   const isAllDecided = rows.length > 0 && decidedCount === rows.length
   if (isReviewing && !isAllDecided) setIsReviewing(false)
@@ -74,6 +76,7 @@ export const AccessReviewEditor: React.FC<TAccessReviewEditorProps> = ({ review,
       : isError && accounts.length === 0
         ? 'Accounts could not be loaded'
         : `${pluralizeWithCount(rows.length, 'account')}${sync.isFromIntegration ? ` from the ${directoryName} integration` : ''}`,
+    !isPending && !draft.includeInactive && inactiveCount > 0 ? `${pluralizeWithCount(inactiveCount, 'inactive account')} not included` : null,
     sync.lastSyncedAt ? `Last synced ${formatDateTime(sync.lastSyncedAt)}` : null,
   ]
     .filter(Boolean)
@@ -83,7 +86,9 @@ export const AccessReviewEditor: React.FC<TAccessReviewEditorProps> = ({ review,
   const undecidedReason = hasLoadFailed
     ? 'The accounts could not be loaded.'
     : rows.length === 0
-      ? 'There are no accounts to review.'
+      ? inactiveCount > 0
+        ? 'Every account is inactive. Turn off “Active accounts only” in Filter to review them.'
+        : 'There are no accounts to review.'
       : `${pluralizeWithCount(rows.length - decidedCount, 'account')} still need a decision.`
 
   return (
@@ -150,7 +155,7 @@ export const AccessReviewEditor: React.FC<TAccessReviewEditorProps> = ({ review,
           onBack={() => setIsReviewing(false)}
         />
       ) : (
-        <AccountsStep rows={rows} decidedCount={decidedCount} isLoading={isPending} canEdit={canEditReview && !isSaving} withPersonnel={withPersonnel} draft={draft} />
+        <AccountsStep rows={rows} inactiveCount={inactiveCount} decidedCount={decidedCount} isLoading={isPending} canEdit={canEditReview && !isSaving} withPersonnel={withPersonnel} draft={draft} />
       )}
 
       <CancelDialog

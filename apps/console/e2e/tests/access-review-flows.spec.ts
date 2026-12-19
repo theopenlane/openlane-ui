@@ -4,6 +4,7 @@ import { test, expect } from '../fixtures/auth'
 import { createAccessReview, createDirectoryAccount, createReview, deleteDirectoryAccount, deleteReview, getOwnerApi, gql, gqlData, type ApiSession } from '../utils/api'
 import { readMutation, waitForMutation } from '../utils/mutations'
 import { uniqueName, uniqueRef } from '../utils/unique'
+import { openTableCreateOption } from '../utils/tables'
 
 type Directory = { name: string; kept: string; removed: string; accountIds: string[] }
 
@@ -65,7 +66,7 @@ test.describe('exposure — user access review', () => {
 
     try {
       await page.goto('/exposure/reviews', { waitUntil: 'domcontentloaded', timeout: 180_000 })
-      await page.getByRole('button', { name: 'Start Access Review' }).click({ timeout: 60_000 })
+      await openTableCreateOption(page, 'review-table-create-user-access-review')
       const dialog = page.getByRole('dialog')
       await dialog.getByRole('combobox', { name: 'Directory' }).click()
       await page.getByPlaceholder('Search directories').fill(directory.name)

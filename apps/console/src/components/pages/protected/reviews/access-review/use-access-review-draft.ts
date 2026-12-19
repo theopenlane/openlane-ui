@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { type ReviewDetailNode } from '@/lib/graphql-hooks/review'
+import { accessReviewIncludesInactive } from '@/components/pages/protected/reviews/common/access-review-target'
 import { mergeDecisions, parseDecisions, type TAccessDecision, type TAccessDecisionEdits, type TAccessDecisionEntry } from './access-review-decisions'
 import { type TAccessReviewRow } from './access-review-accounts'
 
@@ -22,8 +23,11 @@ export const useAccessReviewDraft = (review: ReviewDetailNode) => {
   const [committedEdits, setCommittedEdits] = useState<TAccessDecisionEdits>({})
   const [openNote, setOpenNote] = useState<TOpenNote | null>(null)
   const [summaryEdit, setSummaryEdit] = useState<string | null>(null)
+  const [includeInactiveEdit, setIncludeInactiveEdit] = useState<boolean | null>(null)
 
   const stored = useMemo(() => parseDecisions(review.metadata), [review.metadata])
+  const storedIncludeInactive = accessReviewIncludesInactive(review.metadata)
+  const includeInactive = includeInactiveEdit ?? storedIncludeInactive
   const edits = useMemo(() => withOpenNote(committedEdits, openNote), [committedEdits, openNote])
   const decisions = useMemo(() => mergeDecisions(stored, edits), [stored, edits])
 
@@ -61,15 +65,17 @@ export const useAccessReviewDraft = (review: ReviewDetailNode) => {
     [edits],
   )
 
-  const settleSaved = useCallback((saved: TAccessDecisionEdits, savedSummary: string | null) => {
+  const settleSaved = useCallback((saved: TAccessDecisionEdits, savedSummary: string | null, savedIncludeInactive: boolean | null) => {
     setCommittedEdits((current) => Object.fromEntries(Object.entries(current).filter(([key, entry]) => saved[key] !== entry)))
     setSummaryEdit((current) => (current === savedSummary && savedSummary?.trim() ? null : current))
+    setIncludeInactiveEdit((current) => (current === savedIncludeInactive ? null : current))
   }, [])
 
   const discard = useCallback(() => {
     setCommittedEdits({})
     setOpenNote(null)
     setSummaryEdit(null)
+    setIncludeInactiveEdit(null)
   }, [])
 
   const hasEdits = Object.keys(edits).length > 0
@@ -80,8 +86,10 @@ export const useAccessReviewDraft = (review: ReviewDetailNode) => {
     decisions,
     openNote,
     summaryEdit,
+    includeInactive,
+    includeInactiveEdit,
     hasEdits,
-    isDirty: hasEdits || hasSummaryEdit,
+    isDirty: hasEdits || hasSummaryEdit || includeInactiveEdit !== null,
     decide,
     clearDecision,
     startNote,
@@ -89,6 +97,7 @@ export const useAccessReviewDraft = (review: ReviewDetailNode) => {
     commitNote,
     cancelNote,
     setSummary: setSummaryEdit,
+    setIncludeInactive: (value: boolean) => setIncludeInactiveEdit(value === storedIncludeInactive ? null : value),
     settleSaved,
     discard,
   }
