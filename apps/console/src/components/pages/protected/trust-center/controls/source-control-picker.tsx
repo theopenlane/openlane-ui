@@ -96,7 +96,7 @@ const SourceControlPicker: React.FC<TSourceControlPickerProps> = ({ value, onCha
               <RadioGroupItem id={`${baseId}-${control.id}`} value={control.id} className="mt-0.5" />
               <span className="min-w-0">
                 <span className="block text-sm font-medium">{sourceLabel(control)}</span>
-                <ControlMappings mappings={getSourceMappings(control)} />
+                <ControlMappings mappings={getSourceMappings(control)} canOpenControls={false} />
               </span>
             </label>
           ))}

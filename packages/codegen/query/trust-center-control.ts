@@ -22,6 +22,7 @@ export const GET_TRUST_CENTER_CONTROLS = gql`
             refCode
             referenceFramework
             status
+            isSubcontrol
           }
         }
       }
@@ -48,6 +49,7 @@ export const GET_PUBLIC_REPRESENTATION_CONTROLS = gql`
             id
             refCode
             referenceFramework
+            isSubcontrol
           }
         }
       }
@@ -65,7 +67,17 @@ export const GET_TRUST_CENTER_CONTROL_LINKS = gql`
       edges {
         node {
           id
+          fromSubcontrols {
+            totalCount
+          }
+          toSubcontrols {
+            totalCount
+          }
+          allToControls: toControls {
+            totalCount
+          }
           fromControls {
+            totalCount
             edges {
               node {
                 id

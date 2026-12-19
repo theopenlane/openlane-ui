@@ -1,12 +1,12 @@
 import { ControlControlStatus, ControlTrustCenterControlVisibility, type UpdateControlInput } from '@repo/codegen/src/schema'
-import { type TLinkedSourceControl, type TPublicRepresentationControl, type TTrustCenterControlLink, type TTrustCenterControlNode } from '@/lib/graphql-hooks/trust-center-control'
+import { type TLinkedSourceControl, type TLinkMapping, type TPublicRepresentationControl, type TTrustCenterControlLink, type TTrustCenterControlNode } from '@/lib/graphql-hooks/trust-center-control'
 import { CUSTOM_TRUST_CENTER_FRAMEWORK, excludeTrustCenterControls } from '@/constants/system-standards'
 import { htmlToText } from '@/lib/html/html-to-text'
 import { compareNatural } from '@/lib/sort'
 
 export const UNCATEGORIZED = 'Uncategorized'
 
-export type TMapping = { refCode: string; framework?: string }
+export type TMapping = { refCode: string; framework?: string; control?: { id: string; isSubcontrol: boolean } }
 
 type TRowSource = TLinkedSourceControl & { publicRepresentation: string | null }
 
@@ -14,6 +14,7 @@ export type TTrustCenterControlRow = {
   key: string
   isCatalog: boolean
   trustCenterControlId?: string
+  mapping?: TLinkMapping
   source?: TRowSource
   refCode: string
   title: string
@@ -27,22 +28,31 @@ export type TTrustCenterControlRow = {
 
 export type TControlGroup = { category: string; rows: TTrustCenterControlRow[] }
 
-type TFrameworkRef = { refCode: string; referenceFramework: string | null }
+type TFrameworkRef = { id: string; refCode: string; referenceFramework: string | null; isSubcontrol: boolean }
 
 const toFrameworkMappings = (controls?: TFrameworkRef[] | null): TMapping[] => {
   const byKey = new Map<string, TMapping>()
-  excludeTrustCenterControls(controls).forEach(({ refCode, referenceFramework }) => {
-    if (referenceFramework && referenceFramework !== 'CUSTOM') byKey.set(`${referenceFramework}:${refCode}`, { refCode, framework: referenceFramework })
+  excludeTrustCenterControls(controls).forEach(({ id, refCode, referenceFramework, isSubcontrol }) => {
+    if (referenceFramework && referenceFramework !== 'CUSTOM') byKey.set(`${referenceFramework}:${refCode}`, { refCode, framework: referenceFramework, control: { id, isSubcontrol } })
   })
   return [...byKey.values()].sort((a, b) => compareNatural(a.framework ?? '', b.framework ?? '') || compareNatural(a.refCode, b.refCode))
 }
 
-const toTagMappings = (tags: string[] | null): TMapping[] => [...new Set(tags)].map((tag) => ({ refCode: tag }))
+const MAPPING_TAG_SEPARATOR = ' · '
 
-export const getSourceMappings = (source: TPublicRepresentationControl): TMapping[] => toFrameworkMappings([source, ...(source.relatedControls ?? [])])
+const toMappingTag = ({ framework, refCode }: TMapping): string => (framework ? `${framework}${MAPPING_TAG_SEPARATOR}${refCode}` : refCode)
 
-export const toTagsInput = (mappings: TMapping[]): Pick<UpdateControlInput, 'tags' | 'clearTags'> =>
-  mappings.length > 0 ? { tags: [...new Set(mappings.map(({ refCode }) => refCode))] } : { clearTags: true }
+const fromMappingTag = (tag: string): TMapping => {
+  const separatorIndex = tag.indexOf(MAPPING_TAG_SEPARATOR)
+  if (separatorIndex <= 0) return { refCode: tag }
+  return { framework: tag.slice(0, separatorIndex), refCode: tag.slice(separatorIndex + MAPPING_TAG_SEPARATOR.length) }
+}
+
+const toTagMappings = (tags: string[] | null): TMapping[] => [...new Set(tags)].map(fromMappingTag)
+
+export const getSourceMappings = (source: TPublicRepresentationControl): TMapping[] => toFrameworkMappings([{ ...source, isSubcontrol: false }, ...(source.relatedControls ?? [])])
+
+export const toTagsInput = (mappings: TMapping[]): Pick<UpdateControlInput, 'tags' | 'clearTags'> => (mappings.length > 0 ? { tags: [...new Set(mappings.map(toMappingTag))] } : { clearTags: true })
 
 export const hasPublicText = <T extends { publicRepresentation: string | null }>(control?: T | null): control is T & { publicRepresentation: string } =>
   !!htmlToText(control?.publicRepresentation ?? '').trim()
@@ -68,13 +78,14 @@ const toCatalogRow = (control: TTrustCenterControlNode): TTrustCenterControlRow 
   }
 }
 
-const toCustomRow = (control: TTrustCenterControlNode, source?: TLinkedSourceControl, sourceDetails?: TPublicRepresentationControl): TTrustCenterControlRow => ({
+const toCustomRow = (control: TTrustCenterControlNode, link?: TTrustCenterControlLink, sourceDetails?: TPublicRepresentationControl): TTrustCenterControlRow => ({
   ...toBaseRow(control),
-  key: source?.id ?? control.id,
+  key: link?.source.id ?? control.id,
+  mapping: link?.mapping,
   isCatalog: false,
   mappings: sourceDetails ? getSourceMappings(sourceDetails) : toTagMappings(control.tags),
   isRecommended: false,
-  source: source && { ...source, publicRepresentation: hasPublicText(sourceDetails) ? sourceDetails.publicRepresentation : null },
+  source: link && { ...link.source, publicRepresentation: hasPublicText(sourceDetails) ? sourceDetails.publicRepresentation : null },
 })
 
 const toTrustCenterRefCode = (sourceRefCode: string): string => `${CUSTOM_TRUST_CENTER_FRAMEWORK}-${sourceRefCode}`
@@ -101,18 +112,19 @@ type TBuildRowsArgs = {
 }
 
 export const buildTrustCenterControlRows = ({ catalog, custom, sources, links }: TBuildRowsArgs) => {
-  const sourceByTrustCenterId = new Map<string, TLinkedSourceControl>()
+  const linkByTrustCenterId = new Map<string, TTrustCenterControlLink>()
   const linkedSourceIds = new Set<string>()
-  links.forEach(({ source, trustCenterControl }) => {
-    if (sourceByTrustCenterId.has(trustCenterControl.id) || linkedSourceIds.has(source.id)) return
-    sourceByTrustCenterId.set(trustCenterControl.id, source)
+  links.forEach((link) => {
+    const { source, trustCenterControl } = link
+    if (linkByTrustCenterId.has(trustCenterControl.id) || linkedSourceIds.has(source.id)) return
+    linkByTrustCenterId.set(trustCenterControl.id, link)
     linkedSourceIds.add(source.id)
   })
   const sourceDetailsById = new Map(sources.map((source) => [source.id, source]))
 
   const customRows = custom.map((control) => {
-    const source = sourceByTrustCenterId.get(control.id)
-    return toCustomRow(control, source, source && sourceDetailsById.get(source.id))
+    const link = linkByTrustCenterId.get(control.id)
+    return toCustomRow(control, link, link && sourceDetailsById.get(link.source.id))
   })
 
   const usedRefCodes = new Set(custom.map(({ refCode }) => refCode))

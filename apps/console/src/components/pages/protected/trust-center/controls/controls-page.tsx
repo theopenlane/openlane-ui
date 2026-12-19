@@ -24,17 +24,18 @@ import ControlDomainSections from './control-domain-sections'
 import ControlsEmptyState from './controls-empty-state'
 import ControlsToolbar from './controls-toolbar'
 import CreateControlDialog from './create-control-dialog'
+import DeleteControlDialog from './delete-control-dialog'
 import EditControlDialog from './edit-control-dialog'
 import LinkControlDialog from './link-control-dialog'
 import PublishControlsDialog from './publish-controls-dialog'
-import { type TControlCardActions } from './trust-center-control-card'
+import { type TControlCardActions, type TDeletableRow } from './trust-center-control-card'
 import { groupRowsByCategory, matchesSearch, type TTrustCenterControlRow } from './trust-center-control-rows'
 import { filterRows, getFilterOptions, TAB, TAB_LABELS, type TControlsFilter, type TControlsTab } from './trust-center-control-tabs'
 import { useControlDrafts } from './use-control-drafts'
 import { usePublishControlDrafts } from './use-publish-control-drafts'
 import { useTrustCenterControlData } from './use-trust-center-control-data'
 
-type TOpenDialog = { kind: 'publish' } | { kind: 'create' } | { kind: 'edit' | 'link'; row: TTrustCenterControlRow }
+type TOpenDialog = { kind: 'publish' } | { kind: 'create' } | { kind: 'edit' | 'link'; row: TTrustCenterControlRow } | { kind: 'delete'; row: TDeletableRow }
 
 const ControlsPage: React.FC = () => {
   const { setCrumbs } = use(BreadcrumbContext)
@@ -122,9 +123,12 @@ const ControlsPage: React.FC = () => {
     onToggle: toggle,
     onEdit: (row) => setDialog({ kind: 'edit', row }),
     onLink: (row) => setDialog({ kind: 'link', row }),
+    onDelete: (row) => setDialog({ kind: 'delete', row }),
     canEditTrustCenter,
     canCreateControl,
     canLinkControl: canMapControls && areLinksReady,
+    canDeleteControl: canCreateControl,
+    canOpenMappedControls: hasCompliance,
   }
 
   if (isLoading) return <Loading />
@@ -193,6 +197,7 @@ const ControlsPage: React.FC = () => {
       {dialog?.kind === 'publish' && <PublishControlsDialog rows={draftRows} isPublishing={!!pending} onClose={closeDialog} onPublish={() => runExclusive('publish', handlePublish)} />}
       {dialog?.kind === 'create' && <CreateControlDialog categories={categories} linkedSourceIds={linkedSourceIds} onClose={closeDialog} onCreated={() => goToTab(TAB.YOURS)} />}
       {dialog?.kind === 'edit' && <EditControlDialog key={dialog.row.key} row={dialog.row} categories={categories} onClose={closeDialog} />}
+      {dialog?.kind === 'delete' && <DeleteControlDialog key={dialog.row.key} row={dialog.row} onClose={closeDialog} onDeleted={() => discard([dialog.row])} />}
       {dialog?.kind === 'link' && <LinkControlDialog key={dialog.row.key} row={dialog.row} linkedSourceIds={linkedSourceIds} onClose={closeDialog} />}
 
       <CancelDialog isOpen={navGuard.active} onConfirm={navGuard.accept} onCancel={navGuard.reject} />

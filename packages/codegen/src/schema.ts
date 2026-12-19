@@ -11672,7 +11672,7 @@ export interface GetTrustCenterControlsQuery {
         tags: Array<string> | null
         referenceFramework: string | null
         trustCenterVisibility: Types.ControlTrustCenterControlVisibility | null
-        relatedControls?: Array<{ id: string; refCode: string; referenceFramework: string | null; status: Types.ControlControlStatus | null }> | null
+        relatedControls?: Array<{ id: string; refCode: string; referenceFramework: string | null; status: Types.ControlControlStatus | null; isSubcontrol: boolean }> | null
       } | null
     } | null> | null
   }
@@ -11695,7 +11695,7 @@ export interface GetPublicRepresentationControlsQuery {
         category: string | null
         publicRepresentation: string | null
         referenceFramework: string | null
-        relatedControls: Array<{ id: string; refCode: string; referenceFramework: string | null }> | null
+        relatedControls: Array<{ id: string; refCode: string; referenceFramework: string | null; isSubcontrol: boolean }> | null
       } | null
     } | null> | null
   }
@@ -11714,7 +11714,10 @@ export interface GetTrustCenterControlLinksQuery {
     edges: Array<{
       node: {
         id: string
-        fromControls: { edges: Array<{ node: { id: string; refCode: string; title: string | null } | null } | null> | null }
+        fromSubcontrols: { totalCount: number }
+        toSubcontrols: { totalCount: number }
+        allToControls: { totalCount: number }
+        fromControls: { totalCount: number; edges: Array<{ node: { id: string; refCode: string; title: string | null } | null } | null> | null }
         toControls: {
           edges: Array<{
             node: { id: string; refCode: string; title: string | null; description: string | null; trustCenterVisibility: Types.ControlTrustCenterControlVisibility | null } | null

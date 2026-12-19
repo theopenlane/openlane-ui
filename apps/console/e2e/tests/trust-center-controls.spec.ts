@@ -144,6 +144,30 @@ test.describe('trust-center — public representations as controls (ISS-3675)', 
     await expect(page.getByText('Control updated', { exact: true })).toBeVisible({ timeout: 30_000 })
   })
 
+  test('deleting a trust center control removes its link and puts the source back in Your controls', async ({ page }) => {
+    test.slow()
+    const source = await seedSource({ publicRepresentation: '<p>Delete me.</p>' })
+    const trustCenterControlId = await createTrustCenterControl(api, source.id)
+    createdIds.push(trustCenterControlId)
+    await openYourControls(page)
+
+    await expect(page.getByRole('link', { name: new RegExp(source.refCode) })).toHaveAttribute('href', `/controls/${source.id}`)
+    await page.getByRole('button', { name: `Delete ${source.title}` }).click()
+    const dialog = page.getByRole('alertdialog')
+    await expect(dialog).toContainText('and its public representation are kept')
+
+    const unlink = waitForMutation(page, 'DeleteMappedControl')
+    const remove = waitForMutation(page, 'DeleteControl')
+    await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
+    expect((await unlink).request().postDataJSON().variables.deleteMappedControlId).toBeTruthy()
+    expect((await remove).request().postDataJSON().variables).toEqual({ deleteControlId: trustCenterControlId })
+    await expect(page.getByText('Control deleted', { exact: true })).toBeVisible({ timeout: 30_000 })
+    createdIds.splice(createdIds.indexOf(trustCenterControlId), 1)
+
+    await expect(page.getByRole('button', { name: `Add ${source.title}` })).toBeVisible({ timeout: 30_000 })
+    expect(await readTrustCenterControls(api, source.refCode)).toEqual([])
+  })
+
   test('clearing the public representation offers to take the control off the trust center', async ({ page }) => {
     test.slow()
     const source = await seedSource({ publicRepresentation: '<p>Remove me.</p>' })
