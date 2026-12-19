@@ -16,15 +16,13 @@ type TPhaseWindow = { start_date: number }
 
 type TPhaseWithPrices = TPhaseWindow & { items: { price: string }[] }
 
-const INTERVAL_ADJECTIVE: Record<BillingInterval, string> = { month: 'monthly', year: 'annual' }
+const INTERVAL_ADJECTIVE: Record<BillingInterval, string> = { month: 'monthly', quarter: 'quarterly', year: 'annual' }
 
-const INTERVAL_ADVERB: Record<BillingInterval, string> = { month: 'monthly', year: 'annually' }
+const INTERVAL_ADVERB: Record<BillingInterval, string> = { month: 'monthly', quarter: 'quarterly', year: 'annually' }
 
 export const BILLING_INTERVALS = ['month', 'year'] as const satisfies readonly BillingInterval[]
 
 export const isBillingInterval = isOneOf(BILLING_INTERVALS)
-
-export const oppositeInterval = (interval: BillingInterval): BillingInterval => (interval === 'month' ? 'year' : 'month')
 
 export const intervalAdjective = (interval: BillingInterval): string => INTERVAL_ADJECTIVE[interval]
 

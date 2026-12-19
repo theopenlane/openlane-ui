@@ -46,6 +46,7 @@ import {
   type UpdateBulkRiskMutationVariables,
   type InsertRiskCommentMutation,
   type InsertRiskCommentMutationVariables,
+  type UpdateRiskInput,
   type UpdateRiskMutation,
   type UpdateRiskMutationVariables,
   type UpdateRiskCommentMutation,
@@ -65,7 +66,7 @@ import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { useMemo } from 'react'
 import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql.ts'
 import { useEntityComments } from '@/lib/graphql-hooks/entity-comments'
-import { invalidateCreateEdgeTargets, invalidateEdgeUpdateTargets } from '@/components/shared/object-association/object-association-config'
+import { invalidateCreateEdgeTargets, invalidateEdgeTargetsByInputName, invalidateEdgeUpdateTargets } from '@/components/shared/object-association/object-association-config'
 import { LINKED_CONTROLS_RELATED_SECTIONS, LINKED_CONTROLS_SECTION, linkedControlsWhere } from '@/lib/graphql-hooks/linked-controls'
 import { useRefreshOnRelatedChange } from '@/lib/graphql-hooks/use-refresh-on-related-change'
 import { keepPreviousForSameEntity } from '@/lib/graphql-hooks/placeholder-data'
@@ -74,6 +75,8 @@ import { VENDOR_ENTITY_TYPE_WHERE } from '@/lib/graphql-hooks/entity'
 import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
 
 const RISK_COMMENTS_KEY = 'riskComments'
+
+const RISK_FIELDS_SHOWN_ON_VENDORS = ['name', 'details', 'clearDetails'] as const satisfies readonly (keyof UpdateRiskInput)[]
 
 type UseRisksProps = {
   where?: RiskWhereInput
@@ -139,6 +142,9 @@ export const useUpdateRisk = () => {
       queryClient.invalidateQueries({ queryKey: ['risksDiscussion'] })
       queryClient.invalidateQueries({ queryKey: ['risks'] })
       invalidateEdgeUpdateTargets(input, queryClient)
+      if (RISK_FIELDS_SHOWN_ON_VENDORS.some((field) => input[field] !== undefined)) {
+        invalidateEdgeTargetsByInputName(['entityIDs'], queryClient)
+      }
     },
   })
 }
@@ -171,7 +177,10 @@ export const useDeleteRisk = () => {
     mutationFn: async (variables) => {
       return client.request(DELETE_RISK, variables)
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['risks'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['risks'] })
+      invalidateEdgeTargetsByInputName(['entityIDs'], queryClient)
+    },
   })
 }
 
@@ -196,6 +205,7 @@ export const useBulkDeleteRisks = () => {
     mutationFn: async (variables) => client.request(BULK_DELETE_RISK, variables),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['risks'] })
+      invalidateEdgeTargetsByInputName(['entityIDs'], queryClient)
     },
   })
 }
