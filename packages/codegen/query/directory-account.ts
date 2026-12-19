@@ -156,6 +156,7 @@ export const GET_ACCESS_REVIEW_ACCOUNTS = gql`
             title
             status
             endDate
+            isActive
           }
           memberships(first: 100, where: { removedAtIsNil: true }) {
             totalCount

@@ -25,6 +25,7 @@ import {
   defaultAccessReviewSummary,
   followUpItems,
   rowsInScope,
+  scopeIncludesInactive,
   followUpTitle,
   withDecisions,
   type TFollowUpItem,
@@ -185,7 +186,7 @@ export const useAccessReviewActions = ({ review, directoryName, draft, loadAccou
       if ((includeInactiveEdit ?? accessReviewIncludesInactive(latest.metadata)) !== includeInactive) {
         throw new UserFacingError('Someone else changed which accounts this review includes. Go back to accounts to check them.')
       }
-      const rows = rowsInScope(buildAccessReviewRows(await loadAccounts(), withPersonnel), includeInactive)
+      const rows = rowsInScope(buildAccessReviewRows(await loadAccounts(), withPersonnel), scopeIncludesInactive(includeInactive, withPersonnel))
       const finalRows = withDecisions(rows, mergeDecisions(parseDecisions(latest.metadata), edits))
       if (finalRows.length === 0 || countDecided(finalRows) < finalRows.length) {
         throw new UserFacingError('Some accounts still need a decision. Go back to accounts to finish them.')
@@ -202,7 +203,7 @@ export const useAccessReviewActions = ({ review, directoryName, draft, loadAccou
         input: {
           ...buildReviewActionUpdateInput(action, latest, now.toISOString()),
           ...summaryInput(writtenSummary ?? defaultAccessReviewSummary(directoryName, finalRows.length, countDecisions(Object.values(decisions)))),
-          metadata: toReviewMetadata(withAccessReviewDetails(metadata, { includeInactive }), decisions),
+          metadata: toReviewMetadata(withAccessReviewDetails(metadata, { includeInactive: scopeIncludesInactive(includeInactive, withPersonnel) }), decisions),
           ...(normalizeResponsibilityField(getReviewedBySource(latest)) ? {} : sessionReviewedByInput(session)),
           ...controlLinkInput(latest, controls),
         },

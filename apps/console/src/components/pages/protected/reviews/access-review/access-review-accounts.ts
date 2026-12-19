@@ -90,7 +90,9 @@ export const withDecisions = (rows: TAccessReviewRow[], decisions: TAccessDecisi
     return { ...row, decision: isForAnotherAccount ? undefined : entry }
   })
 
-export const isActiveAccount = ({ account }: Pick<TAccessReviewRow, 'account'>) => account.status === DirectoryAccountDirectoryAccountStatus.ACTIVE
+export const isActiveAccount = ({ account }: Pick<TAccessReviewRow, 'account'>) => account.identityHolder?.isActive === true
+
+export const scopeIncludesInactive = (includeInactive: boolean, withPersonnel: boolean) => includeInactive || !withPersonnel
 
 export const rowsInScope = (rows: TAccessReviewRow[], includeInactive: boolean) => (includeInactive ? rows : rows.filter(isActiveAccount))
 

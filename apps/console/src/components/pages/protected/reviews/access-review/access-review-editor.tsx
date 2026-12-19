@@ -14,7 +14,7 @@ import { type ReviewDetailNode } from '@/lib/graphql-hooks/review'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import { formatDateTime } from '@/utils/date'
 import { pluralizeWithCount } from '@/utils/strings'
-import { accessReviewFileName, buildAccessReviewRows, countDecided, defaultAccessReviewSummary, isActiveAccount, rowsInScope, withDecisions } from './access-review-accounts'
+import { accessReviewFileName, buildAccessReviewRows, countDecided, defaultAccessReviewSummary, isActiveAccount, rowsInScope, scopeIncludesInactive, withDecisions } from './access-review-accounts'
 import { countDecisions } from './access-review-decisions'
 import { AccessReviewHeader } from './access-review-header'
 import { AccessReviewSourceCard } from './access-review-source-card'
@@ -46,8 +46,9 @@ export const AccessReviewEditor: React.FC<TAccessReviewEditorProps> = ({ review,
 
   const baseRows = useMemo(() => buildAccessReviewRows(accounts, withPersonnel), [accounts, withPersonnel])
   const allRows = useMemo(() => withDecisions(baseRows, draft.decisions), [baseRows, draft.decisions])
-  const rows = useMemo(() => rowsInScope(allRows, draft.includeInactive), [allRows, draft.includeInactive])
-  const inactiveCount = useMemo(() => allRows.filter((row) => !isActiveAccount(row)).length, [allRows])
+  const includeInactive = scopeIncludesInactive(draft.includeInactive, withPersonnel)
+  const rows = useMemo(() => rowsInScope(allRows, includeInactive), [allRows, includeInactive])
+  const inactiveCount = useMemo(() => (withPersonnel ? allRows.filter((row) => !isActiveAccount(row)).length : 0), [allRows, withPersonnel])
   const { decidedCount, counts } = useMemo(() => ({ decidedCount: countDecided(rows), counts: countDecisions(rows.flatMap(({ decision }) => (decision ? [decision] : []))) }), [rows])
   const isAllDecided = rows.length > 0 && decidedCount === rows.length
   if (isReviewing && !isAllDecided) setIsReviewing(false)
@@ -76,7 +77,7 @@ export const AccessReviewEditor: React.FC<TAccessReviewEditorProps> = ({ review,
       : isError && accounts.length === 0
         ? 'Accounts could not be loaded'
         : `${pluralizeWithCount(rows.length, 'account')}${sync.isFromIntegration ? ` from the ${directoryName} integration` : ''}`,
-    !isPending && !draft.includeInactive && inactiveCount > 0 ? `${pluralizeWithCount(inactiveCount, 'inactive account')} not included` : null,
+    !isPending && !includeInactive && inactiveCount > 0 ? `${pluralizeWithCount(inactiveCount, 'inactive account')} not included` : null,
     sync.lastSyncedAt ? `Last synced ${formatDateTime(sync.lastSyncedAt)}` : null,
   ]
     .filter(Boolean)

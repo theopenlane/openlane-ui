@@ -26,7 +26,7 @@ export const DecisionFilter = <TValue extends string>({ groups, selected, onChan
           {selected.length > 0 && <Badge variant="secondary">{selected.length}</Badge>}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-52">
+      <DropdownMenuContent align="end" className="w-52 max-h-(--radix-dropdown-menu-content-available-height) overflow-y-auto">
         {groups.map((group) => (
           <React.Fragment key={group.label}>
             <DropdownMenuLabel>{group.label}</DropdownMenuLabel>

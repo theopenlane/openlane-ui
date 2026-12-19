@@ -25,16 +25,20 @@ test.beforeAll(async () => {
   ownerApi = await getOwnerApi()
 })
 
+const countActiveIdentityHolders = async (directoryName: string) =>
+  (
+    await gqlData<{ directoryAccounts: { totalCount: number } }>(ownerApi, 'directory account people', `query($where: DirectoryAccountWhereInput){ directoryAccounts(where: $where){ totalCount } }`, {
+      where: { directoryName, hasIdentityHolderWith: [{ isActive: true }] },
+    })
+  ).directoryAccounts.totalCount
+
 const seedDirectory = async (): Promise<Directory> => {
   const name = uniqueName('E2E Directory')
   const kept = `${uniqueRef('kept').toLowerCase()}@e2e-openlane.dev`
   const removed = `${uniqueRef('removed').toLowerCase()}@e2e-openlane.dev`
-  return {
-    name,
-    kept,
-    removed,
-    accountIds: [await createDirectoryAccount(ownerApi, name, 'Kept Account', kept), await createDirectoryAccount(ownerApi, name, 'Removed Account', removed)],
-  }
+  const accountIds = [await createDirectoryAccount(ownerApi, name, 'Kept Account', kept), await createDirectoryAccount(ownerApi, name, 'Removed Account', removed)]
+  await expect.poll(() => countActiveIdentityHolders(name), { timeout: 30_000 }).toBe(accountIds.length)
+  return { name, kept, removed, accountIds }
 }
 
 const removeDirectory = async ({ accountIds }: Directory) => {

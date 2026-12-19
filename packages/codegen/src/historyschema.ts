@@ -3758,7 +3758,7 @@ export interface GetAccessReviewAccountsQuery {
         observedAt: any
         integrationID: string | null
         sourceDefinitionID: string | null
-        identityHolder?: { id: string; fullName: string; title: string | null; status: Types.IdentityHolderUserStatus; endDate: string | null } | null
+        identityHolder?: { id: string; fullName: string; title: string | null; status: Types.IdentityHolderUserStatus; endDate: string | null; isActive: boolean } | null
         memberships: { totalCount: number; edges: Array<{ node: { directoryGroup: { displayName: string | null } } | null } | null> | null }
       } | null
     } | null> | null

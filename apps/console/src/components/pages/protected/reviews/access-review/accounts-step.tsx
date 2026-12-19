@@ -41,15 +41,7 @@ const FLAGGED = 'FLAGGED'
 
 type TRowFilterGroup = TFilterGroup<string> & { valueOf: (row: TAccessReviewRow) => string }
 
-const STATUS_FILTER_GROUP: TRowFilterGroup = {
-  label: 'Status',
-  options: enumValuesToOptions(Object.values(DirectoryAccountDirectoryAccountStatus).filter((status) => status !== DirectoryAccountDirectoryAccountStatus.DELETED)),
-  valueOf: ({ account }) => account.status,
-}
-
-const STATUS_FILTER_VALUES = new Set(STATUS_FILTER_GROUP.options.map(({ value }) => value))
-
-const BASE_FILTER_GROUPS: TRowFilterGroup[] = [
+const FILTER_GROUPS: TRowFilterGroup[] = [
   {
     label: 'Decision',
     options: [{ value: UNDECIDED, label: 'Needs a decision' }, ...ACCESS_DECISIONS.map((value) => ({ value, label: DECISION_META[value].label }))],
@@ -57,12 +49,15 @@ const BASE_FILTER_GROUPS: TRowFilterGroup[] = [
   },
   { label: 'Account', options: [{ value: FLAGGED, label: 'Flagged only' }], valueOf: ({ flags }) => (flags.length > 0 ? FLAGGED : '') },
   { label: 'Type', options: enumToOptions(DirectoryAccountDirectoryAccountType), valueOf: ({ account }) => account.accountType ?? '' },
+  {
+    label: 'Status',
+    options: enumValuesToOptions(Object.values(DirectoryAccountDirectoryAccountStatus).filter((status) => status !== DirectoryAccountDirectoryAccountStatus.DELETED)),
+    valueOf: ({ account }) => account.status,
+  },
 ]
 
-const SCOPED_FILTER_GROUPS = { activeOnly: BASE_FILTER_GROUPS, all: [...BASE_FILTER_GROUPS, STATUS_FILTER_GROUP] }
-
-const activeFilterGroups = (groups: TRowFilterGroup[], filters: string[]) =>
-  groups.flatMap(({ options, valueOf }) => {
+const activeFilterGroups = (filters: string[]) =>
+  FILTER_GROUPS.flatMap(({ options, valueOf }) => {
     const values = new Set(options.flatMap(({ value }) => (filters.includes(value) ? [value] : [])))
     return values.size > 0 ? [{ values, valueOf }] : []
   })
@@ -79,12 +74,11 @@ export const AccountsStep: React.FC<TAccountsStepProps> = ({ rows, inactiveCount
   const [bulkNotes, setBulkNotes] = useState('')
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => getInitialVisibility(TableKeyEnum.ACCESS_REVIEW_ACCOUNTS, { active: false }))
 
-  const filterGroups = includeInactive ? SCOPED_FILTER_GROUPS.all : SCOPED_FILTER_GROUPS.activeOnly
   const visibleRows = useMemo(() => {
     const term = search.trim().toLowerCase()
-    const active = activeFilterGroups(filterGroups, filters)
+    const active = activeFilterGroups(filters)
     return rows.filter((row) => row.id === openRowId || (active.every(({ values, valueOf }) => values.has(valueOf(row))) && (!term || matchesSearch(row, term))))
-  }, [rows, filterGroups, filters, search, openRowId])
+  }, [rows, filters, search, openRowId])
   const { pageRows, pagination, setPagination, resetPage, paginationMeta } = useLocalPages(visibleRows)
 
   const onDecide = useCallback(
@@ -165,19 +159,22 @@ export const AccountsStep: React.FC<TAccountsStepProps> = ({ rows, inactiveCount
               storageKey={TableKeyEnum.ACCESS_REVIEW_ACCOUNTS}
             />
             <DecisionFilter
-              groups={filterGroups}
-              toggle={{
-                label: 'Active',
-                optionLabel: 'Active accounts only',
-                checked: !includeInactive,
-                disabled: !canEdit,
-                onCheckedChange: (checked) => {
-                  setIncludeInactive(!checked)
-                  if (checked) setFilters((current) => current.filter((value) => !STATUS_FILTER_VALUES.has(value)))
-                  setSelected([])
-                  resetPage()
-                },
-              }}
+              groups={FILTER_GROUPS}
+              toggle={
+                withPersonnel
+                  ? {
+                      label: 'Active',
+                      optionLabel: 'Active accounts only',
+                      checked: !includeInactive,
+                      disabled: !canEdit,
+                      onCheckedChange: (checked) => {
+                        setIncludeInactive(!checked)
+                        setSelected([])
+                        resetPage()
+                      },
+                    }
+                  : undefined
+              }
               selected={filters}
               onChange={(next) => {
                 setFilters(next)

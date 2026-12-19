@@ -92,6 +92,14 @@ const DecisionCell: React.FC<{ row: TAccessReviewRow } & TDecisionHandlers> = ({
 
 const ReadOnlyDecision: React.FC<{ row: TAccessReviewRow }> = ({ row: { decision } }) => (decision ? <DecisionLabel decision={decision.decision} /> : <EmptyValue />)
 
+const ACTIVE_COLUMN: ColumnDef<TAccessReviewRow> = {
+  accessorKey: 'active',
+  header: 'Active',
+  size: 80,
+  minSize: 70,
+  cell: ({ row }) => <BooleanCell value={isActiveAccount(row.original)} />,
+}
+
 export const buildAccountColumns = (handlers: TDecisionHandlers | null, withPersonnel: boolean): ColumnDef<TAccessReviewRow>[] => [
   { accessorKey: 'name', header: 'Account', size: 240, minSize: 180, cell: ({ row }) => <AccountCell row={row.original} /> },
   { accessorKey: 'personnel', header: withPersonnel ? 'Personnel' : 'Flags', size: 240, minSize: 180, cell: ({ row }) => <PersonnelCell row={row.original} withPersonnel={withPersonnel} /> },
@@ -116,13 +124,7 @@ export const buildAccountColumns = (handlers: TDecisionHandlers | null, withPers
     minSize: 110,
     cell: ({ row }) => <UserStatusLabel status={row.original.account.status} />,
   },
-  {
-    accessorKey: 'active',
-    header: 'Active',
-    size: 80,
-    minSize: 70,
-    cell: ({ row }) => <BooleanCell value={isActiveAccount(row.original)} />,
-  },
+  ...(withPersonnel ? [ACTIVE_COLUMN] : []),
   {
     accessorKey: 'decision',
     header: 'Decision',
