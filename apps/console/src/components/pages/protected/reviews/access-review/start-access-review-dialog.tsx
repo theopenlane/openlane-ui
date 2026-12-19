@@ -14,7 +14,7 @@ import { REVIEW_KIND_NAMES } from '@/components/pages/protected/reviews/common/r
 import { sessionReviewedByInput, sessionReviewerUserId } from '@/components/pages/protected/reviews/review-responsibility'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 import { Link } from '@/components/shared/link/link'
-import { SearchableItemSelect } from '@/components/shared/searchable-item-select/searchable-item-select'
+import { SearchableItemSelect } from '@theopenlane/ui/searchable-item-select'
 import { useExclusiveAction } from '@/hooks/useExclusiveAction'
 import { useNotification } from '@/hooks/useNotification'
 import { REVIEW_KIND_ENUM, useGetCustomTypeEnums, useWritableEnumName } from '@/lib/graphql-hooks/custom-type-enum'
