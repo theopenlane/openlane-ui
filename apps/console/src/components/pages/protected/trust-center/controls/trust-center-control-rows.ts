@@ -50,7 +50,9 @@ const fromMappingTag = (tag: string): TMapping => {
 
 const toTagMappings = (tags: string[] | null): TMapping[] => [...new Set(tags)].map(fromMappingTag)
 
-export const getSourceMappings = (source: TPublicRepresentationControl): TMapping[] => toFrameworkMappings([{ ...source, isSubcontrol: false }, ...(source.relatedControls ?? [])])
+type TMappingSource = Pick<TPublicRepresentationControl, 'id' | 'refCode' | 'referenceFramework' | 'relatedControls'>
+
+export const getSourceMappings = (source: TMappingSource): TMapping[] => toFrameworkMappings([{ ...source, isSubcontrol: false }, ...(source.relatedControls ?? [])])
 
 export const toTagsInput = (mappings: TMapping[]): Pick<UpdateControlInput, 'tags' | 'clearTags'> => (mappings.length > 0 ? { tags: [...new Set(mappings.map(toMappingTag))] } : { clearTags: true })
 
@@ -83,7 +85,7 @@ const toCustomRow = (control: TTrustCenterControlNode, link?: TTrustCenterContro
   key: link?.source.id ?? control.id,
   mapping: link?.mapping,
   isCatalog: false,
-  mappings: sourceDetails ? getSourceMappings(sourceDetails) : toTagMappings(control.tags),
+  mappings: link ? getSourceMappings(link.source) : toTagMappings(control.tags),
   isRecommended: false,
   source: link && { ...link.source, publicRepresentation: hasPublicText(sourceDetails) ? sourceDetails.publicRepresentation : null },
 })

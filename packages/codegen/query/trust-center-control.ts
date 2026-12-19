@@ -83,6 +83,13 @@ export const GET_TRUST_CENTER_CONTROL_LINKS = gql`
                 id
                 refCode
                 title
+                referenceFramework
+                relatedControls {
+                  id
+                  refCode
+                  referenceFramework
+                  isSubcontrol
+                }
               }
             }
           }

@@ -11717,7 +11717,18 @@ export interface GetTrustCenterControlLinksQuery {
         fromSubcontrols: { totalCount: number }
         toSubcontrols: { totalCount: number }
         allToControls: { totalCount: number }
-        fromControls: { totalCount: number; edges: Array<{ node: { id: string; refCode: string; title: string | null } | null } | null> | null }
+        fromControls: {
+          totalCount: number
+          edges: Array<{
+            node: {
+              id: string
+              refCode: string
+              title: string | null
+              referenceFramework: string | null
+              relatedControls: Array<{ id: string; refCode: string; referenceFramework: string | null; isSubcontrol: boolean }> | null
+            } | null
+          } | null> | null
+        }
         toControls: {
           edges: Array<{
             node: { id: string; refCode: string; title: string | null; description: string | null; trustCenterVisibility: Types.ControlTrustCenterControlVisibility | null } | null
