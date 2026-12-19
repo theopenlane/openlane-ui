@@ -58,9 +58,19 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
     setSelectedRows([])
   }, [status, setPagination])
 
+  // a request that names a document excluded from full access always needs approval, so those are
+  // listed with the open requests even when approval is not required for the rest
+  const statusFilter = useMemo<TrustCenterNdaRequestWhereInput>(
+    () =>
+      activeTab === 'requested' && !requireApproval
+        ? { statusIn: [TrustCenterNdaRequestTrustCenterNdaRequestStatus.REQUESTED, TrustCenterNdaRequestTrustCenterNdaRequestStatus.NEEDS_APPROVAL] }
+        : { status },
+    [activeTab, requireApproval, status],
+  )
+
   const whereFilter = useMemo<TrustCenterNdaRequestWhereInput>(
     () => ({
-      status,
+      ...statusFilter,
       ...(debouncedSearch
         ? {
             or: [{ firstNameContainsFold: debouncedSearch }, { lastNameContainsFold: debouncedSearch }, { companyNameContainsFold: debouncedSearch }, { emailContainsFold: debouncedSearch }],
@@ -68,7 +78,7 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
         : {}),
       ...(filters ?? {}),
     }),
-    [status, debouncedSearch, filters],
+    [statusFilter, debouncedSearch, filters],
   )
 
   const { requests, paginationMeta, isFetching } = useGetTrustCenterNdaRequests({
@@ -95,6 +105,7 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
             })
           : undefined,
         autoApproved: !!request.autoApproved,
+        needsApproval: request.status === TrustCenterNdaRequestTrustCenterNdaRequestStatus.NEEDS_APPROVAL,
       })),
     [requests],
   )
@@ -102,8 +113,8 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
   const columns = useMemo(
     () =>
       getNdaRequestColumns({
-        showActions: requireApproval && activeTab === 'requested',
-        showApprovedOn: requireApproval && activeTab === 'approved',
+        showActions: activeTab === 'requested',
+        showApprovedOn: activeTab === 'approved',
         showSignedOn: activeTab === 'signed',
         showSelect: activeTab === 'signed' && canRevoke,
         selectedRows,
@@ -155,7 +166,7 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
         actionLoadingId,
         actionLoadingType,
       }),
-    [activeTab, actionLoadingId, actionLoadingType, canRevoke, errorNotification, requireApproval, selectedRows, successNotification, updateNdaRequest],
+    [activeTab, actionLoadingId, actionLoadingType, canRevoke, errorNotification, selectedRows, successNotification, updateNdaRequest],
   )
 
   const handleSearchTermChange = (value: string) => {

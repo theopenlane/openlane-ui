@@ -1853,6 +1853,8 @@ export const IMPORT_FIELDS: Readonly<Record<string, Readonly<Record<string, Impo
     trustCenterID: { kind: 'id' },
   },
   TrustCenterDoc: {
+    agreementRequired: { kind: 'boolean', description: 'whether a signed agreement is required before an access grant gives access to the document' },
+    approvalMethod: { kind: 'enum', enumValues: ['AUTOMATIC', 'MANUAL'], description: 'whether a user approves each request for the document or it is approved automatically' },
     blockedGroupIDs: { kind: 'id', list: true },
     editorIDs: { kind: 'id', list: true },
     fileID: { kind: 'id' },

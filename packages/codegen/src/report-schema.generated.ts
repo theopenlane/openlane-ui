@@ -84,6 +84,11 @@ export const REPORT_OPERATOR_SETS: TReportOperator[][] = [
 ]
 
 export const REPORT_ENUM_VALUES: Record<string, string[]> = {
+  AccessGrantAccessGrantApprovalMethod: ['AUTOMATIC', 'MANUAL'],
+  AccessGrantAccessGrantScope: ['ALL', 'SELECTED'],
+  AccessGrantAccessGrantStatus: ['ACTIVE', 'PENDING', 'REVOKED'],
+  AccessGrantDocumentAccessGrantApprovalMethod: ['AUTOMATIC', 'MANUAL'],
+  AccessGrantDocumentAccessGrantStatus: ['ACTIVE', 'PENDING', 'REVOKED'],
   ActionPlanDocumentManagementMode: ['EXTERNAL_REFERENCE', 'INTEGRATION', 'OPENLANE_MANAGED'],
   ActionPlanDocumentStatus: ['APPROVED', 'ARCHIVED', 'DRAFT', 'NEEDS_APPROVAL', 'PENDING', 'PUBLISHED'],
   ActionPlanFrequency: ['BIANNUALLY', 'BIENNIALLY', 'MONTHLY', 'NONE', 'QUARTERLY', 'TRIENNIALLY', 'YEARLY'],
@@ -204,6 +209,7 @@ export const REPORT_ENUM_VALUES: Record<string, string[]> = {
   TaskTaskStatus: ['COMPLETED', 'IN_PROGRESS', 'IN_REVIEW', 'OPEN', 'WONT_DO'],
   TemplateDocumentType: ['DOCUMENT', 'ROOTTEMPLATE'],
   TemplateTemplateKind: ['EXTERNAL_INTAKE', 'QUESTIONNAIRE', 'TRUSTCENTER_NDA'],
+  TrustCenterDocAccessGrantApprovalMethod: ['AUTOMATIC', 'MANUAL'],
   TrustCenterDocTrustCenterDocumentVisibility: ['NOT_VISIBLE', 'PROTECTED', 'PUBLICLY_VISIBLE'],
   TrustCenterDocWatermarkStatus: ['DISABLED', 'FAILED', 'IN_PROGRESS', 'PENDING', 'SUCCESS'],
   TrustCenterNDARequestTrustCenterNDARequestAccessLevel: ['FULL', 'LIMITED'],
@@ -274,6 +280,24 @@ export const REPORT_ENUM_VALUES: Record<string, string[]> = {
 }
 
 export const REPORT_EDGE_FIELDS: Record<string, TReportField[]> = {
+  AccessGrantDocument: [
+    { name: 'accessGrantID', kind: 'id' },
+    { name: 'approvalMethod', kind: 'enum', enumName: 'AccessGrantDocumentAccessGrantApprovalMethod', operatorSet: 14 },
+    { name: 'approvedAt', kind: 'time', operatorSet: 2 },
+    { name: 'createdAt', kind: 'time', operatorSet: 2 },
+    { name: 'createdBy', kind: 'string', operatorSet: 8 },
+    { name: 'grantedAt', kind: 'time', operatorSet: 2 },
+    { name: 'grantedByUserID', kind: 'id' },
+    { name: 'id', kind: 'id', operatorSet: 9 },
+    { name: 'requestedAt', kind: 'time', operatorSet: 1 },
+    { name: 'revokedAt', kind: 'time', operatorSet: 2 },
+    { name: 'revokedByUserID', kind: 'id' },
+    { name: 'status', kind: 'enum', enumName: 'AccessGrantDocumentAccessGrantStatus', operatorSet: 6 },
+    { name: 'trustCenterDocID', kind: 'id' },
+    { name: 'updatedAt', kind: 'time', operatorSet: 2 },
+    { name: 'updatedBy', kind: 'string', operatorSet: 8 },
+    { name: 'updatedByImpersonator', kind: 'string', operatorSet: 8 },
+  ],
   ControlInfo: [
     { name: 'category', kind: 'string' },
     { name: 'description', kind: 'string' },
@@ -465,6 +489,8 @@ export const REPORT_EDGE_FIELDS: Record<string, TReportField[]> = {
   ],
   TrustCenterSetting: [
     { name: 'accentColor', kind: 'string', operatorSet: 8 },
+    { name: 'accessApprovalRules', kind: 'json' },
+    { name: 'accessApproverGroupID', kind: 'id', operatorSet: 8 },
     { name: 'allowSubscribers', kind: 'boolean', operatorSet: 15 },
     { name: 'autoApprovalRules', kind: 'json' },
     { name: 'backgroundColor', kind: 'string', operatorSet: 8 },
@@ -558,6 +584,47 @@ export const REPORT_EDGE_FIELDS: Record<string, TReportField[]> = {
 }
 
 export const REPORT_ENTITIES: TReportEntity[] = [
+  {
+    queryName: 'accessGrants',
+    typeName: 'AccessGrant',
+    objectType: ObjectTypes.ACCESS_GRANT,
+    whereTypeName: 'AccessGrantWhereInput',
+    defaultFields: ['id', 'name', 'status', 'createdAt'],
+    order: { typeName: 'AccessGrantOrder', fields: ['created_at', 'email', 'expires_at', 'granted_at', 'status', 'updated_at'] },
+    fields: [
+      { name: 'agreementSignedAt', kind: 'time', operatorSet: 2 },
+      { name: 'approvalMethod', kind: 'enum', enumName: 'AccessGrantAccessGrantApprovalMethod', operatorSet: 14 },
+      { name: 'companyName', kind: 'string', operatorSet: 8 },
+      { name: 'createdAt', kind: 'time', operatorSet: 2 },
+      { name: 'createdBy', kind: 'string', operatorSet: 8 },
+      { name: 'email', kind: 'string', operatorSet: 7 },
+      { name: 'emailVerifiedAt', kind: 'time', operatorSet: 2 },
+      { name: 'expiresAt', kind: 'time', operatorSet: 2 },
+      { name: 'grantedAt', kind: 'time', operatorSet: 2 },
+      { name: 'grantedByUserID', kind: 'id', operatorSet: 8 },
+      { name: 'id', kind: 'id', operatorSet: 9 },
+      { name: 'name', kind: 'string', operatorSet: 8 },
+      { name: 'revokedAt', kind: 'time', operatorSet: 2 },
+      { name: 'revokedByUserID', kind: 'id', operatorSet: 8 },
+      { name: 'scope', kind: 'enum', enumName: 'AccessGrantAccessGrantScope', operatorSet: 6 },
+      { name: 'status', kind: 'enum', enumName: 'AccessGrantAccessGrantStatus', operatorSet: 6 },
+      { name: 'trustCenterID', kind: 'id', operatorSet: 8 },
+      { name: 'updatedAt', kind: 'time', operatorSet: 2 },
+      { name: 'updatedBy', kind: 'string', operatorSet: 8 },
+      { name: 'updatedByImpersonator', kind: 'string', operatorSet: 8 },
+    ],
+    edges: [
+      { name: 'accessGrantDocuments', target: 'AccessGrantDocument', connection: true, list: true, filterPredicate: 'hasAccessGrantDocumentsWith', whereTypeName: 'AccessGrantDocumentWhereInput' },
+      { name: 'grantedByUser', target: 'User', filterPredicate: 'hasGrantedByUserWith' },
+      { name: 'revokedByUser', target: 'User', filterPredicate: 'hasRevokedByUserWith' },
+      { name: 'trustCenter', target: 'TrustCenter', filterPredicate: 'hasTrustCenterWith' },
+      { name: 'trustCenterDocs', target: 'TrustCenterDoc', connection: true, list: true, filterPredicate: 'hasTrustCenterDocsWith', whereTypeName: 'TrustCenterDocWhereInput' },
+    ],
+    owners: [
+      { name: 'grantedBy', user: 'grantedByUserID' },
+      { name: 'revokedBy', user: 'revokedByUserID' },
+    ],
+  },
   {
     queryName: 'actionPlans',
     typeName: 'ActionPlan',
@@ -4128,6 +4195,8 @@ export const REPORT_ENTITIES: TReportEntity[] = [
     defaultFields: ['id', 'title', 'createdAt'],
     order: { typeName: 'TrustCenterDocOrder', fields: ['created_at', 'updated_at'] },
     fields: [
+      { name: 'agreementRequired', kind: 'boolean', operatorSet: 3 },
+      { name: 'approvalMethod', kind: 'enum', enumName: 'TrustCenterDocAccessGrantApprovalMethod', operatorSet: 6 },
       { name: 'createdAt', kind: 'time', operatorSet: 2 },
       { name: 'createdBy', kind: 'string', operatorSet: 8 },
       { name: 'fileID', kind: 'id', operatorSet: 8 },
@@ -4218,6 +4287,7 @@ export const REPORT_ENTITIES: TReportEntity[] = [
     defaultFields: ['id', 'status', 'createdAt'],
     order: { typeName: 'TrustCenterNDARequestOrder', fields: ['created_at', 'updated_at'] },
     fields: [
+      { name: 'accessGrantID', kind: 'id', operatorSet: 8 },
       { name: 'accessLevel', kind: 'enum', enumName: 'TrustCenterNDARequestTrustCenterNDARequestAccessLevel', operatorSet: 14 },
       { name: 'approvedAt', kind: 'time', operatorSet: 2 },
       { name: 'approvedByUserID', kind: 'id', operatorSet: 8 },
@@ -4241,6 +4311,7 @@ export const REPORT_ENTITIES: TReportEntity[] = [
       { name: 'updatedByImpersonator', kind: 'string', operatorSet: 8 },
     ],
     edges: [
+      { name: 'accessGrant', target: 'AccessGrant', filterPredicate: 'hasAccessGrantWith' },
       { name: 'approvedByUser', target: 'User', filterPredicate: 'hasApprovedByUserWith' },
       { name: 'document', target: 'DocumentData', filterPredicate: 'hasDocumentWith' },
       { name: 'file', target: 'File', filterPredicate: 'hasFileWith' },
@@ -4274,6 +4345,7 @@ export const REPORT_ENTITIES: TReportEntity[] = [
       { name: 'updatedByImpersonator', kind: 'string', operatorSet: 8 },
     ],
     edges: [
+      { name: 'accessGrants', target: 'AccessGrant', connection: true, list: true, filterPredicate: 'hasAccessGrantsWith', whereTypeName: 'AccessGrantWhereInput' },
       { name: 'campaigns', target: 'Campaign', connection: true, list: true, filterPredicate: 'hasCampaignsWith', whereTypeName: 'CampaignWhereInput' },
       { name: 'customDomain', target: 'CustomDomain', filterPredicate: 'hasCustomDomainWith' },
       { name: 'emailTemplates', target: 'EmailTemplate', connection: true, list: true, filterPredicate: 'hasEmailTemplatesWith', whereTypeName: 'EmailTemplateWhereInput' },

@@ -381,6 +381,964 @@ export interface ApiTokenWhereInput {
   updatedByNotNil?: InputMaybe<Scalars['Boolean']['input']>
 }
 
+export interface AccessGrant extends Node {
+  __typename?: 'AccessGrant'
+  accessGrantDocuments: AccessGrantDocumentConnection
+  /** when the person signed the agreement the grant requires */
+  agreementSignedAt?: Maybe<Scalars['Time']['output']>
+  /** how the grant was approved */
+  approvalMethod?: Maybe<AccessGrantAccessGrantApprovalMethod>
+  /** company of the person the grant is for */
+  companyName?: Maybe<Scalars['String']['output']>
+  createdAt?: Maybe<Scalars['Time']['output']>
+  createdBy?: Maybe<Scalars['String']['output']>
+  /** email address of the person the grant is for, stored as a bare lower case address */
+  email: Scalars['String']['output']
+  /** when the person first proved control of the email address */
+  emailVerifiedAt?: Maybe<Scalars['Time']['output']>
+  /** when the grant stops giving access, empty for no expiry */
+  expiresAt?: Maybe<Scalars['Time']['output']>
+  /** when the grant was approved */
+  grantedAt?: Maybe<Scalars['Time']['output']>
+  grantedByUser?: Maybe<User>
+  /** ID of the user who approved the grant, empty when it was approved automatically */
+  grantedByUserID?: Maybe<Scalars['ID']['output']>
+  id: Scalars['ID']['output']
+  /** name of the person the grant is for */
+  name?: Maybe<Scalars['String']['output']>
+  owner?: Maybe<Organization>
+  /** the ID of the organization owner of the object */
+  ownerID?: Maybe<Scalars['ID']['output']>
+  /** when the grant was revoked */
+  revokedAt?: Maybe<Scalars['Time']['output']>
+  revokedByUser?: Maybe<User>
+  /** ID of the user who revoked the grant */
+  revokedByUserID?: Maybe<Scalars['ID']['output']>
+  /** whether the grant covers every object included in full access grants or only the objects linked to it */
+  scope: AccessGrantAccessGrantScope
+  /** status of the grant, set when the grant is approved, completed by a signed agreement, or revoked */
+  status: AccessGrantAccessGrantStatus
+  trustCenter?: Maybe<TrustCenter>
+  trustCenterDocs: TrustCenterDocConnection
+  /** ID of the trust center the grant belongs to, a credential issued for the grant only works for this trust center */
+  trustCenterID?: Maybe<Scalars['ID']['output']>
+  updatedAt?: Maybe<Scalars['Time']['output']>
+  updatedBy?: Maybe<Scalars['String']['output']>
+  /** the real user acting through an impersonation session when the record was last mutated, if any */
+  updatedByImpersonator?: Maybe<Scalars['String']['output']>
+}
+
+export interface AccessGrantAccessGrantDocumentsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<AccessGrantDocumentOrder>>
+  where?: InputMaybe<AccessGrantDocumentWhereInput>
+}
+
+export interface AccessGrantTrustCenterDocsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<TrustCenterDocOrder>>
+  where?: InputMaybe<TrustCenterDocWhereInput>
+}
+
+/** AccessGrantAccessGrantApprovalMethod is enum for the field approval_method */
+export enum AccessGrantAccessGrantApprovalMethod {
+  AUTOMATIC = 'AUTOMATIC',
+  MANUAL = 'MANUAL',
+}
+
+/** AccessGrantAccessGrantScope is enum for the field scope */
+export enum AccessGrantAccessGrantScope {
+  ALL = 'ALL',
+  SELECTED = 'SELECTED',
+}
+
+/** AccessGrantAccessGrantStatus is enum for the field status */
+export enum AccessGrantAccessGrantStatus {
+  ACTIVE = 'ACTIVE',
+  PENDING = 'PENDING',
+  REVOKED = 'REVOKED',
+}
+
+/** A connection to a list of items. */
+export interface AccessGrantConnection {
+  __typename?: 'AccessGrantConnection'
+  /** A list of edges. */
+  edges?: Maybe<Array<Maybe<AccessGrantEdge>>>
+  /** Information to aid in pagination. */
+  pageInfo: PageInfo
+  /** Identifies the total count of items in the connection. */
+  totalCount: Scalars['Int']['output']
+}
+
+/** Return response for createAccessGrant mutation */
+export interface AccessGrantCreatePayload {
+  __typename?: 'AccessGrantCreatePayload'
+  /** Created accessGrant */
+  accessGrant: AccessGrant
+}
+
+/** Return response for deleteAccessGrant mutation */
+export interface AccessGrantDeletePayload {
+  __typename?: 'AccessGrantDeletePayload'
+  /** Deleted accessGrant ID */
+  deletedID: Scalars['ID']['output']
+}
+
+export interface AccessGrantDocument extends Node {
+  __typename?: 'AccessGrantDocument'
+  accessGrant: AccessGrant
+  /** the access grant that names the document */
+  accessGrantID: Scalars['ID']['output']
+  /** how the document was approved for the access grant */
+  approvalMethod?: Maybe<AccessGrantDocumentAccessGrantApprovalMethod>
+  /** when the document was approved for the access grant, which can be before it gives access */
+  approvedAt?: Maybe<Scalars['Time']['output']>
+  createdAt?: Maybe<Scalars['Time']['output']>
+  createdBy?: Maybe<Scalars['String']['output']>
+  /** when the access grant began giving access to the document */
+  grantedAt?: Maybe<Scalars['Time']['output']>
+  grantedByUser?: Maybe<User>
+  /** the user who approved the document for the access grant, empty when it was approved automatically */
+  grantedByUserID?: Maybe<Scalars['ID']['output']>
+  id: Scalars['ID']['output']
+  /** when the document was added to the access grant */
+  requestedAt: Scalars['Time']['output']
+  /** when access to the document was revoked or declined */
+  revokedAt?: Maybe<Scalars['Time']['output']>
+  revokedByUser?: Maybe<User>
+  /** the user who revoked or declined access to the document */
+  revokedByUserID?: Maybe<Scalars['ID']['output']>
+  /** whether the access grant gives access to the document */
+  status: AccessGrantDocumentAccessGrantStatus
+  trustCenterDoc: TrustCenterDoc
+  /** the document the access grant names */
+  trustCenterDocID: Scalars['ID']['output']
+  updatedAt?: Maybe<Scalars['Time']['output']>
+  updatedBy?: Maybe<Scalars['String']['output']>
+  /** the real user acting through an impersonation session when the record was last mutated, if any */
+  updatedByImpersonator?: Maybe<Scalars['String']['output']>
+}
+
+/** AccessGrantDocumentAccessGrantApprovalMethod is enum for the field approval_method */
+export enum AccessGrantDocumentAccessGrantApprovalMethod {
+  AUTOMATIC = 'AUTOMATIC',
+  MANUAL = 'MANUAL',
+}
+
+/** AccessGrantDocumentAccessGrantStatus is enum for the field status */
+export enum AccessGrantDocumentAccessGrantStatus {
+  ACTIVE = 'ACTIVE',
+  PENDING = 'PENDING',
+  REVOKED = 'REVOKED',
+}
+
+/** A connection to a list of items. */
+export interface AccessGrantDocumentConnection {
+  __typename?: 'AccessGrantDocumentConnection'
+  /** A list of edges. */
+  edges?: Maybe<Array<Maybe<AccessGrantDocumentEdge>>>
+  /** Information to aid in pagination. */
+  pageInfo: PageInfo
+  /** Identifies the total count of items in the connection. */
+  totalCount: Scalars['Int']['output']
+}
+
+/** An edge in a connection. */
+export interface AccessGrantDocumentEdge {
+  __typename?: 'AccessGrantDocumentEdge'
+  /** A cursor for use in pagination. */
+  cursor: Scalars['Cursor']['output']
+  /** The item at the end of the edge. */
+  node?: Maybe<AccessGrantDocument>
+}
+
+export interface AccessGrantDocumentHistory extends Node {
+  __typename?: 'AccessGrantDocumentHistory'
+  /** the access grant that names the document */
+  accessGrantID: Scalars['String']['output']
+  /** how the document was approved for the access grant */
+  approvalMethod?: Maybe<AccessGrantDocumentHistoryAccessGrantApprovalMethod>
+  /** when the document was approved for the access grant, which can be before it gives access */
+  approvedAt?: Maybe<Scalars['Time']['output']>
+  createdAt?: Maybe<Scalars['Time']['output']>
+  createdBy?: Maybe<Scalars['String']['output']>
+  /** when the access grant began giving access to the document */
+  grantedAt?: Maybe<Scalars['Time']['output']>
+  /** the user who approved the document for the access grant, empty when it was approved automatically */
+  grantedByUserID?: Maybe<Scalars['String']['output']>
+  historyTime: Scalars['Time']['output']
+  id: Scalars['ID']['output']
+  operation: AccessGrantDocumentHistoryOpType
+  ref?: Maybe<Scalars['String']['output']>
+  /** when the document was added to the access grant */
+  requestedAt: Scalars['Time']['output']
+  /** when access to the document was revoked or declined */
+  revokedAt?: Maybe<Scalars['Time']['output']>
+  /** the user who revoked or declined access to the document */
+  revokedByUserID?: Maybe<Scalars['String']['output']>
+  /** whether the access grant gives access to the document */
+  status: AccessGrantDocumentHistoryAccessGrantStatus
+  /** the document the access grant names */
+  trustCenterDocID: Scalars['String']['output']
+  updatedAt?: Maybe<Scalars['Time']['output']>
+  updatedBy?: Maybe<Scalars['String']['output']>
+  /** the real user acting through an impersonation session when the record was last mutated, if any */
+  updatedByImpersonator?: Maybe<Scalars['String']['output']>
+}
+
+/** AccessGrantDocumentHistoryAccessGrantApprovalMethod is enum for the field approval_method */
+export enum AccessGrantDocumentHistoryAccessGrantApprovalMethod {
+  AUTOMATIC = 'AUTOMATIC',
+  MANUAL = 'MANUAL',
+}
+
+/** AccessGrantDocumentHistoryAccessGrantStatus is enum for the field status */
+export enum AccessGrantDocumentHistoryAccessGrantStatus {
+  ACTIVE = 'ACTIVE',
+  PENDING = 'PENDING',
+  REVOKED = 'REVOKED',
+}
+
+/** A connection to a list of items. */
+export interface AccessGrantDocumentHistoryConnection {
+  __typename?: 'AccessGrantDocumentHistoryConnection'
+  /** A list of edges. */
+  edges?: Maybe<Array<Maybe<AccessGrantDocumentHistoryEdge>>>
+  /** Information to aid in pagination. */
+  pageInfo: PageInfo
+  /** Identifies the total count of items in the connection. */
+  totalCount: Scalars['Int']['output']
+}
+
+/** An edge in a connection. */
+export interface AccessGrantDocumentHistoryEdge {
+  __typename?: 'AccessGrantDocumentHistoryEdge'
+  /** A cursor for use in pagination. */
+  cursor: Scalars['Cursor']['output']
+  /** The item at the end of the edge. */
+  node?: Maybe<AccessGrantDocumentHistory>
+}
+
+/** AccessGrantDocumentHistoryOpType is enum for the field operation */
+export enum AccessGrantDocumentHistoryOpType {
+  DELETE = 'DELETE',
+  INSERT = 'INSERT',
+  UPDATE = 'UPDATE',
+}
+
+/** Ordering options for AccessGrantDocumentHistory connections */
+export interface AccessGrantDocumentHistoryOrder {
+  /** The ordering direction. */
+  direction?: OrderDirection
+  /** The field by which to order AccessGrantDocumentHistories. */
+  field: AccessGrantDocumentHistoryOrderField
+}
+
+/** Properties by which AccessGrantDocumentHistory connections can be ordered. */
+export enum AccessGrantDocumentHistoryOrderField {
+  created_at = 'created_at',
+  granted_at = 'granted_at',
+  history_time = 'history_time',
+  updated_at = 'updated_at',
+}
+
+/**
+ * AccessGrantDocumentHistoryWhereInput is used for filtering AccessGrantDocumentHistory objects.
+ * Input was generated by ent.
+ */
+export interface AccessGrantDocumentHistoryWhereInput {
+  and?: InputMaybe<Array<AccessGrantDocumentHistoryWhereInput>>
+  /** created_at field predicates */
+  createdAt?: InputMaybe<Scalars['Time']['input']>
+  createdAtGT?: InputMaybe<Scalars['Time']['input']>
+  createdAtGTE?: InputMaybe<Scalars['Time']['input']>
+  createdAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  createdAtLT?: InputMaybe<Scalars['Time']['input']>
+  createdAtLTE?: InputMaybe<Scalars['Time']['input']>
+  createdAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** created_by field predicates */
+  createdBy?: InputMaybe<Scalars['String']['input']>
+  createdByContains?: InputMaybe<Scalars['String']['input']>
+  createdByContainsFold?: InputMaybe<Scalars['String']['input']>
+  createdByEqualFold?: InputMaybe<Scalars['String']['input']>
+  createdByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  createdByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  createdByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  createdByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  createdByNEQ?: InputMaybe<Scalars['String']['input']>
+  createdByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  createdByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** history_time field predicates */
+  historyTime?: InputMaybe<Scalars['Time']['input']>
+  historyTimeGT?: InputMaybe<Scalars['Time']['input']>
+  historyTimeGTE?: InputMaybe<Scalars['Time']['input']>
+  historyTimeLT?: InputMaybe<Scalars['Time']['input']>
+  historyTimeLTE?: InputMaybe<Scalars['Time']['input']>
+  /** id field predicates */
+  id?: InputMaybe<Scalars['ID']['input']>
+  idContainsFold?: InputMaybe<Scalars['ID']['input']>
+  idEqualFold?: InputMaybe<Scalars['ID']['input']>
+  idIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  idNEQ?: InputMaybe<Scalars['ID']['input']>
+  idNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  not?: InputMaybe<AccessGrantDocumentHistoryWhereInput>
+  /** operation field predicates */
+  operation?: InputMaybe<AccessGrantDocumentHistoryOpType>
+  operationIn?: InputMaybe<Array<AccessGrantDocumentHistoryOpType>>
+  operationNEQ?: InputMaybe<AccessGrantDocumentHistoryOpType>
+  operationNotIn?: InputMaybe<Array<AccessGrantDocumentHistoryOpType>>
+  or?: InputMaybe<Array<AccessGrantDocumentHistoryWhereInput>>
+  /** ref field predicates */
+  ref?: InputMaybe<Scalars['String']['input']>
+  refContains?: InputMaybe<Scalars['String']['input']>
+  refContainsFold?: InputMaybe<Scalars['String']['input']>
+  refEqualFold?: InputMaybe<Scalars['String']['input']>
+  refHasPrefix?: InputMaybe<Scalars['String']['input']>
+  refHasSuffix?: InputMaybe<Scalars['String']['input']>
+  refIn?: InputMaybe<Array<Scalars['String']['input']>>
+  refIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  refNEQ?: InputMaybe<Scalars['String']['input']>
+  refNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  refNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** updated_at field predicates */
+  updatedAt?: InputMaybe<Scalars['Time']['input']>
+  updatedAtGT?: InputMaybe<Scalars['Time']['input']>
+  updatedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  updatedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedAtLT?: InputMaybe<Scalars['Time']['input']>
+  updatedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  updatedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** updated_by field predicates */
+  updatedBy?: InputMaybe<Scalars['String']['input']>
+  updatedByContains?: InputMaybe<Scalars['String']['input']>
+  updatedByContainsFold?: InputMaybe<Scalars['String']['input']>
+  updatedByEqualFold?: InputMaybe<Scalars['String']['input']>
+  updatedByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  updatedByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  /** updated_by_impersonator field predicates */
+  updatedByImpersonator?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorContains?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorContainsFold?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorEqualFold?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorHasPrefix?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorHasSuffix?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByImpersonatorIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByImpersonatorNEQ?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByImpersonatorNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByNEQ?: InputMaybe<Scalars['String']['input']>
+  updatedByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+}
+
+/** Ordering options for AccessGrantDocument connections */
+export interface AccessGrantDocumentOrder {
+  /** The ordering direction. */
+  direction?: OrderDirection
+  /** The field by which to order AccessGrantDocuments. */
+  field: AccessGrantDocumentOrderField
+}
+
+/** Properties by which AccessGrantDocument connections can be ordered. */
+export enum AccessGrantDocumentOrderField {
+  created_at = 'created_at',
+  granted_at = 'granted_at',
+  updated_at = 'updated_at',
+}
+
+/**
+ * AccessGrantDocumentWhereInput is used for filtering AccessGrantDocument objects.
+ * Input was generated by ent.
+ */
+export interface AccessGrantDocumentWhereInput {
+  and?: InputMaybe<Array<AccessGrantDocumentWhereInput>>
+  /** approval_method field predicates */
+  approvalMethod?: InputMaybe<AccessGrantDocumentAccessGrantApprovalMethod>
+  approvalMethodIn?: InputMaybe<Array<AccessGrantDocumentAccessGrantApprovalMethod>>
+  approvalMethodIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  approvalMethodNEQ?: InputMaybe<AccessGrantDocumentAccessGrantApprovalMethod>
+  approvalMethodNotIn?: InputMaybe<Array<AccessGrantDocumentAccessGrantApprovalMethod>>
+  approvalMethodNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** approved_at field predicates */
+  approvedAt?: InputMaybe<Scalars['Time']['input']>
+  approvedAtGT?: InputMaybe<Scalars['Time']['input']>
+  approvedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  approvedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  approvedAtLT?: InputMaybe<Scalars['Time']['input']>
+  approvedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  approvedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** created_at field predicates */
+  createdAt?: InputMaybe<Scalars['Time']['input']>
+  createdAtGT?: InputMaybe<Scalars['Time']['input']>
+  createdAtGTE?: InputMaybe<Scalars['Time']['input']>
+  createdAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  createdAtLT?: InputMaybe<Scalars['Time']['input']>
+  createdAtLTE?: InputMaybe<Scalars['Time']['input']>
+  createdAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** created_by field predicates */
+  createdBy?: InputMaybe<Scalars['String']['input']>
+  createdByContains?: InputMaybe<Scalars['String']['input']>
+  createdByContainsFold?: InputMaybe<Scalars['String']['input']>
+  createdByEqualFold?: InputMaybe<Scalars['String']['input']>
+  createdByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  createdByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  createdByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  createdByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  createdByNEQ?: InputMaybe<Scalars['String']['input']>
+  createdByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  createdByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** granted_at field predicates */
+  grantedAt?: InputMaybe<Scalars['Time']['input']>
+  grantedAtGT?: InputMaybe<Scalars['Time']['input']>
+  grantedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  grantedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  grantedAtLT?: InputMaybe<Scalars['Time']['input']>
+  grantedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  grantedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** id field predicates */
+  id?: InputMaybe<Scalars['ID']['input']>
+  idContainsFold?: InputMaybe<Scalars['ID']['input']>
+  idEqualFold?: InputMaybe<Scalars['ID']['input']>
+  idIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  idNEQ?: InputMaybe<Scalars['ID']['input']>
+  idNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  not?: InputMaybe<AccessGrantDocumentWhereInput>
+  or?: InputMaybe<Array<AccessGrantDocumentWhereInput>>
+  /** requested_at field predicates */
+  requestedAt?: InputMaybe<Scalars['Time']['input']>
+  requestedAtGT?: InputMaybe<Scalars['Time']['input']>
+  requestedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  requestedAtLT?: InputMaybe<Scalars['Time']['input']>
+  requestedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  /** revoked_at field predicates */
+  revokedAt?: InputMaybe<Scalars['Time']['input']>
+  revokedAtGT?: InputMaybe<Scalars['Time']['input']>
+  revokedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  revokedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  revokedAtLT?: InputMaybe<Scalars['Time']['input']>
+  revokedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  revokedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** status field predicates */
+  status?: InputMaybe<AccessGrantDocumentAccessGrantStatus>
+  statusIn?: InputMaybe<Array<AccessGrantDocumentAccessGrantStatus>>
+  statusNEQ?: InputMaybe<AccessGrantDocumentAccessGrantStatus>
+  statusNotIn?: InputMaybe<Array<AccessGrantDocumentAccessGrantStatus>>
+  /** updated_at field predicates */
+  updatedAt?: InputMaybe<Scalars['Time']['input']>
+  updatedAtGT?: InputMaybe<Scalars['Time']['input']>
+  updatedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  updatedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedAtLT?: InputMaybe<Scalars['Time']['input']>
+  updatedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  updatedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** updated_by field predicates */
+  updatedBy?: InputMaybe<Scalars['String']['input']>
+  updatedByContains?: InputMaybe<Scalars['String']['input']>
+  updatedByContainsFold?: InputMaybe<Scalars['String']['input']>
+  updatedByEqualFold?: InputMaybe<Scalars['String']['input']>
+  updatedByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  updatedByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  /** updated_by_impersonator field predicates */
+  updatedByImpersonator?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorContains?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorContainsFold?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorEqualFold?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorHasPrefix?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorHasSuffix?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByImpersonatorIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByImpersonatorNEQ?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByImpersonatorNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByNEQ?: InputMaybe<Scalars['String']['input']>
+  updatedByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+}
+
+/** An edge in a connection. */
+export interface AccessGrantEdge {
+  __typename?: 'AccessGrantEdge'
+  /** A cursor for use in pagination. */
+  cursor: Scalars['Cursor']['output']
+  /** The item at the end of the edge. */
+  node?: Maybe<AccessGrant>
+}
+
+export interface AccessGrantHistory extends Node {
+  __typename?: 'AccessGrantHistory'
+  /** when the person signed the agreement the grant requires */
+  agreementSignedAt?: Maybe<Scalars['Time']['output']>
+  /** how the grant was approved */
+  approvalMethod?: Maybe<AccessGrantHistoryAccessGrantApprovalMethod>
+  /** company of the person the grant is for */
+  companyName?: Maybe<Scalars['String']['output']>
+  createdAt?: Maybe<Scalars['Time']['output']>
+  createdBy?: Maybe<Scalars['String']['output']>
+  /** email address of the person the grant is for, stored as a bare lower case address */
+  email: Scalars['String']['output']
+  /** when the person first proved control of the email address */
+  emailVerifiedAt?: Maybe<Scalars['Time']['output']>
+  /** when the grant stops giving access, empty for no expiry */
+  expiresAt?: Maybe<Scalars['Time']['output']>
+  /** when the grant was approved */
+  grantedAt?: Maybe<Scalars['Time']['output']>
+  /** ID of the user who approved the grant, empty when it was approved automatically */
+  grantedByUserID?: Maybe<Scalars['String']['output']>
+  historyTime: Scalars['Time']['output']
+  id: Scalars['ID']['output']
+  /** name of the person the grant is for */
+  name?: Maybe<Scalars['String']['output']>
+  operation: AccessGrantHistoryOpType
+  /** the ID of the organization owner of the object */
+  ownerID?: Maybe<Scalars['String']['output']>
+  ref?: Maybe<Scalars['String']['output']>
+  /** when the grant was revoked */
+  revokedAt?: Maybe<Scalars['Time']['output']>
+  /** ID of the user who revoked the grant */
+  revokedByUserID?: Maybe<Scalars['String']['output']>
+  /** whether the grant covers every object included in full access grants or only the objects linked to it */
+  scope: AccessGrantHistoryAccessGrantScope
+  /** status of the grant, set when the grant is approved, completed by a signed agreement, or revoked */
+  status: AccessGrantHistoryAccessGrantStatus
+  /** ID of the trust center the grant belongs to, a credential issued for the grant only works for this trust center */
+  trustCenterID?: Maybe<Scalars['String']['output']>
+  updatedAt?: Maybe<Scalars['Time']['output']>
+  updatedBy?: Maybe<Scalars['String']['output']>
+  /** the real user acting through an impersonation session when the record was last mutated, if any */
+  updatedByImpersonator?: Maybe<Scalars['String']['output']>
+}
+
+/** AccessGrantHistoryAccessGrantApprovalMethod is enum for the field approval_method */
+export enum AccessGrantHistoryAccessGrantApprovalMethod {
+  AUTOMATIC = 'AUTOMATIC',
+  MANUAL = 'MANUAL',
+}
+
+/** AccessGrantHistoryAccessGrantScope is enum for the field scope */
+export enum AccessGrantHistoryAccessGrantScope {
+  ALL = 'ALL',
+  SELECTED = 'SELECTED',
+}
+
+/** AccessGrantHistoryAccessGrantStatus is enum for the field status */
+export enum AccessGrantHistoryAccessGrantStatus {
+  ACTIVE = 'ACTIVE',
+  PENDING = 'PENDING',
+  REVOKED = 'REVOKED',
+}
+
+/** A connection to a list of items. */
+export interface AccessGrantHistoryConnection {
+  __typename?: 'AccessGrantHistoryConnection'
+  /** A list of edges. */
+  edges?: Maybe<Array<Maybe<AccessGrantHistoryEdge>>>
+  /** Information to aid in pagination. */
+  pageInfo: PageInfo
+  /** Identifies the total count of items in the connection. */
+  totalCount: Scalars['Int']['output']
+}
+
+/** An edge in a connection. */
+export interface AccessGrantHistoryEdge {
+  __typename?: 'AccessGrantHistoryEdge'
+  /** A cursor for use in pagination. */
+  cursor: Scalars['Cursor']['output']
+  /** The item at the end of the edge. */
+  node?: Maybe<AccessGrantHistory>
+}
+
+/** AccessGrantHistoryOpType is enum for the field operation */
+export enum AccessGrantHistoryOpType {
+  DELETE = 'DELETE',
+  INSERT = 'INSERT',
+  UPDATE = 'UPDATE',
+}
+
+/** Ordering options for AccessGrantHistory connections */
+export interface AccessGrantHistoryOrder {
+  /** The ordering direction. */
+  direction?: OrderDirection
+  /** The field by which to order AccessGrantHistories. */
+  field: AccessGrantHistoryOrderField
+}
+
+/** Properties by which AccessGrantHistory connections can be ordered. */
+export enum AccessGrantHistoryOrderField {
+  created_at = 'created_at',
+  email = 'email',
+  expires_at = 'expires_at',
+  granted_at = 'granted_at',
+  history_time = 'history_time',
+  status = 'status',
+  updated_at = 'updated_at',
+}
+
+/**
+ * AccessGrantHistoryWhereInput is used for filtering AccessGrantHistory objects.
+ * Input was generated by ent.
+ */
+export interface AccessGrantHistoryWhereInput {
+  and?: InputMaybe<Array<AccessGrantHistoryWhereInput>>
+  /** created_at field predicates */
+  createdAt?: InputMaybe<Scalars['Time']['input']>
+  createdAtGT?: InputMaybe<Scalars['Time']['input']>
+  createdAtGTE?: InputMaybe<Scalars['Time']['input']>
+  createdAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  createdAtLT?: InputMaybe<Scalars['Time']['input']>
+  createdAtLTE?: InputMaybe<Scalars['Time']['input']>
+  createdAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** created_by field predicates */
+  createdBy?: InputMaybe<Scalars['String']['input']>
+  createdByContains?: InputMaybe<Scalars['String']['input']>
+  createdByContainsFold?: InputMaybe<Scalars['String']['input']>
+  createdByEqualFold?: InputMaybe<Scalars['String']['input']>
+  createdByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  createdByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  createdByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  createdByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  createdByNEQ?: InputMaybe<Scalars['String']['input']>
+  createdByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  createdByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** history_time field predicates */
+  historyTime?: InputMaybe<Scalars['Time']['input']>
+  historyTimeGT?: InputMaybe<Scalars['Time']['input']>
+  historyTimeGTE?: InputMaybe<Scalars['Time']['input']>
+  historyTimeLT?: InputMaybe<Scalars['Time']['input']>
+  historyTimeLTE?: InputMaybe<Scalars['Time']['input']>
+  /** id field predicates */
+  id?: InputMaybe<Scalars['ID']['input']>
+  idContainsFold?: InputMaybe<Scalars['ID']['input']>
+  idEqualFold?: InputMaybe<Scalars['ID']['input']>
+  idIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  idNEQ?: InputMaybe<Scalars['ID']['input']>
+  idNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  not?: InputMaybe<AccessGrantHistoryWhereInput>
+  /** operation field predicates */
+  operation?: InputMaybe<AccessGrantHistoryOpType>
+  operationIn?: InputMaybe<Array<AccessGrantHistoryOpType>>
+  operationNEQ?: InputMaybe<AccessGrantHistoryOpType>
+  operationNotIn?: InputMaybe<Array<AccessGrantHistoryOpType>>
+  or?: InputMaybe<Array<AccessGrantHistoryWhereInput>>
+  /** owner_id field predicates */
+  ownerID?: InputMaybe<Scalars['String']['input']>
+  ownerIDContains?: InputMaybe<Scalars['String']['input']>
+  ownerIDContainsFold?: InputMaybe<Scalars['String']['input']>
+  ownerIDEqualFold?: InputMaybe<Scalars['String']['input']>
+  ownerIDHasPrefix?: InputMaybe<Scalars['String']['input']>
+  ownerIDHasSuffix?: InputMaybe<Scalars['String']['input']>
+  ownerIDIn?: InputMaybe<Array<Scalars['String']['input']>>
+  ownerIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  ownerIDNEQ?: InputMaybe<Scalars['String']['input']>
+  ownerIDNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  ownerIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** ref field predicates */
+  ref?: InputMaybe<Scalars['String']['input']>
+  refContains?: InputMaybe<Scalars['String']['input']>
+  refContainsFold?: InputMaybe<Scalars['String']['input']>
+  refEqualFold?: InputMaybe<Scalars['String']['input']>
+  refHasPrefix?: InputMaybe<Scalars['String']['input']>
+  refHasSuffix?: InputMaybe<Scalars['String']['input']>
+  refIn?: InputMaybe<Array<Scalars['String']['input']>>
+  refIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  refNEQ?: InputMaybe<Scalars['String']['input']>
+  refNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  refNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** updated_at field predicates */
+  updatedAt?: InputMaybe<Scalars['Time']['input']>
+  updatedAtGT?: InputMaybe<Scalars['Time']['input']>
+  updatedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  updatedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedAtLT?: InputMaybe<Scalars['Time']['input']>
+  updatedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  updatedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** updated_by field predicates */
+  updatedBy?: InputMaybe<Scalars['String']['input']>
+  updatedByContains?: InputMaybe<Scalars['String']['input']>
+  updatedByContainsFold?: InputMaybe<Scalars['String']['input']>
+  updatedByEqualFold?: InputMaybe<Scalars['String']['input']>
+  updatedByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  updatedByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  /** updated_by_impersonator field predicates */
+  updatedByImpersonator?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorContains?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorContainsFold?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorEqualFold?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorHasPrefix?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorHasSuffix?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByImpersonatorIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByImpersonatorNEQ?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByImpersonatorNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByNEQ?: InputMaybe<Scalars['String']['input']>
+  updatedByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+}
+
+/** Ordering options for AccessGrant connections */
+export interface AccessGrantOrder {
+  /** The ordering direction. */
+  direction?: OrderDirection
+  /** The field by which to order AccessGrants. */
+  field: AccessGrantOrderField
+}
+
+/** Properties by which AccessGrant connections can be ordered. */
+export enum AccessGrantOrderField {
+  created_at = 'created_at',
+  email = 'email',
+  expires_at = 'expires_at',
+  granted_at = 'granted_at',
+  status = 'status',
+  updated_at = 'updated_at',
+}
+
+/** Return response for updateAccessGrant mutation */
+export interface AccessGrantUpdatePayload {
+  __typename?: 'AccessGrantUpdatePayload'
+  /** Updated accessGrant */
+  accessGrant: AccessGrant
+}
+
+/**
+ * AccessGrantWhereInput is used for filtering AccessGrant objects.
+ * Input was generated by ent.
+ */
+export interface AccessGrantWhereInput {
+  /** agreement_signed_at field predicates */
+  agreementSignedAt?: InputMaybe<Scalars['Time']['input']>
+  agreementSignedAtGT?: InputMaybe<Scalars['Time']['input']>
+  agreementSignedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  agreementSignedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  agreementSignedAtLT?: InputMaybe<Scalars['Time']['input']>
+  agreementSignedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  agreementSignedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  and?: InputMaybe<Array<AccessGrantWhereInput>>
+  /** approval_method field predicates */
+  approvalMethod?: InputMaybe<AccessGrantAccessGrantApprovalMethod>
+  approvalMethodIn?: InputMaybe<Array<AccessGrantAccessGrantApprovalMethod>>
+  approvalMethodIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  approvalMethodNEQ?: InputMaybe<AccessGrantAccessGrantApprovalMethod>
+  approvalMethodNotIn?: InputMaybe<Array<AccessGrantAccessGrantApprovalMethod>>
+  approvalMethodNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** company_name field predicates */
+  companyName?: InputMaybe<Scalars['String']['input']>
+  companyNameContains?: InputMaybe<Scalars['String']['input']>
+  companyNameContainsFold?: InputMaybe<Scalars['String']['input']>
+  companyNameEqualFold?: InputMaybe<Scalars['String']['input']>
+  companyNameHasPrefix?: InputMaybe<Scalars['String']['input']>
+  companyNameHasSuffix?: InputMaybe<Scalars['String']['input']>
+  companyNameIn?: InputMaybe<Array<Scalars['String']['input']>>
+  companyNameIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  companyNameNEQ?: InputMaybe<Scalars['String']['input']>
+  companyNameNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  companyNameNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** created_at field predicates */
+  createdAt?: InputMaybe<Scalars['Time']['input']>
+  createdAtGT?: InputMaybe<Scalars['Time']['input']>
+  createdAtGTE?: InputMaybe<Scalars['Time']['input']>
+  createdAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  createdAtLT?: InputMaybe<Scalars['Time']['input']>
+  createdAtLTE?: InputMaybe<Scalars['Time']['input']>
+  createdAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** created_by field predicates */
+  createdBy?: InputMaybe<Scalars['String']['input']>
+  createdByContains?: InputMaybe<Scalars['String']['input']>
+  createdByContainsFold?: InputMaybe<Scalars['String']['input']>
+  createdByEqualFold?: InputMaybe<Scalars['String']['input']>
+  createdByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  createdByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  createdByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  createdByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  createdByNEQ?: InputMaybe<Scalars['String']['input']>
+  createdByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  createdByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** email field predicates */
+  email?: InputMaybe<Scalars['String']['input']>
+  emailContains?: InputMaybe<Scalars['String']['input']>
+  emailContainsFold?: InputMaybe<Scalars['String']['input']>
+  emailEqualFold?: InputMaybe<Scalars['String']['input']>
+  emailHasPrefix?: InputMaybe<Scalars['String']['input']>
+  emailHasSuffix?: InputMaybe<Scalars['String']['input']>
+  emailIn?: InputMaybe<Array<Scalars['String']['input']>>
+  emailNEQ?: InputMaybe<Scalars['String']['input']>
+  emailNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  /** email_verified_at field predicates */
+  emailVerifiedAt?: InputMaybe<Scalars['Time']['input']>
+  emailVerifiedAtGT?: InputMaybe<Scalars['Time']['input']>
+  emailVerifiedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  emailVerifiedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  emailVerifiedAtLT?: InputMaybe<Scalars['Time']['input']>
+  emailVerifiedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  emailVerifiedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** expires_at field predicates */
+  expiresAt?: InputMaybe<Scalars['Time']['input']>
+  expiresAtGT?: InputMaybe<Scalars['Time']['input']>
+  expiresAtGTE?: InputMaybe<Scalars['Time']['input']>
+  expiresAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  expiresAtLT?: InputMaybe<Scalars['Time']['input']>
+  expiresAtLTE?: InputMaybe<Scalars['Time']['input']>
+  expiresAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** granted_at field predicates */
+  grantedAt?: InputMaybe<Scalars['Time']['input']>
+  grantedAtGT?: InputMaybe<Scalars['Time']['input']>
+  grantedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  grantedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  grantedAtLT?: InputMaybe<Scalars['Time']['input']>
+  grantedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  grantedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** granted_by_user_id field predicates */
+  grantedByUserID?: InputMaybe<Scalars['ID']['input']>
+  grantedByUserIDContains?: InputMaybe<Scalars['ID']['input']>
+  grantedByUserIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  grantedByUserIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  grantedByUserIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  grantedByUserIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  grantedByUserIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  grantedByUserIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  grantedByUserIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  grantedByUserIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  grantedByUserIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** access_grant_documents edge predicates */
+  hasAccessGrantDocuments?: InputMaybe<Scalars['Boolean']['input']>
+  hasAccessGrantDocumentsWith?: InputMaybe<Array<AccessGrantDocumentWhereInput>>
+  /** granted_by_user edge predicates */
+  hasGrantedByUser?: InputMaybe<Scalars['Boolean']['input']>
+  hasGrantedByUserWith?: InputMaybe<Array<UserWhereInput>>
+  /** owner edge predicates */
+  hasOwner?: InputMaybe<Scalars['Boolean']['input']>
+  hasOwnerWith?: InputMaybe<Array<OrganizationWhereInput>>
+  /** revoked_by_user edge predicates */
+  hasRevokedByUser?: InputMaybe<Scalars['Boolean']['input']>
+  hasRevokedByUserWith?: InputMaybe<Array<UserWhereInput>>
+  /** trust_center edge predicates */
+  hasTrustCenter?: InputMaybe<Scalars['Boolean']['input']>
+  /** trust_center_docs edge predicates */
+  hasTrustCenterDocs?: InputMaybe<Scalars['Boolean']['input']>
+  hasTrustCenterDocsWith?: InputMaybe<Array<TrustCenterDocWhereInput>>
+  hasTrustCenterWith?: InputMaybe<Array<TrustCenterWhereInput>>
+  /** id field predicates */
+  id?: InputMaybe<Scalars['ID']['input']>
+  idContainsFold?: InputMaybe<Scalars['ID']['input']>
+  idEqualFold?: InputMaybe<Scalars['ID']['input']>
+  idIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  idNEQ?: InputMaybe<Scalars['ID']['input']>
+  idNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** name field predicates */
+  name?: InputMaybe<Scalars['String']['input']>
+  nameContains?: InputMaybe<Scalars['String']['input']>
+  nameContainsFold?: InputMaybe<Scalars['String']['input']>
+  nameEqualFold?: InputMaybe<Scalars['String']['input']>
+  nameHasPrefix?: InputMaybe<Scalars['String']['input']>
+  nameHasSuffix?: InputMaybe<Scalars['String']['input']>
+  nameIn?: InputMaybe<Array<Scalars['String']['input']>>
+  nameIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  nameNEQ?: InputMaybe<Scalars['String']['input']>
+  nameNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  nameNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  not?: InputMaybe<AccessGrantWhereInput>
+  or?: InputMaybe<Array<AccessGrantWhereInput>>
+  /** owner_id field predicates */
+  ownerID?: InputMaybe<Scalars['ID']['input']>
+  ownerIDContains?: InputMaybe<Scalars['ID']['input']>
+  ownerIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  ownerIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  ownerIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  ownerIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  ownerIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  ownerIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  ownerIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  ownerIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  ownerIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** revoked_at field predicates */
+  revokedAt?: InputMaybe<Scalars['Time']['input']>
+  revokedAtGT?: InputMaybe<Scalars['Time']['input']>
+  revokedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  revokedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  revokedAtLT?: InputMaybe<Scalars['Time']['input']>
+  revokedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  revokedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** revoked_by_user_id field predicates */
+  revokedByUserID?: InputMaybe<Scalars['ID']['input']>
+  revokedByUserIDContains?: InputMaybe<Scalars['ID']['input']>
+  revokedByUserIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  revokedByUserIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  revokedByUserIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  revokedByUserIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  revokedByUserIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  revokedByUserIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  revokedByUserIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  revokedByUserIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  revokedByUserIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** scope field predicates */
+  scope?: InputMaybe<AccessGrantAccessGrantScope>
+  scopeIn?: InputMaybe<Array<AccessGrantAccessGrantScope>>
+  scopeNEQ?: InputMaybe<AccessGrantAccessGrantScope>
+  scopeNotIn?: InputMaybe<Array<AccessGrantAccessGrantScope>>
+  /** status field predicates */
+  status?: InputMaybe<AccessGrantAccessGrantStatus>
+  statusIn?: InputMaybe<Array<AccessGrantAccessGrantStatus>>
+  statusNEQ?: InputMaybe<AccessGrantAccessGrantStatus>
+  statusNotIn?: InputMaybe<Array<AccessGrantAccessGrantStatus>>
+  /** trust_center_id field predicates */
+  trustCenterID?: InputMaybe<Scalars['ID']['input']>
+  trustCenterIDContains?: InputMaybe<Scalars['ID']['input']>
+  trustCenterIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  trustCenterIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  trustCenterIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  trustCenterIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  trustCenterIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  trustCenterIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  trustCenterIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  trustCenterIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  trustCenterIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** updated_at field predicates */
+  updatedAt?: InputMaybe<Scalars['Time']['input']>
+  updatedAtGT?: InputMaybe<Scalars['Time']['input']>
+  updatedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  updatedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedAtLT?: InputMaybe<Scalars['Time']['input']>
+  updatedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  updatedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** updated_by field predicates */
+  updatedBy?: InputMaybe<Scalars['String']['input']>
+  updatedByContains?: InputMaybe<Scalars['String']['input']>
+  updatedByContainsFold?: InputMaybe<Scalars['String']['input']>
+  updatedByEqualFold?: InputMaybe<Scalars['String']['input']>
+  updatedByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  updatedByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  /** updated_by_impersonator field predicates */
+  updatedByImpersonator?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorContains?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorContainsFold?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorEqualFold?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorHasPrefix?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorHasSuffix?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByImpersonatorIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByImpersonatorNEQ?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByImpersonatorNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByNEQ?: InputMaybe<Scalars['String']['input']>
+  updatedByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+}
+
 /** Return response for markNotificationsAsRead mutation */
 export interface ActionNotificationsReadPayload {
   __typename?: 'ActionNotificationsReadPayload'
@@ -11755,6 +12713,26 @@ export interface CreateApiTokenInput {
 }
 
 /**
+ * CreateAccessGrantInput is used for create AccessGrant object.
+ * Input was generated by ent.
+ */
+export interface CreateAccessGrantInput {
+  /** company of the person the grant is for */
+  companyName?: InputMaybe<Scalars['String']['input']>
+  /** email address of the person the grant is for, stored as a bare lower case address */
+  email: Scalars['String']['input']
+  /** when the grant stops giving access, empty for no expiry */
+  expiresAt?: InputMaybe<Scalars['Time']['input']>
+  /** name of the person the grant is for */
+  name?: InputMaybe<Scalars['String']['input']>
+  ownerID?: InputMaybe<Scalars['ID']['input']>
+  /** whether the grant covers every object included in full access grants or only the objects linked to it */
+  scope?: InputMaybe<AccessGrantAccessGrantScope>
+  trustCenterDocIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  trustCenterID?: InputMaybe<Scalars['ID']['input']>
+}
+
+/**
  * CreateActionPlanInput is used for create ActionPlan object.
  * Input was generated by ent.
  */
@@ -13994,6 +14972,7 @@ export interface CreateOrganizationBrandingSettingInput {
  * Input was generated by ent.
  */
 export interface CreateOrganizationInput {
+  accessGrantCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   actionPlanCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   apiTokenCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   assessmentCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -15316,6 +16295,10 @@ export interface CreateTrustCenterComplianceInput {
  * Input was generated by ent.
  */
 export interface CreateTrustCenterDocInput {
+  /** whether a signed agreement is required before an access grant gives access to the document */
+  agreementRequired?: InputMaybe<Scalars['Boolean']['input']>
+  /** whether a user approves each request for the document or it is approved automatically */
+  approvalMethod?: InputMaybe<TrustCenterDocAccessGrantApprovalMethod>
   blockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   editorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   fileID?: InputMaybe<Scalars['ID']['input']>
@@ -15500,6 +16483,9 @@ export interface CreateTrustCenterPreviewSettingInput {
 export interface CreateTrustCenterSettingInput {
   /** accent/brand color for the trust center */
   accentColor?: InputMaybe<Scalars['String']['input']>
+  /** rules that send a request for an automatically approved document to manual approval */
+  accessApprovalRules?: InputMaybe<Scalars['TrustCenterNDARequestSetting']['input']>
+  accessApproverGroupID?: InputMaybe<Scalars['ID']['input']>
   /** whether the trust center accepts new subscriber registrations; when false, subscriber creation for the trust center is blocked */
   allowSubscribers?: InputMaybe<Scalars['Boolean']['input']>
   /** rules for approving trust center NDA requests */
@@ -35730,6 +36716,8 @@ export interface Mutation {
   adminReassignWorkflowAssignment: WorkflowAssignmentReassignPayload
   /** adoptEntity copies the externally visible system-owned entity into the organization, returning the organization's copy; idempotent per organization */
   adoptEntity: EntityCreatePayload
+  /** Approve an accessGrant. The grant becomes active once approved and, when it requires an agreement, the agreement is signed */
+  approveAccessGrant: AccessGrantUpdatePayload
   /** Update multiple existing nda requests as approved */
   approveNDARequests: BulkUpdateStatusPayload
   /** Approve a workflow assignment and apply the proposed changes */
@@ -35744,6 +36732,8 @@ export interface Mutation {
   cloneBulkCSVControl: ControlBulkCreatePayload
   /** Create a new apiToken */
   createAPIToken: ApiTokenCreatePayload
+  /** Create a new accessGrant */
+  createAccessGrant: AccessGrantCreatePayload
   /** Create a new actionPlan */
   createActionPlan: ActionPlanCreatePayload
   /** Create a new assessment */
@@ -36202,6 +37192,8 @@ export interface Mutation {
   createWorkflowDefinition: WorkflowDefinitionCreatePayload
   /** Delete an existing apiToken */
   deleteAPIToken: ApiTokenDeletePayload
+  /** Delete an existing accessGrant */
+  deleteAccessGrant: AccessGrantDeletePayload
   /** Delete an existing actionPlan */
   deleteActionPlan: ActionPlanDeletePayload
   /** Delete an existing assessment */
@@ -36509,6 +37501,8 @@ export interface Mutation {
   resendCampaignIncompleteTargets: CampaignLaunchPayload
   /** Resolve a vulnerability and optionally capture a review record. */
   resolveVulnerability: VulnerabilityResolvePayload
+  /** Revoke an accessGrant, access is removed immediately */
+  revokeAccessGrant: AccessGrantUpdatePayload
   /**
    * Seed the current organization with a demo dataset, asynchronously creating its programs,
    * controls, policies, risks and related records
@@ -36528,6 +37522,8 @@ export interface Mutation {
   unlinkEntityCatalog: EntityUpdatePayload
   /** Update an existing apiToken */
   updateAPIToken: ApiTokenUpdatePayload
+  /** Update an existing accessGrant */
+  updateAccessGrant: AccessGrantUpdatePayload
   /** Update an existing actionPlan */
   updateActionPlan: ActionPlanUpdatePayload
   /** Update an existing assessment */
@@ -36924,6 +37920,10 @@ export interface MutationAdoptEntityArgs {
   input?: InputMaybe<CreateEntityInput>
 }
 
+export interface MutationApproveAccessGrantArgs {
+  id: Scalars['ID']['input']
+}
+
 export interface MutationApproveNdaRequestsArgs {
   ids: Array<Scalars['ID']['input']>
 }
@@ -36953,6 +37953,10 @@ export interface MutationCloneBulkCsvControlArgs {
 
 export interface MutationCreateApiTokenArgs {
   input: CreateApiTokenInput
+}
+
+export interface MutationCreateAccessGrantArgs {
+  input: CreateAccessGrantInput
 }
 
 export interface MutationCreateActionPlanArgs {
@@ -37951,6 +38955,10 @@ export interface MutationDeleteApiTokenArgs {
   id: Scalars['ID']['input']
 }
 
+export interface MutationDeleteAccessGrantArgs {
+  id: Scalars['ID']['input']
+}
+
 export interface MutationDeleteActionPlanArgs {
   id: Scalars['ID']['input']
 }
@@ -38554,6 +39562,10 @@ export interface MutationResolveVulnerabilityArgs {
   input: ResolveVulnerabilityInput
 }
 
+export interface MutationRevokeAccessGrantArgs {
+  id: Scalars['ID']['input']
+}
+
 export interface MutationSeedDemoDataArgs {
   input: SeedDemoDataInput
 }
@@ -38585,6 +39597,11 @@ export interface MutationUnlinkEntityCatalogArgs {
 export interface MutationUpdateApiTokenArgs {
   id: Scalars['ID']['input']
   input: UpdateApiTokenInput
+}
+
+export interface MutationUpdateAccessGrantArgs {
+  id: Scalars['ID']['input']
+  input: UpdateAccessGrantInput
 }
 
 export interface MutationUpdateActionPlanArgs {
@@ -43419,6 +44436,7 @@ export interface OrgSubscriptionWhereInput {
 
 export interface Organization extends Node {
   __typename?: 'Organization'
+  accessGrantCreators: GroupConnection
   actionPlanCreators: GroupConnection
   apiTokenCreators: GroupConnection
   assessmentCreators: GroupConnection
@@ -43539,6 +44557,15 @@ export interface Organization extends Node {
   vulnerabilityCreators: GroupConnection
   workflowDefinitionCreators: GroupConnection
   workflowManager: GroupConnection
+}
+
+export interface OrganizationAccessGrantCreatorsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<GroupOrder>>
+  where?: InputMaybe<GroupWhereInput>
 }
 
 export interface OrganizationActionPlanCreatorsArgs {
@@ -45745,6 +46772,9 @@ export interface OrganizationWhereInput {
   /** api_token_creators edge predicates */
   hasAPITokenCreators?: InputMaybe<Scalars['Boolean']['input']>
   hasAPITokenCreatorsWith?: InputMaybe<Array<GroupWhereInput>>
+  /** access_grant_creators edge predicates */
+  hasAccessGrantCreators?: InputMaybe<Scalars['Boolean']['input']>
+  hasAccessGrantCreatorsWith?: InputMaybe<Array<GroupWhereInput>>
   /** action_plan_creators edge predicates */
   hasActionPlanCreators?: InputMaybe<Scalars['Boolean']['input']>
   hasActionPlanCreatorsWith?: InputMaybe<Array<GroupWhereInput>>
@@ -50733,6 +51763,12 @@ export interface ProgramWhereInput {
 
 export interface Query {
   __typename?: 'Query'
+  /** Look up accessGrant by ID */
+  accessGrant: AccessGrant
+  accessGrantDocumentHistories: AccessGrantDocumentHistoryConnection
+  accessGrantDocuments: AccessGrantDocumentConnection
+  accessGrantHistories: AccessGrantHistoryConnection
+  accessGrants: AccessGrantConnection
   /** Look up actionPlan by ID */
   actionPlan: ActionPlan
   actionPlanHistories: ActionPlanHistoryConnection
@@ -50960,8 +51996,6 @@ export interface Query {
   internalPolicySearch?: Maybe<InternalPolicyConnection>
   /** Look up invite by ID */
   invite: Invite
-  /** Search across Invite objects */
-  inviteSearch?: Maybe<InviteConnection>
   invites: InviteConnection
   /** Look up mappableDomain by ID */
   mappableDomain: MappableDomain
@@ -51257,6 +52291,46 @@ export interface Query {
   workflowProposal: WorkflowProposal
   /** List workflow proposals for a specific object */
   workflowProposalsForObject: Array<WorkflowProposal>
+}
+
+export interface QueryAccessGrantArgs {
+  id: Scalars['ID']['input']
+}
+
+export interface QueryAccessGrantDocumentHistoriesArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<AccessGrantDocumentHistoryOrder>
+  where?: InputMaybe<AccessGrantDocumentHistoryWhereInput>
+}
+
+export interface QueryAccessGrantDocumentsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<AccessGrantDocumentOrder>>
+  where?: InputMaybe<AccessGrantDocumentWhereInput>
+}
+
+export interface QueryAccessGrantHistoriesArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<AccessGrantHistoryOrder>
+  where?: InputMaybe<AccessGrantHistoryWhereInput>
+}
+
+export interface QueryAccessGrantsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<AccessGrantOrder>>
+  where?: InputMaybe<AccessGrantWhereInput>
 }
 
 export interface QueryActionPlanArgs {
@@ -52232,14 +53306,6 @@ export interface QueryInternalPolicySearchArgs {
 
 export interface QueryInviteArgs {
   id: Scalars['ID']['input']
-}
-
-export interface QueryInviteSearchArgs {
-  after?: InputMaybe<Scalars['Cursor']['input']>
-  before?: InputMaybe<Scalars['Cursor']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  last?: InputMaybe<Scalars['Int']['input']>
-  query: Scalars['String']['input']
 }
 
 export interface QueryInvitesArgs {
@@ -60205,7 +61271,6 @@ export interface SearchResults {
   identityHolders?: Maybe<IdentityHolderConnection>
   integrations?: Maybe<IntegrationConnection>
   internalPolicies?: Maybe<InternalPolicyConnection>
-  invites?: Maybe<InviteConnection>
   narratives?: Maybe<NarrativeConnection>
   notificationTemplates?: Maybe<NotificationTemplateConnection>
   organizations?: Maybe<OrganizationConnection>
@@ -66741,6 +67806,7 @@ export interface TemplateWhereInput {
 
 export interface TrustCenter extends Node {
   __typename?: 'TrustCenter'
+  accessGrants: AccessGrantConnection
   blockedGroups: GroupConnection
   campaigns: CampaignConnection
   createdAt?: Maybe<Scalars['Time']['output']>
@@ -66787,6 +67853,15 @@ export interface TrustCenter extends Node {
   /** the real user acting through an impersonation session when the record was last mutated, if any */
   updatedByImpersonator?: Maybe<Scalars['String']['output']>
   watermarkConfig?: Maybe<TrustCenterWatermarkConfig>
+}
+
+export interface TrustCenterAccessGrantsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<AccessGrantOrder>>
+  where?: InputMaybe<AccessGrantWhereInput>
 }
 
 export interface TrustCenterBlockedGroupsArgs {
@@ -67323,6 +68398,10 @@ export interface TrustCenterDeletePayload {
 
 export interface TrustCenterDoc extends Node {
   __typename?: 'TrustCenterDoc'
+  /** whether a signed agreement is required before an access grant gives access to the document */
+  agreementRequired: Scalars['Boolean']['output']
+  /** whether a user approves each request for the document or it is approved automatically */
+  approvalMethod: TrustCenterDocAccessGrantApprovalMethod
   blockedGroups: GroupConnection
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
@@ -67379,6 +68458,12 @@ export interface TrustCenterDocEditorsArgs {
   last?: InputMaybe<Scalars['Int']['input']>
   orderBy?: InputMaybe<Array<GroupOrder>>
   where?: InputMaybe<GroupWhereInput>
+}
+
+/** TrustCenterDocAccessGrantApprovalMethod is enum for the field approval_method */
+export enum TrustCenterDocAccessGrantApprovalMethod {
+  AUTOMATIC = 'AUTOMATIC',
+  MANUAL = 'MANUAL',
 }
 
 /** Return response for createBulkTrustCenterDoc mutation */
@@ -67448,6 +68533,10 @@ export interface TrustCenterDocEdge {
 
 export interface TrustCenterDocHistory extends Node {
   __typename?: 'TrustCenterDocHistory'
+  /** whether a signed agreement is required before an access grant gives access to the document */
+  agreementRequired: Scalars['Boolean']['output']
+  /** whether a user approves each request for the document or it is approved automatically */
+  approvalMethod: TrustCenterDocHistoryAccessGrantApprovalMethod
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
   /** ID of the file containing the document */
@@ -67480,6 +68569,12 @@ export interface TrustCenterDocHistory extends Node {
   watermarkStatus?: Maybe<TrustCenterDocHistoryWatermarkStatus>
   /** whether watermarking is enabled for the document, this will only take effect if there is a global watermarking config for the trust center */
   watermarkingEnabled?: Maybe<Scalars['Boolean']['output']>
+}
+
+/** TrustCenterDocHistoryAccessGrantApprovalMethod is enum for the field approval_method */
+export enum TrustCenterDocHistoryAccessGrantApprovalMethod {
+  AUTOMATIC = 'AUTOMATIC',
+  MANUAL = 'MANUAL',
 }
 
 /** A connection to a list of items. */
@@ -67674,7 +68769,15 @@ export enum TrustCenterDocWatermarkStatus {
  * Input was generated by ent.
  */
 export interface TrustCenterDocWhereInput {
+  /** agreement_required field predicates */
+  agreementRequired?: InputMaybe<Scalars['Boolean']['input']>
+  agreementRequiredNEQ?: InputMaybe<Scalars['Boolean']['input']>
   and?: InputMaybe<Array<TrustCenterDocWhereInput>>
+  /** approval_method field predicates */
+  approvalMethod?: InputMaybe<TrustCenterDocAccessGrantApprovalMethod>
+  approvalMethodIn?: InputMaybe<Array<TrustCenterDocAccessGrantApprovalMethod>>
+  approvalMethodNEQ?: InputMaybe<TrustCenterDocAccessGrantApprovalMethod>
+  approvalMethodNotIn?: InputMaybe<Array<TrustCenterDocAccessGrantApprovalMethod>>
   /** created_at field predicates */
   createdAt?: InputMaybe<Scalars['Time']['input']>
   createdAtGT?: InputMaybe<Scalars['Time']['input']>
@@ -68920,6 +70023,10 @@ export interface TrustCenterNdaCreatePayload {
 
 export interface TrustCenterNdaRequest extends Node {
   __typename?: 'TrustCenterNDARequest'
+  /** the access grant created when the NDA was signed */
+  accessGrant?: Maybe<AccessGrant>
+  /** ID of the access grant created when the NDA was signed */
+  accessGrantID?: Maybe<Scalars['ID']['output']>
   /** access level requested */
   accessLevel?: Maybe<TrustCenterNdaRequestTrustCenterNdaRequestAccessLevel>
   /** timestamp when the request was approved */
@@ -69048,6 +70155,8 @@ export interface TrustCenterNdaRequestEdge {
 
 export interface TrustCenterNdaRequestHistory extends Node {
   __typename?: 'TrustCenterNDARequestHistory'
+  /** ID of the access grant created when the NDA was signed */
+  accessGrantID?: Maybe<Scalars['String']['output']>
   /** access level requested */
   accessLevel?: Maybe<TrustCenterNdaRequestHistoryTrustCenterNdaRequestAccessLevel>
   /** timestamp when the request was approved */
@@ -69279,6 +70388,18 @@ export interface TrustCenterNdaRequestUpdatePayload {
  * Input was generated by ent.
  */
 export interface TrustCenterNdaRequestWhereInput {
+  /** access_grant_id field predicates */
+  accessGrantID?: InputMaybe<Scalars['ID']['input']>
+  accessGrantIDContains?: InputMaybe<Scalars['ID']['input']>
+  accessGrantIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  accessGrantIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  accessGrantIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  accessGrantIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  accessGrantIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  accessGrantIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  accessGrantIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  accessGrantIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  accessGrantIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** access_level field predicates */
   accessLevel?: InputMaybe<TrustCenterNdaRequestTrustCenterNdaRequestAccessLevel>
   accessLevelIn?: InputMaybe<Array<TrustCenterNdaRequestTrustCenterNdaRequestAccessLevel>>
@@ -69388,6 +70509,9 @@ export interface TrustCenterNdaRequestWhereInput {
   firstNameIn?: InputMaybe<Array<Scalars['String']['input']>>
   firstNameNEQ?: InputMaybe<Scalars['String']['input']>
   firstNameNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  /** access_grant edge predicates */
+  hasAccessGrant?: InputMaybe<Scalars['Boolean']['input']>
+  hasAccessGrantWith?: InputMaybe<Array<AccessGrantWhereInput>>
   /** approved_by_user edge predicates */
   hasApprovedByUser?: InputMaybe<Scalars['Boolean']['input']>
   hasApprovedByUserWith?: InputMaybe<Array<UserWhereInput>>
@@ -69539,6 +70663,11 @@ export interface TrustCenterSetting extends Node {
   __typename?: 'TrustCenterSetting'
   /** accent/brand color for the trust center */
   accentColor?: Maybe<Scalars['String']['output']>
+  /** rules that send a request for an automatically approved document to manual approval */
+  accessApprovalRules?: Maybe<Scalars['TrustCenterNDARequestSetting']['output']>
+  accessApproverGroup?: Maybe<Group>
+  /** group whose members are notified to approve requests for documents that need manual approval */
+  accessApproverGroupID?: Maybe<Scalars['ID']['output']>
   /** whether the trust center accepts new subscriber registrations; when false, subscriber creation for the trust center is blocked */
   allowSubscribers?: Maybe<Scalars['Boolean']['output']>
   /** rules for approving trust center NDA requests */
@@ -69679,6 +70808,10 @@ export interface TrustCenterSettingHistory extends Node {
   __typename?: 'TrustCenterSettingHistory'
   /** accent/brand color for the trust center */
   accentColor?: Maybe<Scalars['String']['output']>
+  /** rules that send a request for an automatically approved document to manual approval */
+  accessApprovalRules?: Maybe<Scalars['TrustCenterNDARequestSetting']['output']>
+  /** group whose members are notified to approve requests for documents that need manual approval */
+  accessApproverGroupID?: Maybe<Scalars['String']['output']>
   /** whether the trust center accepts new subscriber registrations; when false, subscriber creation for the trust center is blocked */
   allowSubscribers?: Maybe<Scalars['Boolean']['output']>
   /** rules for approving trust center NDA requests */
@@ -69949,6 +71082,18 @@ export interface TrustCenterSettingWhereInput {
   accentColorNEQ?: InputMaybe<Scalars['String']['input']>
   accentColorNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   accentColorNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** access_approver_group_id field predicates */
+  accessApproverGroupID?: InputMaybe<Scalars['ID']['input']>
+  accessApproverGroupIDContains?: InputMaybe<Scalars['ID']['input']>
+  accessApproverGroupIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  accessApproverGroupIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  accessApproverGroupIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  accessApproverGroupIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  accessApproverGroupIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  accessApproverGroupIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  accessApproverGroupIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  accessApproverGroupIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  accessApproverGroupIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** allow_subscribers field predicates */
   allowSubscribers?: InputMaybe<Scalars['Boolean']['input']>
   allowSubscribersIsNil?: InputMaybe<Scalars['Boolean']['input']>
@@ -70088,6 +71233,9 @@ export interface TrustCenterSettingWhereInput {
   foregroundColorNEQ?: InputMaybe<Scalars['String']['input']>
   foregroundColorNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   foregroundColorNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** access_approver_group edge predicates */
+  hasAccessApproverGroup?: InputMaybe<Scalars['Boolean']['input']>
+  hasAccessApproverGroupWith?: InputMaybe<Array<GroupWhereInput>>
   /** blocked_groups edge predicates */
   hasBlockedGroups?: InputMaybe<Scalars['Boolean']['input']>
   hasBlockedGroupsWith?: InputMaybe<Array<GroupWhereInput>>
@@ -71323,6 +72471,9 @@ export interface TrustCenterWhereInput {
   customDomainIDNEQ?: InputMaybe<Scalars['ID']['input']>
   customDomainIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
   customDomainIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** access_grants edge predicates */
+  hasAccessGrants?: InputMaybe<Scalars['Boolean']['input']>
+  hasAccessGrantsWith?: InputMaybe<Array<AccessGrantWhereInput>>
   /** blocked_groups edge predicates */
   hasBlockedGroups?: InputMaybe<Scalars['Boolean']['input']>
   hasBlockedGroupsWith?: InputMaybe<Array<GroupWhereInput>>
@@ -71552,6 +72703,27 @@ export interface UpdateApiTokenInput {
   scopes?: InputMaybe<Array<Scalars['String']['input']>>
   /** tags associated with the object */
   tags?: InputMaybe<Array<Scalars['String']['input']>>
+}
+
+/**
+ * UpdateAccessGrantInput is used for update AccessGrant object.
+ * Input was generated by ent.
+ */
+export interface UpdateAccessGrantInput {
+  addTrustCenterDocIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  clearCompanyName?: InputMaybe<Scalars['Boolean']['input']>
+  clearExpiresAt?: InputMaybe<Scalars['Boolean']['input']>
+  clearName?: InputMaybe<Scalars['Boolean']['input']>
+  clearTrustCenterDocs?: InputMaybe<Scalars['Boolean']['input']>
+  /** company of the person the grant is for */
+  companyName?: InputMaybe<Scalars['String']['input']>
+  /** when the grant stops giving access, empty for no expiry */
+  expiresAt?: InputMaybe<Scalars['Time']['input']>
+  /** name of the person the grant is for */
+  name?: InputMaybe<Scalars['String']['input']>
+  removeTrustCenterDocIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** whether the grant covers every object included in full access grants or only the objects linked to it */
+  scope?: InputMaybe<AccessGrantAccessGrantScope>
 }
 
 /**
@@ -75099,6 +76271,7 @@ export interface UpdateOrganizationBrandingSettingInput {
  */
 export interface UpdateOrganizationInput {
   addAPITokenCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  addAccessGrantCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addActionPlanCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addAssessmentCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addAssessmentPolicyCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -75194,6 +76367,7 @@ export interface UpdateOrganizationInput {
   avatarUpdatedAt?: InputMaybe<Scalars['Time']['input']>
   brandingSettingID?: InputMaybe<Scalars['ID']['input']>
   clearAPITokenCreators?: InputMaybe<Scalars['Boolean']['input']>
+  clearAccessGrantCreators?: InputMaybe<Scalars['Boolean']['input']>
   clearActionPlanCreators?: InputMaybe<Scalars['Boolean']['input']>
   clearAssessmentCreators?: InputMaybe<Scalars['Boolean']['input']>
   clearAssessmentPolicyCreators?: InputMaybe<Scalars['Boolean']['input']>
@@ -75292,6 +76466,7 @@ export interface UpdateOrganizationInput {
   /** The organization's displayed 'friendly' name */
   displayName?: InputMaybe<Scalars['String']['input']>
   removeAPITokenCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  removeAccessGrantCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeActionPlanCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeAssessmentCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeAssessmentPolicyCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -77467,7 +78642,11 @@ export interface UpdateTrustCenterComplianceInput {
 export interface UpdateTrustCenterDocInput {
   addBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addEditorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** whether a signed agreement is required before an access grant gives access to the document */
+  agreementRequired?: InputMaybe<Scalars['Boolean']['input']>
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
+  /** whether a user approves each request for the document or it is approved automatically */
+  approvalMethod?: InputMaybe<TrustCenterDocAccessGrantApprovalMethod>
   clearBlockedGroups?: InputMaybe<Scalars['Boolean']['input']>
   clearEditors?: InputMaybe<Scalars['Boolean']['input']>
   clearFile?: InputMaybe<Scalars['Boolean']['input']>
@@ -77678,6 +78857,9 @@ export interface UpdateTrustCenterNdaRequestInput {
 export interface UpdateTrustCenterSettingInput {
   /** accent/brand color for the trust center */
   accentColor?: InputMaybe<Scalars['String']['input']>
+  /** rules that send a request for an automatically approved document to manual approval */
+  accessApprovalRules?: InputMaybe<Scalars['TrustCenterNDARequestSetting']['input']>
+  accessApproverGroupID?: InputMaybe<Scalars['ID']['input']>
   addBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addEditorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** whether the trust center accepts new subscriber registrations; when false, subscriber creation for the trust center is blocked */
@@ -77687,6 +78869,8 @@ export interface UpdateTrustCenterSettingInput {
   /** background color for the trust center */
   backgroundColor?: InputMaybe<Scalars['String']['input']>
   clearAccentColor?: InputMaybe<Scalars['Boolean']['input']>
+  clearAccessApprovalRules?: InputMaybe<Scalars['Boolean']['input']>
+  clearAccessApproverGroup?: InputMaybe<Scalars['Boolean']['input']>
   clearAllowSubscribers?: InputMaybe<Scalars['Boolean']['input']>
   clearAutoApprovalRules?: InputMaybe<Scalars['Boolean']['input']>
   clearBackgroundColor?: InputMaybe<Scalars['Boolean']['input']>

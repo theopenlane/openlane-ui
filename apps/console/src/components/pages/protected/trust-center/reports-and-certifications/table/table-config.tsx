@@ -2,12 +2,14 @@
 import React, { useState } from 'react'
 import { type ColumnDef } from '@theopenlane/ui/table-types'
 import { OrderDirection, TrustCenterDocOrderField, TrustCenterDocTrustCenterDocumentVisibility, type TrustCenterDocWatermarkStatus, type TrustCenterDocWhereInput } from '@repo/codegen/src/schema'
+import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 
 export type TTrustCenterDoc = {
   id: string
   title: string
   category: string
   visibility: string
+  approvalMethod: string
   tags?: string[] | null
   createdAt: string
   updatedAt: string
@@ -80,6 +82,12 @@ export const getTrustCenterDocColumns = ({ selectedDocs, setSelectedDocs, hasNda
       header: 'Visibility',
       cell: ({ row }) => <VisibilityCell visibility={row.original.visibility} hasNdaTemplate={hasNdaTemplate} />,
       size: 100,
+    },
+    {
+      accessorKey: 'approvalMethod',
+      header: 'Approval',
+      cell: ({ row }) => (row.original.visibility === TrustCenterDocTrustCenterDocumentVisibility.PROTECTED ? getEnumLabel(row.original.approvalMethod) : '-'),
+      size: 180,
     },
     {
       accessorKey: 'watermarkingEnabled',

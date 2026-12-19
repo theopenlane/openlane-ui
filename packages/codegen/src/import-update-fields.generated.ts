@@ -3256,7 +3256,9 @@ export const IMPORT_UPDATE_FIELDS: Readonly<Record<string, Readonly<Record<strin
   TrustCenterDoc: {
     addBlockedGroupIDs: { kind: 'id', list: true },
     addEditorIDs: { kind: 'id', list: true },
+    agreementRequired: { kind: 'boolean', description: 'whether a signed agreement is required before an access grant gives access to the document' },
     appendTags: { kind: 'string', list: true },
+    approvalMethod: { kind: 'enum', enumValues: ['AUTOMATIC', 'MANUAL'], description: 'whether a user approves each request for the document or it is approved automatically' },
     clearBlockedGroups: { kind: 'boolean' },
     clearEditors: { kind: 'boolean' },
     clearFile: { kind: 'boolean' },

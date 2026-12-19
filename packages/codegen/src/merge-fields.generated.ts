@@ -22,6 +22,7 @@ export type MergeFieldDescriptor = {
 
 export type MergeableTypeName =
   | 'APIToken'
+  | 'AccessGrant'
   | 'ActionPlan'
   | 'Assessment'
   | 'AssessmentPolicy'
@@ -120,6 +121,12 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'revokedReason', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'scopes', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
+  ],
+  AccessGrant: [
+    { name: 'companyName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'expiresAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'name', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'scope', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'AccessGrantAccessGrantScope' },
   ],
   ActionPlan: [
     { name: 'actionPlanKindID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
@@ -1445,6 +1452,8 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
   ],
   TrustCenterDoc: [
+    { name: 'agreementRequired', kind: 'boolean', list: false, nonNull: true, listItemNonNull: false },
+    { name: 'approvalMethod', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'TrustCenterDocAccessGrantApprovalMethod' },
     { name: 'fileID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'originalFileID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'standardID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
@@ -1482,6 +1491,8 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
   ],
   TrustCenterSetting: [
     { name: 'accentColor', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'accessApprovalRules', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'accessApproverGroupID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'allowSubscribers', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
     { name: 'autoApprovalRules', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'backgroundColor', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -1670,6 +1681,7 @@ export type MergeEdgeDescriptor = {
 
 export const MERGEABLE_EDGES_BY_TYPE = {
   APIToken: [],
+  AccessGrant: [{ name: 'trustCenterDocs', addKey: 'addTrustCenterDocIDs', removeKey: 'removeTrustCenterDocIDs', acl: false }],
   ActionPlan: [
     { name: 'blockedGroups', addKey: 'addBlockedGroupIDs', removeKey: 'removeBlockedGroupIDs', acl: true },
     { name: 'controls', addKey: 'addControlIDs', removeKey: 'removeControlIDs', acl: false },
@@ -2085,6 +2097,7 @@ export const MERGEABLE_EDGES_BY_TYPE = {
   OauthGrant: [],
   OrgMembership: [{ name: 'events', addKey: 'addEventIDs', removeKey: 'removeEventIDs', acl: false }],
   Organization: [
+    { name: 'accessGrantCreators', addKey: 'addAccessGrantCreatorIDs', removeKey: 'removeAccessGrantCreatorIDs', acl: true },
     { name: 'actionPlanCreators', addKey: 'addActionPlanCreatorIDs', removeKey: 'removeActionPlanCreatorIDs', acl: true },
     { name: 'apiTokenCreators', addKey: 'addAPITokenCreatorIDs', removeKey: 'removeAPITokenCreatorIDs', acl: true },
     { name: 'assessmentCreators', addKey: 'addAssessmentCreatorIDs', removeKey: 'removeAssessmentCreatorIDs', acl: true },
@@ -2530,6 +2543,7 @@ export type MergeableEdgeNamesFor<T extends MergeableTypeName> = (typeof MERGEAB
 
 export const SINGLE_RECORD_QUERY_FIELD_BY_TYPE = {
   APIToken: 'apiToken',
+  AccessGrant: 'accessGrant',
   ActionPlan: 'actionPlan',
   Assessment: 'assessment',
   AssessmentPolicy: 'assessmentPolicy',
