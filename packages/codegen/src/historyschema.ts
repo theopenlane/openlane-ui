@@ -2471,6 +2471,10 @@ export type ControlListStandardFieldsFragment = {
 export type ControlDetailsFieldsFragment = {
   __typename: 'Control'
   id: string
+  createdAt: any
+  createdBy: string | null
+  updatedAt: any
+  updatedBy: string | null
   category: string | null
   refCode: string
   subcategory: string | null
@@ -2588,6 +2592,10 @@ export interface GetControlByIdQuery {
   control: {
     __typename: 'Control'
     id: string
+    createdAt: any
+    createdBy: string | null
+    updatedAt: any
+    updatedBy: string | null
     category: string | null
     refCode: string
     subcategory: string | null
@@ -8079,6 +8087,10 @@ export type PlatformQueryVariables = Exact<{
 export interface PlatformQuery {
   platform: {
     id: string
+    createdAt: any
+    createdBy: string | null
+    updatedAt: any
+    updatedBy: string | null
     name: string
     description: string | null
     status: Types.PlatformPlatformStatus
@@ -9661,6 +9673,9 @@ export type RiskFieldsFragment = {
   stakeholderName: string | null
   delegateName: string | null
   createdAt: any
+  createdBy: string | null
+  updatedAt: any
+  updatedBy: string | null
   stakeholderUser: { id: string; displayName: string } | null
   stakeholderGroup: { id: string; displayName: string } | null
   stakeholderIdentityHolder: { id: string; fullName: string; email: string } | null
@@ -9742,6 +9757,9 @@ export interface GetRiskByIdQuery {
     stakeholderName: string | null
     delegateName: string | null
     createdAt: any
+    createdBy: string | null
+    updatedAt: any
+    updatedBy: string | null
     stakeholderUser: { id: string; displayName: string } | null
     stakeholderGroup: { id: string; displayName: string } | null
     stakeholderIdentityHolder: { id: string; fullName: string; email: string } | null
@@ -10564,7 +10582,10 @@ export interface GetStandardDetailsQuery {
     version: string | null
     governingBodyLogoURL: string | null
     standardType: string | null
+    createdAt: any
+    createdBy: string | null
     updatedAt: any
+    updatedBy: string | null
     tags: Array<string> | null
     description: string | null
     name: string
@@ -10671,6 +10692,10 @@ export interface GetSubcontrolByIdQuery {
   subcontrol: {
     __typename: 'Subcontrol'
     id: string
+    createdAt: any
+    createdBy: string | null
+    updatedAt: any
+    updatedBy: string | null
     category: string | null
     refCode: string
     subcategory: string | null

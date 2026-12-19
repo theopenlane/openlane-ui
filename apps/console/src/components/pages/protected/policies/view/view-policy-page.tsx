@@ -14,7 +14,8 @@ import { ExternalLink, LockOpen, Send } from 'lucide-react'
 import AuthorityCard from '@/components/pages/protected/policies/view/cards/authority-card.tsx'
 import PropertiesCard from '@/components/pages/protected/policies/view/cards/properties-card.tsx'
 import { InternalPolicyDocumentManagementMode, InternalPolicyDocumentStatus, InternalPolicyFrequency, type UpdateInternalPolicyInput } from '@repo/codegen/src/schema.ts'
-import HistoricalCard from '@/components/pages/protected/policies/view/cards/historical-card.tsx'
+import { AuditPropertyRows } from '@/components/shared/property-row/audit-property-rows'
+import { PropertyCard } from '@/components/shared/property-row/property-card'
 import TagsCard from '@/components/pages/protected/policies/view/cards/tags-card.tsx'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNotification } from '@/hooks/useNotification.tsx'
@@ -38,7 +39,6 @@ import { useAssociationRemoval } from '@/hooks/useAssociationRemoval'
 import { type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 import { ASSOCIATION_REMOVAL_CONFIG, POLICY_ASSOCIATION_SECTIONS, buildAssociationSections } from '@/components/shared/object-association/object-association-config'
 import Loading from '@/app/(protected)/policies/[id]/view/loading'
-import { Card } from '@theopenlane/ui/cardpanel'
 import { useAccountRoles, useOrganizationRoles } from '@/lib/query-hooks/permissions'
 import { type Value } from 'platejs'
 import { canonicalizeDetails, plateToHtmlOrNull } from '@/components/shared/plate/plate-utils'
@@ -406,9 +406,7 @@ const ViewPolicyPage: React.FC<TViewPolicyPage> = ({ policyId }) => {
   const sidebarContent = (
     <>
       {memoizedCenterNode && <ObjectAssociationSwitch sections={memoizedSections} centerNode={memoizedCenterNode} canEdit={editAllowed} onRemoveAssociation={handleRemoveAssociation} />}
-      <Card className="p-4">
-        <h3 className="text-lg font-medium mb-2">Properties</h3>
-
+      <PropertyCard>
         <AuthorityCard
           form={form}
           approver={policy.approver}
@@ -420,9 +418,9 @@ const ViewPolicyPage: React.FC<TViewPolicyPage> = ({ policyId }) => {
           setActiveField={setEditingField}
         />
         <PropertiesCard form={form} isEditing={isEditing} policy={policy} editAllowed={editAllowed} handleUpdate={handleUpdateField} activeField={editingField} setActiveField={setEditingField} />
-        <HistoricalCard policy={policy} />
+        <AuditPropertyRows record={policy} />
         <TagsCard form={form} policy={policy} isEditing={isEditing} handleUpdate={handleUpdateField} editAllowed={editAllowed} activeField={editingField} setActiveField={setEditingField} />
-      </Card>
+      </PropertyCard>
     </>
   )
 
