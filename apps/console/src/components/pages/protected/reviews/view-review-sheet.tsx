@@ -12,6 +12,8 @@ import { useReviewEnumOptions } from './hooks/use-review-enum-options'
 import { useReviewStatusUpdate } from './hooks/use-review-status-update'
 import { type TReviewSubject, useIsReviewSubjectLinked } from './hooks/use-is-review-subject-linked'
 import { normalizeReviewData } from './review-responsibility'
+import { AccessReviewRedirect } from './common/access-review-redirect'
+import { accessReviewDirectoryName } from './common/access-review-target'
 
 export type TReviewOverrideProps = {
   onSeeAllFields: () => void
@@ -78,6 +80,8 @@ const ViewReviewSheet: React.FC<Props> = ({ entityId, onClose, renderOverride, s
     getName,
     renderFields: (props: ReviewFieldProps) => getFieldsToRender(props, { enumOptions: enumOpts, enumCreateHandlers }),
   }
+
+  if (review && accessReviewDirectoryName(review)) return <AccessReviewRedirect key={review.id} reviewId={review.id} onClose={onClose} />
 
   return (
     <GenericDetailsSheet
