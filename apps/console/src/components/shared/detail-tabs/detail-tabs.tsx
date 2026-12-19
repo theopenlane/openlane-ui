@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { Tabs, TabsList, TabsTrigger } from '@theopenlane/ui/tabs'
+import CountPill from '@/components/shared/count-badge/count-pill'
 import ScrollableTabsList from './scrollable-tabs-list'
 import CustomizeTabsMenu from './customize-tabs-menu'
 import { type TDetailTabsState } from './use-detail-tabs'
@@ -26,7 +27,7 @@ const DetailTabs = <T extends string>({ state, badges, counts, end, children }: 
               <TabsTrigger key={value} value={value} className={index === 0 ? 'px-0' : undefined}>
                 <span className="inline-flex items-center gap-1.5">
                   {label}
-                  {count > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-card px-1 text-xs">{count}</span>}
+                  {count > 0 && <CountPill count={count} />}
                   {badgeCount > 0 && (
                     <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-warning)]/20 px-1 text-[10px] font-semibold text-[var(--color-warning)]">
                       {badgeCount}
