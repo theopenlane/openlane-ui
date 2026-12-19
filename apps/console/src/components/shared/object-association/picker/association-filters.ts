@@ -149,7 +149,7 @@ const useFrameworkOptions = (): TFilterOptionsResult => {
 
 const useCategoryOptions = (): TFilterOptionsResult => {
   const { data, isFetching, isError } = useGetControlCategories({})
-  const options = useMemo(() => (data?.controlCategories ?? []).map((category) => ({ value: category, label: category })), [data])
+  const options = useMemo(() => (data ?? []).map((category) => ({ value: category, label: category })), [data])
   return { options, isFetching, isError, isServerSearch: false }
 }
 

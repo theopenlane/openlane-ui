@@ -118,7 +118,6 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ personnel, isEditing, canEdit
               {...sharedFieldProps}
             />
             <CheckboxField name="isActive" label="Active" tooltipContent="Whether this person is currently active" {...sharedFieldProps} />
-            <CheckboxField name="isOpenlaneUser" label="Openlane User" tooltipContent="Whether this person has an Openlane user account" {...sharedFieldProps} />
           </div>
         </CardContent>
       </Card>
