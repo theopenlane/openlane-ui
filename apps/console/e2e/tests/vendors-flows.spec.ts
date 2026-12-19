@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 
 import { test, expect } from '../fixtures/auth'
-import { createAsset, createVendor, getOwnerApi, gql, type ApiSession } from '../utils/api'
+import { createAsset, createRisk, createVendor, deleteRisk, getOwnerApi, gql, type ApiSession } from '../utils/api'
 import { uniqueName } from '../utils/unique'
 import { expectMutationOk, readMutation, waitForMutation } from '../utils/mutations'
 
@@ -140,6 +140,70 @@ test.describe('registry — vendor detail', () => {
       await expect(page.getByRole('row', { name: new RegExp(escapeRegExp(name)) })).toHaveCount(0, { timeout: 30_000 })
     } finally {
       if (!deletedInUi) await deleteVendor(ownerApi, id)
+    }
+  })
+})
+
+test.describe('vendors — associated risks', () => {
+  const expectListedRisk = async (page: Page, riskName: string) => {
+    await page.getByTestId('assoc-view-toggle').getByRole('button', { name: 'List view' }).click()
+
+    const section = page.getByRole('button', { name: /^Risks\s*1$/ })
+    await expect(section).toBeVisible({ timeout: 30_000 })
+    if ((await section.getAttribute('aria-expanded')) !== 'true') await section.click()
+    await expect(page.getByText(riskName, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+  }
+
+  test('a risk already linked to the vendor is listed under Associated Objects', async ({ page }) => {
+    test.slow()
+    const vendorName = uniqueName('E2E Vendor risks')
+    const riskName = uniqueName('E2E Vendor linked risk')
+    const vendorId = await createVendor(ownerApi, vendorName)
+    let riskId: string | undefined
+
+    try {
+      riskId = await createRisk(ownerApi, riskName, { entityIDs: [vendorId] })
+
+      await openVendor(page, vendorId, vendorName)
+      await expectListedRisk(page, riskName)
+    } finally {
+      if (riskId) await deleteRisk(ownerApi, riskId)
+      await deleteVendor(ownerApi, vendorId)
+    }
+  })
+
+  test('linking a risk from the vendor sends only that risk and shows it', async ({ page }) => {
+    test.slow()
+    const vendorName = uniqueName('E2E Vendor link risk')
+    const riskName = uniqueName('E2E Vendor new risk')
+    const vendorId = await createVendor(ownerApi, vendorName)
+    let riskId: string | undefined
+
+    try {
+      riskId = await createRisk(ownerApi, riskName)
+
+      await openVendor(page, vendorId, vendorName)
+      await page.getByRole('button', { name: 'Add Association objects' }).click()
+
+      const dialog = page.getByRole('dialog', { name: 'Associate Related Objects' })
+      await dialog
+        .getByRole('navigation', { name: 'Object types' })
+        .getByRole('button', { name: /^Risks/ })
+        .click()
+      await dialog.getByPlaceholder(/^Search by/).fill(riskName)
+      await dialog.getByRole('row').filter({ hasText: riskName }).getByRole('checkbox').check({ timeout: 30_000 })
+
+      const pending = waitForMutation(page, 'UpdateEntity')
+      await dialog.getByRole('button', { name: /^Save( Changes)?$/ }).click()
+      const response = await pending
+      expect((await readMutation(response)).errors).toEqual([])
+      expect(response.request().postDataJSON().variables.input).toEqual({ addRiskIDs: [riskId] })
+      await expect(dialog).toBeHidden({ timeout: 30_000 })
+
+      await expectListedRisk(page, riskName)
+    } finally {
+      if (riskId) await deleteRisk(ownerApi, riskId)
+      await deleteVendor(ownerApi, vendorId)
     }
   })
 })

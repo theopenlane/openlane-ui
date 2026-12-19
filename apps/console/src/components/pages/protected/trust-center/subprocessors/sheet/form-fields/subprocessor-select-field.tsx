@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@theopenlane/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@theopenlane/ui/command'
 import { cn } from '@theopenlane/ui/lib/utils'
 import { useGetSubprocessors } from '@/lib/graphql-hooks/subprocessor'
-import { useAsyncCommandSearch } from '@/hooks/useAsyncCommandSearch'
+import { useAsyncCommandSearch } from '@theopenlane/ui/use-async-command-search'
 import { type CreateSubprocessorMutation } from '@repo/codegen/src/schema'
 import { StoredLogoImage } from '@/components/shared/stored-logo/stored-logo-image'
 

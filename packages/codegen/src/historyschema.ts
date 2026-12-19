@@ -4537,6 +4537,7 @@ export interface GetEntityAssociationsQuery {
     vulnerabilities: { totalCount: number; edges: Array<{ node: { id: string; cveID: string | null; externalID: string; displayName: string | null; displayID: string } | null } | null> | null }
     reviews: { totalCount: number; edges: Array<{ node: { id: string; title: string } | null } | null> | null }
     remediations: { totalCount: number; edges: Array<{ node: { id: string; title: string | null; displayID: string } | null } | null> | null }
+    risks: { totalCount: number; edges: Array<{ node: { id: string; name: string; displayID: string; details: string | null } | null } | null> | null }
   }
 }
 
@@ -4574,10 +4575,11 @@ export interface GetVendorsByInstallationQuery {
 export type CreateEvidenceMutationVariables = Exact<{
   input: Types.CreateEvidenceInput
   evidenceFiles?: Array<any> | any | null | undefined
+  evidenceFilesMetadata?: Array<Types.FileMetadataInput> | Types.FileMetadataInput | null | undefined
 }>
 
 export interface CreateEvidenceMutation {
-  createEvidence: { evidence: { id: string } }
+  createEvidence: { evidence: { id: string; displayID: string; name: string } }
 }
 
 export type GetAllEvidencesQueryVariables = Exact<{
@@ -11808,7 +11810,7 @@ export type CreateApiTokenMutationVariables = Exact<{
 }>
 
 export interface CreateApiTokenMutation {
-  createAPIToken: { apiToken: { id: string; token: string } }
+  createAPIToken: { apiToken: { id: string; token: string; owner: { id: string; displayName: string } | null } }
 }
 
 export type GetApiTokensQueryVariables = Exact<{
@@ -11819,7 +11821,19 @@ export type GetApiTokensQueryVariables = Exact<{
 export interface GetApiTokensQuery {
   apiTokens: {
     totalCount: number
-    edges: Array<{ node: { id: string; name: string; description: string | null; scopes: Array<string> | null; expiresAt: any; lastUsedAt: any; ssoAuthorizations: any } | null } | null> | null
+    edges: Array<{
+      node: {
+        id: string
+        name: string
+        description: string | null
+        scopes: Array<string> | null
+        expiresAt: any
+        lastUsedAt: any
+        ssoAuthorizations: any
+        createdAt: any
+        createdBy: string | null
+      } | null
+    } | null> | null
     pageInfo: { startCursor: any; endCursor: any }
   }
 }

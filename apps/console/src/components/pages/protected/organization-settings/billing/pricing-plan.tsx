@@ -61,7 +61,11 @@ const PricingPlan = () => {
   }, [subscription])
 
   const currentInterval = useMemo((): BillingInterval | null => {
-    const interval = subscription?.items?.data?.[0]?.price?.recurring?.interval
+    const { interval, interval_count = 1 } = subscription?.items?.data?.[0]?.price?.recurring ?? {}
+
+    if (interval === 'month' && interval_count === 3) return 'quarter'
+    if (interval_count !== 1) return null
+
     return interval && isBillingInterval(interval) ? interval : null
   }, [subscription])
 

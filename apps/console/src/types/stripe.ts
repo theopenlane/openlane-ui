@@ -1,7 +1,7 @@
 import type Stripe from 'stripe'
 
 //PRODUCTS
-export type BillingInterval = 'month' | 'year'
+export type BillingInterval = 'month' | 'quarter' | 'year'
 
 export type BillingPrice = {
   interval: BillingInterval

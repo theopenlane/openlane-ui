@@ -6,7 +6,7 @@ import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-butto
 import { SaveButton } from '@/components/shared/save-button/save-button'
 import { getAssociationInput } from '@/components/shared/object-association/utils'
 import { type TAssociationUpdateInput, type TObjectAssociationMap } from '@/components/shared/object-association/types/TObjectAssociationMap'
-import { type SearchableItem } from '@/components/shared/searchable-item-select/searchable-item-select'
+import { type SearchableItem } from '@theopenlane/ui/searchable-item-select'
 
 export type TLinkPickerProps = {
   labelId: string
