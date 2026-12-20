@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Button } from '@theopenlane/ui/button'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import { useGetVulnerabilityAssociations } from '@/lib/graphql-hooks/vulnerability'
 import { ResponsibilitySelectionLabel } from '@/components/shared/crud-base/form-fields/responsibility-type-icon'
 import { type ResponsibilitySelection } from '@/components/shared/crud-base/form-fields/responsibility-field-utils'
@@ -25,7 +26,7 @@ type Props = {
 const ResponsibilityValue: React.FC<{ label: string; selection: ResponsibilitySelection }> = ({ label, selection }) => (
   <div>
     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-    <div className="mt-2 flex items-center gap-2 text-sm">{selection ? <ResponsibilitySelectionLabel selection={selection} /> : <span className="text-muted-foreground">Not set</span>}</div>
+    <div className="mt-2 flex items-center gap-2 text-sm">{selection ? <ResponsibilitySelectionLabel selection={selection} /> : <EmptyValue />}</div>
   </div>
 )
 

@@ -1,4 +1,5 @@
 'use client'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import { isIntegrationSourced } from '@/lib/integrations/utils'
 
 import { ResponsibilityField } from '@/components/shared/crud-base/form-fields/responsibility-field'
@@ -80,7 +81,7 @@ const SeverityField: React.FC<SeverityFieldProps> = ({ isEditing, isEditAllowed,
                   if (isEditAllowed) setInternalEditing('severity')
                 })}
               >
-                {securityLevel ? <SeverityChip severity={securityLevel} /> : <span className="text-muted-foreground italic">Not set</span>}
+                {securityLevel ? <SeverityChip severity={securityLevel} /> : <EmptyValue />}
               </div>
             )}
           </FormControl>

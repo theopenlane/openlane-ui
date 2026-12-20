@@ -472,7 +472,7 @@ const MultipleSelector = ({
             }}
             placeholder={hidePlaceholderWhenSelected && selected.length !== 0 ? '' : placeholder}
             className={cn(
-              'p-0 text-sm flex-1 bg-input outline-hidden placeholder:text-muted-foreground border-none',
+              'p-0 text-sm flex-1 min-w-[min(100%,6rem)] bg-input outline-hidden placeholder:text-muted-foreground border-none',
               {
                 'w-full': hidePlaceholderWhenSelected,
                 'ml-1': selected.length !== 0,
