@@ -4,10 +4,12 @@ import type {
   Invoice,
   InvoicesResponse,
   PaymentMethodsResponse,
+  ScheduleDefaultSettings,
   SchedulePhase,
   SchedulePhaseItem,
   StripeCard,
   StripePaymentMethod,
+  StripeUsBankAccountPaymentMethod,
   Subscription,
   SubscriptionItem,
   SubscriptionSchedule,
@@ -28,22 +30,21 @@ export const FAKE_SCHEDULE_ID = 'sub_sched_e2e_fake'
 
 type FakeCard = Pick<StripeCard, 'brand' | 'last4' | 'exp_month' | 'exp_year'>
 
-type FakePaymentMethod = Pick<StripePaymentMethod, 'id' | 'type'> & { card: FakeCard }
+type FakeBankAccount = StripeUsBankAccountPaymentMethod['us_bank_account']
 
-type FakePaymentMethods = Pick<PaymentMethodsResponse, 'hasPaymentMethod'> & {
-  defaultPaymentMethod: FakePaymentMethod | null
-  paymentMethods: FakePaymentMethod[]
-}
+type CollectionMethod = ScheduleDefaultSettings['collection_method']
 
 type FakeSubscriptionItem = Pick<SubscriptionItem, 'current_period_end'> & {
   price: { id: string; unit_amount: number; recurring: { interval: BillingInterval } }
 }
 
-type FakeSubscription = Pick<Subscription, 'id' | 'status'> & { items: { data: FakeSubscriptionItem[] } }
+type FakeSubscription = Pick<Subscription, 'id' | 'status' | 'collection_method' | 'days_until_due'> & { items: { data: FakeSubscriptionItem[] } }
 
-type FakePhase = Pick<SchedulePhase, 'start_date' | 'end_date' | 'trial' | 'trial_end'> & { items: Array<Pick<SchedulePhaseItem, 'price' | 'quantity'>> }
+type FakePhase = Pick<SchedulePhase, 'start_date' | 'end_date' | 'trial' | 'trial_end'> &
+  Partial<Pick<SchedulePhase, 'collection_method'>> & { items: Array<Pick<SchedulePhaseItem, 'price' | 'quantity'>> }
 
 type FakeSchedule = Pick<SubscriptionSchedule, 'id' | 'status' | 'end_behavior' | 'current_phase' | 'released_subscription'> & {
+  default_settings: Pick<ScheduleDefaultSettings, 'collection_method'>
   phases: FakePhase[]
   subscription: FakeSubscription | null
 }
@@ -62,6 +63,9 @@ export interface BillingScenario {
   trialEnded?: boolean
   nextPhasePriceIds?: string[]
   card?: FakeCard | null
+  bankAccount?: FakeBankAccount | null
+  invoiceDays?: number
+  nextPhaseCollection?: CollectionMethod
   invoices?: Invoice[]
   upcoming?: UpcomingInvoiceResponse | null
   portalUrl?: string
@@ -74,6 +78,8 @@ export interface BillingFake {
 }
 
 export const VISA: FakeCard = { brand: 'visa', last4: '4242', exp_month: 4, exp_year: 2034 }
+
+export const TEST_BANK_ACCOUNT: FakeBankAccount = { bank_name: 'STRIPE TEST BANK', last4: '6789', account_type: 'checking' }
 
 export const fakeInvoice = (id: string, overrides: Partial<Invoice> = {}): Invoice => ({
   id,
@@ -91,7 +97,8 @@ export const fakeInvoice = (id: string, overrides: Partial<Invoice> = {}): Invoi
 const isBillingQuery = (route: Route): boolean => (route.request().postData() ?? '').includes('query GetOrganizationBilling(')
 
 export const installBillingFake = async (page: Page, scenario: BillingScenario): Promise<BillingFake> => {
-  const { priceIds, interval = 'month', status = 'active', trial = false, trialEnded = false, card = VISA, failures = {} } = scenario
+  const { priceIds, interval = 'month', status = 'active', trial = false, trialEnded = false, card = VISA, bankAccount = null, invoiceDays, failures = {} } = scenario
+  const collectionMethod: CollectionMethod = invoiceDays ? 'send_invoice' : 'charge_automatically'
   const now = Math.floor(Date.now() / 1000)
   const periodEnd = now + PERIOD_SECONDS
   const fake: BillingFake = { periodEnd: new Date(periodEnd * 1000), unexpectedRequests: [] }
@@ -101,7 +108,13 @@ export const installBillingFake = async (page: Page, scenario: BillingScenario):
     price: { id, unit_amount: UNIT_AMOUNT, recurring: { interval: itemInterval } },
   })
 
-  const subscription: FakeSubscription = { id: 'sub_e2e_fake', status, items: { data: priceIds.map((id) => subscriptionItem(id, interval)) } }
+  const subscription: FakeSubscription = {
+    id: 'sub_e2e_fake',
+    status,
+    collection_method: collectionMethod,
+    days_until_due: invoiceDays ?? null,
+    items: { data: priceIds.map((id) => subscriptionItem(id, interval)) },
+  }
 
   const schedule: FakeSchedule = {
     id: FAKE_SCHEDULE_ID,
@@ -109,19 +122,33 @@ export const installBillingFake = async (page: Page, scenario: BillingScenario):
     end_behavior: 'release',
     current_phase: { start_date: now, end_date: periodEnd },
     released_subscription: null,
+    default_settings: { collection_method: collectionMethod },
     phases: [
       ...(trialEnded ? [{ start_date: now - PERIOD_SECONDS, end_date: now, trial: true, trial_end: now, items: priceIds.map((price) => ({ price, quantity: 1 })) }] : []),
       { start_date: now, end_date: periodEnd, trial, trial_end: trial ? periodEnd : null, items: priceIds.map((price) => ({ price, quantity: 1 })) },
       ...(scenario.nextPhasePriceIds
-        ? [{ start_date: periodEnd, end_date: periodEnd + PERIOD_SECONDS, trial: false, trial_end: null, items: scenario.nextPhasePriceIds.map((price) => ({ price, quantity: 1 })) }]
+        ? [
+            {
+              start_date: periodEnd,
+              end_date: periodEnd + PERIOD_SECONDS,
+              trial: false,
+              trial_end: null,
+              collection_method: scenario.nextPhaseCollection ?? null,
+              items: scenario.nextPhasePriceIds.map((price) => ({ price, quantity: 1 })),
+            },
+          ]
         : []),
     ],
     subscription,
     ...scenario.schedule,
   }
 
-  const paymentMethod: FakePaymentMethod | null = card ? { id: 'pm_e2e_fake', type: 'card', card } : null
-  const paymentMethods: FakePaymentMethods = {
+  const paymentMethod: StripePaymentMethod | null = card
+    ? { id: 'pm_e2e_fake', type: 'card', card }
+    : bankAccount
+      ? { id: 'pm_e2e_fake_bank', type: 'us_bank_account', us_bank_account: bankAccount }
+      : null
+  const paymentMethods: PaymentMethodsResponse = {
     hasPaymentMethod: !!paymentMethod,
     defaultPaymentMethod: paymentMethod,
     paymentMethods: paymentMethod ? [paymentMethod] : [],
