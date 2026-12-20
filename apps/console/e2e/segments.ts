@@ -60,6 +60,7 @@ export const SEGMENTS: Record<string, string[]> = {
   ],
 
   exposure: [
+    'access-review-flows.spec.ts',
     'exposure-action-plans-crud.spec.ts',
     'exposure-crud.spec.ts',
     'exposure-entities-crud.spec.ts',

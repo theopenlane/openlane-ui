@@ -41642,8 +41642,6 @@ export interface Query {
   internalPolicySearch?: Maybe<InternalPolicyConnection>
   /** Look up invite by ID */
   invite: Invite
-  /** Search across Invite objects */
-  inviteSearch?: Maybe<InviteConnection>
   invites: InviteConnection
   /** Look up mappableDomain by ID */
   mappableDomain: MappableDomain
@@ -42628,14 +42626,6 @@ export interface QueryInternalPolicySearchArgs {
 
 export interface QueryInviteArgs {
   id: Scalars['ID']['input']
-}
-
-export interface QueryInviteSearchArgs {
-  after?: InputMaybe<Scalars['Cursor']['input']>
-  before?: InputMaybe<Scalars['Cursor']['input']>
-  first?: InputMaybe<Scalars['Int']['input']>
-  last?: InputMaybe<Scalars['Int']['input']>
-  query: Scalars['String']['input']
 }
 
 export interface QueryInvitesArgs {
@@ -48793,7 +48783,6 @@ export interface SearchResults {
   identityHolders?: Maybe<IdentityHolderConnection>
   integrations?: Maybe<IntegrationConnection>
   internalPolicies?: Maybe<InternalPolicyConnection>
-  invites?: Maybe<InviteConnection>
   narratives?: Maybe<NarrativeConnection>
   notificationTemplates?: Maybe<NotificationTemplateConnection>
   organizations?: Maybe<OrganizationConnection>

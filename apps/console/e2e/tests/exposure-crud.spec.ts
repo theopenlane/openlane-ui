@@ -4,7 +4,7 @@ import { createIdentityHolder, createRisk, createVulnerability, deleteReview, de
 import { uniqueName, uniqueRef } from '../utils/unique'
 import { expectMutationOk, readMutation, waitForMutation } from '../utils/mutations'
 import { responsibilityValue, setResponsibilityEmail, setResponsibilityOption } from '../utils/responsibility'
-import { dataCells } from '../utils/tables'
+import { dataCells, openTableCreateOption } from '../utils/tables'
 
 let ownerApi: ApiSession
 const uniqueRiskName = () => uniqueName('E2E RiskCRUD')
@@ -241,7 +241,7 @@ test.describe('exposure — remediations & reviews (toolbar + create)', () => {
     await page.goto('/exposure/reviews', { waitUntil: 'domcontentloaded' })
     await expect(page.getByRole('heading', { level: 2, name: /^Reviews$/ })).toBeVisible({ timeout: 20_000 })
 
-    await page.getByRole('button', { name: /^Create$/ }).click()
+    await openTableCreateOption(page, 'review-table-create-review')
     const sheet = page.getByRole('dialog')
     await expect(sheet).toBeVisible({ timeout: 15_000 })
     await expect(sheet.getByText(/^Create Review$/).first()).toBeVisible({ timeout: 10_000 })
@@ -459,7 +459,7 @@ test.describe('exposure — reviews create + detail', () => {
     await page.goto('/exposure/reviews', { waitUntil: 'domcontentloaded' })
     await expect(page.getByRole('heading', { level: 2, name: /^Reviews$/ })).toBeVisible({ timeout: 20_000 })
 
-    await page.getByRole('button', { name: /^Create$/ }).click()
+    await openTableCreateOption(page, 'review-table-create-review')
     const sheet = page.getByRole('dialog')
     await expect(sheet).toBeVisible({ timeout: 15_000 })
     await expect(sheet.getByText(/^Create Review$/).first()).toBeVisible({ timeout: 10_000 })
@@ -477,7 +477,7 @@ test.describe('exposure — reviews create + detail', () => {
     await expect(page.getByRole('heading', { level: 2, name: /^Reviews$/ })).toBeVisible({ timeout: 20_000 })
 
     const title = `E2E Review ${RUN_ID} ${Date.now().toString(36)}`
-    await page.getByRole('button', { name: /^Create$/ }).click()
+    await openTableCreateOption(page, 'review-table-create-review')
     const createSheet = page.getByRole('dialog')
     await expect(createSheet).toBeVisible({ timeout: 15_000 })
     await createSheet.getByRole('textbox').first().fill(title)
@@ -587,10 +587,7 @@ test.describe('reviews — create submits', () => {
     const title = uniqueName('E2E Review create')
 
     await page.goto('/exposure/reviews', { waitUntil: 'domcontentloaded', timeout: 180_000 })
-    await page
-      .getByRole('button', { name: /^Create$/ })
-      .first()
-      .click()
+    await openTableCreateOption(page, 'review-table-create-review')
 
     const sheet = page.getByRole('dialog')
     await expect(sheet.getByRole('heading', { name: 'Create Review' })).toBeVisible({ timeout: 30_000 })
