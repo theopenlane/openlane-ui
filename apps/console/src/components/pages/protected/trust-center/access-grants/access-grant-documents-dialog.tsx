@@ -40,7 +40,7 @@ export const AccessGrantDocumentsDialog = ({ grant, onClose }: Props) => {
   const [selectedIds, setSelectedIds] = useState<string[]>(grantedIds)
   const { successNotification, errorNotification } = useNotification()
   const { mutateAsync: updateGrant, isPending } = useUpdateAccessGrant()
-  const { docs } = useGetTrustCenterDocs({
+  const { docs, isSuccess: docsLoaded } = useGetTrustCenterDocs({
     where: { visibility: TrustCenterDocTrustCenterDocumentVisibility.PROTECTED },
     pagination: { page: 1, pageSize: MAX_GRANTABLE_DOCS, query: { first: MAX_GRANTABLE_DOCS } },
   })
@@ -48,9 +48,9 @@ export const AccessGrantDocumentsDialog = ({ grant, onClose }: Props) => {
   const grantableDocs = docs.flatMap((doc) => (doc ? [{ id: doc.id, title: doc.title ?? '', individualOnly: doc.approvalMethod === TrustCenterDocAccessGrantApprovalMethod.MANUAL }] : []))
 
   // documents the grant names that are no longer offered, listed so they can still be removed
-  const staleDocs = (grant.trustCenterDocs.edges ?? []).flatMap((edge) =>
-    edge?.node && !grantableDocs.some((doc) => doc.id === edge.node?.id) ? [{ id: edge.node.id, title: edge.node.title ?? '' }] : [],
-  )
+  const staleDocs = docsLoaded
+    ? (grant.trustCenterDocs.edges ?? []).flatMap((edge) => (edge?.node && !grantableDocs.some((doc) => doc.id === edge.node?.id) ? [{ id: edge.node.id, title: edge.node.title ?? '' }] : []))
+    : []
 
   // a grant limited to selected documents with none selected would give no access while still showing as active
   const coversNothing = scope === AccessGrantAccessGrantScope.SELECTED && selectedIds.length === 0
@@ -99,7 +99,7 @@ export const AccessGrantDocumentsDialog = ({ grant, onClose }: Props) => {
 
         <div className="flex flex-col gap-2">
           <Label>Documents</Label>
-          {grantableDocs.length === 0 && staleDocs.length === 0 ? (
+          {docsLoaded && grantableDocs.length === 0 && staleDocs.length === 0 ? (
             <p className="text-sm text-muted-foreground">No protected documents can be granted individually.</p>
           ) : (
             <div className="flex max-h-64 flex-col gap-2 overflow-y-auto rounded-md border p-3">
