@@ -27,7 +27,12 @@ export const AuthorDisplay: React.FC<AuthorDisplayProps> = ({ author, showAvatar
         <span className="truncate">{displayName}</span>
         <SystemTooltip
           portal
-          content={`ℹ️ ${displayName} is no longer a member of this organization`}
+      content={
+            <span className="flex items-center gap-1">
+              <UserX size={14} />
+              {`${displayName} is no longer a member of this organization`}
+            </span>
+          }
           icon={
             <Badge variant="outline" tabIndex={0}>
               Removed
