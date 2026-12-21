@@ -17,7 +17,6 @@ export const GET_ALL_REVIEWS = gql`
           externalOwnerID
           externalURI
           id
-          metadata
           rawPayload
           reportedAt
           reviewedAt
@@ -443,7 +442,25 @@ export const GET_REVIEW_FILES_PAGINATED = gql`
             categoryName
             id
             uri
-            presignedURL
+            downloadURL
+          }
+        }
+      }
+    }
+  }
+`
+
+export const GET_REVIEW_FILE_IDS = gql`
+  query GetReviewFileIds($reviewId: ID!, $first: Int, $after: Cursor) {
+    review(id: $reviewId) {
+      files(first: $first, after: $after) {
+        pageInfo {
+          endCursor
+          hasNextPage
+        }
+        edges {
+          node {
+            id
           }
         }
       }
@@ -479,6 +496,20 @@ export const GET_REVIEW_ACTIVITY = gql`
   }
 `
 
+export const GET_REVIEW_COMPLETION_STATES = gql`
+  query GetReviewCompletionStates($ids: [ID!]!, $first: Int) {
+    reviews(where: { idIn: $ids }, first: $first) {
+      edges {
+        node {
+          id
+          status
+          metadata
+        }
+      }
+    }
+  }
+`
+
 export const GET_REVIEW_FOLLOW_UPS = gql`
   query GetReviewFollowUps($reviewId: ID!) {
     review(id: $reviewId) {
@@ -490,6 +521,7 @@ export const GET_REVIEW_FOLLOW_UPS = gql`
             id
             displayID
             title
+            details
             status
             due
             taskKindName

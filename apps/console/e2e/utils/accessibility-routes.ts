@@ -23,6 +23,7 @@ export const SEEDED_RECORD_KEYS = [
   'assessment',
   'questionnaireTemplate',
   'workflowDefinition',
+  'accessReview',
 ] as const
 
 export type SeededRecords = Record<(typeof SEEDED_RECORD_KEYS)[number], string>
@@ -109,6 +110,7 @@ const RECORD_SCANS: Readonly<Record<string, RecordScan>> = {
   '/policies/[id]/view': { params: recordId('policy'), tabs: ['procedures', 'acknowledgements', 'history'] },
   '/procedures/[id]/view': { params: recordId('procedure') },
   '/exposure/risks/[id]': { params: recordId('risk'), tabs: ['risk-review', 'mitigation', 'activity'] },
+  '/exposure/reviews/access/[id]': { params: recordId('accessReview'), ready: (page) => page.getByText(/ of \d+ decided$/) },
   '/exposure/findings/[id]': { params: recordId('finding'), tabs: ['remediation', 'comments', 'history'] },
   '/exposure/vulnerabilities/[id]': { params: recordId('vulnerability'), tabs: ['exposure-map', 'remediation', 'comments', 'history'] },
   '/registry/assets/[id]': { params: recordId('asset'), tabs: ['relationships', 'exposure', 'vendor', 'history'] },

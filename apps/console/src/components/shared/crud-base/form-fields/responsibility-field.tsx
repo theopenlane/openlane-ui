@@ -9,13 +9,14 @@ import { InfoIcon, User, Users, Type, Check, X, ChevronDown, Sparkles } from 'lu
 import { Popover, PopoverContent, PopoverTrigger } from '@theopenlane/ui/popover'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '@theopenlane/ui/command'
 import { useMemo, useRef, useState } from 'react'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import useClickOutsideWithPortal from '@/hooks/useClickOutsideWithPortal'
 import useEscapeKey from '@/hooks/useEscapeKey'
 import { useUserSelect } from '@/lib/graphql-hooks/member'
 import { usePersonnelSelect } from '@/lib/graphql-hooks/identity-holder'
 import { useGroupSelect } from '@/lib/graphql-hooks/group'
 import { useNotification } from '@/hooks/useNotification'
-import { useAsyncCommandSearch } from '@/hooks/useAsyncCommandSearch'
+import { useAsyncCommandSearch } from '@theopenlane/ui/use-async-command-search'
 import {
   type ResponsibilitySelection,
   type TResponsibilityCustomValue,
@@ -346,7 +347,7 @@ export const ResponsibilityField: React.FC<ResponsibilityFieldProps> = ({
                 )}
                 onActivate={isEditAllowed ? handleClick : undefined}
               >
-                {currentValue ? <ResponsibilitySelectionLabel selection={currentValue} /> : <span className="text-muted-foreground italic">Not set</span>}
+                {currentValue ? <ResponsibilitySelectionLabel selection={currentValue} /> : <EmptyValue />}
               </InlineEditDisplay>
             )}
             <FormMessage className={fieldMessageLayoutClassName(layout)} />

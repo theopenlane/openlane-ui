@@ -1,7 +1,3 @@
-/** Internal type. DO NOT USE DIRECTLY. */
-type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
-/** Internal type. DO NOT USE DIRECTLY. */
-export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never }
 /* eslint-disable */
 import type * as Types from './historyschema-types'
 
@@ -9,6 +5,10 @@ import type { TAddress } from './address'
 import type { TRiskScoringMatrix } from './risk-scoring-matrix'
 import type { TVendorRiskThresholdsConfig, TVendorScoringQuestionsConfig } from './vendor-scoring-defaults.generated'
 export * from './historyschema-types'
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
+/** Internal type. DO NOT USE DIRECTLY. */
+export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never }
 export type GetAssetHistoriesQueryVariables = Exact<{
   where?: Types.AssetHistoryWhereInput | null | undefined
   orderBy?: Types.AssetHistoryOrder | null | undefined
@@ -2471,6 +2471,10 @@ export type ControlListStandardFieldsFragment = {
 export type ControlDetailsFieldsFragment = {
   __typename: 'Control'
   id: string
+  createdAt: any
+  createdBy: string | null
+  updatedAt: any
+  updatedBy: string | null
   category: string | null
   refCode: string
   subcategory: string | null
@@ -2588,6 +2592,10 @@ export interface GetControlByIdQuery {
   control: {
     __typename: 'Control'
     id: string
+    createdAt: any
+    createdBy: string | null
+    updatedAt: any
+    updatedBy: string | null
     category: string | null
     refCode: string
     subcategory: string | null
@@ -2647,7 +2655,7 @@ export interface GetControlUploadedEvidenceQuery {
           name: string
           creationDate: string
           description: string | null
-          files: { edges: Array<{ node: { id: string; providedFileName: string; presignedURL: string | null } | null } | null> | null }
+          files: { edges: Array<{ node: { id: string; providedFileName: string; downloadURL: string | null } | null } | null> | null }
         } | null
       } | null> | null
     }
@@ -3720,6 +3728,51 @@ export interface DeleteDirectoryAccountMutation {
   deleteDirectoryAccount: { deletedID: string }
 }
 
+export type GetDirectoriesQueryVariables = Exact<{
+  where?: Types.DirectoryAccountWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
+
+export interface GetDirectoriesQuery {
+  directoryAccountsGroupBy: {
+    pageInfo: { endCursor: any; hasNextPage: boolean }
+    edges: Array<{ node: { key: string | null; count: number; directoryAccounts: { edges: Array<{ node: { id: string; sourceDefinitionID: string | null } | null } | null> | null } } }>
+  }
+}
+
+export type GetAccessReviewAccountsQueryVariables = Exact<{
+  where?: Types.DirectoryAccountWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+  withPersonnel: boolean
+}>
+
+export interface GetAccessReviewAccountsQuery {
+  directoryAccounts: {
+    totalCount: number
+    pageInfo: { endCursor: any; hasNextPage: boolean }
+    edges: Array<{
+      node: {
+        id: string
+        displayName: string | null
+        givenName: string | null
+        familyName: string | null
+        canonicalEmail: string | null
+        externalID: string
+        accountType: Types.DirectoryAccountDirectoryAccountType | null
+        status: Types.DirectoryAccountDirectoryAccountStatus
+        mfaState: Types.DirectoryAccountDirectoryAccountMfaState
+        observedAt: any
+        integrationID: string | null
+        sourceDefinitionID: string | null
+        identityHolder?: { id: string; fullName: string; title: string | null; status: Types.IdentityHolderUserStatus; endDate: string | null; isActive: boolean } | null
+        memberships: { totalCount: number; edges: Array<{ node: { directoryGroup: { displayName: string | null } } | null } | null> | null }
+      } | null
+    } | null> | null
+  }
+}
+
 export type DirectoryGroupsWithFilterQueryVariables = Exact<{
   where?: Types.DirectoryGroupWhereInput | null | undefined
   orderBy?: Array<Types.DirectoryGroupOrder> | Types.DirectoryGroupOrder | null | undefined
@@ -4426,7 +4479,7 @@ export interface GetEntityFilesPaginatedQuery {
           providedFileExtension: string
           id: string
           uri: string | null
-          presignedURL: string | null
+          downloadURL: string | null
           categoryName: string | null
           createdAt: any
         } | null
@@ -4492,6 +4545,7 @@ export interface GetEntityAssociationsQuery {
     vulnerabilities: { totalCount: number; edges: Array<{ node: { id: string; cveID: string | null; externalID: string; displayName: string | null; displayID: string } | null } | null> | null }
     reviews: { totalCount: number; edges: Array<{ node: { id: string; title: string } | null } | null> | null }
     remediations: { totalCount: number; edges: Array<{ node: { id: string; title: string | null; displayID: string } | null } | null> | null }
+    risks: { totalCount: number; edges: Array<{ node: { id: string; name: string; displayID: string; details: string | null } | null } | null> | null }
   }
 }
 
@@ -4529,10 +4583,11 @@ export interface GetVendorsByInstallationQuery {
 export type CreateEvidenceMutationVariables = Exact<{
   input: Types.CreateEvidenceInput
   evidenceFiles?: Array<any> | any | null | undefined
+  evidenceFilesMetadata?: Array<Types.FileMetadataInput> | Types.FileMetadataInput | null | undefined
 }>
 
 export interface CreateEvidenceMutation {
-  createEvidence: { evidence: { id: string } }
+  createEvidence: { evidence: { id: string; displayID: string; name: string } }
 }
 
 export type GetAllEvidencesQueryVariables = Exact<{
@@ -4704,7 +4759,7 @@ export interface GetEvidenceFilesPaginatedQuery {
           detectedMimeType: string | null
           id: string
           uri: string | null
-          presignedURL: string | null
+          downloadURL: string | null
         } | null
       } | null> | null
     }
@@ -4851,7 +4906,7 @@ export interface GetEvidenceFilesByIdQuery {
           detectedMimeType: string | null
           id: string
           uri: string | null
-          presignedURL: string | null
+          downloadURL: string | null
         } | null
       } | null> | null
     }
@@ -4965,7 +5020,7 @@ export interface GetExportsQuery {
         status: Types.ExportExportStatus
         exportType: Types.ExportExportType
         errorMessage: string | null
-        files: { edges: Array<{ node: { presignedURL: string | null } | null } | null> | null }
+        files: { edges: Array<{ node: { id: string; providedFileName: string; downloadURL: string | null } | null } | null> | null }
       } | null
     } | null> | null
   }
@@ -4990,6 +5045,14 @@ export interface GetAvatarFileContentsQuery {
   groups: { edges: Array<{ node: { avatarFile: { id: string; base64: string | null } | null } | null } | null> | null }
 }
 
+export type GetFileDownloadUrlQueryVariables = Exact<{
+  fileId: string
+}>
+
+export interface GetFileDownloadUrlQuery {
+  file: { id: string; downloadURL: string | null }
+}
+
 export type GetFilesQueryVariables = Exact<{
   where?: Types.FileWhereInput | null | undefined
   orderBy?: Array<Types.FileOrder> | Types.FileOrder | null | undefined
@@ -5011,7 +5074,7 @@ export interface GetFilesQuery {
         providedFileSize: number | null
         providedFileExtension: string
         detectedMimeType: string | null
-        presignedURL: string | null
+        downloadURL: string | null
         categoryName: string | null
         createdAt: any
         evidence?: Array<{
@@ -5945,7 +6008,7 @@ export interface GetIdentityHolderFilesPaginatedQuery {
           createdAt: any
           id: string
           uri: string | null
-          presignedURL: string | null
+          downloadURL: string | null
         } | null
       } | null> | null
     }
@@ -6582,6 +6645,14 @@ export interface DeleteIntegrationMutation {
   deleteIntegration: { deletedID: string }
 }
 
+export type GetDirectorySyncIntegrationsQueryVariables = Exact<{
+  where?: Types.IntegrationWhereInput | null | undefined
+}>
+
+export interface GetDirectorySyncIntegrationsQuery {
+  integrations: { edges: Array<{ node: { id: string; name: string; status: Types.IntegrationIntegrationStatus; definitionID: string | null; operationConfig: any } | null } | null> | null }
+}
+
 export type CreateInternalPolicyMutationVariables = Exact<{
   input: Types.CreateInternalPolicyInput
 }>
@@ -6606,7 +6677,7 @@ export interface UpdateInternalPolicyMutation {
       details: string | null
       revision: string | null
       managementMode: Types.InternalPolicyDocumentManagementMode | null
-      file: { id: string; presignedURL: string | null; providedFileName: string; providedFileExtension: string; detectedMimeType: string | null } | null
+      file: { id: string; downloadURL: string | null; providedFileName: string; providedFileExtension: string; detectedMimeType: string | null } | null
     }
   }
 }
@@ -6737,7 +6808,7 @@ export type InternalPolicyByIdFragment = {
   url: string | null
   externalFileID: string | null
   sourceDefinitionID: string | null
-  file: { id: string; presignedURL: string | null; providedFileName: string; providedFileExtension: string; detectedMimeType: string | null } | null
+  file: { id: string; downloadURL: string | null; providedFileName: string; providedFileExtension: string; detectedMimeType: string | null } | null
   approver: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
   delegate: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
 }
@@ -6778,7 +6849,7 @@ export interface GetInternalPolicyDetailsByIdQuery {
     url: string | null
     externalFileID: string | null
     sourceDefinitionID: string | null
-    file: { id: string; presignedURL: string | null; providedFileName: string; providedFileExtension: string; detectedMimeType: string | null } | null
+    file: { id: string; downloadURL: string | null; providedFileName: string; providedFileExtension: string; detectedMimeType: string | null } | null
     approver: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
     delegate: { id: string; displayName: string; gravatarLogoURL: string | null; logoURL: string | null; avatarLocalFileID: string | null } | null
   }
@@ -7016,7 +7087,7 @@ export interface GetPolicyCommentsByIdQuery {
           text: string
           files: {
             edges: Array<{
-              node: { id: string; providedFileName: string; providedFileExtension: string; providedFileSize: number | null; detectedMimeType: string | null; presignedURL: string | null } | null
+              node: { id: string; providedFileName: string; providedFileExtension: string; providedFileSize: number | null; detectedMimeType: string | null; downloadURL: string | null } | null
             } | null> | null
           }
         } | null
@@ -8042,7 +8113,7 @@ export interface GetPlatformByIdMinifiedQuery {
   platform: { id: string; name: string; displayID: string }
 }
 
-export type PlatformDiagramFileFieldsFragment = { id: string; providedFileName: string; presignedURL: string | null; createdAt: any }
+export type PlatformDiagramFileFieldsFragment = { id: string; providedFileName: string; downloadURL: string | null; createdAt: any }
 
 export type PlatformLinkedAssetFieldsFragment = {
   id: string
@@ -8071,6 +8142,10 @@ export type PlatformQueryVariables = Exact<{
 export interface PlatformQuery {
   platform: {
     id: string
+    createdAt: any
+    createdBy: string | null
+    updatedAt: any
+    updatedBy: string | null
     name: string
     description: string | null
     status: Types.PlatformPlatformStatus
@@ -8180,9 +8255,9 @@ export type PlatformDiagramsQueryVariables = Exact<{
 export interface PlatformDiagramsQuery {
   platform: {
     id: string
-    architectureDiagrams: { edges: Array<{ node: { id: string; providedFileName: string; presignedURL: string | null; createdAt: any } | null } | null> | null }
-    dataFlowDiagrams: { edges: Array<{ node: { id: string; providedFileName: string; presignedURL: string | null; createdAt: any } | null } | null> | null }
-    trustBoundaryDiagrams: { edges: Array<{ node: { id: string; providedFileName: string; presignedURL: string | null; createdAt: any } | null } | null> | null }
+    architectureDiagrams: { edges: Array<{ node: { id: string; providedFileName: string; downloadURL: string | null; createdAt: any } | null } | null> | null }
+    dataFlowDiagrams: { edges: Array<{ node: { id: string; providedFileName: string; downloadURL: string | null; createdAt: any } | null } | null> | null }
+    trustBoundaryDiagrams: { edges: Array<{ node: { id: string; providedFileName: string; downloadURL: string | null; createdAt: any } | null } | null> | null }
   }
 }
 
@@ -9152,7 +9227,7 @@ export interface GetRemediationFilesPaginatedQuery {
           categoryName: string | null
           id: string
           uri: string | null
-          presignedURL: string | null
+          downloadURL: string | null
         } | null
       } | null> | null
     }
@@ -9352,7 +9427,6 @@ export interface ReviewsWithFilterQuery {
         externalOwnerID: string | null
         externalURI: string | null
         id: string
-        metadata: any
         rawPayload: any
         reportedAt: string | null
         reviewedAt: string | null
@@ -9547,11 +9621,21 @@ export interface GetReviewFilesPaginatedQuery {
           categoryName: string | null
           id: string
           uri: string | null
-          presignedURL: string | null
+          downloadURL: string | null
         } | null
       } | null> | null
     }
   }
+}
+
+export type GetReviewFileIdsQueryVariables = Exact<{
+  reviewId: string
+  first?: number | null | undefined
+  after?: any
+}>
+
+export interface GetReviewFileIdsQuery {
+  review: { files: { pageInfo: { endCursor: any; hasNextPage: boolean }; edges: Array<{ node: { id: string } | null } | null> | null } }
 }
 
 export type GetProgramReviewStatsQueryVariables = Exact<{
@@ -9573,6 +9657,15 @@ export interface ReviewActivityQuery {
   reviews: { totalCount: number; edges: Array<{ node: { id: string; title: string; externalID: string | null; createdAt: any } | null } | null> | null }
 }
 
+export type GetReviewCompletionStatesQueryVariables = Exact<{
+  ids: Array<string> | string
+  first?: number | null | undefined
+}>
+
+export interface GetReviewCompletionStatesQuery {
+  reviews: { edges: Array<{ node: { id: string; status: Types.ReviewReviewStatus | null; metadata: any } | null } | null> | null }
+}
+
 export type GetReviewFollowUpsQueryVariables = Exact<{
   reviewId: string
 }>
@@ -9587,6 +9680,7 @@ export interface GetReviewFollowUpsQuery {
           id: string
           displayID: string
           title: string
+          details: string | null
           status: Types.TaskTaskStatus
           due: string | null
           taskKindName: string | null
@@ -9644,6 +9738,9 @@ export type RiskFieldsFragment = {
   stakeholderName: string | null
   delegateName: string | null
   createdAt: any
+  createdBy: string | null
+  updatedAt: any
+  updatedBy: string | null
   stakeholderUser: { id: string; displayName: string } | null
   stakeholderGroup: { id: string; displayName: string } | null
   stakeholderIdentityHolder: { id: string; fullName: string; email: string } | null
@@ -9725,6 +9822,9 @@ export interface GetRiskByIdQuery {
     stakeholderName: string | null
     delegateName: string | null
     createdAt: any
+    createdBy: string | null
+    updatedAt: any
+    updatedBy: string | null
     stakeholderUser: { id: string; displayName: string } | null
     stakeholderGroup: { id: string; displayName: string } | null
     stakeholderIdentityHolder: { id: string; fullName: string; email: string } | null
@@ -10547,7 +10647,10 @@ export interface GetStandardDetailsQuery {
     version: string | null
     governingBodyLogoURL: string | null
     standardType: string | null
+    createdAt: any
+    createdBy: string | null
     updatedAt: any
+    updatedBy: string | null
     tags: Array<string> | null
     description: string | null
     name: string
@@ -10654,6 +10757,10 @@ export interface GetSubcontrolByIdQuery {
   subcontrol: {
     __typename: 'Subcontrol'
     id: string
+    createdAt: any
+    createdBy: string | null
+    updatedAt: any
+    updatedBy: string | null
     category: string | null
     refCode: string
     subcategory: string | null
@@ -11731,7 +11838,7 @@ export type CreateApiTokenMutationVariables = Exact<{
 }>
 
 export interface CreateApiTokenMutation {
-  createAPIToken: { apiToken: { id: string; token: string } }
+  createAPIToken: { apiToken: { id: string; token: string; owner: { id: string; displayName: string } | null } }
 }
 
 export type GetApiTokensQueryVariables = Exact<{
@@ -11742,7 +11849,19 @@ export type GetApiTokensQueryVariables = Exact<{
 export interface GetApiTokensQuery {
   apiTokens: {
     totalCount: number
-    edges: Array<{ node: { id: string; name: string; description: string | null; scopes: Array<string> | null; expiresAt: any; lastUsedAt: any; ssoAuthorizations: any } | null } | null> | null
+    edges: Array<{
+      node: {
+        id: string
+        name: string
+        description: string | null
+        scopes: Array<string> | null
+        expiresAt: any
+        lastUsedAt: any
+        ssoAuthorizations: any
+        createdAt: any
+        createdBy: string | null
+      } | null
+    } | null> | null
     pageInfo: { startCursor: any; endCursor: any }
   }
 }
@@ -11842,8 +11961,8 @@ export interface GetTrustCenterDocsQuery {
               updatedAt: any
               watermarkingEnabled: boolean | null
               watermarkStatus: Types.TrustCenterDocWatermarkStatus | null
-              file: { id: string; presignedURL: string | null; providedFileName: string; providedFileExtension: string; detectedMimeType: string | null } | null
-              originalFile: { id: string; presignedURL: string | null; providedFileName: string; providedFileExtension: string; detectedMimeType: string | null } | null
+              file: { id: string; downloadURL: string | null; providedFileName: string; providedFileExtension: string; detectedMimeType: string | null } | null
+              originalFile: { id: string; downloadURL: string | null; providedFileName: string; providedFileExtension: string; detectedMimeType: string | null } | null
               standard: { shortName: string | null; id: string } | null
             } | null
           } | null> | null
@@ -11887,8 +12006,8 @@ export interface GetTruestCenterDocByIdQuery {
     watermarkingEnabled: boolean | null
     watermarkStatus: Types.TrustCenterDocWatermarkStatus | null
     standardID: string | null
-    file: { id: string; presignedURL: string | null; providedFileName: string; providedFileSize: number | null; providedFileExtension: string; detectedMimeType: string | null } | null
-    originalFile: { id: string; presignedURL: string | null; providedFileName: string; providedFileSize: number | null; providedFileExtension: string; detectedMimeType: string | null } | null
+    file: { id: string; downloadURL: string | null; providedFileName: string; providedFileSize: number | null; providedFileExtension: string; detectedMimeType: string | null } | null
+    originalFile: { id: string; downloadURL: string | null; providedFileName: string; providedFileSize: number | null; providedFileExtension: string; detectedMimeType: string | null } | null
   }
 }
 
@@ -12068,7 +12187,7 @@ export type GetTrustCenterNdaFilesQueryVariables = Exact<{
 export interface GetTrustCenterNdaFilesQuery {
   templates: {
     edges: Array<{
-      node: { id: string; updatedAt: any; files: { edges: Array<{ node: { providedFileName: string; id: string; presignedURL: string | null; updatedAt: any } | null } | null> | null } } | null
+      node: { id: string; updatedAt: any; files: { edges: Array<{ node: { providedFileName: string; id: string; downloadURL: string | null; updatedAt: any } | null } | null> | null } } | null
     } | null> | null
   }
 }
@@ -12339,7 +12458,6 @@ export interface GetTrustCenterQuery {
           rotation: number | null
           isEnabled: boolean | null
           font: Types.TrustCenterWatermarkConfigFont | null
-          file: { presignedURL: string | null } | null
         } | null
       } | null
     } | null> | null

@@ -6,13 +6,11 @@ import { DataTable, type SortCondition } from '@theopenlane/ui/data-table'
 import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { createFileCategoryColumn, fileNameColumn, fileSizeColumn, getFileDisplayName, type TFile } from '@/components/shared/file-table/columns'
 import { FILE_SORT_FIELDS } from '@/components/shared/file-table/table-config'
-import { DocumentsUploadDialog } from './documents-upload-dialog'
-import { type StagedUpload } from './staged-upload'
+import { DocumentsUploadDialog, type DocumentsUploadDialogProps } from './documents-upload-dialog'
 import { useGetCustomTypeEnums, FILE_CATEGORY_ENUM } from '@/lib/graphql-hooks/custom-type-enum'
 import { Download, Trash2 } from 'lucide-react'
 import { Button } from '@theopenlane/ui/button'
-import { fileDownload } from '@/components/shared/lib/export'
-import { useNotification } from '@/hooks/useNotification'
+import { useDownloadStoredFiles } from '@/lib/graphql-hooks/stored-file'
 import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import type { Row } from '@theopenlane/ui/table-types'
@@ -32,7 +30,7 @@ type DocumentsSectionProps = {
   onPaginationChange: (pagination: TPagination) => void
   defaultSorting: SortCondition<FileOrderField>[]
   onSortChange: (next: SortCondition<FileOrderField>[]) => void
-  upload?: { onUpload: (uploads: StagedUpload[]) => Promise<void>; isUploading: boolean }
+  upload?: Pick<DocumentsUploadDialogProps, 'onUpload' | 'renderExistingFiles' | 'isUploading'>
   onRemoveFile: (fileId: string) => Promise<void>
 }
 
@@ -54,15 +52,8 @@ const DocumentsSection: React.FC<DocumentsSectionProps> = ({
   const { enumOptions: categoryOptions } = useGetCustomTypeEnums({ where: FILE_CATEGORY_ENUM })
   const [deleteDialogIsOpen, setDeleteDialogIsOpen] = useState(false)
   const [deleteFileInfo, setDeleteFileInfo] = useState<{ id: string | null; name: string | null }>({ id: null, name: null })
-  const { errorNotification } = useNotification()
-
-  const handleDownloadAll = async () => {
-    for (const file of files) {
-      if (file?.presignedURL) {
-        await fileDownload(file.presignedURL, file.providedFileName, errorNotification)
-      }
-    }
-  }
+  const { mutate: downloadFiles, isPending: isDownloading } = useDownloadStoredFiles()
+  const presentFiles = files.filter((file): file is TFile => !!file)
 
   const handleDeleteFile = async () => {
     if (!deleteFileInfo.id) {
@@ -80,7 +71,7 @@ const DocumentsSection: React.FC<DocumentsSectionProps> = ({
         <div role="presentation" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()} className="flex gap-4">
           <SystemTooltip
             icon={
-              <p className="flex items-center gap-1 cursor-pointer" {...activatable(() => fileDownload(row?.original?.presignedURL || '', row.original.providedFileName, errorNotification))}>
+              <p className="flex items-center gap-1 cursor-pointer" {...activatable(() => downloadFiles([row.original]))}>
                 <Download size={16} />
               </p>
             }
@@ -99,7 +90,7 @@ const DocumentsSection: React.FC<DocumentsSectionProps> = ({
                   <Trash2 size={16} />
                 </p>
               }
-              content={<p>Delete</p>}
+              content={<p>Remove</p>}
             />
           )}
         </div>
@@ -119,8 +110,16 @@ const DocumentsSection: React.FC<DocumentsSectionProps> = ({
       <div className="flex items-center justify-between mb-3">
         <p className="text-lg">Documents</p>
         <div className="flex items-center gap-2">
-          {editAllowed && upload && <DocumentsUploadDialog onUpload={upload.onUpload} isUploading={upload.isUploading} />}
-          <Button type="button" variant="secondary" icon={<Download />} iconPosition="left" onClick={() => handleDownloadAll()} disabled={files?.length === 0}>
+          {editAllowed && upload && <DocumentsUploadDialog {...upload} />}
+          <Button
+            type="button"
+            variant="secondary"
+            icon={<Download />}
+            iconPosition="left"
+            onClick={() => downloadFiles(presentFiles)}
+            loading={isDownloading}
+            disabled={isDownloading || !presentFiles.some((file) => file.downloadURL)}
+          >
             Download All
           </Button>
         </div>
@@ -131,7 +130,7 @@ const DocumentsSection: React.FC<DocumentsSectionProps> = ({
         sortFields={FILE_SORT_FIELDS}
         sorting={defaultSorting}
         onSortChange={onSortChange}
-        data={files.filter((f): f is TFile => !!f)}
+        data={presentFiles}
         loading={isLoading}
         pagination={pagination}
         onPaginationChange={onPaginationChange}
@@ -143,10 +142,11 @@ const DocumentsSection: React.FC<DocumentsSectionProps> = ({
         open={deleteDialogIsOpen}
         onOpenChange={setDeleteDialogIsOpen}
         onConfirm={handleDeleteFile}
-        title="Delete File"
+        title="Remove File"
+        confirmationText="Remove"
         description={
           <>
-            This action cannot be undone. This will permanently remove <b>{deleteFileInfo.name}</b>.
+            <b>{deleteFileInfo.name}</b> will be removed from this record.
           </>
         }
       />

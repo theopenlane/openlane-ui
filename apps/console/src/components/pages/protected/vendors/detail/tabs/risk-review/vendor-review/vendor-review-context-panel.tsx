@@ -16,6 +16,7 @@ import { useVendorRiskThresholds } from '@/lib/graphql-hooks/vendor-scoring-conf
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { useStoredFileUrl } from '@/lib/graphql-hooks/stored-image'
+import { vendorDisplayName } from '@/lib/graphql-hooks/entity'
 import { type VendorReviewFormData } from './use-vendor-review-form-schema'
 
 type TVendorReviewContextPanelProps = {
@@ -28,6 +29,7 @@ const VendorReviewContextPanel: React.FC<TVendorReviewContextPanelProps> = ({ ve
   const { convertToReadOnly } = usePlateEditor()
   const logoUrl = useStoredFileUrl(vendor.logoFileID)
   const description = useMemo(() => (vendor.description ? convertToReadOnly(vendor.description) : null), [vendor.description, convertToReadOnly])
+  const vendorName = vendorDisplayName(vendor)
   const draftRiskScore = form.watch('riskScore')
   const riskThresholds = useVendorRiskThresholds()
   const draftRiskRating = riskRatingFromScore(draftRiskScore, riskThresholds)
@@ -38,13 +40,13 @@ const VendorReviewContextPanel: React.FC<TVendorReviewContextPanelProps> = ({ ve
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
           {logoUrl ? (
-            <Image src={logoUrl} alt={`${vendor.name ?? 'Vendor'} logo`} width={40} height={40} unoptimized className="h-full w-full object-contain p-1" />
+            <Image src={logoUrl} alt={`${vendorName} logo`} width={40} height={40} unoptimized className="h-full w-full object-contain p-1" />
           ) : (
             <Building2 size={20} className="text-muted-foreground" />
           )}
         </div>
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="font-medium break-words">{vendor.name ?? '—'}</span>
+          <span className="font-medium break-words">{vendorName}</span>
           {description ? <div className="text-sm text-muted-foreground">{description}</div> : null}
         </div>
       </div>

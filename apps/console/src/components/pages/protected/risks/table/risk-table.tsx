@@ -54,6 +54,8 @@ const RiskTable: React.FC = () => {
     details: false,
     impact: false,
     likelihood: false,
+    residualImpact: false,
+    residualLikelihood: false,
     mitigation: false,
     updatedAt: false,
     updatedBy: false,

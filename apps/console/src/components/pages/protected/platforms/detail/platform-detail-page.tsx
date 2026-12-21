@@ -19,7 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@theopenlane/ui/tabs'
 import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { Form } from '@theopenlane/ui/form'
 import { Switch } from '@theopenlane/ui/switch'
-import { NetworkIcon, Laptop, Building2, User, Users, Copy, Check, SquarePlus } from 'lucide-react'
+import { NetworkIcon, Laptop, Building2, User, Users, SquarePlus } from 'lucide-react'
 import { deleteMenuAction } from '@/components/shared/crud-base/slideout-header'
 import DetailHeaderActions from '@/components/shared/detail-header-actions/detail-header-actions'
 import { elementAnchor } from '@/components/shared/element-anchor/element-anchor'
@@ -32,6 +32,10 @@ import PlatformVendorsTable from './platform-vendors-table'
 import PlatformGraph from './platform-graph'
 import { CollapsibleHtml } from './collapsible-html'
 import { PlatformDiagramsSection } from './platform-diagrams-section'
+import { AuditPropertyRows } from '@/components/shared/property-row/audit-property-rows'
+import { PropertyCard } from '@/components/shared/property-row/property-card'
+import { PropertyRow } from '@/components/shared/property-row/property-row'
+import { CopyIconButton } from '@/components/shared/copy-icon-button/copy-icon-button'
 import Skeleton from '@/components/shared/skeleton/skeleton'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import useFormSchema, { type EditPlatformFormData } from '../hooks/use-form-schema'
@@ -104,7 +108,6 @@ const PlatformDetailPage: React.FC<PlatformDetailPageProps> = ({ platformId, onC
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
-  const [copiedEmail, setCopiedEmail] = useState<string | null>(null)
   const [hideOutOfScope, setHideOutOfScope] = useState(true)
 
   const platform = data?.platform
@@ -242,30 +245,15 @@ const PlatformDetailPage: React.FC<PlatformDetailPageProps> = ({ platformId, onC
     if (!name && !email) return null
 
     return (
-      <div className="flex flex-col items-start gap-1 text-sm">
-        <span className="text-muted-foreground shrink-0">{label}</span>
+      <PropertyRow icon={icon} label={label}>
         <MemberDisplay isDeleted={owner?.isDeleted} displayName={name}>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {icon}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="min-w-0 wrap-anywhere">{name || email}</span>
             {name && email && <span className="min-w-0 wrap-anywhere text-muted-foreground text-xs">({email})</span>}
-            {email && (
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard.writeText(email)
-                  setCopiedEmail(email)
-                  setTimeout(() => setCopiedEmail(null), 2000)
-                }}
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Copy email"
-              >
-                {copiedEmail === email ? <Check size={12} /> : <Copy size={12} />}
-              </button>
-            )}
+            {email && <CopyIconButton value={email} label="email" />}
           </div>
         </MemberDisplay>
-      </div>
+      </PropertyRow>
     )
   }
 
@@ -295,60 +283,39 @@ const PlatformDetailPage: React.FC<PlatformDetailPageProps> = ({ platformId, onC
 
   const ownershipSidebar = (
     <div className="space-y-4">
-      <Card>
-        <CardHeader className="pb-0 p-0">
-          <CardTitle className="text-sm font-medium">Ownership</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2 pt-1">
-          {platformOwner && renderOwner('Platform Owner', <User size={14} className="text-muted-foreground" />, platformOwner)}
-          {(businessOwnerUser || platform.businessOwnerGroup || platform.businessOwner) &&
-            renderOwner(
-              'Business Owner',
-              platform.businessOwnerGroup ? <Users size={14} className="text-muted-foreground" /> : <User size={14} className="text-muted-foreground" />,
-              businessOwnerUser,
-              platform.businessOwnerGroup?.name ?? platform.businessOwner,
-            )}
-          {(technicalOwnerUser || platform.technicalOwnerGroup || platform.technicalOwner) &&
-            renderOwner(
-              'Technical Owner',
-              platform.technicalOwnerGroup ? <Users size={14} className="text-muted-foreground" /> : <User size={14} className="text-muted-foreground" />,
-              technicalOwnerUser,
-              platform.technicalOwnerGroup?.name ?? platform.technicalOwner,
-            )}
-          {(internalOwnerUser || platform.internalOwnerGroup || platform.internalOwner) &&
-            renderOwner(
-              'Internal Owner',
-              platform.internalOwnerGroup ? <Users size={14} className="text-muted-foreground" /> : <User size={14} className="text-muted-foreground" />,
-              internalOwnerUser,
-              platform.internalOwnerGroup?.name ?? platform.internalOwner,
-            )}
-          {(securityOwnerUser || platform.securityOwnerGroup || platform.securityOwner) &&
-            renderOwner(
-              'Security Owner',
-              platform.securityOwnerGroup ? <Users size={14} className="text-muted-foreground" /> : <User size={14} className="text-muted-foreground" />,
-              securityOwnerUser,
-              platform.securityOwnerGroup?.name ?? platform.securityOwner,
-            )}
-          {!platformOwner &&
-            !businessOwnerUser &&
-            !platform.businessOwnerGroup &&
-            !platform.businessOwner &&
-            !platform.technicalOwner &&
-            !technicalOwnerUser &&
-            !platform.technicalOwnerGroup &&
-            !platform.internalOwner &&
-            !internalOwnerUser &&
-            !platform.internalOwnerGroup &&
-            !platform.securityOwner &&
-            !securityOwnerUser &&
-            !platform.securityOwnerGroup && <p className="text-sm text-muted-foreground">No owners assigned.</p>}
-        </CardContent>
-      </Card>
+      <PropertyCard title="Ownership">
+        {platformOwner && renderOwner('Platform Owner', <User size={16} />, platformOwner)}
+        {(businessOwnerUser || platform.businessOwnerGroup || platform.businessOwner) &&
+          renderOwner('Business Owner', platform.businessOwnerGroup ? <Users size={16} /> : <User size={16} />, businessOwnerUser, platform.businessOwnerGroup?.name ?? platform.businessOwner)}
+        {(technicalOwnerUser || platform.technicalOwnerGroup || platform.technicalOwner) &&
+          renderOwner('Technical Owner', platform.technicalOwnerGroup ? <Users size={16} /> : <User size={16} />, technicalOwnerUser, platform.technicalOwnerGroup?.name ?? platform.technicalOwner)}
+        {(internalOwnerUser || platform.internalOwnerGroup || platform.internalOwner) &&
+          renderOwner('Internal Owner', platform.internalOwnerGroup ? <Users size={16} /> : <User size={16} />, internalOwnerUser, platform.internalOwnerGroup?.name ?? platform.internalOwner)}
+        {(securityOwnerUser || platform.securityOwnerGroup || platform.securityOwner) &&
+          renderOwner('Security Owner', platform.securityOwnerGroup ? <Users size={16} /> : <User size={16} />, securityOwnerUser, platform.securityOwnerGroup?.name ?? platform.securityOwner)}
+        {!platformOwner &&
+          !businessOwnerUser &&
+          !platform.businessOwnerGroup &&
+          !platform.businessOwner &&
+          !platform.technicalOwner &&
+          !technicalOwnerUser &&
+          !platform.technicalOwnerGroup &&
+          !platform.internalOwner &&
+          !internalOwnerUser &&
+          !platform.internalOwnerGroup &&
+          !platform.securityOwner &&
+          !securityOwnerUser &&
+          !platform.securityOwnerGroup && <p className="text-sm text-muted-foreground">No owners assigned.</p>}
+      </PropertyCard>
+
+      <PropertyCard>
+        <AuditPropertyRows record={platform} />
+      </PropertyCard>
 
       <Card>
         <CardHeader className="pb-3 p-0">
           <div className="flex items-center justify-between mr-2">
-            <CardTitle className="text-sm font-medium flex items-center gap-1.5">
+            <CardTitle className="text-lg font-medium flex items-center gap-1.5">
               <NetworkIcon size={14} />
               Graph
             </CardTitle>

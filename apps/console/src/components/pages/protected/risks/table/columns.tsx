@@ -1,8 +1,8 @@
 import { type ColumnDef } from '@theopenlane/ui/table-types'
-import { type RiskRiskStatus, type RiskTableFieldsFragment } from '@repo/codegen/src/schema.ts'
+import { type RiskRiskImpact, type RiskRiskLikelihood, type RiskRiskStatus, type RiskTableFieldsFragment } from '@repo/codegen/src/schema.ts'
 import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import React from 'react'
-import RiskLabel from '@/components/pages/protected/risks/risk-label.tsx'
+import RiskLabel, { riskLikelihoodStyle } from '@/components/pages/protected/risks/risk-label.tsx'
 import { RiskScoreOfKind } from '../scoring/preferred-risk-score'
 import { riskLevelMeta } from '@/lib/risk-scoring'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
@@ -18,6 +18,10 @@ type Params = {
   setSelectedRisks: React.Dispatch<React.SetStateAction<{ id: string }[]>>
   isEditAllowed?: boolean
 }
+
+const renderImpact = (impact: RiskRiskImpact | null) => (impact ? riskLevelMeta(impact).label : '-')
+
+const renderLikelihood = (likelihood: RiskRiskLikelihood | null) => (likelihood ? riskLikelihoodStyle(likelihood, true) : '-')
 
 export const getRiskColumns = ({ userMap, tokenMap, convertToReadOnly, selectedRisks, setSelectedRisks, isEditAllowed = true }: Params) => {
   const columns: ColumnDef<RiskTableFieldsFragment>[] = [
@@ -105,16 +109,25 @@ export const getRiskColumns = ({ userMap, tokenMap, convertToReadOnly, selectedR
     {
       accessorKey: 'impact',
       header: 'Impact',
-      cell: ({ row }) => (row.original.impact ? riskLevelMeta(row.original.impact).label : '-'),
+      cell: ({ row }) => renderImpact(row.original.impact),
       size: 180,
     },
     {
       accessorKey: 'likelihood',
       header: 'Likelihood',
-      cell: ({ row }) => {
-        const likelihood = row.original.likelihood
-        return likelihood ? <RiskLabel isEditing={false} likelihood={likelihood}></RiskLabel> : '-'
-      },
+      cell: ({ row }) => renderLikelihood(row.original.likelihood),
+      size: 180,
+    },
+    {
+      accessorKey: 'residualImpact',
+      header: 'Residual Impact',
+      cell: ({ row }) => renderImpact(row.original.residualImpact),
+      size: 180,
+    },
+    {
+      accessorKey: 'residualLikelihood',
+      header: 'Residual Likelihood',
+      cell: ({ row }) => renderLikelihood(row.original.residualLikelihood),
       size: 180,
     },
     {

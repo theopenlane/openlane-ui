@@ -2,16 +2,16 @@
 
 import React, { useState } from 'react'
 import { type Group, type ProcedureByIdFragment, type UpdateProcedureInput } from '@repo/codegen/src/schema'
-import { Stamp, CircleArrowRight, HelpCircle } from 'lucide-react'
+import { Stamp, CircleArrowRight } from 'lucide-react'
 import { Controller, type UseFormReturn } from 'react-hook-form'
-import { Avatar } from '@/components/shared/avatar/avatar'
 import { useGroupSelect } from '@/lib/graphql-hooks/group'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@theopenlane/ui/tooltip'
 import { type EditProcedureMetadataFormData } from '../hooks/use-form-schema'
 import { SearchableSingleSelect } from '@/components/shared/searchableSingleSelect/searchable-single-select'
 import { usePersistFormField, type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 import { Card } from '@theopenlane/ui/cardpanel'
-import { HoverPencilWrapper } from '@/components/shared/hover-pencil-wrapper/hover-pencil-wrapper'
+import { PropertyRow } from '@/components/shared/property-row/property-row'
+import { PropertyList } from '@/components/shared/property-row/property-card'
+import { AuthorityValue } from '@/components/shared/property-row/authority-value'
 
 type TAuthorityCardProps = {
   form: UseFormReturn<EditProcedureMetadataFormData>
@@ -20,20 +20,19 @@ type TAuthorityCardProps = {
   isEditing: boolean
   editAllowed: boolean
   handleUpdate?: (val: UpdateProcedureInput, options?: TPersistOptions) => Promise<void> | void
-  inputClassName?: string
   isCreate?: boolean
   activeField?: string | null
   setActiveField?: (field: string | null) => void
 }
 
-const AuthorityCard: React.FC<TAuthorityCardProps> = ({ form, isEditing, isCreate, approver, delegate, editAllowed, handleUpdate, inputClassName, activeField, setActiveField }) => {
+const AuthorityCard: React.FC<TAuthorityCardProps> = ({ form, isEditing, isCreate, approver, delegate, editAllowed, handleUpdate, activeField, setActiveField }) => {
   const [internalEditingField, setInternalEditingField] = useState<'approver' | 'delegate' | null>(null)
   const persistField = usePersistFormField<EditProcedureMetadataFormData>()
   const isControlled = activeField !== undefined && setActiveField !== undefined
   const editingField = isControlled ? activeField : internalEditingField
   const setEditingField = isControlled ? setActiveField : setInternalEditingField
 
-  const { groupOptions: options } = useGroupSelect({ enabled: isEditing || !!editingField })
+  const { groupOptions: options, isLoading: isLoadingOptions } = useGroupSelect({ enabled: isEditing || !!editingField })
   const toAuthorityInput = (field: 'approverID' | 'delegateID', value: string): UpdateProcedureInput => {
     if (field === 'approverID') {
       return value ? { approverID: value } : { clearApprover: true }
@@ -49,33 +48,15 @@ const AuthorityCard: React.FC<TAuthorityCardProps> = ({ form, isEditing, isCreat
     void persistField(field, value, (options) => handleUpdate(toAuthorityInput(field, value), options))
   }
 
-  const renderField = (fieldKey: 'approverID' | 'delegateID', label: string, icon: React.ReactNode, value: Group | null | undefined, editingKey: 'approver' | 'delegate') => {
-    const displayName = value?.displayName || `No ${label}`
+  const startEditing = (editingKey: 'approver' | 'delegate') => {
+    if (!isEditing && editAllowed) setEditingField(editingKey)
+  }
+
+  const renderField = (fieldKey: 'approverID' | 'delegateID', label: string, tooltip: string, icon: React.ReactNode, value: Group | null | undefined, editingKey: 'approver' | 'delegate') => {
     const showEditable = editAllowed && (isEditing || editingField === editingKey)
 
     return (
-      <div className="flex items-center gap-1 border-b border-border pb-3 narrow-rail:rail-row-stacked">
-        <div className={`flex gap-2 min-w-40 items-center ${inputClassName ?? ''} `}>
-          {icon}
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="flex items-center gap-1">
-                  <span className="cursor-help text-sm">{label}</span>
-                  <HelpCircle size={12} className="text-muted-foreground" />
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>
-                  {label === 'Approver'
-                    ? 'The group or individual responsible for approving this policy before it can be published.'
-                    : 'The group or individual who can act on behalf of the approver when they are unavailable.'}
-                </p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-
+      <PropertyRow icon={icon} label={label} tooltip={tooltip}>
         {showEditable ? (
           <Controller
             name={fieldKey}
@@ -86,6 +67,8 @@ const AuthorityCard: React.FC<TAuthorityCardProps> = ({ form, isEditing, isCreat
                 options={options}
                 placeholder={`Select ${label.toLowerCase()}`}
                 autoFocus
+                inlineEdit={!isEditing}
+                loading={isLoadingOptions}
                 clearable
                 onChange={(val) => {
                   if (isEditing) {
@@ -99,53 +82,24 @@ const AuthorityCard: React.FC<TAuthorityCardProps> = ({ form, isEditing, isCreat
             )}
           />
         ) : (
-          <TooltipProvider disableHoverableContent>
-            <Tooltip>
-              <HoverPencilWrapper
-                showPencil={editAllowed}
-                className={`min-w-40 w-full bg-unset`}
-                onPencilClick={() => {
-                  if (!isEditing && editAllowed) {
-                    setEditingField(editingKey)
-                  }
-                }}
-              >
-                <TooltipTrigger
-                  type="button"
-                  onDoubleClick={() => {
-                    if (!isEditing && editAllowed) {
-                      setEditingField(editingKey)
-                    }
-                  }}
-                  className={`${editAllowed ? 'cursor-pointer' : 'cursor-not-allowed'} bg-unset w-full`}
-                >
-                  <div className="flex gap-2 items-center">
-                    <Avatar entity={value as Group} variant="small" />
-                    <span className="truncate text-sm">{displayName}</span>
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">{displayName}</TooltipContent>
-              </HoverPencilWrapper>
-            </Tooltip>
-          </TooltipProvider>
+          <AuthorityValue label={label} value={value} canEdit={editAllowed} onEdit={() => startEditing(editingKey)} />
         )}
-      </div>
+      </PropertyRow>
     )
   }
 
-  if (!isCreate) {
-    return (
-      <div className="flex flex-col gap-4 pb-4">
-        {renderField('approverID', 'Approver', <Stamp size={16} />, approver as Group, 'approver')}
-        {renderField('delegateID', 'Delegate', <CircleArrowRight size={16} />, delegate as Group, 'delegate')}
-      </div>
-    )
-  }
+  const rows = (
+    <>
+      {renderField('approverID', 'Approver', 'The group or individual responsible for approving this procedure before it can be published.', <Stamp size={16} />, approver as Group, 'approver')}
+      {renderField('delegateID', 'Delegate', 'The group or individual who can act on behalf of the approver when they are unavailable.', <CircleArrowRight size={16} />, delegate as Group, 'delegate')}
+    </>
+  )
+
+  if (!isCreate) return rows
 
   return (
     <Card className="p-4">
-      <div className="m-1">{renderField('approverID', 'Approver', <Stamp size={16} />, approver as Group, 'approver')}</div>
-      <div className="m-1">{renderField('delegateID', 'Delegate', <CircleArrowRight size={16} />, delegate as Group, 'delegate')}</div>
+      <PropertyList>{rows}</PropertyList>
     </Card>
   )
 }

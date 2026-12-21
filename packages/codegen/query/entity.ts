@@ -304,7 +304,7 @@ export const GET_ENTITY_FILES_PAGINATED = gql`
             providedFileExtension
             id
             uri
-            presignedURL
+            downloadURL
             categoryName
             createdAt
           }
@@ -470,6 +470,17 @@ export const GET_ENTITY_ASSOCIATIONS = gql`
             id
             title
             displayID
+          }
+        }
+        totalCount
+      }
+      risks {
+        edges {
+          node {
+            id
+            name
+            displayID
+            details
           }
         }
         totalCount

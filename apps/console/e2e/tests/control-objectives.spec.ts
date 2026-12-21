@@ -1,20 +1,26 @@
 import type { Locator, Page } from '@playwright/test'
 
 import { test, expect, readManifest } from '../fixtures/auth'
-import { getOwnerApi, gql, type ApiSession } from '../utils/api'
+import { getOwnerApi, gqlData, type ApiSession } from '../utils/api'
+import { readMutation, waitForMutation } from '../utils/mutations'
 import { uniqueName } from '../utils/unique'
+
+type UpdateObjectiveBody = { variables: { updateControlObjectiveId: string; input: Record<string, string> } }
+
+type DeleteObjectiveBody = { variables: { deleteControlObjectiveId: string } }
 
 const toast = (page: Page, title: string) => page.getByText(title, { exact: true })
 
 let ownerApi: ApiSession
 
 const findObjectiveId = async (name: string): Promise<string | undefined> => {
-  const res = await gql<{ controlObjectives: { edges: Array<{ node: { id: string } }> } }>(
+  const data = await gqlData<{ controlObjectives: { edges: Array<{ node: { id: string } }> } }>(
     ownerApi,
-    `query($n: String!){ controlObjectives(where: { nameContainsFold: $n }, first: 1){ edges { node { id } } } }`,
+    'controlObjectives lookup',
+    `query($n: String!){ controlObjectives(where: { name: $n }, first: 1){ edges { node { id } } } }`,
     { n: name },
   )
-  return res.data?.controlObjectives?.edges?.[0]?.node?.id
+  return data.controlObjectives.edges[0]?.node.id
 }
 
 const openObjectives = async (page: Page) => {
@@ -41,16 +47,18 @@ const openCreateSheet = async (page: Page): Promise<Locator> => {
   return sheet
 }
 
+const objectiveActions = (page: Page, name: string): Locator => page.getByRole('button', { name: `Objective actions for ${name}`, exact: true })
+
 const createObjective = async (page: Page, name: string) => {
   const sheet = await openCreateSheet(page)
   await sheet.getByRole('textbox').first().fill(name)
   await sheet.getByRole('button', { name: /^Create$/ }).click()
   await expect.poll(async () => Boolean(await findObjectiveId(name)), { timeout: 60_000 }).toBe(true)
-  await expect(page.getByRole('button', { name: 'Objective actions' }).last()).toBeVisible({ timeout: 30_000 })
+  await expect(objectiveActions(page, name)).toBeVisible({ timeout: 30_000 })
 }
 
-const openObjectiveAction = async (page: Page, action: 'Edit' | 'Delete') => {
-  const trigger = page.getByRole('button', { name: 'Objective actions' }).last()
+const openObjectiveAction = async (page: Page, name: string, action: 'Edit' | 'Delete') => {
+  const trigger = objectiveActions(page, name)
   const item = page.getByRole('button', { name: action, exact: true })
 
   await expect(async () => {
@@ -83,24 +91,38 @@ test.describe('controls — control objectives (seeded control)', () => {
 
     const name = uniqueName('E2E Objective')
     await createObjective(page, name)
+    const objectiveId = await findObjectiveId(name)
+    expect(objectiveId).toBeTruthy()
 
-    await openObjectiveAction(page, 'Edit')
+    await openObjectiveAction(page, name, 'Edit')
     const sheet = objectiveSheet(page)
     await expect(sheet.getByRole('textbox').first()).toHaveValue(name, { timeout: 30_000 })
 
     const renamed = `${name} revised`
     await sheet.getByRole('textbox').first().fill(renamed)
+    const update = waitForMutation(page, 'UpdateControlObjective')
     await sheet.getByRole('button', { name: /^Save( Changes)?$/ }).click()
-    await expect.poll(async () => Boolean(await findObjectiveId(renamed)), { timeout: 60_000 }).toBe(true)
+    const updateResponse = await update
+    expect((await readMutation(updateResponse)).errors).toEqual([])
+    const { updateControlObjectiveId, input } = (updateResponse.request().postDataJSON() as UpdateObjectiveBody).variables
+    expect(updateControlObjectiveId).toBe(objectiveId)
+    expect(input.name).toBe(renamed)
+    expect(Object.keys(input).filter((key) => key !== 'RevisionBump')).toEqual(['name'])
+    await expect.poll(async () => findObjectiveId(renamed), { timeout: 60_000 }).toBe(objectiveId)
+    await expect(objectiveActions(page, renamed)).toBeVisible({ timeout: 30_000 })
 
-    await openObjectiveAction(page, 'Edit')
+    await openObjectiveAction(page, renamed, 'Edit')
     await expect(objectiveSheet(page).getByRole('textbox').first()).toHaveValue(renamed, { timeout: 30_000 })
     await objectiveSheet(page)
       .getByRole('button', { name: /^Cancel$/ })
       .click()
 
-    await openObjectiveAction(page, 'Delete')
-    await expect.poll(async () => findObjectiveId(renamed), { timeout: 60_000 }).toBeFalsy()
+    const remove = waitForMutation(page, 'DeleteControlObjective')
+    await openObjectiveAction(page, renamed, 'Delete')
+    const deleteResponse = await remove
+    expect((await readMutation(deleteResponse)).errors).toEqual([])
+    expect((deleteResponse.request().postDataJSON() as DeleteObjectiveBody).variables.deleteControlObjectiveId).toBe(objectiveId)
+    await expect.poll(async () => findObjectiveId(renamed), { timeout: 60_000 }).toBeUndefined()
   })
 
   test('a new objective defaults to Draft status and a user-defined source', async ({ page }) => {

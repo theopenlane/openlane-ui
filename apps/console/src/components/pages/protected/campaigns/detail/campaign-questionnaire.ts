@@ -7,7 +7,7 @@ export type TCampaignQuestionnaire = {
   name: string
   updatedAt?: string
   detailLabel: string
-  detail: string
+  detail?: string
 }
 
 export const getCampaignQuestionnaire = (campaign: CampaignQuery['campaign']): TCampaignQuestionnaire | undefined => {
@@ -22,7 +22,7 @@ export const getCampaignQuestionnaire = (campaign: CampaignQuery['campaign']): T
       name: template?.name ?? UNAVAILABLE_QUESTIONNAIRE,
       updatedAt: template?.updatedAt,
       detailLabel: 'Questions',
-      detail: template ? describeQuestionCount(template.jsonconfig) : '—',
+      detail: template ? describeQuestionCount(template.jsonconfig) : undefined,
     }
   }
 
@@ -33,6 +33,6 @@ export const getCampaignQuestionnaire = (campaign: CampaignQuery['campaign']): T
     name: assessment?.name ?? UNAVAILABLE_QUESTIONNAIRE,
     updatedAt: assessment?.updatedAt,
     detailLabel: 'Linked policies',
-    detail: assessment ? describeLinkedPolicies(assessment.internalPolicies.totalCount) : '—',
+    detail: assessment ? describeLinkedPolicies(assessment.internalPolicies.totalCount) : undefined,
   }
 }

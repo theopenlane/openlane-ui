@@ -82,7 +82,7 @@ export const PLATFORM_DIAGRAM_FILE_FIELDS_FRAGMENT = gql`
   fragment PlatformDiagramFileFields on File {
     id
     providedFileName
-    presignedURL
+    downloadURL
     createdAt
   }
 `
@@ -129,6 +129,10 @@ export const PLATFORM = gql`
   query Platform($platformId: ID!) {
     platform(id: $platformId) {
       id
+      createdAt
+      createdBy
+      updatedAt
+      updatedBy
       name
       description
       status

@@ -2,6 +2,7 @@ import { EntityFrequency, type EntityQuery, type UpdateEntityInput, type UpdateR
 import { omit, orClear, type TFieldMappers, passthrough } from '@/hooks/useDirtyInput'
 import { plateToHtmlOrNull } from '@/components/shared/plate/plate-utils'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
+import { getObjectDisplayName } from '@/utils/object-display-name'
 import { type ReviewsNodeNonNull } from '@/lib/graphql-hooks/review'
 import { vendorRiskScoreInput } from '@/lib/vendor-risk-rating'
 import { type VendorReviewFormData } from './use-vendor-review-form-schema'
@@ -9,7 +10,7 @@ import { type VendorReviewFormData } from './use-vendor-review-form-schema'
 type TVendor = EntityQuery['entity']
 
 export const buildVendorReviewTitle = (vendor: TVendor): string => {
-  const name = vendor.name?.trim() || vendor.displayName?.trim() || 'Vendor'
+  const name = getObjectDisplayName(vendor) || 'Vendor'
   const cadence = vendor.reviewFrequency && vendor.reviewFrequency !== EntityFrequency.NONE ? `${getEnumLabel(vendor.reviewFrequency)} ` : ''
 
   return `${name} ${cadence}Risk Review`

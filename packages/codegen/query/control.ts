@@ -152,6 +152,10 @@ export const CONTROL_LIST_STANDARDS_FIELDS_FRAGMENT = gql`
 export const CONTROL_DETAILS_FIELDS_FRAGMENT = gql`
   fragment ControlDetailsFields on Control {
     id
+    createdAt
+    createdBy
+    updatedAt
+    updatedBy
     category
     refCode
     subcategory
@@ -304,7 +308,7 @@ export const GET_CONTROL_UPLOADED_EVIDENCE = gql`
                 node {
                   id
                   providedFileName
-                  presignedURL
+                  downloadURL
                 }
               }
             }

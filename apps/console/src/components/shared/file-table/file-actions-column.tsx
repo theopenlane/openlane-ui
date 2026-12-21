@@ -5,16 +5,15 @@ import { Download, Eye } from 'lucide-react'
 import { activatable } from '@theopenlane/ui/lib/a11y'
 import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import type { ColumnDef } from '@theopenlane/ui/table-types'
-import { fileDownload } from '@/components/shared/lib/export'
 import { canOpenFilePreviewDialog } from '@/components/shared/file-preview/preview-mime'
-import { useNotification } from '@/hooks/useNotification'
+import { useDownloadStoredFiles } from '@/lib/graphql-hooks/stored-file'
 
 export type TFileActionsRow = {
   id: string
   providedFileName: string
   providedFileExtension: string
   detectedMimeType?: string | null
-  presignedURL?: string | null
+  downloadURL?: string | null
 }
 
 type TFileActionsCellProps<TRow extends TFileActionsRow> = {
@@ -24,7 +23,7 @@ type TFileActionsCellProps<TRow extends TFileActionsRow> = {
 }
 
 const FileActionsCell = <TRow extends TFileActionsRow>({ file, onPreview, trailingAction }: TFileActionsCellProps<TRow>) => {
-  const { errorNotification } = useNotification()
+  const { mutate: downloadFiles } = useDownloadStoredFiles()
   const canPreview = !!onPreview && canOpenFilePreviewDialog(file)
 
   return (
@@ -42,11 +41,7 @@ const FileActionsCell = <TRow extends TFileActionsRow>({ file, onPreview, traili
 
       <SystemTooltip
         icon={
-          <p
-            className="flex items-center cursor-pointer"
-            aria-label={`Download ${file.providedFileName}`}
-            {...activatable(() => fileDownload(file.presignedURL ?? '', file.providedFileName, errorNotification))}
-          >
+          <p className="flex items-center cursor-pointer" aria-label={`Download ${file.providedFileName}`} {...activatable(() => downloadFiles([file]))}>
             <Download size={16} />
           </p>
         }

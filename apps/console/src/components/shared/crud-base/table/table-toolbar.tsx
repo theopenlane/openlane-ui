@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import { type ZodObject, type ZodRawShape } from 'zod'
-import { ArrowRightLeft, LoaderCircle, PlusCircle, SearchIcon, Upload } from 'lucide-react'
+import { ArrowRightLeft, ChevronDown, LoaderCircle, PlusCircle, SearchIcon, Upload } from 'lucide-react'
 import Menu from '@/components/shared/menu/menu'
 import { type VisibilityState } from '@theopenlane/ui/table-types'
 import ColumnVisibilityMenu from '@/components/shared/column-visibility-menu/column-visibility-menu'
@@ -26,15 +26,16 @@ import type { WhereCondition } from '@/types'
 import { type TFilterState } from '../../table-filter/filter-storage'
 import { GenericBulkEditDialog, type ResponsibilityFieldsMap, type TBulkEditAssociations } from '../dialog/bulk-edit'
 import { type EnumOptionsGeneric } from '../page'
-import type { BulkDeletePayload, BulkUpdatePayload, CreateMode } from '../types'
+import type { BulkDeletePayload, BulkUpdatePayload, CreateMode, TCreateOption } from '../types'
 import { getBulkActionFailureDescription } from '../bulk-action-feedback'
 import { type Session } from 'next-auth'
 import { useSession } from 'next-auth/react'
 import { useMergeMode } from '@/components/shared/merge-records/merge-mode-context'
 import { cn } from '@theopenlane/ui/lib/utils'
 import MenuItem from '@/components/shared/menu/menu-item'
+import { MenuActionItem } from '@/components/shared/menu/menu-action-item'
 import ExportMenuItem from '@/components/shared/export/export-menu-item'
-import { tableActionAnchor } from '@/components/shared/element-anchor/element-anchor'
+import { elementAnchor, tableActionAnchor } from '@/components/shared/element-anchor/element-anchor'
 import { GroupBySelect, type TGroupByControl } from './group-by-select'
 
 type GenericTableToolbarProps<T extends { id: string }, TWhereInput, TUpdateInput> = {
@@ -68,6 +69,7 @@ type GenericTableToolbarProps<T extends { id: string }, TWhereInput, TUpdateInpu
   bulkEditFieldLabels?: Record<string, string>
   bulkEditAssociations?: TBulkEditAssociations<TUpdateInput>
   createMode?: CreateMode
+  createOptions?: TCreateOption[]
   hideCreate?: boolean
   createPermission?: TAccessRole
   additionalActiveFilterCount?: number
@@ -268,11 +270,26 @@ function GenericTableToolbar<T extends { id: string }, TWhereInput, TUpdateInput
                     defaultFilterValues={props.defaultFilterValues}
                   />
                 )}
-                {shouldShowCreationButton && (
-                  <Button icon={<PlusCircle />} iconPosition="left" onClick={openCreateSheet} {...tableActionAnchor(props.entityType, 'create')}>
-                    Create
-                  </Button>
-                )}
+                {shouldShowCreationButton &&
+                  (props.createOptions ? (
+                    <Menu
+                      align="end"
+                      triggerAnchor={tableActionAnchor(props.entityType, 'create')}
+                      trigger={
+                        <Button icon={<PlusCircle />} iconPosition="left">
+                          Create
+                          <ChevronDown size={14} aria-hidden />
+                        </Button>
+                      }
+                      content={props.createOptions.map(({ key, label, icon, onSelect }) => (
+                        <MenuActionItem key={key} action={{ key, label, icon, onClick: onSelect ?? openCreateSheet, anchor: elementAnchor(props.entityType, 'table', 'create', key) }} />
+                      ))}
+                    />
+                  ) : (
+                    <Button icon={<PlusCircle />} iconPosition="left" onClick={openCreateSheet} {...tableActionAnchor(props.entityType, 'create')}>
+                      Create
+                    </Button>
+                  ))}
               </>
             )}
           </div>

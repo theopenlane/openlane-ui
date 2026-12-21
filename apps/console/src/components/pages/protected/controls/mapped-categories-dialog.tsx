@@ -1,5 +1,7 @@
 'use client'
 
+import { PropertyRow } from '@/components/shared/property-row/property-row'
+import { controlIconsMap } from '@/components/shared/enum-mapper/control-enum'
 import React, { useId, useMemo, useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@theopenlane/ui/dialog'
 import { Button } from '@theopenlane/ui/button'
@@ -7,7 +9,6 @@ import { Checkbox } from '@theopenlane/ui/checkbox'
 import { useFormContext } from 'react-hook-form'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@theopenlane/ui/select'
 import { useGetStandards } from '@/lib/graphql-hooks/standard'
-import { FolderIcon } from 'lucide-react'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { DataTable } from '@theopenlane/ui/data-table'
 import { useOrgTablePagination } from '@/hooks/use-org-table-state'
@@ -123,17 +124,11 @@ const MappedCategoriesDialog = ({ onClose, onSave }: TMappedCategoriesDialogProp
 
   return (
     <>
-      <div className="grid grid-cols-[140px_1fr] items-start gap-x-3 narrow-rail:rail-row-stacked border-b border-border pb-3 last:border-b-0">
-        <div className="flex items-start gap-2">
-          <FolderIcon size={16} className="min-w-4 pt-0.5" />
-          <div className="text-sm">Mapped categories</div>
-        </div>
-        <div className="text-sm">
-          <Button variant="primary" className="h-8 px-2!" onClick={handleOpen} type="button">
-            Set mappings
-          </Button>
-        </div>
-      </div>
+      <PropertyRow icon={controlIconsMap['Mapped categories']} label="Mapped categories">
+        <Button variant="primary" className="h-8 px-2!" onClick={handleOpen} type="button">
+          Set mappings
+        </Button>
+      </PropertyRow>
 
       <Dialog
         open={open}

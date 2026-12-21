@@ -50,8 +50,8 @@ export type DiagramType = (typeof DIAGRAM_TYPES)[number]
 export type PlatformDiagram = {
   id: string
   type: DiagramType
-  name: string
-  url: string
+  providedFileName: string
+  downloadURL: string | null
   createdAt: string | null
 }
 
@@ -187,8 +187,8 @@ export const usePlatformDiagrams = (platformId?: PlatformQueryVariables['platfor
         getNodes<PlatformDiagramFileFieldsFragment>(queryResult.data?.platform?.[DIAGRAM_FIELDS[type].connection]).map<PlatformDiagram>((file) => ({
           id: file.id,
           type,
-          name: file.providedFileName,
-          url: file.presignedURL ?? '',
+          providedFileName: file.providedFileName,
+          downloadURL: file.downloadURL ?? null,
           createdAt: file.createdAt ?? null,
         })),
       ),

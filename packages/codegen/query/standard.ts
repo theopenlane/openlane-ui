@@ -70,7 +70,10 @@ export const GET_STANDARD_DETAILS = gql`
       version
       governingBodyLogoURL
       standardType
+      createdAt
+      createdBy
       updatedAt
+      updatedBy
       tags
       description
       name

@@ -170,6 +170,13 @@ const getBrowserTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions()
 
 export { getBrowserTimeZone }
 
+const utcMonthFormat = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
+
+export const utcMonthAndDay = (date: string): { month: string; day: number } => {
+  const parsed = new Date(date)
+  return { month: utcMonthFormat.format(parsed), day: parsed.getUTCDate() }
+}
+
 const formatUtcOffset = (offsetMinutes: number): string => {
   const sign = offsetMinutes < 0 ? '-' : '+'
   const absMinutes = Math.abs(offsetMinutes)

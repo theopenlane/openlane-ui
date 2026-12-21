@@ -13,6 +13,7 @@ import {
   type GetVendorDirectoryGroupCountQueryVariables,
   type GetVendorDirectoryQuery,
   type GetVendorDirectoryQueryVariables,
+  type IntegrationWhereInput,
   type PageInfo,
 } from '@repo/codegen/src/schema'
 import { GET_DIRECTORY_GROUP_MEMBERS, GET_VENDOR_DIRECTORY, GET_VENDOR_DIRECTORY_COVERAGE, GET_VENDOR_DIRECTORY_GROUP_COUNT } from '@repo/codegen/query/vendor-directory'
@@ -23,7 +24,9 @@ export type VendorDirectoryMember = NonNullable<NonNullable<NonNullable<GetDirec
 const VENDOR_DIRECTORY_GROUPS_PAGE_SIZE = 30
 const VENDOR_DIRECTORY_STALE_TIME_MS = 5 * 60 * 1000 // 5min
 
-const vendorDirectoryGroupWhere = (vendorId: string): DirectoryGroupWhereInput => ({ hasIntegrationWith: [{ hasEntitiesWith: [{ id: vendorId }] }] })
+export const vendorIntegrationWhere = (vendorId: string): IntegrationWhereInput[] => [{ hasEntitiesWith: [{ id: vendorId }] }]
+
+const vendorDirectoryGroupWhere = (vendorId: string): DirectoryGroupWhereInput => ({ hasIntegrationWith: vendorIntegrationWhere(vendorId) })
 
 const nextCursor = (pageInfo: Pick<PageInfo, 'hasNextPage' | 'endCursor'>): string | undefined => (pageInfo.hasNextPage ? (pageInfo.endCursor ?? undefined) : undefined)
 

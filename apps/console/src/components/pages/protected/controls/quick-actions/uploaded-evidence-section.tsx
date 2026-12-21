@@ -10,8 +10,7 @@ import { type EvidenceWhereInput } from '@repo/codegen/src/schema'
 import { DateCell } from '@/components/shared/crud-base/columns/date-cell'
 import { ExportEvidenceDialog } from '@/components/pages/protected/evidence/dialog/export-evidence-dialog'
 import { type ControlEvidenceItem } from '@/lib/graphql-hooks/control'
-import { fileDownload } from '@/components/shared/lib/export'
-import { useNotification } from '@/hooks/useNotification'
+import { useDownloadStoredFiles } from '@/lib/graphql-hooks/stored-file'
 
 type UploadedEvidenceSectionProps = {
   items: ControlEvidenceItem[]
@@ -23,7 +22,7 @@ type UploadedEvidenceSectionProps = {
 const getEvidenceFiles = (item: ControlEvidenceItem) => (item.files.edges ?? []).flatMap((edge) => (edge?.node ? [edge.node] : []))
 
 export const UploadedEvidenceSection: React.FC<UploadedEvidenceSectionProps> = ({ items, controlId, programId, onView }) => {
-  const { errorNotification } = useNotification()
+  const { mutate: downloadFiles, isPending: isDownloading } = useDownloadStoredFiles()
 
   const downloadFilters = useMemo(
     () => JSON.stringify({ hasControlsWith: [{ id: controlId }], ...(programId ? { hasProgramsWith: [{ id: programId }] } : {}) } satisfies EvidenceWhereInput),
@@ -32,14 +31,6 @@ export const UploadedEvidenceSection: React.FC<UploadedEvidenceSectionProps> = (
 
   if (items.length === 0) {
     return null
-  }
-
-  const handleDownload = async (item: ControlEvidenceItem) => {
-    for (const file of getEvidenceFiles(item)) {
-      if (file.presignedURL) {
-        await fileDownload(file.presignedURL, file.providedFileName, errorNotification)
-      }
-    }
   }
 
   return (
@@ -65,7 +56,7 @@ export const UploadedEvidenceSection: React.FC<UploadedEvidenceSectionProps> = (
 
         <CollapsibleContent className="flex flex-col gap-2">
           {items.map((item) => {
-            const fileCount = getEvidenceFiles(item).length
+            const files = getEvidenceFiles(item)
             return (
               <div key={item.id} className="flex items-start justify-between gap-3 rounded-md border border-border p-3">
                 <div className="flex items-start gap-3 min-w-0">
@@ -81,7 +72,14 @@ export const UploadedEvidenceSection: React.FC<UploadedEvidenceSectionProps> = (
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <Button type="button" variant="outline" className="h-8 w-8 p-0!" aria-label="Download evidence" disabled={fileCount === 0} onClick={() => handleDownload(item)}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-8 w-8 p-0!"
+                    aria-label="Download evidence"
+                    disabled={isDownloading || !files.some((file) => file.downloadURL)}
+                    onClick={() => downloadFiles(files)}
+                  >
                     <Download size={14} />
                   </Button>
                   <Button type="button" variant="outline" className="h-8 w-8 p-0!" aria-label="Open evidence" onClick={() => onView(item.id)}>

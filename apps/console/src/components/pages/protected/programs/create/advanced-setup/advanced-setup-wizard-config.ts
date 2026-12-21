@@ -3,17 +3,17 @@ import { type UseFormReturn } from 'react-hook-form'
 import { type TErrorProps } from '@/hooks/useNotification'
 import { PROGRAM_KIND } from '../shared/program-kind'
 
-export const categoriesStepSchema = z.object({
+const categoriesStepSchema = z.object({
   categories: z.array(z.string()),
 })
 
-export const step1Schema = z.object({
+const step1Schema = z.object({
   programKindName: z.string({
     error: (issue) => (issue.input === undefined ? 'Please select a program type' : undefined),
   }),
 })
 
-export const step2Schema = z
+const step2Schema = z
   .object({
     name: z.string().min(1, 'Program Name is required'),
     description: z.string().optional(),
@@ -51,7 +51,7 @@ export const step2Schema = z
     }
   })
 
-export const step3Schema = z.object({
+const step3Schema = z.object({
   auditPartnerName: z.string().optional(),
   auditFirm: z.string().optional(),
   auditPartnerEmail: z.string().email('Invalid email address').optional().or(z.literal('')),
@@ -117,7 +117,7 @@ export const groupSchema = z
   })
   .passthrough()
 
-export const step4Schema = z.object({
+const step4Schema = z.object({
   programAdmins: z.array(userSchema).optional(),
   programMembers: z.array(userSchema).optional(),
   editAccessGroups: z.array(groupSchema).optional(),

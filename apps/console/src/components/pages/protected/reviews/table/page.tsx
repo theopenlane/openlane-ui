@@ -1,9 +1,10 @@
 'use client'
 
-import React, { useMemo, useRef } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
+import { FilePlus, ShieldCheck } from 'lucide-react'
 import useFormSchema, { bulkEditFieldSchema, type ReviewBulkEditAssociations } from '../hooks/use-form-schema'
 
-import { type ReviewDetailNode, useReview, useCreateReview, useBulkDeleteReview, useBulkEditReview } from '@/lib/graphql-hooks/review'
+import { type ReviewDetailNode, useReview, useCreateReview, useBulkDeleteReview, useBulkEditReview, useLoadReviewCompletionStates } from '@/lib/graphql-hooks/review'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { GenericTablePage } from '@/components/shared/crud-base/page'
 import { breadcrumbs, bulkEditFieldLabels, getFieldsToRender, getFilterFields, mapReviewFilterKey, visibilityFields } from './table-config'
@@ -12,14 +13,19 @@ import { getColumns } from './columns'
 import TableComponent from './table'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { buildReviewCreatePayload } from '../create/utils'
-import { type CreateReviewInput, type UpdateReviewInput } from '@repo/codegen/src/schema'
+import { type CreateReviewInput, ReviewReviewStatus, type UpdateReviewInput } from '@repo/codegen/src/schema'
 import { getAssociationInput } from '@/components/shared/object-association/utils'
 import { useResponsibilityFilterOptions } from '@/components/shared/table-filter/use-responsibility-filter-options'
 import { useReviewEnumOptions } from '../hooks/use-review-enum-options'
 import { REVIEW_BULK_RESPONSIBILITY_FIELDS } from '../review-responsibility'
 import { useReviewCreateDefaults } from '../hooks/use-review-create-defaults'
+import { accessReviewDirectoryName } from '../common/access-review-target'
+import { UserFacingError } from '@/utils/graphQlErrorMatcher'
+import { StartAccessReviewDialog } from '../access-review/start-access-review-dialog'
+import { useCanStartAccessReview } from '../access-review/use-can-start-access-review'
 import ReviewSheetResolver from '../common/review-sheet-resolver'
 import { AccessEnum } from '@/lib/authz/enums/access-enum'
+import { REVIEW_KIND_NAMES } from '../common/review-kinds'
 import { useProgramSelect } from '@/lib/graphql-hooks/program'
 
 const ReviewPage: React.FC = () => {
@@ -31,6 +37,8 @@ const ReviewPage: React.FC = () => {
   const isCreate = searchParams.get('create') === 'true'
   const { data, isLoading } = useReview(id || undefined)
   const plateEditorHelper = usePlateEditor()
+  const [isAccessReviewOpen, setIsAccessReviewOpen] = useState(false)
+  const canStartAccessReview = useCanStartAccessReview()
 
   const stagedFilesRef = useRef<File[]>([])
   const existingFileIdsRef = useRef<string[]>([])
@@ -40,6 +48,14 @@ const ReviewPage: React.FC = () => {
   const baseCreateMutation = useCreateReview()
   const baseBulkDeleteMutation = useBulkDeleteReview()
   const bulkEditMutation = useBulkEditReview()
+  const loadCompletionStates = useLoadReviewCompletionStates()
+
+  const ensureAccessReviewsAreFinished = async (ids: string[]) => {
+    const reviews = await loadCompletionStates(ids)
+    if (reviews.some((review) => review.status !== ReviewReviewStatus.COMPLETED && accessReviewDirectoryName(review))) {
+      throw new UserFacingError('User access reviews can only be completed or approved from their own page. Remove them from the selection and try again.')
+    }
+  }
 
   const createMutation = {
     isPending: baseCreateMutation.isPending,
@@ -121,6 +137,7 @@ const ReviewPage: React.FC = () => {
     },
     onBulkEdit: async (ids: string[], input: UpdateReviewInput & ReviewBulkEditAssociations) => {
       const { programIDs, ...rest } = input
+      if (rest.status === ReviewReviewStatus.COMPLETED || rest.approved) await ensureAccessReviewsAreFinished(ids)
       const result = await bulkEditMutation.mutateAsync({ ids, input: { ...rest, ...getAssociationInput({}, { programIDs }) } })
       return result.updateBulkReview
     },
@@ -129,12 +146,19 @@ const ReviewPage: React.FC = () => {
     enumOpts,
     responsibilityFields: REVIEW_BULK_RESPONSIBILITY_FIELDS,
     createPermission: AccessEnum.CanCreateReview,
+    createOptions: canStartAccessReview
+      ? [
+          { key: 'review', label: 'Review', icon: <FilePlus size={16} /> },
+          { key: 'user-access-review', label: REVIEW_KIND_NAMES.userAccess, icon: <ShieldCheck size={16} />, onSelect: () => setIsAccessReviewOpen(true) },
+        ]
+      : undefined,
   }
 
   return (
     <>
       <GenericTablePage {...tableConfig} />
       <ReviewSheetResolver reviewId={isCreate ? null : id} onClose={handleCloseViewSheet} />
+      {isAccessReviewOpen && <StartAccessReviewDialog onClose={() => setIsAccessReviewOpen(false)} />}
     </>
   )
 }

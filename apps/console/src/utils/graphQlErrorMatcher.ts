@@ -176,6 +176,14 @@ const COMPLEXITY_PATTERN = /operation has complexity \d+, which exceeds the limi
 const describeComplexity = (message: string): string | undefined =>
   COMPLEXITY_PATTERN.test(message) ? 'This request is too large to process at once. Try including less related data and try again.' : undefined
 
+const FILE_ALREADY_ATTACHED_PATTERN = /is already connected to a different (\w+)_files/
+
+const describeFileAlreadyAttached = (message: string): string | undefined => {
+  const owner = FILE_ALREADY_ATTACHED_PATTERN.exec(message)?.[1].replaceAll('_', ' ')
+
+  return owner ? `A selected file is already attached to another ${owner}, and a file can only belong to one. Remove it there first, or upload a new copy.` : undefined
+}
+
 export class UserFacingError extends Error {
   name = 'UserFacingError'
 }
@@ -196,7 +204,7 @@ export const parseErrorMessage = (error: unknown): string => {
         return "You can't add an SSO exclusion for a domain that's also in your allowed domains. Remove it from one list first."
       }
 
-      return describeComplexity(message) ?? message
+      return describeComplexity(message) ?? describeFileAlreadyAttached(message) ?? message
     }
   }
 
@@ -206,6 +214,11 @@ export const parseErrorMessage = (error: unknown): string => {
     const { code, message } = parsed
     if (message === 'organization already exists') {
       return errorCodeMessages['ORG_ALREADY_EXISTS']
+    }
+
+    const fileAlreadyAttached = describeFileAlreadyAttached(message ?? '')
+    if (fileAlreadyAttached) {
+      return fileAlreadyAttached
     }
 
     if (message !== '' && code === 'VALIDATION_ERROR') {

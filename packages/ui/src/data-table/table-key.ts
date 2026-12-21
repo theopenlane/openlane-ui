@@ -86,6 +86,8 @@ export enum AdditionalTableKeyEnum {
   CAMPAIGN_RUNS = 'campaign-runs',
   CAMPAIGN_RECIPIENTS = 'campaign-recipients',
   VENDOR_REVIEWS = 'vendor-reviews',
+  ACCESS_REVIEW_ACCOUNTS = 'access-review-accounts',
+  ACCESS_REVIEW_DECISIONS = 'access-review-decisions',
   RISK_REVIEWS = 'risk-reviews',
   PERSONNEL_LINKED_ACCOUNTS = 'personnel-linked-accounts',
   PERSONNEL_CAMPAIGNS = 'personnel-campaigns',
