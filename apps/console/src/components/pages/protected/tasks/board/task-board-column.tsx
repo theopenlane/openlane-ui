@@ -35,6 +35,7 @@ const TaskBoardColumn = ({ status, whereFilter, orderByFilter, onHasTasksChange 
 
   const { tasks, isError, isLoading, paginationMeta, fetchNextPage } = useTasksWithFilterInfinite(columnArgs)
   const { userMap } = useOrgMemberMap(tasks.map((task) => task.assigneeID))
+  const boardTasks = useMemo(() => tasks.map((task) => ({ ...task, assignee: userMap[task.assigneeID ?? ''] ?? task.assignee })), [tasks, userMap])
 
   const canEditTask = useCanEditObjects(
     ObjectTypes.TASK,
