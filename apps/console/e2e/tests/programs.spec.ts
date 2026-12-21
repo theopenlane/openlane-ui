@@ -55,8 +55,33 @@ test.describe('programs — generic program create', () => {
     })
   }
 
-  test('Back from generic-program → confirm Exit → returns to /programs/create', async ({ page }) => {
+  test('Back from an untouched generic-program returns to /programs/create without asking', async ({ page }) => {
     await page.goto('/programs/create/generic-program')
+    await page.getByRole('button', { name: /^back$/i }).click()
+
+    await page.waitForURL(/\/programs\/create(\?|$)/, { timeout: 10_000 })
+    await expect(page.getByRole('alertdialog', { name: /exit program creation/i })).toBeHidden()
+    await expect(page.getByRole('link', { name: /Generic Program/ })).toBeVisible()
+  })
+
+  test('leaving generic-program through a breadcrumb with a typed name asks first, and Cancel keeps the input', async ({ page }) => {
+    await page.goto('/programs/create/generic-program')
+    const name = programName('leave-guard')
+    await page.getByPlaceholder(/^Program Test$/).fill(name)
+
+    await page.getByRole('link', { name: /^Create$/ }).click()
+    const dialog = page.getByRole('alertdialog', { name: /exit program creation/i })
+    await expect(dialog).toBeVisible({ timeout: 10_000 })
+    await dialog.getByRole('button', { name: /^cancel$/i }).click()
+
+    await expect(dialog).toBeHidden()
+    await expect(page).toHaveURL(/\/programs\/create\/generic-program(\?|$)/)
+    await expect(page.getByPlaceholder(/^Program Test$/)).toHaveValue(name)
+  })
+
+  test('Back from generic-program with a typed name → confirm Exit → returns to /programs/create', async ({ page }) => {
+    await page.goto('/programs/create/generic-program')
+    await page.getByPlaceholder(/^Program Test$/).fill(programName('exit'))
     await page.getByRole('button', { name: /^back$/i }).click()
 
     const dialog = page.getByRole('alertdialog', { name: /exit program creation/i })
@@ -153,10 +178,21 @@ test.describe('programs — SOC 2 wizard', () => {
     await expect(warning).toBeHidden({ timeout: 10_000 })
   })
 
-  test('Back from step 0 opens the Exit confirmation and returns to /programs/create', async ({ page }) => {
+  test('Back from an untouched step 0 returns to /programs/create without asking', async ({ page }) => {
     await page.goto('/programs/create/soc2')
     await expect(page.getByRole('heading', { name: 'Add Trust Services Categories' })).toBeVisible({ timeout: 15_000 })
 
+    await page.getByRole('button', { name: /^back$/i }).click()
+
+    await page.waitForURL(/\/programs\/create(\?|$)/, { timeout: 10_000 })
+    await expect(page.getByRole('alertdialog', { name: /exit program creation/i })).toBeHidden()
+  })
+
+  test('Back from step 0 after picking a category opens the Exit confirmation and returns to /programs/create', async ({ page }) => {
+    await page.goto('/programs/create/soc2')
+    await expect(page.getByRole('heading', { name: 'Add Trust Services Categories' })).toBeVisible({ timeout: 15_000 })
+
+    await trustServiceCategory(page, 'Availability').click()
     await page.getByRole('button', { name: /^back$/i }).click()
     const dialog = page.getByRole('alertdialog', { name: /exit program creation/i })
     await expect(dialog).toBeVisible({ timeout: 10_000 })

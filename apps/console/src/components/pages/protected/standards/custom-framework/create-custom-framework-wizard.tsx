@@ -3,7 +3,6 @@
 import React, { use, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
-import { useNavigationGuard } from 'nextjs-nav-guard'
 import { useWatch } from 'react-hook-form'
 import { ArrowLeft } from 'lucide-react'
 import { Form } from '@theopenlane/ui/form'
@@ -23,7 +22,7 @@ import { AccessEnum } from '@/lib/authz/enums/access-enum'
 import { standardControlsImportRoute } from '@/components/shared/record-import/lib/import-routes'
 import { StepNav } from '@/components/shared/step-nav/step-nav'
 import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
-import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog'
+import { useLeaveGuard } from '@/hooks/useLeaveGuard'
 import { type TUploadedFile } from '@/components/pages/protected/evidence/upload/types/TUploadedFile'
 import { FrameworkDetailsFields } from './framework-details-fields'
 import { FrameworkIconPicker } from './framework-icon-picker'
@@ -66,7 +65,6 @@ const CreateCustomFrameworkWizard: React.FC = () => {
   const form = useCreateFrameworkForm()
   const [stepIndex, setStepIndex] = useState(0)
   const [logo, setLogo] = useState<TUploadedFile | null>(null)
-  const [redirectTo, setRedirectTo] = useState<string | null>(null)
   const { mutateAsync: createStandard, isPending: isCreating } = useCreateStandard()
   const { linkControls, isPending: isLinking } = useLinkControlsToStandard()
 
@@ -77,11 +75,7 @@ const CreateCustomFrameworkWizard: React.FC = () => {
   const logoSrc = logo?.url ?? null
   const canCreate = hasPermission(permission?.roles, AccessEnum.CanCreateStandard, session)
 
-  const navGuard = useNavigationGuard({ enabled: form.formState.isDirty && !redirectTo })
-
-  useEffect(() => {
-    if (redirectTo) router.push(redirectTo)
-  }, [redirectTo, router])
+  const { navigateAfterSave, leaveDialog } = useLeaveGuard(form.formState.isDirty)
 
   useEffect(() => {
     setCrumbs([{ label: 'Home', href: '/dashboard' }, { label: 'Compliance', href: '/programs' }, { label: 'Standards', href: STANDARDS_CATALOG_HREF }, { label: 'Create framework' }])
@@ -120,7 +114,7 @@ const CreateCustomFrameworkWizard: React.FC = () => {
 
     if (data.controlSource === ControlSource.CSV) {
       successNotification({ title: 'Framework created', description: `${data.name} is in the Standards Catalog. Upload your controls file next.` })
-      setRedirectTo(withReturnTo(standardControlsImportRoute(standardId, data.shortName).href, frameworkHref))
+      navigateAfterSave(withReturnTo(standardControlsImportRoute(standardId, data.shortName).href, frameworkHref))
       return
     }
 
@@ -135,18 +129,18 @@ const CreateCustomFrameworkWizard: React.FC = () => {
             title: 'Framework created, but some controls were not linked',
             description: `${pluralizeWithCount(failed, 'control')} could not be linked. You can link them from the framework page.`,
           })
-          setRedirectTo(frameworkHref)
+          navigateAfterSave(frameworkHref)
           return
         }
       } catch (error) {
         errorNotification({ title: 'Framework created, but controls were not linked', description: `${parseErrorMessage(error)} You can link them from the framework page.` })
-        setRedirectTo(frameworkHref)
+        navigateAfterSave(frameworkHref)
         return
       }
     }
 
     successNotification({ title: 'Framework created', description: `${data.name} is now in the Standards Catalog.` })
-    setRedirectTo(frameworkHref)
+    navigateAfterSave(frameworkHref)
   }
 
   if (!isPermissionPending && !canCreate) {
@@ -227,7 +221,7 @@ const CreateCustomFrameworkWizard: React.FC = () => {
         </form>
       </Form>
 
-      <CancelDialog isOpen={navGuard.active} onConfirm={navGuard.accept} onCancel={navGuard.reject} />
+      {leaveDialog}
     </div>
   )
 }
