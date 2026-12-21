@@ -17,18 +17,20 @@ export type AccessGrantNode = NonNullable<NonNullable<NonNullable<GetAccessGrant
 
 type UseGetAccessGrantsArgs = {
   where?: GetAccessGrantsQueryVariables['where']
+  orderBy?: GetAccessGrantsQueryVariables['orderBy']
   pagination?: TPagination | null
   enabled?: boolean
 }
 
-export const useGetAccessGrants = ({ where, pagination, enabled = true }: UseGetAccessGrantsArgs) => {
+export const useGetAccessGrants = ({ where, orderBy, pagination, enabled = true }: UseGetAccessGrantsArgs) => {
   const { client } = useGraphQLClient()
 
   const queryResult = useQuery<GetAccessGrantsQuery>({
-    queryKey: ['trustCenter', 'accessGrants', where, pagination?.page, pagination?.pageSize],
+    queryKey: ['trustCenter', 'accessGrants', where, orderBy, pagination?.page, pagination?.pageSize],
     queryFn: () =>
       client.request<GetAccessGrantsQuery, GetAccessGrantsQueryVariables>(GET_ACCESS_GRANTS, {
         where,
+        orderBy,
         ...pagination?.query,
       }),
     enabled,

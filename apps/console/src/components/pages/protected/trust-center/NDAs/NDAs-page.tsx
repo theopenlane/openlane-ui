@@ -162,12 +162,10 @@ const NDAsPage = () => {
             </CardContent>
           </Card>
         </div>
-        {ndaApprovalRequired && (
-          <div className="mt-4">
-            <h3 className="text-lg font-medium">Approval Notification Recipients</h3>
-            <NdaApprovalGroupCard selectedGroup={trustCenterSetting?.ndaApproverGroup} canEdit={canEditTc} disabled={isUpdatingSetting} onSelect={handleUpdateSetting} />
-          </div>
-        )}
+        <div className="mt-4">
+          <h3 className="text-lg font-medium">Approval Notification Recipients</h3>
+          <NdaApprovalGroupCard selectedGroup={trustCenterSetting?.ndaApproverGroup} canEdit={canEditTc} disabled={isUpdatingSetting} onSelect={handleUpdateSetting} />
+        </div>
         <div className="mt-4 min-w-0">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-lg font-medium">NDA Requests</h3>

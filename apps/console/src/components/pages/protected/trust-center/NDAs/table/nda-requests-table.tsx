@@ -43,10 +43,11 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
   const { mutateAsync: bulkDeleteNdaRequests } = useBulkDeleteTrustCenterNdaRequest()
   const debouncedSearch = useDebounce(searchTerm, 300)
 
-  const status = useMemo<TrustCenterNdaRequestTrustCenterNdaRequestStatus>(() => {
-    if (activeTab === 'signed') return TrustCenterNdaRequestTrustCenterNdaRequestStatus.SIGNED
-    if (activeTab === 'approved') return TrustCenterNdaRequestTrustCenterNdaRequestStatus.APPROVED
-    return requireApproval ? TrustCenterNdaRequestTrustCenterNdaRequestStatus.NEEDS_APPROVAL : TrustCenterNdaRequestTrustCenterNdaRequestStatus.REQUESTED
+  const statusFilter = useMemo<TrustCenterNdaRequestWhereInput>(() => {
+    if (activeTab === 'signed') return { status: TrustCenterNdaRequestTrustCenterNdaRequestStatus.SIGNED }
+    if (activeTab === 'approved') return { status: TrustCenterNdaRequestTrustCenterNdaRequestStatus.APPROVED }
+    if (requireApproval) return { status: TrustCenterNdaRequestTrustCenterNdaRequestStatus.NEEDS_APPROVAL }
+    return { statusIn: [TrustCenterNdaRequestTrustCenterNdaRequestStatus.REQUESTED, TrustCenterNdaRequestTrustCenterNdaRequestStatus.NEEDS_APPROVAL] }
   }, [activeTab, requireApproval])
 
   useEffect(() => {
@@ -56,17 +57,7 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
       query: { first: prev.pageSize },
     }))
     setSelectedRows([])
-  }, [status, setPagination])
-
-  // a request that names a document excluded from full access always needs approval, so those are
-  // listed with the open requests even when approval is not required for the rest
-  const statusFilter = useMemo<TrustCenterNdaRequestWhereInput>(
-    () =>
-      activeTab === 'requested' && !requireApproval
-        ? { statusIn: [TrustCenterNdaRequestTrustCenterNdaRequestStatus.REQUESTED, TrustCenterNdaRequestTrustCenterNdaRequestStatus.NEEDS_APPROVAL] }
-        : { status },
-    [activeTab, requireApproval, status],
-  )
+  }, [statusFilter, setPagination])
 
   const whereFilter = useMemo<TrustCenterNdaRequestWhereInput>(
     () => ({
@@ -113,7 +104,7 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
   const columns = useMemo(
     () =>
       getNdaRequestColumns({
-        showActions: activeTab === 'requested',
+        showActions: activeTab === 'requested' && canRevoke && tableData.some((row) => row.needsApproval),
         showApprovedOn: activeTab === 'approved',
         showSignedOn: activeTab === 'signed',
         showSelect: activeTab === 'signed' && canRevoke,
@@ -166,7 +157,7 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
         actionLoadingId,
         actionLoadingType,
       }),
-    [activeTab, actionLoadingId, actionLoadingType, canRevoke, errorNotification, selectedRows, successNotification, updateNdaRequest],
+    [activeTab, actionLoadingId, actionLoadingType, canRevoke, errorNotification, selectedRows, successNotification, tableData, updateNdaRequest],
   )
 
   const handleSearchTermChange = (value: string) => {
@@ -286,6 +277,7 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
           approveAllLoading={approveAllLoading}
           approveAllDisabled={requests.length === 0}
           requireApproval={requireApproval}
+          canApprove={canRevoke}
           selectedCount={selectedRows.length}
           onRevokeAccessRequest={() => setRevokeDialogOpen(true)}
           revokeLoading={revokeLoading}
