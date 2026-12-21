@@ -2629,16 +2629,26 @@ export interface GetControlSelectOptionsQuery {
   controls: { edges: Array<{ node: { id: string; refCode: string; category: string | null; subcategory: string | null; referenceFramework: string | null } | null } | null> | null }
 }
 
-export type GetControlCategoriesQueryVariables = Exact<{ [key: string]: never }>
+export type GetControlGroupKeysQueryVariables = Exact<{
+  field: Types.ControlGroupByField
+  where?: Types.ControlWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
 
-export interface GetControlCategoriesQuery {
-  controlCategories: Array<string> | null
+export interface GetControlGroupKeysQuery {
+  controlsGroupBy: { pageInfo: { endCursor: any; hasNextPage: boolean }; edges: Array<{ node: { key: string | null } }> }
 }
 
-export type GetControlSubcategoriesQueryVariables = Exact<{ [key: string]: never }>
+export type GetSubcontrolGroupKeysQueryVariables = Exact<{
+  field: Types.SubcontrolGroupByField
+  where?: Types.SubcontrolWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
 
-export interface GetControlSubcategoriesQuery {
-  controlSubcategories: Array<string> | null
+export interface GetSubcontrolGroupKeysQuery {
+  subcontrolsGroupBy: { pageInfo: { endCursor: any; hasNextPage: boolean }; edges: Array<{ node: { key: string | null } }> }
 }
 
 export type GetControlsPaginatedQueryVariables = Exact<{
@@ -3157,14 +3167,6 @@ export interface GetTemplateControlsWithMappingsQuery {
       } | null
     } | null> | null
   }
-}
-
-export type GetControlCategoriesByFrameworkQueryVariables = Exact<{
-  where?: Types.ControlWhereInput | null | undefined
-}>
-
-export interface GetControlCategoriesByFrameworkQuery {
-  controlCategoriesByFramework: Array<{ node: { name: string } }> | null
 }
 
 export type GetControlIdsQueryVariables = Exact<{
@@ -5708,7 +5710,6 @@ export type IdentityHolderQueryVariables = Exact<{
 
 export interface IdentityHolderQuery {
   identityHolder: {
-    alternateEmail: string | null
     avatarRemoteURL: string | null
     emailAliases: Array<string> | null
     createdAt: any

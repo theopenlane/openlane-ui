@@ -7,6 +7,36 @@ import { PlanEnum } from './plan-enum'
 // the modules an organization needs for each object type, at least one is required
 // object types missing here are not gated
 export const GENERATED_MODULES_BY_OBJECT_TYPE: Partial<Record<ObjectTypes, PlanEnum[]>> = {
+  [ObjectTypes.ACCESS_GRANT]: [
+    PlanEnum.COMPLIANCE_MODULE,
+    PlanEnum.ENTITY_MANAGEMENT_MODULE,
+    PlanEnum.REGISTRY_MODULE,
+    PlanEnum.TRUST_CENTER_MODULE,
+    PlanEnum.VULNERABILITY_MANAGEMENT_MODULE,
+    PlanEnum.ASSESSMENT_CUSTOM_DOMAIN_ADDON,
+    PlanEnum.BRANDING_TRUSTCENTER_ADDON,
+    PlanEnum.DOMAIN_SCANNING_ADDON,
+    PlanEnum.EXTRA_EVIDENCE_STORAGE_ADDON,
+    PlanEnum.POLICY_MANAGEMENT_ADDON,
+    PlanEnum.RISK_MANAGEMENT_ADDON,
+    PlanEnum.MCP_ADDON,
+    PlanEnum.WORKFLOW_ADDON,
+  ],
+  [ObjectTypes.ACCESS_GRANT_DOCUMENT]: [
+    PlanEnum.COMPLIANCE_MODULE,
+    PlanEnum.ENTITY_MANAGEMENT_MODULE,
+    PlanEnum.REGISTRY_MODULE,
+    PlanEnum.TRUST_CENTER_MODULE,
+    PlanEnum.VULNERABILITY_MANAGEMENT_MODULE,
+    PlanEnum.ASSESSMENT_CUSTOM_DOMAIN_ADDON,
+    PlanEnum.BRANDING_TRUSTCENTER_ADDON,
+    PlanEnum.DOMAIN_SCANNING_ADDON,
+    PlanEnum.EXTRA_EVIDENCE_STORAGE_ADDON,
+    PlanEnum.POLICY_MANAGEMENT_ADDON,
+    PlanEnum.RISK_MANAGEMENT_ADDON,
+    PlanEnum.MCP_ADDON,
+    PlanEnum.WORKFLOW_ADDON,
+  ],
   [ObjectTypes.ACTION_PLAN]: [PlanEnum.COMPLIANCE_MODULE, PlanEnum.POLICY_MANAGEMENT_ADDON, PlanEnum.RISK_MANAGEMENT_ADDON, PlanEnum.ENTITY_MANAGEMENT_MODULE],
   [ObjectTypes.API_TOKEN]: [
     PlanEnum.COMPLIANCE_MODULE,

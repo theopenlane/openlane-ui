@@ -5,9 +5,9 @@ import { PropertyRow } from '@/components/shared/property-row/property-row'
 import { HoverPencilWrapper } from '@/components/shared/hover-pencil-wrapper/hover-pencil-wrapper'
 import useClickOutsideWithPortal from '@/hooks/useClickOutsideWithPortal'
 import useEscapeKey from '@/hooks/useEscapeKey'
-import { useGetControlCategories, useGetControlSubcategories } from '@/lib/graphql-hooks/control'
+import { useControlGroupKeys } from '@/lib/graphql-hooks/control'
 import { Popover, PopoverContent, PopoverTrigger } from '@radix-ui/react-popover'
-import { type UpdateControlInput, type UpdateSubcontrolInput } from '@repo/codegen/src/schema'
+import { ControlGroupByField, type UpdateControlInput, type UpdateSubcontrolInput } from '@repo/codegen/src/schema'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@theopenlane/ui/command'
 import { ChevronDown, PlusIcon } from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
@@ -42,16 +42,12 @@ export const EditableSelectFromQuery = ({
   const resolvedFieldId = fieldId ?? name
   const isControlled = activeField !== undefined && setActiveField !== undefined
   const isActive = isControlled ? activeField === resolvedFieldId : internalEditing
-  const { data: categoriesData } = useGetControlCategories({ enabled: isEditing || isActive })
-  const { data: subcategoriesData } = useGetControlSubcategories({ enabled: isEditing || isActive })
+  const { keys: rawOptions } = useControlGroupKeys({ field: isCategory ? ControlGroupByField.CATEGORY : ControlGroupByField.SUBCATEGORY, enabled: isEditing || isActive })
   const { getValues } = useFormContext()
   const persistField = usePersistFormField()
   const [input, setInput] = useState('')
   const [open, setOpen] = useState(false)
 
-  const rawOptions = useMemo(() => {
-    return isCategory ? (categoriesData?.controlCategories ?? []) : (subcategoriesData?.controlSubcategories ?? [])
-  }, [isCategory, categoriesData, subcategoriesData])
   const initialOptions = useMemo(() => rawOptions.map((val) => ({ value: val, label: val })), [rawOptions])
   const triggerRef = useRef<HTMLButtonElement>(null)
   const fieldDomId = useId()

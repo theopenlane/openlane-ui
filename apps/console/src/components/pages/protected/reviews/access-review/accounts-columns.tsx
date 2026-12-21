@@ -34,8 +34,8 @@ const PersonnelCell: React.FC<{ row: TAccessReviewRow; withPersonnel: boolean }>
         withPersonnel && <p className="truncate text-muted-foreground">No personnel match</p>
       )}
       {flags.length > 0 ? (
-        <div className="flex items-center gap-1 truncate text-xs text-warning">
-          <TriangleAlert size={12} aria-hidden />
+        <div className="flex items-center gap-1 truncate text-xs text-warning-text">
+          <TriangleAlert size={12} className="shrink-0 text-warning" aria-hidden />
           <TruncatedCell className="min-w-0" portal>
             {flags.join(', ')}
           </TruncatedCell>
