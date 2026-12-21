@@ -66,10 +66,9 @@ const TaskBoardColumn = ({ status, whereFilter, orderByFilter, onHasTasksChange 
         {!isError && !isLoading && tasks.length > 0 && (
           <InfiniteScroll pagination={CARD_DEFAULT_PAGINATION} onPaginationChange={handleLoadMore} paginationMeta={paginationMeta} pageSize={CARD_DEFAULT_PAGINATION.pageSize}>
             <div className="flex flex-col gap-3">
-              {tasks.map((task) => {
-                const member = task.assigneeID ? userMap[task.assigneeID] : undefined
-                return <DraggableTaskBoardCard key={task.id} task={member ? { ...task, assignee: member } : task} disabled={!canEditTask(task.id)} />
-              })}
+              {boardTasks.map((task) => (
+                <DraggableTaskBoardCard key={task.id} task={task} disabled={!canEditTask(task.id)} />
+              ))}
             </div>
           </InfiniteScroll>
         )}
