@@ -87,7 +87,7 @@ export const getTrustCenterDocColumns = ({ selectedDocs, setSelectedDocs, hasNda
       accessorKey: 'approvalMethod',
       header: 'Approval',
       cell: ({ row }) => (row.original.visibility === TrustCenterDocTrustCenterDocumentVisibility.PROTECTED ? getEnumLabel(row.original.approvalMethod) : '-'),
-      size: 180,
+      size: 120,
     },
     {
       accessorKey: 'watermarkingEnabled',

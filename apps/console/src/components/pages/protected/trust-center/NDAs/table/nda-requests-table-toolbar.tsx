@@ -21,6 +21,7 @@ type Props = {
   approveAllLoading?: boolean
   approveAllDisabled?: boolean
   requireApproval: boolean
+  canApprove: boolean
   selectedCount?: number
   onRevokeAccessRequest?: () => void
   revokeLoading?: boolean
@@ -37,11 +38,12 @@ const NdaRequestsTableToolbar: React.FC<Props> = ({
   approveAllLoading,
   approveAllDisabled,
   requireApproval,
+  canApprove,
   selectedCount = 0,
   onRevokeAccessRequest,
   revokeLoading,
 }) => {
-  const showApproveAll = requireApproval && activeTab === 'requested'
+  const showApproveAll = requireApproval && canApprove && activeTab === 'requested'
   const showRevokeAccess = activeTab === 'signed' && selectedCount > 0
 
   return (

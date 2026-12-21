@@ -4,14 +4,19 @@ import { useFormContext } from 'react-hook-form'
 import { Label } from '@theopenlane/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@theopenlane/ui/select'
 import { TrustCenterDocAccessGrantApprovalMethod } from '@repo/codegen/src/schema'
-import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
+import { enumToOptions, getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
+import { FormMessage } from '@theopenlane/ui/form'
 
 interface Props {
   isEditing: boolean
 }
 
 export const ApprovalMethodField = ({ isEditing }: Props) => {
-  const { setValue, watch } = useFormContext()
+  const {
+    setValue,
+    watch,
+    formState: { errors },
+  } = useFormContext()
   const approvalMethod: string = watch('approvalMethod')
 
   return (
@@ -31,10 +36,11 @@ export const ApprovalMethodField = ({ isEditing }: Props) => {
               ))}
             </SelectContent>
           </Select>
+          <FormMessage error={errors.approvalMethod} />
           <p className="text-xs text-muted-foreground">Manual documents are left out of full access and every request for one is approved by a person.</p>
         </>
       ) : (
-        <p className="text-base text-muted-foreground mt-1 capitalize">{approvalMethod?.toLowerCase() || '—'}</p>
+        <p className="text-base text-muted-foreground mt-1">{approvalMethod ? getEnumLabel(approvalMethod) : '—'}</p>
       )}
     </div>
   )

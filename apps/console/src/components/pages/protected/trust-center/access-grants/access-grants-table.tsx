@@ -13,7 +13,8 @@ import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { formatDate } from '@/utils/date'
-import { AccessGrantAccessGrantScope, AccessGrantAccessGrantStatus } from '@repo/codegen/src/schema'
+import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
+import { AccessGrantAccessGrantScope, AccessGrantAccessGrantStatus, AccessGrantOrderField, OrderDirection } from '@repo/codegen/src/schema'
 import { type AccessGrantNode, useApproveAccessGrant, useGetAccessGrants, useRevokeAccessGrant } from '@/lib/graphql-hooks/access-grant'
 import { AccessGrantDocumentsDialog } from './access-grant-documents-dialog'
 
@@ -23,14 +24,18 @@ const documentsLabel = (grant: AccessGrantNode) => {
   return named > 0 ? `Full access + ${named}` : 'Full access'
 }
 
-const statusLabel = (grant: AccessGrantNode) => (grant.status === AccessGrantAccessGrantStatus.PENDING ? 'awaiting approval' : grant.status.toLowerCase())
+const isExpired = (grant: AccessGrantNode) => !!grant.expiresAt && new Date(grant.expiresAt).getTime() <= Date.now()
+
+const statusLabel = (grant: AccessGrantNode) => (isExpired(grant) ? 'Expired' : getEnumLabel(grant.status))
+
+const ACCESS_GRANT_ORDER = [{ field: AccessGrantOrderField.created_at, direction: OrderDirection.DESC }]
 
 const AccessGrantsTable = ({ canEdit }: { canEdit: boolean }) => {
   const [pagination, setPagination] = useOrgTablePagination(DEFAULT_PAGINATION, TableKeyEnum.TRUST_CENTER_ACCESS_GRANTS)
   const [editingGrant, setEditingGrant] = useState<AccessGrantNode | null>(null)
   const [revokingGrant, setRevokingGrant] = useState<AccessGrantNode | null>(null)
   const { successNotification, errorNotification } = useNotification()
-  const { grants, paginationMeta, isFetching } = useGetAccessGrants({ pagination })
+  const { grants, paginationMeta, isPending } = useGetAccessGrants({ pagination, orderBy: ACCESS_GRANT_ORDER })
   const { mutateAsync: approveGrant, isPending: isApproving } = useApproveAccessGrant()
   const { mutateAsync: revokeGrant } = useRevokeAccessGrant()
 
@@ -44,24 +49,30 @@ const AccessGrantsTable = ({ canEdit }: { canEdit: boolean }) => {
       }
     }
 
-    return [
+    const dataColumns: ColumnDef<AccessGrantNode>[] = [
       { accessorKey: 'email', header: 'Email', size: 220 },
       { accessorKey: 'name', header: 'Name', cell: ({ row }) => row.original.name || '-', size: 160 },
       { accessorKey: 'companyName', header: 'Company', cell: ({ row }) => row.original.companyName || '-', size: 160 },
       { accessorKey: 'status', header: 'Status', cell: ({ row }) => <Badge variant="document">{statusLabel(row.original)}</Badge>, size: 150 },
       { accessorKey: 'scope', header: 'Documents', cell: ({ row }) => documentsLabel(row.original), size: 140 },
-      { accessorKey: 'grantedAt', header: 'Approved On', cell: ({ row }) => (row.original.grantedAt ? formatDate(row.original.grantedAt) : '-'), size: 120 },
-      { accessorKey: 'expiresAt', header: 'Expires', cell: ({ row }) => (row.original.expiresAt ? formatDate(row.original.expiresAt) : '-'), size: 120 },
+      { accessorKey: 'grantedAt', header: 'Approved On', cell: ({ row }) => formatDate(row.original.grantedAt), size: 160 },
+      { accessorKey: 'expiresAt', header: 'Expires', cell: ({ row }) => formatDate(row.original.expiresAt), size: 160 },
+    ]
+
+    if (!canEdit) return dataColumns
+
+    return [
+      ...dataColumns,
       {
         accessorKey: 'actions',
         header: '',
         size: 320,
         cell: ({ row }) => {
           const grant = row.original
-          const canApprove = grant.status !== AccessGrantAccessGrantStatus.ACTIVE
+          const canApprove = grant.status !== AccessGrantAccessGrantStatus.ACTIVE && !isExpired(grant)
 
           return (
-            <div role="presentation" className="flex items-center justify-end gap-2" onClick={(event) => event.stopPropagation()}>
+            <div className="flex items-center justify-end gap-2">
               <Button variant="secondary" onClick={() => setEditingGrant(grant)} icon={<FileText size={16} />} iconPosition="left">
                 Documents
               </Button>
@@ -80,20 +91,18 @@ const AccessGrantsTable = ({ canEdit }: { canEdit: boolean }) => {
         },
       },
     ]
-  }, [approveGrant, errorNotification, isApproving, successNotification])
-
-  const visibleColumns = useMemo(() => (canEdit ? columns : columns.filter((column) => !('accessorKey' in column) || column.accessorKey !== 'actions')), [canEdit, columns])
+  }, [approveGrant, canEdit, errorNotification, isApproving, successNotification])
 
   const handleRevoke = async () => {
-    if (!revokingGrant) return
+    const grant = revokingGrant
+    if (!grant) return
+    setRevokingGrant(null)
 
     try {
-      await revokeGrant({ revokeAccessGrantId: revokingGrant.id })
-      successNotification({ title: 'Access Revoked', description: `Access for ${revokingGrant.email} has been revoked.` })
+      await revokeGrant({ revokeAccessGrantId: grant.id })
+      successNotification({ title: 'Access Revoked', description: `Access for ${grant.email} has been revoked.` })
     } catch (error) {
       errorNotification({ title: 'Revoke Failed', description: parseErrorMessage(error) })
-    } finally {
-      setRevokingGrant(null)
     }
   }
 
@@ -113,12 +122,12 @@ const AccessGrantsTable = ({ canEdit }: { canEdit: boolean }) => {
       />
       {editingGrant && <AccessGrantDocumentsDialog grant={editingGrant} onClose={() => setEditingGrant(null)} />}
       <DataTable
-        columns={visibleColumns}
+        columns={columns}
         data={grants}
         pagination={pagination}
         onPaginationChange={setPagination}
         paginationMeta={paginationMeta}
-        loading={isFetching}
+        loading={isPending}
         tableKey={TableKeyEnum.TRUST_CENTER_ACCESS_GRANTS}
       />
     </div>

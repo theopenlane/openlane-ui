@@ -5,7 +5,12 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Checkbox } from '@theopenlane/ui/checkbox'
 import { Label } from '@theopenlane/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@theopenlane/ui/select'
-import { AccessGrantAccessGrantScope, TrustCenterDocAccessGrantApprovalMethod, TrustCenterDocTrustCenterDocumentVisibility } from '@repo/codegen/src/schema'
+import {
+  AccessGrantAccessGrantScope,
+  AccessGrantDocumentAccessGrantApprovalMethod,
+  TrustCenterDocAccessGrantApprovalMethod,
+  TrustCenterDocTrustCenterDocumentVisibility,
+} from '@repo/codegen/src/schema'
 import { SaveButton } from '@/components/shared/save-button/save-button'
 import { CancelButton } from '@/components/shared/cancel-button.tsx/cancel-button'
 import { useNotification } from '@/hooks/useNotification'
@@ -13,8 +18,7 @@ import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { useGetTrustCenterDocs } from '@/lib/graphql-hooks/trust-center-doc'
 import { type AccessGrantNode, useUpdateAccessGrant } from '@/lib/graphql-hooks/access-grant'
 import { formatDate } from '@/utils/date'
-
-const MAX_GRANTABLE_DOCS = 100
+import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
 
 type Props = {
   grant: AccessGrantNode
@@ -23,15 +27,15 @@ type Props = {
 
 export const AccessGrantDocumentsDialog = ({ grant, onClose }: Props) => {
   const grantedIds = useMemo(() => (grant.trustCenterDocs.edges ?? []).flatMap((edge) => (edge?.node ? [edge.node.id] : [])), [grant])
-  // when and by whom each document was approved for the grant
   const approvals = useMemo(
     () =>
       new Map(
         (grant.accessGrantDocuments.edges ?? []).flatMap((edge) => {
           const row = edge?.node
           if (!row?.grantedAt) return []
-          const approver = row.grantedByUser?.displayName ?? 'automatically'
-          return [[row.trustCenterDocID, `approved ${formatDate(row.grantedAt)} ${row.grantedByUser ? 'by ' : ''}${approver}`] as const]
+          const approver =
+            row.approvalMethod === AccessGrantDocumentAccessGrantApprovalMethod.AUTOMATIC ? 'automatically' : row.grantedByUser?.displayName ? `by ${row.grantedByUser.displayName}` : 'manually'
+          return [[row.trustCenterDocID, `approved ${formatDate(row.grantedAt)} ${approver}`] as const]
         }),
       ),
     [grant],
@@ -42,17 +46,15 @@ export const AccessGrantDocumentsDialog = ({ grant, onClose }: Props) => {
   const { mutateAsync: updateGrant, isPending } = useUpdateAccessGrant()
   const { docs, isSuccess: docsLoaded } = useGetTrustCenterDocs({
     where: { visibility: TrustCenterDocTrustCenterDocumentVisibility.PROTECTED },
-    pagination: { page: 1, pageSize: MAX_GRANTABLE_DOCS, query: { first: MAX_GRANTABLE_DOCS } },
+    pagination: { page: 1, pageSize: MAX_CONNECTION_RESULTS, query: { first: MAX_CONNECTION_RESULTS } },
   })
 
   const grantableDocs = docs.flatMap((doc) => (doc ? [{ id: doc.id, title: doc.title ?? '', individualOnly: doc.approvalMethod === TrustCenterDocAccessGrantApprovalMethod.MANUAL }] : []))
 
-  // documents the grant names that are no longer offered, listed so they can still be removed
   const staleDocs = docsLoaded
     ? (grant.trustCenterDocs.edges ?? []).flatMap((edge) => (edge?.node && !grantableDocs.some((doc) => doc.id === edge.node?.id) ? [{ id: edge.node.id, title: edge.node.title ?? '' }] : []))
     : []
 
-  // a grant limited to selected documents with none selected would give no access while still showing as active
   const coversNothing = scope === AccessGrantAccessGrantScope.SELECTED && selectedIds.length === 0
 
   const toggle = (id: string) => setSelectedIds((prev) => (prev.includes(id) ? prev.filter((selected) => selected !== id) : [...prev, id]))
@@ -78,7 +80,7 @@ export const AccessGrantDocumentsDialog = ({ grant, onClose }: Props) => {
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
+    <Dialog open onOpenChange={(open) => !open && !isPending && onClose()}>
       <DialogContent className="max-w-145">
         <DialogHeader>
           <DialogTitle>Document access for {grant.email}</DialogTitle>
@@ -111,15 +113,13 @@ export const AccessGrantDocumentsDialog = ({ grant, onClose }: Props) => {
                   {approvals.has(doc.id) && <span className="ml-auto text-xs text-muted-foreground">{approvals.get(doc.id)}</span>}
                 </label>
               ))}
-              {staleDocs
-                .filter((doc) => selectedIds.includes(doc.id))
-                .map((doc) => (
-                  <label key={doc.id} className="flex cursor-pointer items-center gap-2 text-sm">
-                    <Checkbox checked onCheckedChange={() => toggle(doc.id)} />
-                    <span>{doc.title}</span>
-                    <span className="text-xs text-muted-foreground">can no longer be granted individually</span>
-                  </label>
-                ))}
+              {staleDocs.map((doc) => (
+                <label key={doc.id} className="flex cursor-pointer items-center gap-2 text-sm">
+                  <Checkbox checked={selectedIds.includes(doc.id)} onCheckedChange={() => toggle(doc.id)} />
+                  <span>{doc.title}</span>
+                  <span className="text-xs text-muted-foreground">can no longer be granted individually</span>
+                </label>
+              ))}
             </div>
           )}
           {coversNothing && <p className="text-xs text-destructive">Select at least one document, or revoke the grant to remove access.</p>}
@@ -127,7 +127,7 @@ export const AccessGrantDocumentsDialog = ({ grant, onClose }: Props) => {
 
         <DialogFooter className="mt-6 flex gap-2">
           <SaveButton type="button" onClick={handleSave} disabled={isPending || coversNothing} />
-          <CancelButton onClick={onClose} />
+          <CancelButton onClick={onClose} disabled={isPending} />
         </DialogFooter>
       </DialogContent>
     </Dialog>
