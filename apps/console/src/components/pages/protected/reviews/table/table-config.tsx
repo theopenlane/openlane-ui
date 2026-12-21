@@ -13,6 +13,8 @@ import { ReviewDocumentsSection } from '../create/form/fields/documents-section'
 import { ReviewCommentsSection } from '../create/form/fields/comments-section'
 import { getEnvironmentFilterField, getScopeFilterField } from '@/components/shared/table-filter/scope-environment-filter-fields'
 import { isStringArray } from '@/components/shared/table-filter/filter-storage'
+import { isOneOf } from '@/utils/type-guards'
+import { ACCESS_REVIEW_KIND_WHERE, NOT_ACCESS_REVIEW_KIND_WHERE } from '../common/access-review-target'
 import { HAS_VENDOR_WHERE } from '@/lib/graphql-hooks/entity'
 import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
 import { responsibilityFilterFor, type TResponsibilityFilterOption } from '@/components/shared/table-filter/responsibility-filter'
@@ -32,20 +34,25 @@ export const REVIEW_REVIEWER_FILTER = responsibilityFilterFor<ReviewWhereInput>(
 
 export const REVIEW_REMAPPED_FILTER_KEYS = ['reviewType', REVIEW_INTERNAL_OWNER_FILTER.key, REVIEW_REVIEWER_FILTER.key] as const
 
-const ReviewType = { CONTROL: 'CONTROL', VENDOR: 'VENDOR' } as const
+const ReviewType = { ASSET: 'ASSET', CONTROL: 'CONTROL', RISK: 'RISK', USER_ACCESS: 'USER_ACCESS', VENDOR: 'VENDOR' } as const
 type ReviewType = (typeof ReviewType)[keyof typeof ReviewType]
 
-const REVIEW_TYPE_WHERE: Record<ReviewType, ReviewWhereInput[]> = {
-  CONTROL: [{ hasControls: true }, { hasSubcontrols: true }],
-  VENDOR: [HAS_VENDOR_WHERE],
+const excludingAccessReviews = (predicate: ReviewWhereInput): ReviewWhereInput => ({ and: [NOT_ACCESS_REVIEW_KIND_WHERE, predicate] })
+
+const REVIEW_TYPE_WHERE: Record<ReviewType, ReviewWhereInput> = {
+  ASSET: excludingAccessReviews({ hasAssets: true }),
+  CONTROL: excludingAccessReviews({ or: [{ hasControls: true }, { hasSubcontrols: true }] }),
+  RISK: excludingAccessReviews({ hasRisks: true }),
+  USER_ACCESS: ACCESS_REVIEW_KIND_WHERE,
+  VENDOR: excludingAccessReviews(HAS_VENDOR_WHERE),
 }
 
 const REVIEW_TYPE_OPTIONS = enumToOptions(ReviewType)
 
-const isReviewType = (value: string): value is ReviewType => (Object.values(ReviewType) as string[]).includes(value)
+const isReviewType = isOneOf(Object.values(ReviewType))
 
 export const mapReviewFilterKey = (key: string, value: unknown): ReviewWhereInput => {
-  if (key === 'reviewType' && isStringArray(value)) return { or: value.filter(isReviewType).flatMap((type) => REVIEW_TYPE_WHERE[type]) }
+  if (key === 'reviewType' && isStringArray(value)) return { or: value.filter(isReviewType).map((type) => REVIEW_TYPE_WHERE[type]) }
   return REVIEW_INTERNAL_OWNER_FILTER.toWhere(key, value) ?? REVIEW_REVIEWER_FILTER.toWhere(key, value) ?? { [key]: value }
 }
 
