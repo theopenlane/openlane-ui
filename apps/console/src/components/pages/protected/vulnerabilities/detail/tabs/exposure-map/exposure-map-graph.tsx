@@ -9,7 +9,7 @@ import { type SlaDefinitionsNodeNonNull } from '@/lib/graphql-hooks/sla-definiti
 import { getVulnerabilityDueDate } from '@/utils/vulnerability-due-date'
 import { formatDate } from '@/utils/date'
 import { exposureAssetLabel } from '../../../../exposure/detail/exposure-asset-label'
-import { exposureStatusLabel, type TEnvironmentGroup, type TExposureRow } from './exposure-model'
+import { countHiddenAssets, exposureStatusLabel, type TEnvironmentGroup, type TExposureRow } from './exposure-model'
 import { pluralizeWithCount } from '@/utils/strings'
 import { EnvironmentChip } from './environment-chip'
 import ObjectSheetLink from '@/components/shared/object-sheet-link/object-sheet-link'
@@ -31,6 +31,7 @@ type TExposureNode = Node<TExposureNodeData, 'exposure'>
 const COLUMN_X = { environment: 0, source: 200, report: 400, asset: 720 } as const
 const ROW_HEIGHT = 76
 const HEADER_OFFSET = 8
+const ENVIRONMENT_CHIP_OFFSET = 18
 
 const EXPOSURE_COLUMNS = ['Environment', 'Detected by', 'Report', 'Asset']
 
@@ -95,11 +96,12 @@ const placeColumn = <TMeta,>(entries: Map<string, TColumnEntry<TMeta>>, startY: 
     .sort((a, b) => a.y - b.y)
     .reduce<(TColumnEntry<TMeta> & { id: string; count: number; y: number })[]>((placed, entry) => {
       const previous = placed[placed.length - 1]
-      return [...placed, { ...entry, y: Math.max(entry.y, previous ? previous.y + ROW_HEIGHT : startY) }]
+      placed.push({ ...entry, y: Math.max(entry.y, previous ? previous.y + ROW_HEIGHT : startY) })
+      return placed
     }, [])
 
 const assetTarget = (environment: string, row: TExposureRow) => {
-  if (row.asset) return { nodeId: `asset:${environment}:${row.asset.id}`, assetId: row.asset.id, assetLabel: exposureAssetLabel(row.asset), isOwner: false }
+  if (row.asset) return { nodeId: `asset:${row.asset.id}`, assetId: row.asset.id, assetLabel: exposureAssetLabel(row.asset), isOwner: false }
   const owner = row.report.externalOwnerID?.trim()
   if (owner) return { nodeId: `owner:${environment}:${row.report.source ?? ''}:${owner}`, assetId: null, assetLabel: owner, isOwner: true }
   return { nodeId: `asset:${environment}:unlinked`, assetId: null, assetLabel: exposureAssetLabel(null), isOwner: false }
@@ -110,6 +112,14 @@ type TGraphModel = { nodes: TExposureNode[]; edges: Edge[]; height: number }
 const buildGraph = (groups: TEnvironmentGroup[], slaDefinitions: SlaDefinitionsNodeNonNull[], animate: boolean): TGraphModel => {
   const nodes: TExposureNode[] = []
   const edges = new Map<string, Edge>()
+  const environments = new Map<string, TColumnEntry<{ label: string }>>()
+  const sources = new Map<string, TColumnEntry<{ label: string }>>()
+  const assets = new Map<string, TColumnEntry<{ label: string; isOwner: boolean; assetId: string | null }>>()
+  const reportYs = new Map<string, number>()
+  const ownerReportIds = new Map<string, Set<string>>()
+  const assetEnvironments = new Map<string, Set<string>>()
+  const sourceReportPaths = new Set<string>()
+  const showAssetEnvironments = groups.length > 1
   let rowIndex = 0
 
   const addEdge = (source: string, target: string, isOpen: boolean) => {
@@ -126,16 +136,23 @@ const buildGraph = (groups: TEnvironmentGroup[], slaDefinitions: SlaDefinitionsN
     })
   }
 
+  const placeColumns = () => ({
+    environments: placeColumn(environments, HEADER_OFFSET),
+    sources: placeColumn(sources, HEADER_OFFSET),
+    assets: placeColumn(assets, HEADER_OFFSET),
+  })
+
+  const nextRowIndex = () => {
+    const placed = placeColumns()
+    const bottom = Math.max(...[placed.environments, placed.sources, placed.assets].map((column) => (column.at(-1)?.y ?? 0) + ROW_HEIGHT), rowIndex * ROW_HEIGHT + HEADER_OFFSET)
+    return Math.ceil((bottom - HEADER_OFFSET) / ROW_HEIGHT)
+  }
+
   groups.forEach((group) => {
     const envId = `env:${group.environment}`
-    const groupStartY = rowIndex * ROW_HEIGHT + HEADER_OFFSET
-    const sources = new Map<string, TColumnEntry<{ label: string }>>()
-    const assets = new Map<string, TColumnEntry<{ label: string; isOwner: boolean; assetId: string | null }>>()
-    const reportYs = new Map<string, number>()
-    const ownerReportIds = new Map<string, Set<string>>()
 
     group.rows.forEach((row) => {
-      const reportId = `report:${group.environment}:${row.report.id}`
+      const reportId = `report:${row.report.id}`
       const sourceLabel = row.report.source || 'Unknown source'
       const sourceId = `source:${group.environment}:${sourceLabel}`
       const { nodeId, assetId, assetLabel, isOwner } = assetTarget(group.environment, row)
@@ -147,7 +164,8 @@ const buildGraph = (groups: TEnvironmentGroup[], slaDefinitions: SlaDefinitionsN
         rowIndex += 1
         const { dueDate } = getVulnerabilityDueDate(row.report, slaDefinitions)
         const dueLabel = row.isOpen && dueDate ? `due ${formatDate(dueDate.toISOString())}` : null
-        const subtitle = [row.report.manifestPath, dueLabel, row.hiddenAssetCount > 0 ? `+${pluralizeWithCount(row.hiddenAssetCount, 'more asset')}` : null].filter(Boolean).join(' · ')
+        const hiddenAssetCount = countHiddenAssets(row.report)
+        const subtitle = [row.report.manifestPath, dueLabel, hiddenAssetCount > 0 ? `+${pluralizeWithCount(hiddenAssetCount, 'more asset')}` : null].filter(Boolean).join(' · ')
         nodes.push({
           id: reportId,
           type: 'exposure',
@@ -165,41 +183,49 @@ const buildGraph = (groups: TEnvironmentGroup[], slaDefinitions: SlaDefinitionsN
           selectable: false,
           style: INTERACTIVE_NODE_STYLE,
         })
+      }
+
+      const sourceReportPath = `${sourceId}->${reportId}`
+      if (!sourceReportPaths.has(sourceReportPath)) {
+        sourceReportPaths.add(sourceReportPath)
+        collect(environments, envId, reportY, { label: group.environment })
         collect(sources, sourceId, reportY, { label: sourceLabel })
         addEdge(envId, sourceId, row.isOpen)
         addEdge(sourceId, reportId, row.isOpen)
       }
 
       collect(assets, nodeId, reportY, { label: assetLabel, isOwner, assetId })
+      assetEnvironments.set(nodeId, (assetEnvironments.get(nodeId) ?? new Set<string>()).add(group.environment))
       if (isOwner) ownerReportIds.set(nodeId, (ownerReportIds.get(nodeId) ?? new Set<string>()).add(row.report.id))
       addEdge(reportId, nodeId, row.isOpen)
     })
 
+    rowIndex = nextRowIndex()
+  })
+
+  const placed = placeColumns()
+  placed.environments.forEach(({ id, label, y }) =>
+    nodes.push({ id, type: 'exposure', position: { x: COLUMN_X.environment, y: y + ENVIRONMENT_CHIP_OFFSET }, data: { kind: 'environment', title: label }, draggable: false, selectable: false }),
+  )
+  placed.sources.forEach(({ id, label, y }) => nodes.push({ id, type: 'exposure', position: { x: COLUMN_X.source, y }, data: { kind: 'source', title: label }, draggable: false, selectable: false }))
+  placed.assets.forEach(({ id, label, count, y, isOwner, assetId }) =>
     nodes.push({
-      id: envId,
+      id,
       type: 'exposure',
-      position: { x: COLUMN_X.environment, y: groupStartY + 18 },
-      data: { kind: 'environment', title: group.environment },
+      position: { x: COLUMN_X.asset, y },
+      data: isOwner
+        ? { kind: 'owner', title: label, reportIds: [...(ownerReportIds.get(id) ?? [])] }
+        : {
+            kind: 'asset',
+            title: label,
+            subtitle: [pluralizeWithCount(count, 'report'), ...(showAssetEnvironments ? [...(assetEnvironments.get(id) ?? [])] : [])].join(' · '),
+            assetId,
+          },
       draggable: false,
       selectable: false,
-    })
-    const placedSources = placeColumn(sources, groupStartY)
-    const placedAssets = placeColumn(assets, groupStartY)
-    placedSources.forEach(({ id, label, y }) => nodes.push({ id, type: 'exposure', position: { x: COLUMN_X.source, y }, data: { kind: 'source', title: label }, draggable: false, selectable: false }))
-    placedAssets.forEach(({ id, label, count, y, isOwner, assetId }) =>
-      nodes.push({
-        id,
-        type: 'exposure',
-        position: { x: COLUMN_X.asset, y },
-        data: isOwner ? { kind: 'owner', title: label, reportIds: [...(ownerReportIds.get(id) ?? [])] } : { kind: 'asset', title: label, subtitle: pluralizeWithCount(count, 'report'), assetId },
-        draggable: false,
-        selectable: false,
-        style: assetId || isOwner ? INTERACTIVE_NODE_STYLE : undefined,
-      }),
-    )
-    const columnBottom = Math.max(...[...placedSources, ...placedAssets].map((entry) => entry.y + ROW_HEIGHT), rowIndex * ROW_HEIGHT + HEADER_OFFSET)
-    rowIndex = Math.ceil((columnBottom - HEADER_OFFSET) / ROW_HEIGHT)
-  })
+      style: assetId || isOwner ? INTERACTIVE_NODE_STYLE : undefined,
+    }),
+  )
 
   return { nodes, edges: [...edges.values()], height: Math.max(rowIndex, 1) * ROW_HEIGHT + HEADER_OFFSET * 4 }
 }
