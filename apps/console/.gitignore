@@ -1,0 +1,6 @@
+/dist/
+.vinext/
+.cloudflare/
+.wrangler/
+.dev.vars*
+*.cpuprofile
