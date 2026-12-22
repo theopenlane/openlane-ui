@@ -7151,6 +7151,7 @@ export interface OrgMembershipsExportQuery {
     edges: Array<{
       node: {
         id: string
+        isDeleted: boolean | null
         createdAt: any
         role: Types.OrgMembershipRole
         additionalRoles: Array<string> | null
@@ -11354,6 +11355,7 @@ export interface TasksWithFilterQuery {
         source: string | null
         sourceKey: string | null
         metadata: any
+        assignerID: string | null
         assigneeID: string | null
         assigner: { displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
         assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null

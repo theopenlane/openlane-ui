@@ -25,6 +25,7 @@ export const TASKS_WITH_FILTER = gql`
           source
           sourceKey
           metadata
+          assignerID
           assigner {
             displayName
             avatarRemoteURL

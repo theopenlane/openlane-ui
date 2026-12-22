@@ -1,7 +1,7 @@
 import { type ColumnDef } from '@theopenlane/ui/table-types'
 import { type TasksWithFilterNode } from '@/lib/graphql-hooks/task'
 import { type AuthorToken, type AuthorUser } from '@/lib/authors'
-import { Avatar } from '@/components/shared/avatar/avatar.tsx'
+import { UserCell } from '@/components/shared/crud-base/columns/user-cell'
 import { formatDate } from '@/utils/date'
 import { TaskStatusIconMapper } from '@/components/shared/enum-mapper/task-enum'
 import AssigneeCell from './assignee-cell'
@@ -75,15 +75,7 @@ export const getTaskColumns = ({ userMap, tokenMap, convertToReadOnly, selectedT
       meta: {
         exportPrefix: 'assigner.displayName',
       },
-      cell: ({ row }) => {
-        const fullName = row.original.assigner?.displayName
-        return (
-          <div className="flex items-center space-x-1">
-            <Avatar entity={row.original.assigner} className="w-[28px] h-[28px]" />
-            <p>{fullName}</p>
-          </div>
-        )
-      },
+      cell: ({ row }) => <UserCell user={userMap[row.original.assignerID ?? ''] ?? row.original.assigner} fallback="-" className="h-7 w-7" />,
       size: 160,
     },
     {

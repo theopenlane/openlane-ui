@@ -26,13 +26,14 @@ const valueFor = (columns: ReturnType<typeof getMemberExportColumns>, label: str
 
 describe('getMemberExportColumns — shape', () => {
   it('omits the SSO columns when SSO is not enforced', () => {
-    expect(labels(getMemberExportColumns({ ssoEnforced: false, exemptDomains: [] }))).toEqual(['Name', 'Email', 'Role', 'Additional Roles', 'Joined', 'Provider', '2FA', '2FA Reason'])
+    expect(labels(getMemberExportColumns({ ssoEnforced: false, exemptDomains: [] }))).toEqual(['Name', 'Email', 'Status', 'Role', 'Additional Roles', 'Joined', 'Provider', '2FA', '2FA Reason'])
   })
 
   it('inserts the SSO columns before the 2FA columns when SSO is enforced', () => {
     expect(labels(getMemberExportColumns({ ssoEnforced: true, exemptDomains: [] }))).toEqual([
       'Name',
       'Email',
+      'Status',
       'Role',
       'Additional Roles',
       'Joined',

@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { KeyRound } from 'lucide-react'
+import { KeyRound, UserX } from 'lucide-react'
 import { Badge } from '@theopenlane/ui/badge'
 import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import { Logo } from '@theopenlane/ui/logo'
@@ -27,7 +27,7 @@ export const AuthorDisplay: React.FC<AuthorDisplayProps> = ({ author, showAvatar
         <span className="truncate">{displayName}</span>
         <SystemTooltip
           portal
-      content={
+          content={
             <span className="flex items-center gap-1">
               <UserX size={14} />
               {`${displayName} is no longer a member of this organization`}

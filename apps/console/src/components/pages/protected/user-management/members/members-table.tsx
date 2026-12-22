@@ -301,6 +301,14 @@ export const MembersTable = () => {
     resetPagination()
   }
 
+  const handleFilterChange = useCallback(
+    (nextFilters: ExtendedOrgMembershipWhereInput) => {
+      setFilters(nextFilters)
+      resetPagination()
+    },
+    [resetPagination],
+  )
+
   return (
     <div>
       <TableEmptyStateProvider noun="member" searchTerm={searchTerm} onSearchChange={handleSearchChange}>
@@ -308,7 +316,7 @@ export const MembersTable = () => {
           <div className="grow">
             <MembersTableToolbar
               searching={isLoading}
-              setFilters={setFilters}
+              setFilters={handleFilterChange}
               searchTerm={searchTerm}
               setSearchTerm={handleSearchChange}
               hideFilter={canManageMembers && selectedMembers.length > 0}

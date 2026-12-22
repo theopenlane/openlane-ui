@@ -90,6 +90,7 @@ export const GET_ORG_MEMBERSHIPS_EXPORT = gql`
       edges {
         node {
           id
+          isDeleted
           createdAt
           role
           additionalRoles
