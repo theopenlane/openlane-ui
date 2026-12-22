@@ -23,7 +23,7 @@ import { useDeleteProcedure } from '@/lib/graphql-hooks/procedure'
 import { deleteMenuAction } from '@/components/shared/crud-base/slideout-header'
 import DetailHeaderActions from '@/components/shared/detail-header-actions/detail-header-actions'
 import { Separator } from '@theopenlane/ui/separator'
-import { ReadOnlyToolbarPortalContext } from '@theopenlane/ui/components/editor/read-only-toolbar-portal.ts'
+import { ReadOnlyToolbarArea } from '@/components/shared/plate/read-only-toolbar-area'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext.tsx'
 import SlideBarLayout from '@/components/shared/slide-bar/slide-bar.tsx'
 import { useOrganization } from '@/hooks/useOrganization'
@@ -37,6 +37,7 @@ import { useAssociationRemoval } from '@/hooks/useAssociationRemoval'
 import { type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 import { ASSOCIATION_REMOVAL_CONFIG, PROCEDURE_ASSOCIATION_SECTIONS, buildAssociationSections } from '@/components/shared/object-association/object-association-config'
 import Loading from '@/app/(protected)/procedures/[id]/view/loading'
+import { useUnsavedSuggestionsGuard } from '@/components/shared/plate/useUnsavedSuggestionsGuard'
 import { useAccountRoles } from '@/lib/query-hooks/permissions'
 import { type Value } from 'platejs'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
@@ -81,7 +82,7 @@ const ViewProcedurePage: React.FC = () => {
   const { form } = useFormSchema()
   const buildDirtyInput = useDirtyInput(form)
   const [isEditing, setIsEditing] = useState(false)
-  const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null)
+  const { onUnsavedSuggestionsChange, runUnlessUnsaved, leaveDialog } = useUnsavedSuggestionsGuard()
   const [editingField, setEditingField] = useState<string | null>(null)
   const queryClient = useQueryClient()
   const { successNotification, errorNotification } = useNotification()
@@ -150,7 +151,7 @@ const ViewProcedurePage: React.FC = () => {
 
   const handleEdit = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
-    setIsEditing(true)
+    runUnlessUnsaved(() => setIsEditing(true))
   }
 
   const handleDeleteProcedure = async () => {
@@ -268,19 +269,23 @@ const ViewProcedurePage: React.FC = () => {
 
   const mainContent = (
     <div className="p-2">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1 basis-60">
           <TitleField isEditing={isEditing} form={form} handleUpdate={handleUpdateField} initialData={procedure.name} editAllowed={editAllowed} />
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {!isEditing && <div ref={setToolbarSlot} />}
-          {headerActions}
-        </div>
+        <div className="ml-auto flex shrink-0 items-center gap-2">{headerActions}</div>
       </div>
       {!isEditing && <Separator separatorClass="bg-divider mt-[24px]" />}
-      <ReadOnlyToolbarPortalContext value={toolbarSlot}>
-        <DetailsField isEditing={isEditing} form={form} procedure={procedure} discussionData={discussionData?.procedure} />
-      </ReadOnlyToolbarPortalContext>
+      <ReadOnlyToolbarArea>
+        <DetailsField
+          isEditing={isEditing}
+          canEdit={editAllowed}
+          onUnsavedSuggestionsChange={onUnsavedSuggestionsChange}
+          form={form}
+          procedure={procedure}
+          discussionData={discussionData?.procedure}
+        />
+      </ReadOnlyToolbarArea>
     </div>
   )
 
@@ -337,6 +342,7 @@ const ViewProcedurePage: React.FC = () => {
         />
       )}
       <ManagePermissionSheet open={showPermissionsSheet} onOpenChange={(val) => setShowPermissionsSheet(val)} />
+      {leaveDialog}
     </>
   )
 }

@@ -4,6 +4,7 @@ import { cn } from '@theopenlane/ui/lib/utils'
 import { ToolbarGroup } from './toolbar'
 import { ExportToolbarButton } from './export-toolbar-button'
 import { CommentToolbarButton, ResolvedCommentsToolbarButton, useCanComment } from './comment-toolbar-button'
+import { ReadOnlySuggestionToolbarButtons } from './read-only-suggestion-toolbar-buttons'
 
 type ReadOnlyToolbarButtonsProps = {
   className?: string
@@ -23,6 +24,7 @@ export function ReadOnlyToolbarButtons({ className }: ReadOnlyToolbarButtonsProp
           <ResolvedCommentsToolbarButton />
         </ToolbarGroup>
       )}
+      {canComment && <ReadOnlySuggestionToolbarButtons />}
     </div>
   )
 }
