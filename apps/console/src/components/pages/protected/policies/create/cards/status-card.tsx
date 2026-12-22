@@ -12,6 +12,8 @@ import { CalendarPopover } from '@theopenlane/ui/calendar-popover'
 import { InternalPolicyStatusOptions } from '@/components/shared/enum-mapper/policy-enum'
 import { INTERNAL_POLICY_KIND_ENUM, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
 import { CreatableCustomTypeEnumSelect } from '@/components/shared/custom-type-enum-select/creatable-custom-type-enum-select'
+import { PropertyRow } from '@/components/shared/property-row/property-row'
+import { PropertyList } from '@/components/shared/property-row/property-card'
 
 type TStatusCardProps = {
   form: UseFormReturn<CreatePolicyFormData>
@@ -27,163 +29,122 @@ const StatusCard: React.FC<TStatusCardProps> = ({ form }) => {
 
   return (
     <Card className="p-4">
-      <div className="flex flex-col gap-4">
-        {/* Status */}
-        <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-          <div className="flex gap-2 items-center">
-            <Binoculars size={16} />
-            <span>Status</span>
-          </div>
+      <PropertyList>
+        <PropertyRow icon={<Binoculars size={16} />} label="Status">
+          <Controller
+            name="status"
+            control={form.control}
+            render={({ field }) => (
+              <>
+                <Select
+                  value={field.value}
+                  onValueChange={(value) => {
+                    field.onChange(value)
+                  }}
+                >
+                  <SelectTrigger aria-label="Status" className="w-full">
+                    {statusOptions.find((item) => item.value === field.value)?.label}
+                  </SelectTrigger>
+                  <SelectContent>
+                    {statusOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage error={form.formState.errors.status} />
+              </>
+            )}
+          />
+        </PropertyRow>
 
-          <div className="w-48">
-            <Controller
-              name="status"
-              control={form.control}
-              render={({ field }) => (
-                <>
-                  <Select
-                    value={field.value}
-                    onValueChange={(value) => {
-                      field.onChange(value)
-                    }}
-                  >
-                    <SelectTrigger aria-label="Status" className="w-full">
-                      {statusOptions.find((item) => item.value === field.value)?.label}
-                    </SelectTrigger>
-                    <SelectContent>
-                      {statusOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage error={form.formState.errors.status} />
-                </>
-              )}
-            />
-          </div>
-        </div>
+        <PropertyRow icon={<ScanEye size={16} />} label="Approval Required">
+          <Controller
+            name="approvalRequired"
+            control={form.control}
+            render={({ field }) => (
+              <>
+                <Select value={String(field.value ?? false)} onValueChange={(value) => field.onChange(value === 'true')}>
+                  <SelectTrigger aria-label="Approval Required" className="w-full">
+                    {String(field.value ?? false)}
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="true">True</SelectItem>
+                    <SelectItem value="false">False</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage error={form.formState.errors.approvalRequired} />
+              </>
+            )}
+          />
+        </PropertyRow>
 
-        {/* Approval Required */}
-        <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-          <div className="flex gap-2 items-center">
-            <ScanEye size={16} />
-            <span>Approval Required</span>
-          </div>
+        <PropertyRow icon={<ClockArrowUp size={16} />} label="Reviewing Frequency">
+          <Controller
+            name="reviewFrequency"
+            control={form.control}
+            render={({ field }) => (
+              <>
+                <Select
+                  value={String(field.value ?? '')}
+                  onValueChange={(value) => {
+                    field.onChange(value)
+                  }}
+                >
+                  <SelectTrigger aria-label="Reviewing Frequency" className="w-full">
+                    {reviewFrequencyOptions.find((item) => item.value === field.value)?.label}
+                  </SelectTrigger>
+                  <SelectContent>
+                    {reviewFrequencyOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage error={form.formState.errors.reviewFrequency} />
+              </>
+            )}
+          />
+        </PropertyRow>
 
-          <div className="w-48">
-            <Controller
-              name="approvalRequired"
-              control={form.control}
-              render={({ field }) => (
-                <>
-                  <Select value={String(field.value ?? false)} onValueChange={(value) => field.onChange(value === 'true')}>
-                    <SelectTrigger aria-label="Approval Required" className="w-full">
-                      {String(field.value ?? false)}
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="true">True</SelectItem>
-                      <SelectItem value="false">False</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage error={form.formState.errors.approvalRequired} />
-                </>
-              )}
-            />
-          </div>
-        </div>
+        <PropertyRow icon={<ScrollText size={16} />} label="Policy Type">
+          <FormField
+            control={form.control}
+            name="internalPolicyKindName"
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <CreatableCustomTypeEnumSelect
+                    itemLabel="policy type"
+                    value={field.value || ''}
+                    options={enumOptions}
+                    onCreateOption={onCreateOption}
+                    placeholder={isTypesSuccess ? 'Select type' : 'Loading...'}
+                    disabled={!isTypesSuccess}
+                    onValueChange={field.onChange}
+                  />
+                </FormControl>
+                <FormMessage error={form.formState.errors.internalPolicyKindName} />
+              </FormItem>
+            )}
+          />
+        </PropertyRow>
 
-        {/* Review Frequency */}
-        <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-          <div className="flex gap-2 items-center">
-            <ClockArrowUp size={16} />
-            <span>Reviewing Frequency</span>
-          </div>
-
-          <div className="w-48">
-            <Controller
-              name="reviewFrequency"
-              control={form.control}
-              render={({ field }) => (
-                <>
-                  <Select
-                    value={String(field.value ?? '')}
-                    onValueChange={(value) => {
-                      field.onChange(value)
-                    }}
-                  >
-                    <SelectTrigger aria-label="Reviewing Frequency" className="w-full">
-                      {reviewFrequencyOptions.find((item) => item.value === field.value)?.label}
-                    </SelectTrigger>
-                    <SelectContent>
-                      {reviewFrequencyOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage error={form.formState.errors.reviewFrequency} />
-                </>
-              )}
-            />
-          </div>
-        </div>
-
-        {/* Policy type */}
-        <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-          <div className="flex gap-2 items-center">
-            <ScrollText size={16} />
-            <span>Policy Type</span>
-          </div>
-
-          <div className="w-48">
-            <FormField
-              control={form.control}
-              name="internalPolicyKindName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <CreatableCustomTypeEnumSelect
-                      itemLabel="policy type"
-                      value={field.value || ''}
-                      options={enumOptions}
-                      onCreateOption={onCreateOption}
-                      placeholder={isTypesSuccess ? 'Select type' : 'Loading...'}
-                      disabled={!isTypesSuccess}
-                      onValueChange={field.onChange}
-                    />
-                  </FormControl>
-
-                  <FormMessage error={form.formState.errors.internalPolicyKindName} />
-                </FormItem>
-              )}
-            />
-          </div>
-        </div>
-
-        {/* Due date */}
-        <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-          <div className="flex gap-2 items-center">
-            <Calendar size={16} />
-            <span>Set review date</span>
-          </div>
-
-          <div className="w-48">
-            <Controller
-              name="reviewDue"
-              control={form.control}
-              render={({ field }) => (
-                <>
-                  <CalendarPopover field={field} disabledFrom={new Date()} />
-                  <FormMessage error={form.formState.errors.reviewDue} />
-                </>
-              )}
-            />
-          </div>
-        </div>
-      </div>
+        <PropertyRow icon={<Calendar size={16} />} label="Set review date">
+          <Controller
+            name="reviewDue"
+            control={form.control}
+            render={({ field }) => (
+              <>
+                <CalendarPopover field={field} disabledFrom={new Date()} />
+                <FormMessage error={form.formState.errors.reviewDue} />
+              </>
+            )}
+          />
+        </PropertyRow>
+      </PropertyList>
     </Card>
   )
 }

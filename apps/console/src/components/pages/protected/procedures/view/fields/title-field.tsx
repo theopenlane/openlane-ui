@@ -82,7 +82,7 @@ const TitleField: React.FC<TTitleFieldProps> = ({ isEditing, form, handleUpdate,
         onDoubleClick={() => {
           if (editAllowed) handleClick()
         }}
-        className="text-3xl font-semibold pr-5"
+        className="text-3xl font-semibold pr-5 wrap-anywhere"
       >
         {form.getValues('name')}
       </h1>

@@ -187,7 +187,9 @@ const SlideBarLayout: React.FC<TSlideBarLayoutProps> = ({
 
           <div ref={resizeTargetRef} className="absolute left-0 top-0 h-full w-1 cursor-col-resize" />
 
-          <div className="@container/details-rail p-4 space-y-6 overflow-y-auto h-[calc(100%-64px)]">{sidebarContent}</div>
+          <div role="region" aria-label={sidebarTitle || 'Details'} tabIndex={0} className="@container/details-rail p-4 space-y-6 overflow-y-auto h-[calc(100%-64px)]">
+            {sidebarContent}
+          </div>
         </div>
       </div>
     </SlideBarContext>

@@ -38,3 +38,19 @@ export const DELETE_INTEGRATION = gql`
     }
   }
 `
+
+export const GET_DIRECTORY_SYNC_INTEGRATIONS = gql`
+  query GetDirectorySyncIntegrations($where: IntegrationWhereInput) {
+    integrations(where: $where) {
+      edges {
+        node {
+          id
+          name
+          status
+          definitionID
+          operationConfig
+        }
+      }
+    }
+  }
+`

@@ -1,3 +1,4 @@
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import { HoverPencilWrapper } from '@/components/shared/hover-pencil-wrapper/hover-pencil-wrapper'
 import StandardChip from '../../../standards/shared/standard-chip'
 import { PropertyRow } from '@/components/shared/property-row/property-row'
@@ -11,7 +12,7 @@ export const Property = ({ label, value, onPencilClick }: { label: string; value
       </div>
     ) : (
       <HoverPencilWrapper showPencil={!!onPencilClick} onPencilClick={onPencilClick}>
-        <div className="text-sm whitespace-pre-line">{value || '-'}</div>
+        <div className="text-sm whitespace-pre-line">{value || <EmptyValue />}</div>
       </HoverPencilWrapper>
     )}
   </PropertyRow>

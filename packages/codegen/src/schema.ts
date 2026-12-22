@@ -2354,6 +2354,10 @@ export type ControlListStandardFieldsFragment = {
 export type ControlDetailsFieldsFragment = {
   __typename: 'Control'
   id: string
+  createdAt: any
+  createdBy: string | null
+  updatedAt: any
+  updatedBy: string | null
   category: string | null
   refCode: string
   subcategory: string | null
@@ -2471,6 +2475,10 @@ export interface GetControlByIdQuery {
   control: {
     __typename: 'Control'
     id: string
+    createdAt: any
+    createdBy: string | null
+    updatedAt: any
+    updatedBy: string | null
     category: string | null
     refCode: string
     subcategory: string | null
@@ -2690,16 +2698,26 @@ export interface GetControlSelectOptionsQuery {
   controls: { edges: Array<{ node: { id: string; refCode: string; category: string | null; subcategory: string | null; referenceFramework: string | null } | null } | null> | null }
 }
 
-export type GetControlCategoriesQueryVariables = Exact<{ [key: string]: never }>
+export type GetControlGroupKeysQueryVariables = Exact<{
+  field: Types.ControlGroupByField
+  where?: Types.ControlWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
 
-export interface GetControlCategoriesQuery {
-  controlCategories: Array<string> | null
+export interface GetControlGroupKeysQuery {
+  controlsGroupBy: { pageInfo: { endCursor: any; hasNextPage: boolean }; edges: Array<{ node: { key: string | null } }> }
 }
 
-export type GetControlSubcategoriesQueryVariables = Exact<{ [key: string]: never }>
+export type GetSubcontrolGroupKeysQueryVariables = Exact<{
+  field: Types.SubcontrolGroupByField
+  where?: Types.SubcontrolWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
 
-export interface GetControlSubcategoriesQuery {
-  controlSubcategories: Array<string> | null
+export interface GetSubcontrolGroupKeysQuery {
+  subcontrolsGroupBy: { pageInfo: { endCursor: any; hasNextPage: boolean }; edges: Array<{ node: { key: string | null } }> }
 }
 
 export type GetControlsPaginatedQueryVariables = Exact<{
@@ -3220,14 +3238,6 @@ export interface GetTemplateControlsWithMappingsQuery {
   }
 }
 
-export type GetControlCategoriesByFrameworkQueryVariables = Exact<{
-  where?: Types.ControlWhereInput | null | undefined
-}>
-
-export interface GetControlCategoriesByFrameworkQuery {
-  controlCategoriesByFramework: Array<{ node: { name: string } }> | null
-}
-
 export type GetControlIdsQueryVariables = Exact<{
   where?: Types.ControlWhereInput | null | undefined
   first?: number | null | undefined
@@ -3601,6 +3611,51 @@ export type DeleteDirectoryAccountMutationVariables = Exact<{
 
 export interface DeleteDirectoryAccountMutation {
   deleteDirectoryAccount: { deletedID: string }
+}
+
+export type GetDirectoriesQueryVariables = Exact<{
+  where?: Types.DirectoryAccountWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
+
+export interface GetDirectoriesQuery {
+  directoryAccountsGroupBy: {
+    pageInfo: { endCursor: any; hasNextPage: boolean }
+    edges: Array<{ node: { key: string | null; count: number; directoryAccounts: { edges: Array<{ node: { id: string; sourceDefinitionID: string | null } | null } | null> | null } } }>
+  }
+}
+
+export type GetAccessReviewAccountsQueryVariables = Exact<{
+  where?: Types.DirectoryAccountWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+  withPersonnel: boolean
+}>
+
+export interface GetAccessReviewAccountsQuery {
+  directoryAccounts: {
+    totalCount: number
+    pageInfo: { endCursor: any; hasNextPage: boolean }
+    edges: Array<{
+      node: {
+        id: string
+        displayName: string | null
+        givenName: string | null
+        familyName: string | null
+        canonicalEmail: string | null
+        externalID: string
+        accountType: Types.DirectoryAccountDirectoryAccountType | null
+        status: Types.DirectoryAccountDirectoryAccountStatus
+        mfaState: Types.DirectoryAccountDirectoryAccountMfaState
+        observedAt: any
+        integrationID: string | null
+        sourceDefinitionID: string | null
+        identityHolder?: { id: string; fullName: string; title: string | null; status: Types.IdentityHolderUserStatus; endDate: string | null; isActive: boolean } | null
+        memberships: { totalCount: number; edges: Array<{ node: { directoryGroup: { displayName: string | null } } | null } | null> | null }
+      } | null
+    } | null> | null
+  }
 }
 
 export type DirectoryGroupsWithFilterQueryVariables = Exact<{
@@ -5724,7 +5779,6 @@ export type IdentityHolderQueryVariables = Exact<{
 
 export interface IdentityHolderQuery {
   identityHolder: {
-    alternateEmail: string | null
     avatarRemoteURL: string | null
     emailAliases: Array<string> | null
     createdAt: any
@@ -6473,6 +6527,14 @@ export type DeleteIntegrationMutationVariables = Exact<{
 
 export interface DeleteIntegrationMutation {
   deleteIntegration: { deletedID: string }
+}
+
+export type GetDirectorySyncIntegrationsQueryVariables = Exact<{
+  where?: Types.IntegrationWhereInput | null | undefined
+}>
+
+export interface GetDirectorySyncIntegrationsQuery {
+  integrations: { edges: Array<{ node: { id: string; name: string; status: Types.IntegrationIntegrationStatus; definitionID: string | null; operationConfig: any } | null } | null> | null }
 }
 
 export type CreateInternalPolicyMutationVariables = Exact<{
@@ -7962,6 +8024,10 @@ export type PlatformQueryVariables = Exact<{
 export interface PlatformQuery {
   platform: {
     id: string
+    createdAt: any
+    createdBy: string | null
+    updatedAt: any
+    updatedBy: string | null
     name: string
     description: string | null
     status: Types.PlatformPlatformStatus
@@ -9242,7 +9308,6 @@ export interface ReviewsWithFilterQuery {
         externalOwnerID: string | null
         externalURI: string | null
         id: string
-        metadata: any
         rawPayload: any
         reportedAt: string | null
         reviewedAt: string | null
@@ -9473,6 +9538,15 @@ export interface ReviewActivityQuery {
   reviews: { totalCount: number; edges: Array<{ node: { id: string; title: string; externalID: string | null; createdAt: any } | null } | null> | null }
 }
 
+export type GetReviewCompletionStatesQueryVariables = Exact<{
+  ids: Array<string> | string
+  first?: number | null | undefined
+}>
+
+export interface GetReviewCompletionStatesQuery {
+  reviews: { edges: Array<{ node: { id: string; status: Types.ReviewReviewStatus | null; metadata: any } | null } | null> | null }
+}
+
 export type GetReviewFollowUpsQueryVariables = Exact<{
   reviewId: string
 }>
@@ -9487,6 +9561,7 @@ export interface GetReviewFollowUpsQuery {
           id: string
           displayID: string
           title: string
+          details: string | null
           status: Types.TaskTaskStatus
           due: string | null
           taskKindName: string | null
@@ -9544,6 +9619,9 @@ export type RiskFieldsFragment = {
   stakeholderName: string | null
   delegateName: string | null
   createdAt: any
+  createdBy: string | null
+  updatedAt: any
+  updatedBy: string | null
   stakeholderUser: { id: string; displayName: string } | null
   stakeholderGroup: { id: string; displayName: string } | null
   stakeholderIdentityHolder: { id: string; fullName: string; email: string } | null
@@ -9625,6 +9703,9 @@ export interface GetRiskByIdQuery {
     stakeholderName: string | null
     delegateName: string | null
     createdAt: any
+    createdBy: string | null
+    updatedAt: any
+    updatedBy: string | null
     stakeholderUser: { id: string; displayName: string } | null
     stakeholderGroup: { id: string; displayName: string } | null
     stakeholderIdentityHolder: { id: string; fullName: string; email: string } | null
@@ -10447,7 +10528,10 @@ export interface GetStandardDetailsQuery {
     version: string | null
     governingBodyLogoURL: string | null
     standardType: string | null
+    createdAt: any
+    createdBy: string | null
     updatedAt: any
+    updatedBy: string | null
     tags: Array<string> | null
     description: string | null
     name: string
@@ -10554,6 +10638,10 @@ export interface GetSubcontrolByIdQuery {
   subcontrol: {
     __typename: 'Subcontrol'
     id: string
+    createdAt: any
+    createdBy: string | null
+    updatedAt: any
+    updatedBy: string | null
     category: string | null
     refCode: string
     subcategory: string | null

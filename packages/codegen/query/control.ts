@@ -152,6 +152,10 @@ export const CONTROL_LIST_STANDARDS_FIELDS_FRAGMENT = gql`
 export const CONTROL_DETAILS_FIELDS_FRAGMENT = gql`
   fragment ControlDetailsFields on Control {
     id
+    createdAt
+    createdBy
+    updatedAt
+    updatedBy
     category
     refCode
     subcategory
@@ -629,15 +633,35 @@ export const GET_CONTROL_SELECT_OPTIONS = gql`
   }
 `
 
-export const GET_CONTROL_CATEGORIES = gql`
-  query GetControlCategories {
-    controlCategories
+export const GET_CONTROL_GROUP_KEYS = gql`
+  query GetControlGroupKeys($field: ControlGroupByField!, $where: ControlWhereInput, $first: Int, $after: Cursor) {
+    controlsGroupBy(field: $field, where: $where, orderBy: { field: KEY, direction: ASC }, first: $first, after: $after) {
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+      edges {
+        node {
+          key
+        }
+      }
+    }
   }
 `
 
-export const GET_CONTROL_SUBCATEGORIES = gql`
-  query GetControlSubcategories {
-    controlSubcategories
+export const GET_SUBCONTROL_GROUP_KEYS = gql`
+  query GetSubcontrolGroupKeys($field: SubcontrolGroupByField!, $where: SubcontrolWhereInput, $first: Int, $after: Cursor) {
+    subcontrolsGroupBy(field: $field, where: $where, orderBy: { field: KEY, direction: ASC }, first: $first, after: $after) {
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+      edges {
+        node {
+          key
+        }
+      }
+    }
   }
 `
 
@@ -1151,16 +1175,6 @@ export const GET_TEMPLATE_CONTROLS_WITH_MAPPINGS = gql`
             referenceFramework
           }
         }
-      }
-    }
-  }
-`
-
-export const GET_CONTROL_CATEGORIES_BY_FRAMEWORK = gql`
-  query GetControlCategoriesByFramework($where: ControlWhereInput) {
-    controlCategoriesByFramework(where: $where) {
-      node {
-        name
       }
     }
   }

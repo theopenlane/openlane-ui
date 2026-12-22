@@ -53,6 +53,7 @@ import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { useModuleGatedQuery } from '@/lib/graphql-hooks/use-module-gated-query'
 import { evidenceAssociationsQueryKey } from '@/lib/graphql-hooks/evidence-association-keys'
+import { CONTROL_GROUP_KEYS_QUERY_KEY } from '@/lib/graphql-hooks/control-group-keys'
 import {
   type GetSubcontrolCommentsQuery,
   type GetSubcontrolCommentsQueryVariables,
@@ -188,6 +189,7 @@ export const useUpdateSubcontrol = () => {
       queryClient.invalidateQueries({ queryKey: ['subcontrolsDiscussion'] })
       queryClient.invalidateQueries({ queryKey: ['subcontrols'] })
       queryClient.invalidateQueries({ queryKey: ['mappedControls'] })
+      queryClient.invalidateQueries({ queryKey: CONTROL_GROUP_KEYS_QUERY_KEY })
     },
   })
 }
@@ -201,6 +203,7 @@ export const useBulkEditSubcontrol = () => {
       queryClient.invalidateQueries({ queryKey: ['subcontrols'] })
       queryClient.invalidateQueries({ queryKey: ['controls'] })
       queryClient.invalidateQueries({ queryKey: ['mappedControls'] })
+      queryClient.invalidateQueries({ queryKey: CONTROL_GROUP_KEYS_QUERY_KEY })
     },
   })
 }
@@ -214,6 +217,7 @@ export const useDeleteSubcontrol = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subcontrols'] })
       queryClient.invalidateQueries({ queryKey: ['mappedControls'] })
+      queryClient.invalidateQueries({ queryKey: CONTROL_GROUP_KEYS_QUERY_KEY })
     },
   })
 }
@@ -227,6 +231,7 @@ export const useCreateSubcontrol = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subcontrols'] })
       queryClient.invalidateQueries({ queryKey: ['mappedControls'] })
+      queryClient.invalidateQueries({ queryKey: CONTROL_GROUP_KEYS_QUERY_KEY })
     },
   })
 }
