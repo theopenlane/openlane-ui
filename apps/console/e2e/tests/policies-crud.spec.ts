@@ -153,7 +153,7 @@ const startSuggesting = async (page: Page, policyId: string): Promise<void> => {
   const suggest = page.getByRole('button', { name: 'Suggest edits', exact: true })
   await expect(suggest).toBeVisible({ timeout: 20_000 })
   await suggest.click()
-  await expect(page.getByRole('button', { name: 'Save suggestions', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
 }
 
 test.describe('policies — suggested edits from the read-only view', () => {
@@ -164,7 +164,7 @@ test.describe('policies — suggested edits from the read-only view', () => {
     const added = ' Hardware keys are preferred.'
     await page.keyboard.type(added, { delay: 20 })
 
-    const save = page.getByRole('button', { name: 'Save suggestions', exact: true })
+    const save = page.getByRole('button', { name: 'Save', exact: true })
     await expect(save).toBeEnabled()
     const pending = waitForMutation(page, 'UpdateInternalPolicy')
     await save.click()
@@ -200,13 +200,13 @@ test.describe('policies — suggested edits from the read-only view', () => {
       .getByRole('button', { name: /^Cancel$/ })
       .click()
     await expect(prompt).toBeHidden()
-    await expect(page.getByRole('button', { name: 'Save suggestions', exact: true })).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled()
 
     let sent = 0
     page.on('request', (request) => {
       if ((request.postData() ?? '').includes('UpdateInternalPolicy')) sent++
     })
-    await page.getByRole('button', { name: 'Discard suggestions', exact: true }).click()
+    await page.getByRole('button', { name: 'Discard', exact: true }).click()
 
     await expect(page.locator('.slate-suggestion')).toHaveCount(0)
     await expect(page.getByText(SUGGESTION_BASE_TEXT)).toBeVisible()

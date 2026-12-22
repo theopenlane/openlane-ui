@@ -1,6 +1,6 @@
 'use client'
 
-import { CheckIcon, LoaderCircleIcon, PencilLineIcon, XIcon } from 'lucide-react'
+import { PencilLineIcon } from 'lucide-react'
 import isEqual from 'lodash/isEqual.js'
 import type { Value } from 'platejs'
 import { flushSync } from 'react-dom'
@@ -12,6 +12,8 @@ import { useSaveDiscussion } from '@theopenlane/ui/components/editor/use-save-di
 import { useExclusiveAction } from 'console/src/hooks/useExclusiveAction'
 import { useNotification } from 'console/src/hooks/useNotification'
 import { parseErrorMessage } from 'console/src/utils/graphQlErrorMatcher'
+import { CancelButton } from 'console/src/components/shared/cancel-button.tsx/cancel-button'
+import { SaveButton } from 'console/src/components/shared/save-button/save-button'
 
 import { ToolbarButton, ToolbarGroup } from './toolbar'
 
@@ -35,6 +37,8 @@ const useSuggestingSession = () => {
   }
 
   const stop = () => {
+    editor.tf.deselect()
+    editor.tf.blur()
     editor.setOptions(suggestionPlugin, { baseline: null, isSuggesting: false })
     setReadOnly(true)
   }
@@ -70,22 +74,11 @@ const SuggestingControls = ({ baseline, canSave }: { baseline: Value; canSave: b
     })
 
   return (
-    <>
-      <ToolbarButton onMouseDown={(e) => e.preventDefault()} onClick={() => (hasChanges ? discard(baseline) : stop())} disabled={isSaving} data-plate-prevent-overlay tooltip="Discard suggestions">
-        <XIcon />
-      </ToolbarButton>
-      <ToolbarButton
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={() => void save()}
-        disabled={!canSave || !hasChanges || isSaving}
-        data-plate-prevent-overlay
-        className="text-primary"
-        tooltip="Save suggestions"
-      >
-        {isSaving ? <LoaderCircleIcon className="animate-spin" /> : <CheckIcon />}
-        <span>Save</span>
-      </ToolbarButton>
-    </>
+    <div className="flex items-center gap-2">
+      <span className="text-sm text-muted-foreground">Suggesting</span>
+      <CancelButton title="Discard" onClick={() => (hasChanges ? discard(baseline) : stop())} disabled={isSaving} />
+      <SaveButton type="button" onClick={() => void save()} disabled={!canSave || !hasChanges || isSaving} isSaving={isSaving} loading={isSaving} />
+    </div>
   )
 }
 
