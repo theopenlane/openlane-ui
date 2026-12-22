@@ -55,7 +55,7 @@ export default defineConfig({
       ...runtimeVars,
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
-      VINEXT_KV_CACHE: bindings.kv(),
+      VINEXT_KV_CACHE: bindings.kv({ id: '798ca500227442f7b61560035be936d5' }),
       AUTH_SECRET: bindings.secret(),
       AUTH_GITHUB_SECRET: bindings.secret(),
       AUTH_GOOGLE_SECRET: bindings.secret(),
