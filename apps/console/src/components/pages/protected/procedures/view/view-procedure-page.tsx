@@ -37,6 +37,7 @@ import { useAssociationRemoval } from '@/hooks/useAssociationRemoval'
 import { type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 import { ASSOCIATION_REMOVAL_CONFIG, PROCEDURE_ASSOCIATION_SECTIONS, buildAssociationSections } from '@/components/shared/object-association/object-association-config'
 import Loading from '@/app/(protected)/procedures/[id]/view/loading'
+import { useUnsavedSuggestionsGuard } from '@/components/shared/plate/useUnsavedSuggestionsGuard'
 import { useAccountRoles } from '@/lib/query-hooks/permissions'
 import { type Value } from 'platejs'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
@@ -81,6 +82,7 @@ const ViewProcedurePage: React.FC = () => {
   const { form } = useFormSchema()
   const buildDirtyInput = useDirtyInput(form)
   const [isEditing, setIsEditing] = useState(false)
+  const { onUnsavedSuggestionsChange, runUnlessUnsaved, leaveDialog } = useUnsavedSuggestionsGuard()
   const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null)
   const [editingField, setEditingField] = useState<string | null>(null)
   const queryClient = useQueryClient()
@@ -150,7 +152,7 @@ const ViewProcedurePage: React.FC = () => {
 
   const handleEdit = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
-    setIsEditing(true)
+    runUnlessUnsaved(() => setIsEditing(true))
   }
 
   const handleDeleteProcedure = async () => {
@@ -279,7 +281,14 @@ const ViewProcedurePage: React.FC = () => {
       </div>
       {!isEditing && <Separator separatorClass="bg-divider mt-[24px]" />}
       <ReadOnlyToolbarPortalContext value={toolbarSlot}>
-        <DetailsField isEditing={isEditing} form={form} procedure={procedure} discussionData={discussionData?.procedure} />
+        <DetailsField
+          isEditing={isEditing}
+          canEdit={editAllowed}
+          onUnsavedSuggestionsChange={onUnsavedSuggestionsChange}
+          form={form}
+          procedure={procedure}
+          discussionData={discussionData?.procedure}
+        />
       </ReadOnlyToolbarPortalContext>
     </div>
   )
@@ -337,6 +346,7 @@ const ViewProcedurePage: React.FC = () => {
         />
       )}
       <ManagePermissionSheet open={showPermissionsSheet} onOpenChange={(val) => setShowPermissionsSheet(val)} />
+      {leaveDialog}
     </>
   )
 }

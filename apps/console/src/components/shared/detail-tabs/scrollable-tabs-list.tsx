@@ -48,8 +48,8 @@ const ScrollableTabsList: React.FC<ScrollableTabsListProps> = ({ children, trail
   }
 
   return (
-    <div className="relative mb-1 flex items-center gap-2">
-      <div className="relative min-w-0">
+    <div className="relative mb-1 flex flex-wrap items-center gap-2">
+      <div className="relative min-w-0 max-w-max grow basis-24">
         {canScrollLeft && (
           <Button type="button" variant="secondary" onClick={() => scrollTabs('left')} className="absolute left-0 top-1/2 -translate-y-1/2 z-10 h-8 w-8 p-0" aria-label="Scroll tabs left">
             <ArrowLeft size={16} />

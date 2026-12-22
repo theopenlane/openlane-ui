@@ -4,7 +4,7 @@ import { test, expect } from '../fixtures/auth'
 import { RUN_ID } from '../utils/constants'
 import { createInternalPolicy, createControl, createProcedure, linkControlPolicy, gql, readField, type ApiSession, getOwnerApi } from '../utils/api'
 import { uniqueName } from '../utils/unique'
-import { bulkEditAndSave, confirmDestructive, selectFirstMatchingRow } from '../utils/mutations'
+import { bulkEditAndSave, confirmDestructive, readMutation, selectFirstMatchingRow, toast, waitForMutation } from '../utils/mutations'
 import { deleteFirstComment, editFirstComment, postComment } from '../utils/comments'
 import { dataRows } from '../utils/tables'
 
@@ -135,6 +135,85 @@ const linkPolicyProcedure = async (sess: ApiSession, policyId: string, procedure
     input: { addProcedureIDs: [procedureId] },
   })
 }
+
+const SUGGESTION_BASE_TEXT = 'All employees must use multi-factor authentication.'
+
+const createPolicyWithBody = async (sess: ApiSession, name: string): Promise<string> => {
+  const id = await createInternalPolicy(sess, name)
+  await gql(sess, `mutation($id: ID!, $input: UpdateInternalPolicyInput!){ updateInternalPolicy(id: $id, input: $input){ internalPolicy { id } } }`, {
+    id,
+    input: { detailsJSON: [{ type: 'p', children: [{ text: SUGGESTION_BASE_TEXT }] }] },
+  })
+  return id
+}
+
+const startSuggesting = async (page: Page, policyId: string): Promise<void> => {
+  await page.goto(`/policies/${policyId}/view`, { waitUntil: 'domcontentloaded' })
+  await expect(page.getByText(SUGGESTION_BASE_TEXT)).toBeVisible({ timeout: 30_000 })
+  const suggest = page.getByRole('button', { name: 'Suggest edits', exact: true })
+  await expect(suggest).toBeVisible({ timeout: 20_000 })
+  await suggest.click()
+  await expect(page.getByRole('button', { name: 'Save suggestions', exact: true })).toBeDisabled()
+}
+
+test.describe('policies — suggested edits from the read-only view', () => {
+  test('saving suggestions sends only detailsJSON with a suggestion mark and keeps it after reload', async ({ page }) => {
+    const policyId = await createPolicyWithBody(ownerApi, uniquePolicyName())
+    await startSuggesting(page, policyId)
+
+    const added = ' Hardware keys are preferred.'
+    await page.keyboard.type(added, { delay: 20 })
+
+    const save = page.getByRole('button', { name: 'Save suggestions', exact: true })
+    await expect(save).toBeEnabled()
+    const pending = waitForMutation(page, 'UpdateInternalPolicy')
+    await save.click()
+    const response = await pending
+    expect((await readMutation(response)).errors).toEqual([])
+
+    const input = response.request().postDataJSON().variables.input
+    expect(Object.keys(input)).toEqual(['detailsJSON'])
+    const insertedLeaf = JSON.stringify(input.detailsJSON)
+    expect(insertedLeaf).toContain(added.trim())
+    expect(insertedLeaf).toMatch(/"suggestion_[^"]+":\{[^}]*"type":"insert"/)
+
+    await expect(toast(page, 'Suggestions saved')).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByRole('button', { name: 'Suggest edits', exact: true })).toBeVisible()
+
+    await page.reload()
+    await expect(page.locator('.slate-suggestion', { hasText: added.trim() })).toBeVisible({ timeout: 30_000 })
+  })
+
+  test('Edit asks before dropping unsaved suggestions, and Discard restores the document without a request', async ({ page }) => {
+    const policyId = await createPolicyWithBody(ownerApi, uniquePolicyName())
+    await startSuggesting(page, policyId)
+
+    const added = ' Draft sentence.'
+    await page.keyboard.type(added, { delay: 20 })
+    await expect(page.locator('.slate-suggestion', { hasText: added.trim() })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Edit policy', exact: true }).click()
+    const prompt = page.getByText('You have unsaved changes. Do you want to discard them?')
+    await expect(prompt).toBeVisible({ timeout: 10_000 })
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: /^Cancel$/ })
+      .click()
+    await expect(prompt).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Save suggestions', exact: true })).toBeEnabled()
+
+    let sent = 0
+    page.on('request', (request) => {
+      if ((request.postData() ?? '').includes('UpdateInternalPolicy')) sent++
+    })
+    await page.getByRole('button', { name: 'Discard suggestions', exact: true }).click()
+
+    await expect(page.locator('.slate-suggestion')).toHaveCount(0)
+    await expect(page.getByText(SUGGESTION_BASE_TEXT)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Suggest edits', exact: true })).toBeVisible()
+    expect(sent).toBe(0)
+  })
+})
 
 test.describe('policies — associations & flows', () => {
   test('linking a control through the association dialog surfaces it in the list view', async ({ page }) => {
