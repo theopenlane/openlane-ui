@@ -5,6 +5,9 @@ import vinext from 'vinext'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  environments: {
+    ssr: { build: { sourcemap: false } },
+  },
   resolve: {
     alias: [
       { find: /^(pdfjs-dist\/legacy\/.+)$/, replacement: '$1' },
