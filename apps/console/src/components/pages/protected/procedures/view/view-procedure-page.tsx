@@ -23,7 +23,7 @@ import { useDeleteProcedure } from '@/lib/graphql-hooks/procedure'
 import { deleteMenuAction } from '@/components/shared/crud-base/slideout-header'
 import DetailHeaderActions from '@/components/shared/detail-header-actions/detail-header-actions'
 import { Separator } from '@theopenlane/ui/separator'
-import { ReadOnlyToolbarPortalContext } from '@theopenlane/ui/components/editor/read-only-toolbar-portal.ts'
+import { ReadOnlyToolbarArea } from '@/components/shared/plate/read-only-toolbar-area'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext.tsx'
 import SlideBarLayout from '@/components/shared/slide-bar/slide-bar.tsx'
 import { useOrganization } from '@/hooks/useOrganization'
@@ -83,7 +83,6 @@ const ViewProcedurePage: React.FC = () => {
   const buildDirtyInput = useDirtyInput(form)
   const [isEditing, setIsEditing] = useState(false)
   const { onUnsavedSuggestionsChange, runUnlessUnsaved, leaveDialog } = useUnsavedSuggestionsGuard()
-  const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null)
   const [editingField, setEditingField] = useState<string | null>(null)
   const queryClient = useQueryClient()
   const { successNotification, errorNotification } = useNotification()
@@ -270,17 +269,14 @@ const ViewProcedurePage: React.FC = () => {
 
   const mainContent = (
     <div className="p-2">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1 basis-60">
           <TitleField isEditing={isEditing} form={form} handleUpdate={handleUpdateField} initialData={procedure.name} editAllowed={editAllowed} />
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {!isEditing && <div ref={setToolbarSlot} />}
-          {headerActions}
-        </div>
+        <div className="ml-auto flex shrink-0 items-center gap-2">{headerActions}</div>
       </div>
       {!isEditing && <Separator separatorClass="bg-divider mt-[24px]" />}
-      <ReadOnlyToolbarPortalContext value={toolbarSlot}>
+      <ReadOnlyToolbarArea>
         <DetailsField
           isEditing={isEditing}
           canEdit={editAllowed}
@@ -289,7 +285,7 @@ const ViewProcedurePage: React.FC = () => {
           procedure={procedure}
           discussionData={discussionData?.procedure}
         />
-      </ReadOnlyToolbarPortalContext>
+      </ReadOnlyToolbarArea>
     </div>
   )
 
