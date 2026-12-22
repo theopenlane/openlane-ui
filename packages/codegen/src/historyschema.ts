@@ -195,6 +195,75 @@ export interface GetVulnerabilityHistoriesQuery {
   }
 }
 
+export type GetAccessGrantsQueryVariables = Exact<{
+  where?: Types.AccessGrantWhereInput | null | undefined
+  first?: number | null | undefined
+  last?: number | null | undefined
+  after?: any
+  before?: any
+  orderBy?: Array<Types.AccessGrantOrder> | Types.AccessGrantOrder | null | undefined
+}>
+
+export interface GetAccessGrantsQuery {
+  accessGrants: {
+    totalCount: number
+    edges: Array<{
+      node: {
+        id: string
+        email: string
+        name: string | null
+        companyName: string | null
+        status: Types.AccessGrantAccessGrantStatus
+        scope: Types.AccessGrantAccessGrantScope
+        approvalMethod: Types.AccessGrantAccessGrantApprovalMethod | null
+        grantedAt: any
+        agreementSignedAt: any
+        revokedAt: any
+        expiresAt: any
+        trustCenterID: string | null
+        trustCenterDocs: { edges: Array<{ node: { id: string; title: string } | null } | null> | null }
+        accessGrantDocuments: {
+          edges: Array<{
+            node: {
+              id: string
+              trustCenterDocID: string
+              approvalMethod: Types.AccessGrantDocumentAccessGrantApprovalMethod | null
+              grantedAt: any
+              grantedByUser: { id: string; displayName: string } | null
+            } | null
+          } | null> | null
+        }
+      } | null
+    } | null> | null
+    pageInfo: { endCursor: any; hasNextPage: boolean; hasPreviousPage: boolean; startCursor: any }
+  }
+}
+
+export type ApproveAccessGrantMutationVariables = Exact<{
+  approveAccessGrantId: string
+}>
+
+export interface ApproveAccessGrantMutation {
+  approveAccessGrant: { accessGrant: { id: string; status: Types.AccessGrantAccessGrantStatus } }
+}
+
+export type RevokeAccessGrantMutationVariables = Exact<{
+  revokeAccessGrantId: string
+}>
+
+export interface RevokeAccessGrantMutation {
+  revokeAccessGrant: { accessGrant: { id: string; status: Types.AccessGrantAccessGrantStatus } }
+}
+
+export type UpdateAccessGrantMutationVariables = Exact<{
+  updateAccessGrantId: string
+  input: Types.UpdateAccessGrantInput
+}>
+
+export interface UpdateAccessGrantMutation {
+  updateAccessGrant: { accessGrant: { id: string } }
+}
+
 export type ActionPlansWithFilterQueryVariables = Exact<{
   where?: Types.ActionPlanWhereInput | null | undefined
   orderBy?: Array<Types.ActionPlanOrder> | Types.ActionPlanOrder | null | undefined
@@ -11954,6 +12023,7 @@ export interface GetTrustCenterDocsQuery {
               title: string
               trustCenterDocKindName: string | null
               visibility: Types.TrustCenterDocTrustCenterDocumentVisibility | null
+              approvalMethod: Types.TrustCenterDocAccessGrantApprovalMethod
               tags: Array<string> | null
               createdAt: any
               updatedAt: any
@@ -12000,6 +12070,7 @@ export interface GetTruestCenterDocByIdQuery {
     title: string
     trustCenterDocKindName: string | null
     visibility: Types.TrustCenterDocTrustCenterDocumentVisibility | null
+    approvalMethod: Types.TrustCenterDocAccessGrantApprovalMethod
     tags: Array<string> | null
     watermarkingEnabled: boolean | null
     watermarkStatus: Types.TrustCenterDocWatermarkStatus | null
