@@ -1,9 +1,9 @@
 import { activatable } from '@theopenlane/ui/lib/a11y'
 import React, { useId, useEffect, useMemo, useState } from 'react'
 import { useOrganization } from '@/hooks/useOrganization'
-import { useGetControlCategories } from '@/lib/graphql-hooks/control'
+import { useControlGroupKeys } from '@/lib/graphql-hooks/control'
 import { useStandardsSelect } from '@/lib/graphql-hooks/standard'
-import { type ControlWhereInput } from '@repo/codegen/src/schema'
+import { ControlGroupByField, type ControlWhereInput } from '@repo/codegen/src/schema'
 import { Input } from '@theopenlane/ui/input'
 import { useDebounce } from '@uidotdev/usehooks'
 import { type Option } from '@theopenlane/ui/multiple-selector'
@@ -33,8 +33,7 @@ const MapControlsFormFilters: React.FC<Props> = ({ onFilterChange, enableSubcont
   const [categoryOpts, setCategoryOpts] = useState<Option[]>([])
   const selectedCategoryValues = useMemo(() => categoryOpts.map((o) => o.value), [categoryOpts])
 
-  const { data } = useGetControlCategories({})
-  const categories = data?.controlCategories ?? []
+  const { keys: categories } = useControlGroupKeys({ field: ControlGroupByField.CATEGORY })
 
   const { standardOptions } = useStandardsSelect({
     where: organizationStandardsWhere(currentOrgId),
