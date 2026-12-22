@@ -17,7 +17,13 @@
     "e2e:ui": "playwright test --ui",
     "e2e:headed": "playwright test --headed",
     "e2e:report": "playwright show-report",
-    "e2e:typecheck": "tsc -p e2e/tsconfig.json --noEmit"
+    "e2e:typecheck": "tsc -p e2e/tsconfig.json --noEmit",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "check:vinext": "vinext check",
+    "//deploy:vinext": "vinext-cloudflare deploy",
+    "preview:vinext": "vinext-cloudflare previews deploy"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
@@ -91,6 +97,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
+    "@cloudflare/vite-plugin": "2.0.3",
     "@headlessui/react": "^2.2.10",
     "@next/eslint-plugin-next": "16.5.2",
     "@playwright/test": "^1.65.0",
@@ -104,12 +111,19 @@
     "@types/papaparse": "^5.5.2",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@vinext/cloudflare": "1.5.1",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-rsc": "0.5.41",
     "autoprefixer": "^10.6.2",
+    "cf": "1.1.0",
     "clsx": "^2.1.1",
     "eslint": "^10.16.0",
     "postcss": "^8.5.33",
+    "react-server-dom-webpack": "19.3.1",
     "tailwind-variants": "^4.0.2",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vinext": "1.4.9",
+    "vite": "8.4.3"
   }
 }

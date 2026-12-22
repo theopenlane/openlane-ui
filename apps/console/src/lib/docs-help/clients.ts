@@ -1,15 +1,11 @@
-// Lazily built Vertex/Gemini clients, shared by every docs-help mode
-import { VertexRagServiceClient } from '@google-cloud/aiplatform'
 import { promisify } from 'node:util'
 import { gunzip } from 'node:zlib'
-import { CRC32C } from '@google-cloud/storage'
 import type { gaxios } from 'google-auth-library'
-import { docsHelpEnabled, googleProjectID, docsAIRegion, docsRagCorpusID } from '@repo/dally/ai'
-import { getGoogleServiceAccountCredentials } from '@/lib/google/credentials'
+import { docsHelpEnabled, googleProjectID, docsRagCorpusID } from '@repo/dally/ai'
+import { crc32cBase64 } from '@/lib/google/crc32c'
 import { getGoogleAuth } from '@/lib/google/google-auth'
-import { getVertexGenAI } from '@/lib/google/vertex-genai'
+import { getVertexGenAI, type ScreenedGenAI } from '@/lib/google/vertex-genai'
 import { delay } from '@/utils/async'
-import type { DocsHelpClients } from '@/lib/docs-help/types'
 
 const GCS_BUCKETS_URL = 'https://storage.googleapis.com/storage/v1/b'
 const GCS_DOWNLOAD_DEADLINE_MS = 10_000 // 10s
@@ -18,55 +14,14 @@ const GZIP_MAGIC = [0x1f, 0x8b]
 
 const gunzipAsync = promisify(gunzip)
 
-let clients: DocsHelpClients | null = null
-let clientsUnavailable = false
-
-export const getClients = (): DocsHelpClients | null => {
-  if (clients || clientsUnavailable) return clients
-  if (!docsHelpEnabled || !googleProjectID || !docsRagCorpusID) {
-    clientsUnavailable = true
-    return null
-  }
-
-  const credentials = getGoogleServiceAccountCredentials()
-  const genAI = getVertexGenAI()
-  if (!credentials || !genAI) {
-    clientsUnavailable = true
-    return null
-  }
-
-  try {
-    clients = {
-      rag: new VertexRagServiceClient({
-        project: googleProjectID,
-        location: docsAIRegion,
-        apiEndpoint: `${docsAIRegion}-aiplatform.googleapis.com`,
-        credentials,
-      }),
-      genAI,
-    }
-    return clients
-  } catch (err) {
-    console.error('docs-help client init error:', err instanceof Error ? err.message : err)
-    clientsUnavailable = true
-    return null
-  }
-}
-
-// where the corpus lives, for retrieveContexts calls
-export const corpusLocation = () => {
-  const parent = `projects/${googleProjectID}/locations/${docsAIRegion}`
-  return { parent, ragCorpus: `${parent}/ragCorpora/${docsRagCorpusID}` }
-}
+export const getDocsGenAI = (): ScreenedGenAI | null => (docsHelpEnabled && googleProjectID && docsRagCorpusID ? getVertexGenAI() : null)
 
 const decodeObject = async (headers: Headers, body: Buffer): Promise<string> => {
   const storedEncoding = headers.get('x-goog-stored-content-encoding')
   const isCompressed = headers.get('content-encoding') === 'gzip' && body.length > 1 && body[0] === GZIP_MAGIC[0] && body[1] === GZIP_MAGIC[1]
   if (storedEncoding === 'identity' || (storedEncoding === 'gzip' && isCompressed)) {
     const expected = /(?:^|,)\s*crc32c=([^,]+)/.exec(headers.get('x-goog-hash') ?? '')?.[1]
-    const actual = new CRC32C()
-    actual.update(body)
-    if (!expected || !actual.validate(expected)) throw new Error('storage returned a page whose crc32c does not match')
+    if (!expected || crc32cBase64(body) !== expected) throw new Error('storage returned a page whose crc32c does not match')
   }
   const bytes = isCompressed ? await gunzipAsync(body) : body
   return bytes.toString('utf8')
