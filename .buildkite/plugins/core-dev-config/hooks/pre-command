@@ -34,6 +34,8 @@ export E2E_CORE_REF
 echo "checking out core ${E2E_CORE_REF}"
 git fetch --depth=1 origin tag "${E2E_CORE_REF}"
 git checkout -q "${E2E_CORE_REF}"
+git fetch --depth=1 origin bug-dev-config-gala
+git checkout FETCH_HEAD -- config/config-dev.example.yaml
 
 copy() {
   if [[ ! -f "$2" ]]; then
