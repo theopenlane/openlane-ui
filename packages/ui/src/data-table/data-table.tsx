@@ -509,6 +509,8 @@ export function DataTable<TData extends RowData>({
   }, [columns, sortFields])
 
   const fixedMaxColumns = useMemo(() => new Set(enhancedColumns.filter((col) => col.maxSize != null).map(resolveColumnId)), [enhancedColumns])
+  const columnIdsKey = useMemo(() => enhancedColumns.map(resolveColumnId).join('\u0000'), [enhancedColumns])
+  const previousColumnIdsKeyRef = useRef(columnIdsKey)
 
   const effectiveColumnOrder = useMemo(() => reconcileColumnOrder(columnOrder), [columnOrder])
 
@@ -617,7 +619,10 @@ export function DataTable<TData extends RowData>({
     const visibilityChanged = previousColumnVisibilityRef.current !== effectiveColumnVisibility
     previousColumnVisibilityRef.current = effectiveColumnVisibility
 
-    const baseSizing = exclusiveRowDragChanged && !isExclusiveRowDrag ? (preExclusiveColumnSizesRef.current ?? {}) : visibilityChanged ? {} : columnSizesRef.current
+    const columnSetChanged = previousColumnIdsKeyRef.current !== columnIdsKey
+    previousColumnIdsKeyRef.current = columnIdsKey
+
+    const baseSizing = exclusiveRowDragChanged && !isExclusiveRowDrag ? (preExclusiveColumnSizesRef.current ?? {}) : visibilityChanged || columnSetChanged ? {} : columnSizesRef.current
     const redistributed = redistributeColumnWidths(visibleCols, baseSizing, containerWidth, fixedMaxColumns)
 
     const changed = visibleCols.some((col) => {
@@ -630,7 +635,7 @@ export function DataTable<TData extends RowData>({
       setColumnSizes(redistributed)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [containerWidth, effectiveColumnVisibility, isExclusiveRowDrag])
+  }, [containerWidth, effectiveColumnVisibility, isExclusiveRowDrag, columnIdsKey])
 
   const bodyOnRowClick = isExclusiveRowDrag ? undefined : onRowClick
   const bodyRowHref = isExclusiveRowDrag ? undefined : rowHref

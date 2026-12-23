@@ -1,3 +1,4 @@
+import { type ReviewWhereInput } from '@repo/codegen/src/schema'
 import { type ReviewDetailNode, type ReviewsNodeNonNull } from '@/lib/graphql-hooks/review'
 import { isRecord } from '@/utils/type-guards'
 import { REVIEW_KIND_NAMES } from './review-kinds'
@@ -29,6 +30,10 @@ export const withAccessReviewDetails = (metadata: unknown, patch: TAccessReviewD
   ...(isRecord(metadata) ? metadata : {}),
   [ACCESS_REVIEW_METADATA_KEY]: { ...accessReviewDetails(metadata), ...patch },
 })
+
+export const ACCESS_REVIEW_KIND_WHERE = { reviewKindNameEqualFold: REVIEW_KIND_NAMES.userAccess } satisfies ReviewWhereInput
+
+export const NOT_ACCESS_REVIEW_KIND_WHERE = { or: [{ reviewKindNameIsNil: true }, { not: ACCESS_REVIEW_KIND_WHERE }] } satisfies ReviewWhereInput
 
 export const hasAccessReviewKind = ({ reviewKindName }: Pick<ReviewsNodeNonNull, 'reviewKindName'>): boolean => reviewKindName?.trim().toLowerCase() === REVIEW_KIND_NAMES.userAccess.toLowerCase()
 

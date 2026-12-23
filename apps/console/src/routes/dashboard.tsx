@@ -1,4 +1,4 @@
-import { PlugZapIcon, Settings2, UserRoundPen } from 'lucide-react'
+import { BookmarkCheckIcon, PlugZapIcon, Settings2, UserRoundPen } from 'lucide-react'
 import { CONTROL_IMPLEMENTATIONS_HREF } from '@/utils/control-implementation'
 import { EMAIL_TEMPLATES_HREF } from '@/constants/email-template-routes'
 import {
@@ -436,7 +436,7 @@ export const topNavigationItems = (session: Session | null, currentUserRole?: Or
           title: 'Saved Reports',
           anchor: 'saved-reports',
           href: '/reports/saved',
-          icon: BookmarkIcon,
+          icon: BookmarkCheckIcon,
         },
       ],
     },

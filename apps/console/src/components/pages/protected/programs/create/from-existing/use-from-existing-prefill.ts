@@ -1,11 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useWatch, type UseFormReturn } from 'react-hook-form'
+import { useWatch, type FieldPath, type FieldPathValue, type UseFormReturn } from 'react-hook-form'
 import { useGetProgramBasicInfo, useGetProgramGroups, useGetProgramMembers } from '@/lib/graphql-hooks/program'
 import { useUserSelect } from '@/lib/graphql-hooks/member'
 import { useAllControlsGroupedWithListFields } from '@/lib/graphql-hooks/control'
 import { ControlControlStatus, ProgramMembershipRole } from '@repo/codegen/src/schema'
 import { ORG_MANAGED_CONTROLS_WHERE } from '@/constants/standards'
 import { auditorValuesFrom, controlCountsByFramework, emptySelections, hasAuditorDetails, suggestedProgramName, type WizardValues } from './from-existing-wizard-config'
+
+const seedField = <TName extends FieldPath<WizardValues>>(methods: UseFormReturn<WizardValues>, name: TName, value: FieldPathValue<WizardValues, TName>) => {
+  methods.register(name)
+  methods.resetField(name, { defaultValue: value })
+}
 
 type UseFromExistingPrefillArgs = {
   methods: UseFormReturn<WizardValues>
@@ -93,19 +98,19 @@ export const useFromExistingPrefill = ({ methods, sourceProgramID, currentUserID
   useEffect(() => {
     if (!sourceProgramID || isPrefillPending || isSourceControlsLoading || controlsInitialized) return
 
-    methods.setValue('controlIDs', sourceControlIDs, { shouldDirty: true })
-    methods.setValue('controlsInitialized', true)
+    seedField(methods, 'controlIDs', sourceControlIDs)
+    seedField(methods, 'controlsInitialized', true)
   }, [sourceProgramID, isPrefillPending, isSourceControlsLoading, controlsInitialized, sourceControlIDs, methods])
 
   useEffect(() => {
     if (!sourceProgramID || isPrefillPending || isSourceTeamLoading || teamInitialized) return
 
-    methods.setValue('programAdmins', sourceTeam.admins, { shouldDirty: true })
-    methods.setValue('programMembers', sourceTeam.members, { shouldDirty: true })
-    methods.setValue('programAuditors', sourceTeam.auditors, { shouldDirty: true })
-    methods.setValue('editorIDs', sourceTeam.editorIDs, { shouldDirty: true })
-    methods.setValue('viewerIDs', sourceTeam.viewerIDs, { shouldDirty: true })
-    methods.setValue('teamInitialized', true)
+    seedField(methods, 'programAdmins', sourceTeam.admins)
+    seedField(methods, 'programMembers', sourceTeam.members)
+    seedField(methods, 'programAuditors', sourceTeam.auditors)
+    seedField(methods, 'editorIDs', sourceTeam.editorIDs)
+    seedField(methods, 'viewerIDs', sourceTeam.viewerIDs)
+    seedField(methods, 'teamInitialized', true)
   }, [sourceProgramID, isPrefillPending, isSourceTeamLoading, teamInitialized, sourceTeam, methods])
 
   const handleUseSameAuditorChange = (useSameAuditor: boolean) => {

@@ -19,7 +19,7 @@ const getStandardLabel = (standard: Pick<Standard, 'shortName' | 'version'>) => 
 const normalizeFramework = (value?: string | null) => value?.trim().toLowerCase()
 
 const StandardSelect = ({ defaultFramework }: StandardSelectProps) => {
-  const { control, setValue, trigger } = useFormContext()
+  const { control, setValue, trigger, register, resetField } = useFormContext()
   const programKindName = useWatch({ control, name: 'programKindName' })
   const { field } = useController({ name: 'framework', control })
 
@@ -42,19 +42,40 @@ const StandardSelect = ({ defaultFramework }: StandardSelectProps) => {
     },
   })
 
-  const setSelectedFramework = useCallback(
+  const frameworkDerivedValues = useCallback(
     (value: string) => {
       const currentYear = new Date().getFullYear()
-      const selected = frameworks.find((f) => f.shortName === value)
-      field.onChange(value)
       const selectedLabel = findCustomTypeEnumOption(enumOptions, programKindName)?.label
-      const autoName = programKindName === PROGRAM_KIND.GAP_ANALYSIS ? `${selectedLabel} - ${value} - ${currentYear}` : `${value} - ${currentYear}`
+      return {
+        name: programKindName === PROGRAM_KIND.GAP_ANALYSIS ? `${selectedLabel} - ${value} - ${currentYear}` : `${value} - ${currentYear}`,
+        standardID: frameworks.find((f) => f.shortName === value)?.id ?? '',
+      }
+    },
+    [enumOptions, frameworks, programKindName],
+  )
 
-      setValue('name', autoName, { shouldValidate: true })
-      setValue('standardID', selected?.id ?? '')
+  const setSelectedFramework = useCallback(
+    (value: string) => {
+      const { name, standardID } = frameworkDerivedValues(value)
+      field.onChange(value)
+      setValue('name', name, { shouldValidate: true })
+      setValue('standardID', standardID)
       trigger(['name', 'framework'])
     },
-    [enumOptions, field, frameworks, programKindName, setValue, trigger],
+    [field, frameworkDerivedValues, setValue, trigger],
+  )
+
+  const seedFramework = useCallback(
+    (value: string) => {
+      const { name, standardID } = frameworkDerivedValues(value)
+      register('name')
+      register('standardID')
+      resetField('framework', { defaultValue: value })
+      resetField('name', { defaultValue: name })
+      resetField('standardID', { defaultValue: standardID })
+      trigger(['name', 'framework'])
+    },
+    [frameworkDerivedValues, register, resetField, trigger],
   )
 
   const getFramework = useCallback(
@@ -79,9 +100,9 @@ const StandardSelect = ({ defaultFramework }: StandardSelectProps) => {
     const selected = getFramework(defaultFramework)
 
     if (selected?.shortName) {
-      setSelectedFramework(selected.shortName)
+      seedFramework(selected.shortName)
     }
-  }, [defaultFramework, field.value, getFramework, frameworks.length, setSelectedFramework])
+  }, [defaultFramework, field.value, getFramework, frameworks.length, seedFramework])
 
   return (
     <FormField

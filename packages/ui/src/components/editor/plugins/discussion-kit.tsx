@@ -52,6 +52,7 @@ export const discussionPlugin = createPlatePlugin({
     entityId: undefined as string | undefined,
     currentUserId: undefined as string | undefined,
     isCreate: false,
+    canEditDocument: false,
     users: {} as Record<string, TDiscussionUser>,
     discussions: [] as TDiscussion[],
     pendingAiDiscussions: [] as TDiscussion[],

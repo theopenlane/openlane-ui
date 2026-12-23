@@ -21,6 +21,7 @@ import { useShortcutSuffix } from 'console/src/components/shared/shortcut-suffix
 import { ExportToolbarButton } from './export-toolbar-button'
 import { ResolvedCommentsToolbarButton } from './comment-toolbar-button'
 import { ImportToolbarButton } from './import-toolbar-button'
+import { SuggestionToolbarButton } from './suggestion-toolbar-button'
 
 export function BasicToolbarButtons() {
   const readOnly = useEditorReadOnly()
@@ -30,6 +31,10 @@ export function BasicToolbarButtons() {
     <div className="flex w-full">
       {!readOnly && (
         <>
+          <ToolbarGroup>
+            <SuggestionToolbarButton />
+          </ToolbarGroup>
+
           <ToolbarGroup>
             <UndoToolbarButton />
             <RedoToolbarButton />

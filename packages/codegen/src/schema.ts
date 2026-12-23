@@ -9,6 +9,75 @@ export * from './schema-types'
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never }
+export type GetAccessGrantsQueryVariables = Exact<{
+  where?: Types.AccessGrantWhereInput | null | undefined
+  first?: number | null | undefined
+  last?: number | null | undefined
+  after?: any
+  before?: any
+  orderBy?: Array<Types.AccessGrantOrder> | Types.AccessGrantOrder | null | undefined
+}>
+
+export interface GetAccessGrantsQuery {
+  accessGrants: {
+    totalCount: number
+    edges: Array<{
+      node: {
+        id: string
+        email: string
+        name: string | null
+        companyName: string | null
+        status: Types.AccessGrantAccessGrantStatus
+        scope: Types.AccessGrantAccessGrantScope
+        approvalMethod: Types.AccessGrantAccessGrantApprovalMethod | null
+        grantedAt: any
+        agreementSignedAt: any
+        revokedAt: any
+        expiresAt: any
+        trustCenterID: string | null
+        trustCenterDocs: { edges: Array<{ node: { id: string; title: string } | null } | null> | null }
+        accessGrantDocuments: {
+          edges: Array<{
+            node: {
+              id: string
+              trustCenterDocID: string
+              approvalMethod: Types.AccessGrantDocumentAccessGrantApprovalMethod | null
+              grantedAt: any
+              grantedByUser: { id: string; displayName: string } | null
+            } | null
+          } | null> | null
+        }
+      } | null
+    } | null> | null
+    pageInfo: { endCursor: any; hasNextPage: boolean; hasPreviousPage: boolean; startCursor: any }
+  }
+}
+
+export type ApproveAccessGrantMutationVariables = Exact<{
+  approveAccessGrantId: string
+}>
+
+export interface ApproveAccessGrantMutation {
+  approveAccessGrant: { accessGrant: { id: string; status: Types.AccessGrantAccessGrantStatus } }
+}
+
+export type RevokeAccessGrantMutationVariables = Exact<{
+  revokeAccessGrantId: string
+}>
+
+export interface RevokeAccessGrantMutation {
+  revokeAccessGrant: { accessGrant: { id: string; status: Types.AccessGrantAccessGrantStatus } }
+}
+
+export type UpdateAccessGrantMutationVariables = Exact<{
+  updateAccessGrantId: string
+  input: Types.UpdateAccessGrantInput
+}>
+
+export interface UpdateAccessGrantMutation {
+  updateAccessGrant: { accessGrant: { id: string } }
+}
+
 export type ActionPlansWithFilterQueryVariables = Exact<{
   where?: Types.ActionPlanWhereInput | null | undefined
   orderBy?: Array<Types.ActionPlanOrder> | Types.ActionPlanOrder | null | undefined
@@ -2629,16 +2698,26 @@ export interface GetControlSelectOptionsQuery {
   controls: { edges: Array<{ node: { id: string; refCode: string; category: string | null; subcategory: string | null; referenceFramework: string | null } | null } | null> | null }
 }
 
-export type GetControlCategoriesQueryVariables = Exact<{ [key: string]: never }>
+export type GetControlGroupKeysQueryVariables = Exact<{
+  field: Types.ControlGroupByField
+  where?: Types.ControlWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
 
-export interface GetControlCategoriesQuery {
-  controlCategories: Array<string> | null
+export interface GetControlGroupKeysQuery {
+  controlsGroupBy: { pageInfo: { endCursor: any; hasNextPage: boolean }; edges: Array<{ node: { key: string | null } }> }
 }
 
-export type GetControlSubcategoriesQueryVariables = Exact<{ [key: string]: never }>
+export type GetSubcontrolGroupKeysQueryVariables = Exact<{
+  field: Types.SubcontrolGroupByField
+  where?: Types.SubcontrolWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
 
-export interface GetControlSubcategoriesQuery {
-  controlSubcategories: Array<string> | null
+export interface GetSubcontrolGroupKeysQuery {
+  subcontrolsGroupBy: { pageInfo: { endCursor: any; hasNextPage: boolean }; edges: Array<{ node: { key: string | null } }> }
 }
 
 export type GetControlsPaginatedQueryVariables = Exact<{
@@ -3157,14 +3236,6 @@ export interface GetTemplateControlsWithMappingsQuery {
       } | null
     } | null> | null
   }
-}
-
-export type GetControlCategoriesByFrameworkQueryVariables = Exact<{
-  where?: Types.ControlWhereInput | null | undefined
-}>
-
-export interface GetControlCategoriesByFrameworkQuery {
-  controlCategoriesByFramework: Array<{ node: { name: string } }> | null
 }
 
 export type GetControlIdsQueryVariables = Exact<{
@@ -5709,7 +5780,6 @@ export type IdentityHolderQueryVariables = Exact<{
 
 export interface IdentityHolderQuery {
   identityHolder: {
-    alternateEmail: string | null
     avatarRemoteURL: string | null
     emailAliases: Array<string> | null
     createdAt: any
@@ -11784,6 +11854,7 @@ export interface GetTrustCenterDocsQuery {
               title: string
               trustCenterDocKindName: string | null
               visibility: Types.TrustCenterDocTrustCenterDocumentVisibility | null
+              approvalMethod: Types.TrustCenterDocAccessGrantApprovalMethod
               tags: Array<string> | null
               createdAt: any
               updatedAt: any
@@ -11830,6 +11901,7 @@ export interface GetTruestCenterDocByIdQuery {
     title: string
     trustCenterDocKindName: string | null
     visibility: Types.TrustCenterDocTrustCenterDocumentVisibility | null
+    approvalMethod: Types.TrustCenterDocAccessGrantApprovalMethod
     tags: Array<string> | null
     watermarkingEnabled: boolean | null
     watermarkStatus: Types.TrustCenterDocWatermarkStatus | null

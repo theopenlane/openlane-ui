@@ -229,3 +229,5 @@ export const ObjectAssociationMap = {
 } as const
 
 export type ObjectAssociationType = keyof typeof ObjectAssociationMap
+
+export const isObjectAssociationType = (key: string): key is ObjectAssociationType => Object.hasOwn(ObjectAssociationMap, key)

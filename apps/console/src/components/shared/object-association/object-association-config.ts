@@ -95,7 +95,7 @@ import {
   VulnerabilityOrderField,
   ActionPlanOrderField,
 } from '@repo/codegen/src/schema'
-import { ObjectAssociationMap } from '@/components/shared/enum-mapper/object-association-enum'
+import { isObjectAssociationType, ObjectAssociationMap } from '@/components/shared/enum-mapper/object-association-enum'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { type useQueryClient } from '@tanstack/react-query'
 import { type RequestDocument } from 'graphql-request'
@@ -1145,11 +1145,9 @@ export const getSectionDisplayName = (key: string): string => {
   return SECTION_DISPLAY_NAMES_OVERRIDES[key as AssociationSectionKey] ?? key.charAt(0).toUpperCase() + key.slice(1)
 }
 
-const isAssociationMapKey = (key: string): key is keyof typeof ObjectAssociationMap => key in ObjectAssociationMap
-
 export const getAssociationTypeLabel = (objectType: ObjectTypeObjects): string => {
   const { sectionKey } = OBJECT_QUERY_CONFIG[objectType]
-  return isAssociationMapKey(sectionKey) ? ObjectAssociationMap[sectionKey].label : getSectionDisplayName(sectionKey)
+  return isObjectAssociationType(sectionKey) ? ObjectAssociationMap[sectionKey].label : getSectionDisplayName(sectionKey)
 }
 
 export const buildSubcontrolWhere = (ownerID: string, hiddenIds: string[]): SubcontrolWhereInput => ({
