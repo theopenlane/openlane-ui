@@ -46,7 +46,7 @@ export default defineConfig({
     compatibilityDate: '2026-12-22',
     workersDev: true,
     previewUrls: true,
-    observability: { issues: { enabled: true } },
+    observability: { enabled: true, issues: { enabled: true }, logs: {enabled: true} },
     assets: {
       htmlHandling: 'none',
       notFoundHandling: 'none',
