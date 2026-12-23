@@ -24,7 +24,7 @@ export const ControlChipList: React.FC<ControlChipListProps> = ({ items, getHref
   }
 
   return (
-    <div role="presentation" className="flex flex-wrap items-center gap-1" onClick={(e) => e.stopPropagation()}>
+    <div role="presentation" className="flex flex-wrap items-center gap-1" onClick={(e) => e.stopPropagation()} onAuxClick={(e) => e.stopPropagation()}>
       <ShowMore items={items} renderItem={(item) => <ControlChip key={item.id} control={item} forceHref={getHref?.(item)} />} />
     </div>
   )

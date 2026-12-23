@@ -148,7 +148,7 @@ const suites: Suite[] = [
   { page: 'reviews', whereInput: 'ReviewWhereInput', fields: getReviewFilterFields(emptyEnumOptions(), [{ value: 'user:u1', label: 'User' }]), mapper: mapReviewFilterKey },
   { page: 'reviews (group owner)', whereInput: 'ReviewWhereInput', fields: getReviewFilterFields(emptyEnumOptions(), [{ value: 'group:g1', label: 'Group' }]), mapper: mapReviewFilterKey },
   { page: 'reviews/risk-review', whereInput: 'ReviewWhereInput', fields: REVIEW_FILTER_FIELDS },
-  { page: 'risks', whereInput: 'RiskWhereInput', fields: getRisksFilterFields(noOptions, noOptions, noOptions, noOptions, true), mapper: mapRiskFilterKey },
+  { page: 'risks', whereInput: 'RiskWhereInput', fields: getRisksFilterFields(noOptions, noOptions, noOptions, noOptions, true, true), mapper: mapRiskFilterKey },
   { page: 'scans', whereInput: 'ScanWhereInput', fields: getScanFilterFields(emptyEnumOptions()) },
   { page: 'standards', whereInput: 'StandardWhereInput', fields: getStandardsFilterFields() },
   { page: 'system-details', whereInput: 'SystemDetailWhereInput', fields: getSystemDetailFilterFields(emptyEnumOptions(), true) },

@@ -4,10 +4,10 @@ import { TableEmptyState } from '@/components/shared/table-empty-state/table-emp
 import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import React, { use, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { getRiskColumns } from '@/components/pages/protected/risks/table/columns.tsx'
+import { getRiskColumns, linkedControlsColumn } from '@/components/pages/protected/risks/table/columns.tsx'
 import { DEFAULT_PAGINATION } from '@/constants/pagination.ts'
 import { ExportExportFormat, ExportExportType, OrderDirection, RiskOrderField, type RiskWhereInput } from '@repo/codegen/src/schema.ts'
-import { type ColumnDef, type RowData, type VisibilityState } from '@theopenlane/ui/table-types'
+import { type VisibilityState } from '@theopenlane/ui/table-types'
 import { useDebounce } from '@uidotdev/usehooks'
 import { useRisks } from '@/lib/graphql-hooks/risk'
 import { PageHeading } from '@theopenlane/ui/page-heading'
@@ -28,6 +28,9 @@ import { TableKeyEnum } from '@theopenlane/ui/table-key'
 import { useStorageSearch } from '@/hooks/useStorageSearch'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { useSession } from 'next-auth/react'
+import { useModuleAccess } from '@/lib/subscription-plan/hooks/use-module-access'
+import { getIncludeVars } from '@/components/shared/crud-base/columns/get-include-vars'
+import { getExportFields } from '@/components/shared/crud-base/columns/get-export-fields'
 import { useSelectColumnVisibility } from '@/components/shared/column-visibility-menu/use-select-column-visibility'
 
 const RiskTable: React.FC = () => {
@@ -62,6 +65,7 @@ const RiskTable: React.FC = () => {
     createdAt: false,
     createdBy: false,
     delegateName: false,
+    controls: false,
   }
 
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => getInitialVisibility(TableKeyEnum.RISK, defaultVisibility))
@@ -89,10 +93,15 @@ const RiskTable: React.FC = () => {
     restorePage: { where, orderBy: orderByFilter, ready: filters !== null },
   })
 
+  const { hasObjectType } = useModuleAccess()
+  const hasControlAccess = hasObjectType(ObjectTypes.CONTROL) && hasObjectType(ObjectTypes.SUBCONTROL)
+  const includeVars = useMemo(() => getIncludeVars(hasControlAccess ? [linkedControlsColumn] : [], columnVisibility), [hasControlAccess, columnVisibility])
+
   const { risks, paginationMeta, isError, error } = useRisks({
     where,
     orderBy: orderByFilter,
     pagination,
+    includeVars,
     enabled: !!filters,
   })
 
@@ -111,8 +120,8 @@ const RiskTable: React.FC = () => {
   const isEditAllowed = canEdit(permission?.roles, session)
 
   const { columns, mappedColumns } = useMemo(
-    () => getRiskColumns({ userMap, tokenMap, convertToReadOnly, selectedRisks, setSelectedRisks, isEditAllowed }),
-    [userMap, tokenMap, convertToReadOnly, selectedRisks, isEditAllowed],
+    () => getRiskColumns({ userMap, tokenMap, convertToReadOnly, selectedRisks, setSelectedRisks, isEditAllowed, showLinkedControls: hasControlAccess }),
+    [userMap, tokenMap, convertToReadOnly, selectedRisks, isEditAllowed, hasControlAccess],
   )
 
   const effectiveColumnVisibility = useSelectColumnVisibility(columnVisibility, isEditAllowed)
@@ -131,10 +140,6 @@ const RiskTable: React.FC = () => {
     router.push(`/exposure/risks/create`)
   }
 
-  function isVisibleColumn<T extends RowData>(col: ColumnDef<T>): col is ColumnDef<T> & { accessorKey: string; header: string } {
-    return 'accessorKey' in col && typeof col.accessorKey === 'string' && typeof col.header === 'string' && columnVisibility[col.accessorKey] !== false
-  }
-
   const handleExportFile = () => {
     if (!risks || risks.length === 0) {
       return
@@ -143,7 +148,7 @@ const RiskTable: React.FC = () => {
     handleExport({
       exportType: ExportExportType.RISK,
       filters: JSON.stringify(where),
-      fields: columns.filter(isVisibleColumn).map((item) => (item.meta as { exportPrefix?: string })?.exportPrefix ?? item.accessorKey),
+      fields: getExportFields(columns, columnVisibility),
       format: ExportExportFormat.CSV,
     })
   }
@@ -173,6 +178,7 @@ const RiskTable: React.FC = () => {
           setSelectedRisks={setSelectedRisks}
           canEdit={canEdit}
           permission={permission}
+          hasControlAccess={hasControlAccess}
         />
         <DataTable
           sortFields={RISKS_SORT_FIELDS}
