@@ -2,7 +2,7 @@ import { test, expect, readManifest } from '../fixtures/auth'
 import { uniqueName, uniqueRef } from '../utils/unique'
 import { openRowAction } from '../utils/menu'
 import { confirmDestructive, expectMutationOk } from '../utils/mutations'
-import { createControl, createGroup, createSubcontrol, getOwnerApi, getSelf, addOrgMember, loginViaApi, gql, type ApiSession } from '../utils/api'
+import { createControl, createGroup, createSubcontrol, getOwnerApi, addOrgMember, gqlData, type ApiSession } from '../utils/api'
 import { registerAndVerify } from '../utils/registerUser'
 import { RUN_ID } from '../utils/constants'
 
@@ -18,12 +18,10 @@ const seedGroupWithMember = async (groupName: string): Promise<{ groupId: string
 
   const localPart = `e2e-groupmember-${RUN_ID}-${Date.now().toString(36)}`
   const email = `${localPart}@${ownerEmail.split('@')[1]}`
-  await registerAndVerify({ email })
-  const memberApi = await loginViaApi(email)
-  const { id: userId } = await getSelf(memberApi)
+  const { id: userId } = await registerAndVerify({ email })
   await addOrgMember(ownerApi, sharedOrgId, userId, 'MEMBER')
 
-  await gql(ownerApi, `mutation($input: CreateGroupMembershipInput!){ createGroupMembership(input: $input){ groupMembership { id } } }`, {
+  await gqlData(ownerApi, 'createGroupMembership', `mutation($input: CreateGroupMembershipInput!){ createGroupMembership(input: $input){ groupMembership { id } } }`, {
     input: { groupID: groupId, userID: userId, role: 'MEMBER' },
   })
 

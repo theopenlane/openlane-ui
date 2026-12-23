@@ -362,38 +362,33 @@ interface MemberEdge {
 }
 
 /** Find a user's orgMembership. Reads the `userID` scalar, not the `user{}` edge, which throws under FGA. */
-const findMembership = async (owner: ApiSession, organizationID: string, userID: string, tries = 12, delayMs = 500): Promise<MemberEdge> => {
-  for (let i = 0; i < tries; i++) {
-    const res = await gql<{ organization: { members: { edges: Array<{ node: MemberEdge }> } } }>(
-      owner,
-      `query($id: ID!){ organization(id: $id){ members(first: 100){ edges { node { id role userID } } } } }`,
-      { id: organizationID },
-    )
-    const node = (res.data?.organization?.members?.edges ?? []).map((e) => e.node).find((n) => n?.userID === userID)
-    if (node) return node
-    await sleep(delayMs)
-  }
-  throw new Error(`findMembership: no membership for user ${userID} in org ${organizationID}`)
+const findMembership = async (owner: ApiSession, organizationID: string, userID: string): Promise<MemberEdge | undefined> => {
+  const data = await gqlData<{ organization: { members: { edges: Array<{ node: MemberEdge }> } } }>(
+    owner,
+    'findMembership',
+    `query($id: ID!, $userID: String!){ organization(id: $id){ members(first: 1, where: { userID: $userID }){ edges { node { id role userID } } } } }`,
+    { id: organizationID, userID },
+  )
+  return data.organization.members.edges[0]?.node
 }
 
-/** Add a user to an org. createOrgMembership ignores the role argument and always lands them as MEMBER, so the role is patched after. */
+/** Give a user `role` in an org, whether or not core already auto-joined them by email domain. */
 export const addOrgMember = async (owner: ApiSession, organizationID: string, userID: string, role: SeedRole): Promise<void> => {
-  await gql(owner, `mutation($input: CreateOrgMembershipInput!){ createOrgMembership(input: $input){ orgMembership { id } } }`, { input: { organizationID, userID, role } })
-  if (role === 'MEMBER') return
-
-  const membership = await findMembership(owner, organizationID, userID)
-  for (let i = 0; i < 6; i++) {
-    const updated: GqlResult<{ updateOrgMembership: { orgMembership: { role: SeedRole } } }> = await gql(
-      owner,
-      `mutation($id: ID!, $input: UpdateOrgMembershipInput!){ updateOrgMembership(id: $id, input: $input){ orgMembership { role } } }`,
-      { id: membership.id, input: { role } },
-    )
-    if (updated.data?.updateOrgMembership?.orgMembership?.role === role) return
-    await sleep(1500)
+  const existing = await findMembership(owner, organizationID, userID)
+  if (!existing) {
+    await gqlData(owner, 'createOrgMembership', `mutation($input: CreateOrgMembershipInput!){ createOrgMembership(input: $input){ orgMembership { id } } }`, {
+      input: { organizationID, userID, role },
+    })
+  } else if (existing.role !== role) {
+    await gqlData(owner, 'updateOrgMembership', `mutation($id: ID!, $input: UpdateOrgMembershipInput!){ updateOrgMembership(id: $id, input: $input){ orgMembership { id } } }`, {
+      id: existing.id,
+      input: { role },
+    })
   }
-  const after = await findMembership(owner, organizationID, userID)
-  if (after.role !== role) {
-    throw new Error(`addOrgMember: could not elevate user ${userID} to ${role} (still ${after.role})`)
+
+  const actual = await findMembership(owner, organizationID, userID)
+  if (actual?.role !== role) {
+    throw new Error(`addOrgMember: user ${userID} is ${actual?.role ?? 'not a member'} in ${organizationID}, expected ${role}`)
   }
 }
 

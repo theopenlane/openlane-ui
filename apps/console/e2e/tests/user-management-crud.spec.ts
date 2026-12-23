@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 import { test, expect, readManifest } from '../fixtures/auth'
 import { confirmDestructiveDialog } from '../utils/menu'
 import { RUN_ID } from '../utils/constants'
-import { loginViaApi, createGroup, getSelf, addOrgMember, memberSeesOrg, roleOf, type ApiSession, getOwnerApi } from '../utils/api'
+import { createGroup, addOrgMember, roleOf, type ApiSession, getOwnerApi } from '../utils/api'
 import { expectMutationOk } from '../utils/mutations'
 import { registerAndVerify } from '../utils/registerUser'
 import { slideoutEdit, slideoutMenuAction, slideoutReady } from '../utils/slideout'
@@ -20,11 +20,8 @@ const seedThrowawayMember = async (sharedOrgId: string, allowedDomain: string): 
   const localPart = `e2e-throwaway-${RUN_ID}-${Date.now().toString(36)}-${counter++}`
   const email = `${localPart}@${allowedDomain}`
   const displayName = localPart
-  await registerAndVerify({ email })
-  const memberApi = await loginViaApi(email)
-  const { id: userId } = await getSelf(memberApi)
+  const { id: userId } = await registerAndVerify({ email })
   await addOrgMember(ownerApi, sharedOrgId, userId, 'MEMBER')
-  await memberSeesOrg(memberApi, sharedOrgId)
   return { email, displayName }
 }
 

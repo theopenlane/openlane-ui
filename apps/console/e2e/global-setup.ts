@@ -47,21 +47,16 @@ interface SeedRoleArgs {
   sharedOrgId: string
 }
 
-/** Register a role user, add them to the shared org with the mapped role, point their default org at the shared org. */
+/** Register a role user, add them to the shared org with the mapped role (core makes it their default org). */
 const seedRoleUser = async ({ role, ownerApi, sharedOrgId }: SeedRoleArgs): Promise<string> => {
   const email = emailFor(role)
-  await registerAndVerify({ email })
-
-  const userApi = await loginViaApi(email)
-  const { id: userId, settingId } = await getSelf(userApi)
+  const { id: userId } = await registerAndVerify({ email })
 
   await addOrgMember(ownerApi, sharedOrgId, userId, ROLE_MAP[role])
-  const joined = await memberSeesOrg(userApi, sharedOrgId)
+  const joined = await memberSeesOrg(await loginViaApi(email), sharedOrgId)
   if (!joined) {
     throw new Error(`global-setup: ${role} (${email}) never showed membership in shared org ${sharedOrgId}`)
   }
-
-  await setDefaultOrg(userApi, settingId, sharedOrgId)
 
   const browser = await chromium.launch()
   const context = await browser.newContext({ baseURL: BASE_URL })
