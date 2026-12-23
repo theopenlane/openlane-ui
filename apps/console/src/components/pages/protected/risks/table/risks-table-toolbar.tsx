@@ -1,9 +1,8 @@
 import { TableFilter } from '@/components/shared/table-filter/table-filter'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { LoaderCircle, SearchIcon, SquarePlus, Upload } from 'lucide-react'
 import { Input } from '@theopenlane/ui/input'
 import { getRisksFilterFields } from './table-config'
-import { type FilterField } from '@/types'
 import { useProgramSelect } from '@/lib/graphql-hooks/program'
 import Menu from '@/components/shared/menu/menu.tsx'
 import { type VisibilityState } from '@theopenlane/ui/table-types'
@@ -51,6 +50,7 @@ type TProps = {
   setSelectedRisks: React.Dispatch<React.SetStateAction<{ id: string }[]>>
   canEdit: (accessRole: TAccessRole[] | undefined, session?: Session | null) => boolean
   permission: TPermissionData | undefined
+  hasControlAccess: boolean
 }
 
 const RisksTableToolbar: React.FC<TProps> = ({
@@ -69,11 +69,11 @@ const RisksTableToolbar: React.FC<TProps> = ({
   setSelectedRisks,
   canEdit,
   permission,
+  hasControlAccess,
 }: TProps) => {
   const { data: session } = useSession()
   const openImport = useOpenImport()
   const { programOptions, isSuccess: isProgramsSuccess, hasProgramAccess } = useProgramSelect()
-  const [filterFields, setFilterFields] = useState<FilterField[] | undefined>(undefined)
   const [isBulkDeleteDialogOpen, setIsBulkDeleteDialogOpen] = useState(false)
   const { successNotification, errorNotification } = useNotification()
   const { mutateAsync: bulkDeleteRisks } = useBulkDeleteRisks()
@@ -88,13 +88,10 @@ const RisksTableToolbar: React.FC<TProps> = ({
   const { tagOptions: rawTagOptions } = useGetTags()
   const tagOptions = useMemo(() => rawTagOptions ?? [], [rawTagOptions])
 
-  useEffect(() => {
-    if (!isProgramsSuccess || !isTypeSuccess || !isCategorySuccess) return
-    if (filterFields) return
-    const fields = getRisksFilterFields(programOptions, riskKindOptions ?? [], riskCategoryOptions ?? [], tagOptions, hasProgramAccess)
-
-    setFilterFields(fields)
-  }, [filterFields, programOptions, riskKindOptions, riskCategoryOptions, isProgramsSuccess, hasProgramAccess, isTypeSuccess, isCategorySuccess, tagOptions])
+  const filterFields = useMemo(() => {
+    if (!isProgramsSuccess || !isTypeSuccess || !isCategorySuccess) return undefined
+    return getRisksFilterFields(programOptions, riskKindOptions ?? [], riskCategoryOptions ?? [], tagOptions, hasProgramAccess, hasControlAccess)
+  }, [programOptions, riskKindOptions, riskCategoryOptions, isProgramsSuccess, hasProgramAccess, hasControlAccess, isTypeSuccess, isCategorySuccess, tagOptions])
 
   const handleBulkDelete = async () => {
     if (!selectedRisks) {

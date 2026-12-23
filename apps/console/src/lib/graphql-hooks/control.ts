@@ -317,9 +317,10 @@ export const useUpdateControl = () => {
 
   return useMutation<UpdateControlMutation, unknown, UpdateControlMutationVariables>({
     mutationFn: async (variables) => client.request(UPDATE_CONTROL, variables),
-    onSuccess: () => {
+    onSuccess: (_, { input }) => {
       queryClient.invalidateQueries({ queryKey: ['controlsDiscussion'] })
       invalidateControlQueries(queryClient)
+      if (input.refCode) queryClient.invalidateQueries({ queryKey: ['risks'] })
     },
   })
 }
@@ -408,6 +409,7 @@ export const useDeleteControl = () => {
     mutationFn: async (variables) => client.request(DELETE_CONTROL, variables),
     onSuccess: () => {
       invalidateControlQueries(queryClient)
+      queryClient.invalidateQueries({ queryKey: ['risks'] })
     },
   })
 }
@@ -418,8 +420,9 @@ export const useCreateControl = () => {
 
   return useMutation<CreateControlMutation, unknown, CreateControlMutationVariables>({
     mutationFn: async (variables) => client.request(CREATE_CONTROL, variables),
-    onSuccess: () => {
+    onSuccess: (_, { input }) => {
       invalidateControlQueries(queryClient)
+      if (input.riskIDs?.length) queryClient.invalidateQueries({ queryKey: ['risks'] })
     },
   })
 }
@@ -761,6 +764,7 @@ export const useBulkDeleteControls = () => {
     mutationFn: async (variables) => client.request(BULK_DELETE_CONTROL, variables),
     onSuccess: () => {
       invalidateControlQueries(queryClient)
+      queryClient.invalidateQueries({ queryKey: ['risks'] })
     },
   })
 }
