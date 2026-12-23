@@ -2,6 +2,7 @@ env:
   RIVERBOAT_TAG: amd64-latest
   E2E_WORKERS: '4'
   E2E_PORT: '3001'
+  E2E_CORE_BRANCH: 'fix-autojoin-modules-disabled'
 
 agents:
   workload: standard
@@ -54,9 +55,31 @@ steps:
     artifact_paths:
       - 'console-next.tgz'
 
+  - label: ':golang: core branch build'
+    key: 'core-build'
+    timeout_in_minutes: 30
+    plugins:
+      - docker#v5.15.0:
+          image: golang:1.27.5
+          environment:
+            - E2E_CORE_BRANCH
+            - CGO_ENABLED=0
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              trap 'chown -R "$$(stat -c %u:%g /workdir)" /workdir' EXIT
+              git clone --depth=1 --branch "$$E2E_CORE_BRANCH" https://github.com/theopenlane/core.git /tmp/core
+              cd /tmp/core
+              go build -mod=readonly -gcflags=all=-l -ldflags='-s -w' -o /tmp/out/core
+              tar -C /tmp/out -czf /workdir/core-server.tgz core
+    artifact_paths:
+      - 'core-server.tgz'
+
   - label: ':performing_arts: console e2e %n'
     key: 'e2e'
-    depends_on: ['unit', 'build']
+    depends_on: ['unit', 'build', 'core-build']
     parallelism: 6
     timeout_in_minutes: 75
     plugins:
@@ -79,6 +102,8 @@ steps:
           download:
             - from: 'console-next.tgz'
               to: 'console/console-next.tgz'
+            - from: 'core-server.tgz'
+              to: 'core-server.tgz'
       - docker-compose#v5.18.0:
           run: e2e
           config:
@@ -98,7 +123,7 @@ steps:
   - &billing_e2e
     label: ':credit_card: billing e2e (Stripe sandbox)'
     key: 'billing'
-    depends_on: ['unit', 'build']
+    depends_on: ['unit', 'build', 'core-build']
     if: build.pull_request.repository.fork != true && (build.source == 'trigger_job' || '${STRIPE_VERSION_CHANGED:-false}' == 'true')
     timeout_in_minutes: 30
     secrets:

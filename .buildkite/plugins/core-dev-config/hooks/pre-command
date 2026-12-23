@@ -10,6 +10,10 @@ cd "${BUILDKITE_BUILD_CHECKOUT_PATH}"
 core_image=ghcr.io/theopenlane/core
 max_release_candidates=5
 
+if [[ -n "${E2E_CORE_BRANCH:-}" ]]; then
+  E2E_CORE_REF="${E2E_CORE_BRANCH}"
+fi
+
 if [[ -z "${E2E_CORE_REF:-}" ]]; then
   release_tags="$(git ls-remote --tags --refs --sort=-v:refname origin 'v*' | awk -F/ '$3 ~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ {print $3}')"
   checked=0
@@ -32,8 +36,8 @@ fi
 export E2E_CORE_REF
 
 echo "checking out core ${E2E_CORE_REF}"
-git fetch --depth=1 origin tag "${E2E_CORE_REF}"
-git checkout -q "${E2E_CORE_REF}"
+git fetch --depth=1 origin "${E2E_CORE_REF}"
+git checkout -q FETCH_HEAD
 
 copy() {
   if [[ ! -f "$2" ]]; then
