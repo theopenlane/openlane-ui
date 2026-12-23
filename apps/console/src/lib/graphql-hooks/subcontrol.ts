@@ -185,11 +185,12 @@ export const useUpdateSubcontrol = () => {
 
   return useMutation<UpdateSubcontrolMutation, unknown, UpdateSubcontrolMutationVariables>({
     mutationFn: async (variables) => client.request(UPDATE_SUBCONTROL, variables),
-    onSuccess: () => {
+    onSuccess: (_, { input }) => {
       queryClient.invalidateQueries({ queryKey: ['subcontrolsDiscussion'] })
       queryClient.invalidateQueries({ queryKey: ['subcontrols'] })
       queryClient.invalidateQueries({ queryKey: ['mappedControls'] })
       queryClient.invalidateQueries({ queryKey: CONTROL_GROUP_KEYS_QUERY_KEY })
+      if (input.refCode) queryClient.invalidateQueries({ queryKey: ['risks'] })
     },
   })
 }
@@ -218,6 +219,7 @@ export const useDeleteSubcontrol = () => {
       queryClient.invalidateQueries({ queryKey: ['subcontrols'] })
       queryClient.invalidateQueries({ queryKey: ['mappedControls'] })
       queryClient.invalidateQueries({ queryKey: CONTROL_GROUP_KEYS_QUERY_KEY })
+      queryClient.invalidateQueries({ queryKey: ['risks'] })
     },
   })
 }
@@ -228,10 +230,11 @@ export const useCreateSubcontrol = () => {
 
   return useMutation<CreateSubcontrolMutation, unknown, CreateSubcontrolMutationVariables>({
     mutationFn: async (variables) => client.request(CREATE_SUBCONTROL, variables),
-    onSuccess: () => {
+    onSuccess: (_, { input }) => {
       queryClient.invalidateQueries({ queryKey: ['subcontrols'] })
       queryClient.invalidateQueries({ queryKey: ['mappedControls'] })
       queryClient.invalidateQueries({ queryKey: CONTROL_GROUP_KEYS_QUERY_KEY })
+      if (input.riskIDs?.length) queryClient.invalidateQueries({ queryKey: ['risks'] })
     },
   })
 }
