@@ -102,8 +102,7 @@ steps:
           download:
             - from: 'console-next.tgz'
               to: 'console/console-next.tgz'
-            - from: 'core-server.tgz'
-              to: 'core-server.tgz'
+            - 'core-server.tgz'
       - docker-compose#v5.18.0:
           run: e2e
           config:
