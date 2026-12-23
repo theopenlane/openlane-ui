@@ -1,46 +1,62 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
-import { type ColumnDef } from '@theopenlane/ui/table-types'
+import { type ColumnDef, type VisibilityState } from '@theopenlane/ui/table-types'
 import { DataTable } from '@theopenlane/ui/data-table'
-import { Badge } from '@theopenlane/ui/badge'
-import { Button } from '@theopenlane/ui/button'
+import { CheckCheck, FileText, ShieldOff } from 'lucide-react'
 import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { TableKeyEnum } from '@theopenlane/ui/table-key'
-import { CheckCheck, FileText, ShieldOff } from 'lucide-react'
+import { useAsyncCommandSearch } from '@theopenlane/ui/use-async-command-search'
 import { useOrgTablePagination } from '@/hooks/use-org-table-state'
+import { useStorageSearch } from '@/hooks/useStorageSearch'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { useNotification } from '@/hooks/useNotification'
+import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
-import { formatDate } from '@/utils/date'
-import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
-import { AccessGrantAccessGrantScope, AccessGrantAccessGrantStatus, AccessGrantOrderField, OrderDirection } from '@repo/codegen/src/schema'
+import { createRowActionsColumn } from '@/components/shared/crud-base/columns/row-actions-column'
+import { getInitialVisibility } from '@/components/shared/column-visibility-menu/column-visibility-menu'
+import { whereGenerator } from '@/components/shared/table-filter/where-generator'
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
+import { AccessGrantOrderField, OrderDirection, type AccessGrantWhereInput } from '@repo/codegen/src/schema'
+import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { type AccessGrantNode, useApproveAccessGrant, useGetAccessGrants, useRevokeAccessGrant } from '@/lib/graphql-hooks/access-grant'
+import { canApproveGrant, canRevokeGrant } from './access-grant-status'
 import { AccessGrantDocumentsDialog } from './access-grant-documents-dialog'
-
-const documentsLabel = (grant: AccessGrantNode) => {
-  const named = grant.trustCenterDocs.edges?.length ?? 0
-  if (grant.scope === AccessGrantAccessGrantScope.SELECTED) return `${named} selected`
-  return named > 0 ? `Full access + ${named}` : 'Full access'
-}
-
-const isExpired = (grant: AccessGrantNode) => !!grant.expiresAt && new Date(grant.expiresAt).getTime() <= Date.now()
-
-const statusLabel = (grant: AccessGrantNode) => (isExpired(grant) ? 'Expired' : getEnumLabel(grant.status))
+import { AccessGrantsTableToolbar } from './access-grants-table-toolbar'
+import { ACCESS_GRANT_COLUMNS, ACCESS_GRANT_DEFAULT_VISIBILITY, accessGrantSearchWhere, mapAccessGrantFilterKey } from './table-config'
 
 const ACCESS_GRANT_ORDER = [{ field: AccessGrantOrderField.created_at, direction: OrderDirection.DESC }]
 
 const AccessGrantsTable = ({ canEdit }: { canEdit: boolean }) => {
-  const [pagination, setPagination] = useOrgTablePagination(DEFAULT_PAGINATION, TableKeyEnum.TRUST_CENTER_ACCESS_GRANTS)
+  const [searchTerm, setSearchTerm] = useStorageSearch(ObjectTypes.ACCESS_GRANT)
+  const { searchText, setSearchText, debouncedTerm, getIsSearching } = useAsyncCommandSearch({ controlled: { value: searchTerm, onValueChange: setSearchTerm } })
+  const [filters, setFilters] = useState<AccessGrantWhereInput | null>(null)
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => getInitialVisibility(TableKeyEnum.TRUST_CENTER_ACCESS_GRANTS, ACCESS_GRANT_DEFAULT_VISIBILITY))
+  const where = useMemo<AccessGrantWhereInput>(
+    () => ({ ...accessGrantSearchWhere(debouncedTerm), ...whereGenerator<AccessGrantWhereInput>(filters, mapAccessGrantFilterKey) }),
+    [debouncedTerm, filters],
+  )
+  const [pagination, setPagination] = useOrgTablePagination(DEFAULT_PAGINATION, TableKeyEnum.TRUST_CENTER_ACCESS_GRANTS, {
+    restorePage: { where: { search: debouncedTerm, filters }, orderBy: ACCESS_GRANT_ORDER, ready: filters !== null },
+  })
   const [editingGrant, setEditingGrant] = useState<AccessGrantNode | null>(null)
   const [revokingGrant, setRevokingGrant] = useState<AccessGrantNode | null>(null)
   const { successNotification, errorNotification } = useNotification()
-  const { grants, paginationMeta, isPending } = useGetAccessGrants({ pagination, orderBy: ACCESS_GRANT_ORDER })
+  const { grants, paginationMeta, isPending, isPlaceholderData, error } = useGetAccessGrants({ where, pagination, orderBy: ACCESS_GRANT_ORDER, enabled: filters !== null })
+  useQueryErrorNotification({ error, description: 'Failed to load document access' })
   const { mutateAsync: approveGrant, isPending: isApproving } = useApproveAccessGrant()
   const { mutateAsync: revokeGrant } = useRevokeAccessGrant()
 
   const columns = useMemo<ColumnDef<AccessGrantNode>[]>(() => {
+    if (!canEdit) return ACCESS_GRANT_COLUMNS
+
     const handleApprove = async (grant: AccessGrantNode) => {
+      if (!canApproveGrant(grant)) {
+        errorNotification({ title: 'Approve Failed', description: `Access for ${grant.email} has expired.` })
+        return
+      }
+
       try {
         await approveGrant({ approveAccessGrantId: grant.id })
         successNotification({ title: 'Access Approved', description: `Access for ${grant.email} has been approved.` })
@@ -49,47 +65,16 @@ const AccessGrantsTable = ({ canEdit }: { canEdit: boolean }) => {
       }
     }
 
-    const dataColumns: ColumnDef<AccessGrantNode>[] = [
-      { accessorKey: 'email', header: 'Email', size: 220 },
-      { accessorKey: 'name', header: 'Name', cell: ({ row }) => row.original.name || '-', size: 160 },
-      { accessorKey: 'companyName', header: 'Company', cell: ({ row }) => row.original.companyName || '-', size: 160 },
-      { accessorKey: 'status', header: 'Status', cell: ({ row }) => <Badge variant="document">{statusLabel(row.original)}</Badge>, size: 150 },
-      { accessorKey: 'scope', header: 'Documents', cell: ({ row }) => documentsLabel(row.original), size: 140 },
-      { accessorKey: 'grantedAt', header: 'Approved On', cell: ({ row }) => formatDate(row.original.grantedAt), size: 160 },
-      { accessorKey: 'expiresAt', header: 'Expires', cell: ({ row }) => formatDate(row.original.expiresAt), size: 160 },
-    ]
-
-    if (!canEdit) return dataColumns
-
     return [
-      ...dataColumns,
-      {
-        accessorKey: 'actions',
-        header: '',
-        size: 320,
-        cell: ({ row }) => {
-          const grant = row.original
-          const canApprove = grant.status !== AccessGrantAccessGrantStatus.ACTIVE && !isExpired(grant)
-
-          return (
-            <div className="flex items-center justify-end gap-2">
-              <Button variant="secondary" onClick={() => setEditingGrant(grant)} icon={<FileText size={16} />} iconPosition="left">
-                Documents
-              </Button>
-              {canApprove && (
-                <Button disabled={isApproving} onClick={() => void handleApprove(grant)} icon={<CheckCheck size={16} />} iconPosition="left">
-                  Approve
-                </Button>
-              )}
-              {grant.status !== AccessGrantAccessGrantStatus.REVOKED && (
-                <Button variant="secondary" onClick={() => setRevokingGrant(grant)} icon={<ShieldOff size={16} />} iconPosition="left">
-                  Revoke
-                </Button>
-              )}
-            </div>
-          )
-        },
-      },
+      ...ACCESS_GRANT_COLUMNS,
+      createRowActionsColumn<AccessGrantNode>({
+        label: 'Document access actions',
+        actions: [
+          { label: 'Approve', icon: <CheckCheck size={16} />, onClick: (grant) => void handleApprove(grant), disabled: isApproving, hidden: (grant) => !canApproveGrant(grant) },
+          { label: 'Documents', icon: <FileText size={16} />, onClick: setEditingGrant },
+          { label: 'Revoke', icon: <ShieldOff size={16} />, onClick: setRevokingGrant, hidden: (grant) => !canRevokeGrant(grant) },
+        ],
+      }),
     ]
   }, [approveGrant, canEdit, errorNotification, isApproving, successNotification])
 
@@ -121,15 +106,27 @@ const AccessGrantsTable = ({ canEdit }: { canEdit: boolean }) => {
         confirmationText="Revoke access"
       />
       {editingGrant && <AccessGrantDocumentsDialog grant={editingGrant} onClose={() => setEditingGrant(null)} />}
-      <DataTable
-        columns={columns}
-        data={grants}
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        paginationMeta={paginationMeta}
-        loading={isPending}
-        tableKey={TableKeyEnum.TRUST_CENTER_ACCESS_GRANTS}
-      />
+      <TableEmptyStateProvider noun="document access record" searchTerm={searchText} onSearchChange={setSearchText}>
+        <AccessGrantsTableToolbar
+          searching={getIsSearching(isPlaceholderData)}
+          searchText={searchText}
+          onSearchChange={setSearchText}
+          columnVisibility={columnVisibility}
+          setColumnVisibility={setColumnVisibility}
+          onFilterChange={setFilters}
+        />
+        <DataTable
+          columns={columns}
+          data={isPlaceholderData ? [] : grants}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          paginationMeta={paginationMeta}
+          loading={isPending || isPlaceholderData}
+          columnVisibility={columnVisibility}
+          tableKey={TableKeyEnum.TRUST_CENTER_ACCESS_GRANTS}
+          noDataMarkup={<TableEmptyState />}
+        />
+      </TableEmptyStateProvider>
     </div>
   )
 }

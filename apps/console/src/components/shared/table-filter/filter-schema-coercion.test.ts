@@ -33,6 +33,7 @@ import { getRisksFilterFields, mapRiskFilterKey } from '@/components/pages/prote
 import { getTasksFilterFields, getTaskQuickFilters } from '@/components/pages/protected/tasks/table/table-config'
 import { getTasksFilterFields as getStandardsFilterFields } from '@/components/pages/protected/standards/table/table-config'
 import { getSubprocessorsFilterFields } from '@/components/pages/protected/trust-center/subprocessors/table/table-config'
+import { accessGrantFilterFields, mapAccessGrantFilterKey } from '@/components/pages/protected/trust-center/access-grants/table-config'
 import { ndaRequestsFilterFields } from '@/components/pages/protected/trust-center/NDAs/table/table-config'
 import { trustCenterDocsFilterFields, mapTrustCenterDocFilterKey } from '@/components/pages/protected/trust-center/reports-and-certifications/table/table-config'
 import { getAuditorDashboardFilterFields, createAuditorControlsFilterMapper, getAuditorDashboardQuickFilters } from '@/components/pages/protected/auditor-dashboard/table/table-config'
@@ -153,6 +154,7 @@ const suites: Suite[] = [
   { page: 'standards', whereInput: 'StandardWhereInput', fields: getStandardsFilterFields() },
   { page: 'system-details', whereInput: 'SystemDetailWhereInput', fields: getSystemDetailFilterFields(emptyEnumOptions(), true) },
   { page: 'tasks', whereInput: 'TaskWhereInput', fields: getTasksFilterFields([], noOptions, noOptions, true) },
+  { page: 'trust-center/access-grants', whereInput: 'AccessGrantWhereInput', fields: accessGrantFilterFields, mapper: mapAccessGrantFilterKey },
   { page: 'trust-center/ndas', whereInput: 'TrustCenterNDARequestWhereInput', fields: ndaRequestsFilterFields },
   { page: 'trust-center/reports', whereInput: 'TrustCenterDocWhereInput', fields: trustCenterDocsFilterFields, mapper: mapTrustCenterDocFilterKey },
   { page: 'trust-center/subprocessors', whereInput: 'TrustCenterSubprocessorWhereInput', fields: getSubprocessorsFilterFields(noOptions) },
