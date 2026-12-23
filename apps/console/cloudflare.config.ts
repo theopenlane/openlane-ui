@@ -42,10 +42,12 @@ export default defineConfig({
   worker: defineWorker({
     name: 'openlane-ui',
     entrypoint: 'vinext/server/fetch-handler',
-    compatibilityDate: '2026-12-10',
+    placement: { mode: "smart" },
+    compatibilityDate: '2026-12-22',
     workersDev: true,
     previewUrls: true,
     observability: { enabled: true },
+    issues: { enabled: true },
     assets: {
       htmlHandling: 'none',
       notFoundHandling: 'none',
