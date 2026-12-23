@@ -14,7 +14,6 @@
   gap: 0.25rem;
 }
 @source "./**/*.{js,mjs,ts,jsx,tsx}";
-@source inline("border-controls border-subcontrols border-controlObjectives border-policies border-procedures border-programs border-tasks border-risks border-evidences border-groups border-scans border-campaigns border-assets border-entities border-identityHolders border-reviews border-findings border-remediations border-vulnerabilities border-actionPlans");
 @source inline("bg-input bg-accent border-border text-foreground text-btn-primary-text font-normal font-medium font-semibold text-xs text-sm text-base text-lg text-2xl leading-normal leading-snug tracking-tight");
 
 @variant dark (&:where(.dark, .dark *));
@@ -612,7 +611,7 @@
   --color-subcontrols: #fb7185;
   --color-control-objectives: #ffda42;
   --color-controlObjectives: #ffda42;
-  --color-controlImplementations: #c4b5a0;
+  --color-controlImplementations: #db8d70;
   --color-policies: #a78bfa;
   --color-groups: #fbbf24;
   --color-evidence: #93c5fd;
@@ -627,7 +626,7 @@
   --color-identityHolders: #e879f9;
   --color-remediations: #f97316;
   --color-actionPlans: #fbbf24;
-  --color-platforms: #94a3b8;
+  --color-platforms: #208cdf;
   --color-systemDetails: #14b8a6;
 
   /* Avatar */

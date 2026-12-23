@@ -12,6 +12,7 @@ import { detectFormat } from './usePlateEditor'
 import { type CommentEntityType, discussionPlugin } from '@theopenlane/ui/components/editor/plugins/discussion-kit.tsx'
 import { DEFAULT_EXPORT_TITLE, documentExportPlugin } from '@theopenlane/ui/components/editor/plugins/document-export-kit.tsx'
 import { suggestionPlugin } from '@theopenlane/ui/components/editor/plugins/suggestion-kit.tsx'
+import { useHasUnsavedSuggestions } from '@theopenlane/ui/components/ui/read-only-suggestion-toolbar-buttons.tsx'
 import { getObjectDisplayName } from '@/utils/object-display-name'
 import { stripUnsavedCommentMarks } from '@theopenlane/ui/components/editor/comment-utils.ts'
 import { type GetUserProfileQuery } from '@repo/codegen/src/schema.ts'
@@ -35,12 +36,26 @@ export type TPlateEditorProps = {
   containerClassName?: string
   onExportPdf?: () => void
   exportTitle?: string
+  canEditDocument?: boolean
+  onUnsavedSuggestionsChange?: (hasUnsavedSuggestions: boolean) => void
   ref?: Ref<PlateEditorRef>
 }
 
 export interface PlateEditorRef {
   insertContent: (text: string, clearBeforeInsert?: boolean) => void
   editor: ReturnType<typeof createPlateEditor>
+}
+
+const UnsavedSuggestionsReporter = ({ onChange }: { onChange: (hasUnsavedSuggestions: boolean) => void }) => {
+  const hasUnsavedSuggestions = useHasUnsavedSuggestions()
+
+  useEffect(() => {
+    onChange(hasUnsavedSuggestions)
+  }, [hasUnsavedSuggestions, onChange])
+
+  useEffect(() => () => onChange(false), [onChange])
+
+  return null
 }
 
 const PlateEditor = ({
@@ -61,6 +76,8 @@ const PlateEditor = ({
   containerClassName,
   onExportPdf,
   exportTitle,
+  canEditDocument = false,
+  onUnsavedSuggestionsChange,
   ref,
 }: TPlateEditorProps) => {
   const getPlugins = useCallback(() => EditorKitVariant[variant]({ toolbarClassName }) as PlatePlugin[], [variant, toolbarClassName])
@@ -106,6 +123,10 @@ const PlateEditor = ({
   useEffect(() => {
     editor.setOption(discussionPlugin, 'isCreate', !!isCreate)
   }, [editor, isCreate])
+
+  useEffect(() => {
+    editor.setOption(discussionPlugin, 'canEditDocument', canEditDocument)
+  }, [editor, canEditDocument])
 
   useEffect(() => {
     if (!entity || !userData?.user) return
@@ -210,6 +231,7 @@ const PlateEditor = ({
       >
         <Editor aria-label={ariaLabel ?? placeholder ?? 'Rich text editor'} placeholder={placeholder ?? 'Type a paragraph'} variant={readonly ? 'readonly' : undefined} />
       </EditorContainer>
+      {onUnsavedSuggestionsChange && <UnsavedSuggestionsReporter onChange={onUnsavedSuggestionsChange} />}
     </Plate>
   )
 }

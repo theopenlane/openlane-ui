@@ -115,7 +115,6 @@ export const GET_IDENTITY_HOLDER_OPTIONS = gql`
 export const IDENTITY_HOLDER = gql`
   query IdentityHolder($identityHolderId: ID!) {
     identityHolder(id: $identityHolderId) {
-      alternateEmail
       avatarRemoteURL
       emailAliases
       createdAt

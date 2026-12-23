@@ -43,10 +43,11 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
   const { mutateAsync: bulkDeleteNdaRequests } = useBulkDeleteTrustCenterNdaRequest()
   const debouncedSearch = useDebounce(searchTerm, 300)
 
-  const status = useMemo<TrustCenterNdaRequestTrustCenterNdaRequestStatus>(() => {
-    if (activeTab === 'signed') return TrustCenterNdaRequestTrustCenterNdaRequestStatus.SIGNED
-    if (activeTab === 'approved') return TrustCenterNdaRequestTrustCenterNdaRequestStatus.APPROVED
-    return requireApproval ? TrustCenterNdaRequestTrustCenterNdaRequestStatus.NEEDS_APPROVAL : TrustCenterNdaRequestTrustCenterNdaRequestStatus.REQUESTED
+  const statusFilter = useMemo<TrustCenterNdaRequestWhereInput>(() => {
+    if (activeTab === 'signed') return { status: TrustCenterNdaRequestTrustCenterNdaRequestStatus.SIGNED }
+    if (activeTab === 'approved') return { status: TrustCenterNdaRequestTrustCenterNdaRequestStatus.APPROVED }
+    if (requireApproval) return { status: TrustCenterNdaRequestTrustCenterNdaRequestStatus.NEEDS_APPROVAL }
+    return { statusIn: [TrustCenterNdaRequestTrustCenterNdaRequestStatus.REQUESTED, TrustCenterNdaRequestTrustCenterNdaRequestStatus.NEEDS_APPROVAL] }
   }, [activeTab, requireApproval])
 
   useEffect(() => {
@@ -56,11 +57,11 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
       query: { first: prev.pageSize },
     }))
     setSelectedRows([])
-  }, [status, setPagination])
+  }, [statusFilter, setPagination])
 
   const whereFilter = useMemo<TrustCenterNdaRequestWhereInput>(
     () => ({
-      status,
+      ...statusFilter,
       ...(debouncedSearch
         ? {
             or: [{ firstNameContainsFold: debouncedSearch }, { lastNameContainsFold: debouncedSearch }, { companyNameContainsFold: debouncedSearch }, { emailContainsFold: debouncedSearch }],
@@ -68,7 +69,7 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
         : {}),
       ...(filters ?? {}),
     }),
-    [status, debouncedSearch, filters],
+    [statusFilter, debouncedSearch, filters],
   )
 
   const { requests, paginationMeta, isFetching } = useGetTrustCenterNdaRequests({
@@ -95,6 +96,7 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
             })
           : undefined,
         autoApproved: !!request.autoApproved,
+        needsApproval: request.status === TrustCenterNdaRequestTrustCenterNdaRequestStatus.NEEDS_APPROVAL,
       })),
     [requests],
   )
@@ -102,8 +104,8 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
   const columns = useMemo(
     () =>
       getNdaRequestColumns({
-        showActions: requireApproval && activeTab === 'requested',
-        showApprovedOn: requireApproval && activeTab === 'approved',
+        showActions: activeTab === 'requested' && canRevoke && tableData.some((row) => row.needsApproval),
+        showApprovedOn: activeTab === 'approved',
         showSignedOn: activeTab === 'signed',
         showSelect: activeTab === 'signed' && canRevoke,
         selectedRows,
@@ -155,7 +157,7 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
         actionLoadingId,
         actionLoadingType,
       }),
-    [activeTab, actionLoadingId, actionLoadingType, canRevoke, errorNotification, requireApproval, selectedRows, successNotification, updateNdaRequest],
+    [activeTab, actionLoadingId, actionLoadingType, canRevoke, errorNotification, selectedRows, successNotification, tableData, updateNdaRequest],
   )
 
   const handleSearchTermChange = (value: string) => {
@@ -275,6 +277,7 @@ const NdaRequestsTable = ({ requireApproval, canRevoke }: NdaRequestsTableProps)
           approveAllLoading={approveAllLoading}
           approveAllDisabled={requests.length === 0}
           requireApproval={requireApproval}
+          canApprove={canRevoke}
           selectedCount={selectedRows.length}
           onRevokeAccessRequest={() => setRevokeDialogOpen(true)}
           revokeLoading={revokeLoading}
