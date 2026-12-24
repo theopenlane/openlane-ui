@@ -1,5 +1,5 @@
 import { test, expect, readManifest } from '../fixtures/auth'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { test as freshTest } from '@playwright/test'
 import { seedLoggedInUser } from '../utils/seedUser'
 import { loginViaApi, createInternalPolicy } from '../utils/api'
@@ -141,12 +141,22 @@ test.describe('cross-cutting — sidebar toggle', () => {
   })
 })
 
+// The shortcut listeners attach once the dashboard mounts, which can be after the load event that
+// page.goto waits for, so an early press is lost. Checks before each press because Cmd/Ctrl+K toggles.
+const openWithShortcut = async (page: Page, shortcut: string, input: Locator) => {
+  await expect(async () => {
+    if (!(await input.isVisible())) {
+      await page.keyboard.press(shortcut)
+    }
+    await expect(input).toBeVisible({ timeout: 1_000 })
+  }).toPass({ timeout: 15_000 })
+}
+
 test.describe('cross-cutting — global shortcuts', () => {
   test('Cmd/Ctrl+K opens the command menu; Esc closes it', async ({ page }) => {
     await page.goto('/dashboard')
-    await page.keyboard.press('ControlOrMeta+k')
     const cmdInput = page.getByPlaceholder(/type a command or search/i)
-    await expect(cmdInput).toBeVisible()
+    await openWithShortcut(page, 'ControlOrMeta+k', cmdInput)
 
     await page.keyboard.press('Escape')
     await expect(cmdInput).toBeHidden()
@@ -154,9 +164,8 @@ test.describe('cross-cutting — global shortcuts', () => {
 
   test('Cmd/Ctrl+K toggles the command menu (open then close on re-press)', async ({ page }) => {
     await page.goto('/dashboard')
-    await page.keyboard.press('ControlOrMeta+k')
     const cmdInput = page.getByPlaceholder(/type a command or search/i)
-    await expect(cmdInput).toBeVisible({ timeout: 10_000 })
+    await openWithShortcut(page, 'ControlOrMeta+k', cmdInput)
 
     await page.keyboard.press('ControlOrMeta+k')
     await expect(cmdInput).toBeHidden({ timeout: 5_000 })
@@ -164,9 +173,8 @@ test.describe('cross-cutting — global shortcuts', () => {
 
   test('Cmd/Ctrl+K → typing "policies" → Enter routes to /policies', async ({ page }) => {
     await page.goto('/dashboard')
-    await page.keyboard.press('ControlOrMeta+k')
     const cmdInput = page.getByPlaceholder(/type a command or search/i)
-    await expect(cmdInput).toBeVisible({ timeout: 10_000 })
+    await openWithShortcut(page, 'ControlOrMeta+k', cmdInput)
 
     await cmdInput.fill('Policies')
     await page.keyboard.press('Enter')
@@ -176,15 +184,13 @@ test.describe('cross-cutting — global shortcuts', () => {
 
   test('Cmd/Ctrl+/ opens the global search dialog', async ({ page }) => {
     await page.goto('/dashboard')
-    await page.keyboard.press('ControlOrMeta+/')
-    await expect(page.getByPlaceholder(/^search\.\.\.$/i)).toBeVisible()
+    await openWithShortcut(page, 'ControlOrMeta+/', page.getByPlaceholder(/^search\.\.\.$/i))
   })
 
   test('Cmd/Ctrl+/ search shows "No results found" for an unmatched query', async ({ page }) => {
     await page.goto('/dashboard')
-    await page.keyboard.press('ControlOrMeta+/')
     const searchInput = page.getByPlaceholder(/^search\.\.\.$/i)
-    await expect(searchInput).toBeVisible({ timeout: 10_000 })
+    await openWithShortcut(page, 'ControlOrMeta+/', searchInput)
 
     await searchInput.fill(`zzzzz-no-match-${Date.now().toString(36)}`)
 
@@ -193,9 +199,8 @@ test.describe('cross-cutting — global shortcuts', () => {
 
   test('Cmd/Ctrl+/ search dialog accepts typed input', async ({ page }) => {
     await page.goto('/dashboard')
-    await page.keyboard.press('ControlOrMeta+/')
     const searchInput = page.getByPlaceholder(/^search\.\.\.$/i)
-    await expect(searchInput).toBeVisible({ timeout: 10_000 })
+    await openWithShortcut(page, 'ControlOrMeta+/', searchInput)
 
     await searchInput.fill('hello')
     await expect(searchInput).toHaveValue('hello')

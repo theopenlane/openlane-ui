@@ -1,4 +1,4 @@
-import { outfit, mincho, jetBrainsMono } from '../fonts'
+import { outfit, jetBrainsMono } from '../fonts'
 import { SessionProvider } from 'next-auth/react'
 import { Toaster } from '@theopenlane/ui/toaster'
 import Providers from './providers'
@@ -47,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }):
         {recaptchaSiteKey && <Script src={`https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`} strategy="lazyOnload" />}
         <OfficialOnly strict>{pirschAnalyticsKey && <Script defer src="https://api.pirsch.io/pa.js" id="pianjs" data-code={pirschAnalyticsKey} strategy="lazyOnload" />}</OfficialOnly>
       </head>
-      <body className={`${outfit.variable} ${mincho.variable} ${jetBrainsMono.variable} font-sans w-full overscroll-none`}>
+      <body className={`${outfit.variable} ${jetBrainsMono.variable} font-sans w-full overscroll-none`}>
         <GlobalBanners />
         <SessionProvider refetchOnWindowFocus={false}>
           <Providers>{children}</Providers>

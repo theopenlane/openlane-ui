@@ -1,8 +1,9 @@
 'use client'
 
-import { DashboardLayout } from '@/components/layouts/dashboard/dashboard.tsx'
-import ErrorPage from '@/components/shared/error/error-page.tsx'
+import dynamic from 'next/dynamic'
+
+const NotFoundPage = dynamic(() => import('@/components/shared/error/not-found-page'))
 
 export default function NotFound() {
-  return <DashboardLayout error={<ErrorPage />} />
+  return <NotFoundPage />
 }

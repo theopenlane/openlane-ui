@@ -39,4 +39,9 @@ if [[ -f /workdir/console-next.tgz ]]; then
   export E2E_SKIP_BUILD=1
 fi
 
+# balances shards by duration, update when the shard count or test mix changes
+if [[ "${TOTAL}" == 6 ]]; then
+  export PWTEST_SHARD_WEIGHTS=288:135:219:329:295:240
+fi
+
 bash e2e/run-prod-suite.sh --shard="${SHARD}/${TOTAL}" --reporter=blob,junit "$@"
