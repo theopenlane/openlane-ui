@@ -62,7 +62,7 @@ const toTaskFormValues = (task: NonNullable<TaskQuery['task']>) => ({
   title: task.title ?? '',
   details: task.details ?? '',
   due: task.due ? new Date(task.due as string) : null,
-  assigneeID: task.assignee?.id,
+  assigneeID: task.assigneeID ?? task.assignee?.id,
   taskKindName: task.taskKindName ?? undefined,
   status: task.status ? Object.values(TaskTaskStatus).find((type) => type === task.status) : undefined,
   tags: task.tags ?? [],

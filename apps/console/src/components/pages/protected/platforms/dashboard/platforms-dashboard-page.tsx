@@ -1,5 +1,8 @@
 'use client'
 
+import { type AuthorUser } from '@/lib/authors'
+import { MemberDisplay } from '@/components/shared/user-display/author-cell'
+import { useOrgMemberMap } from '@/lib/graphql-hooks/member'
 import React, { use, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
@@ -44,6 +47,7 @@ const PlatformsDashboardPage: React.FC = () => {
   const { data: orgPermission } = useOrganizationRoles()
   const canCreatePlatform = hasPermission(orgPermission?.roles, AccessEnum.CanCreatePlatform, session)
   const { platformsNodes, isLoading, isSuccess } = usePlatformsWithFilter({})
+  const { userMap } = useOrgMemberMap(platformsNodes.map((platform) => platform.platformOwnerID ?? platform.businessOwnerUserID))
   const { mutateAsync: createPlatform, isPending: isCreatePending } = useCreatePlatform()
   const { mutateAsync: updatePlatform, isPending: isUpdatePending } = useUpdatePlatform()
 
@@ -184,7 +188,7 @@ const PlatformsDashboardPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {platformsNodes.map((platform) => (
-              <PlatformCard key={platform.id} platform={platform} />
+              <PlatformCard key={platform.id} platform={platform} owner={userMap[platform.platformOwnerID ?? platform.businessOwnerUserID ?? '']} />
             ))}
           </div>
         </>
@@ -209,10 +213,10 @@ const PlatformsDashboardPage: React.FC = () => {
   )
 }
 
-const PlatformCard: React.FC<{ platform: PlatformsNodeNonNull }> = ({ platform }) => {
+const PlatformCard: React.FC<{ platform: PlatformsNodeNonNull; owner?: AuthorUser }> = ({ platform, owner }) => {
   const plateEditorHelper = usePlateEditor()
 
-  const ownerName = platform.platformOwner?.displayName ?? platform.businessOwnerUser?.displayName ?? platform.businessOwnerGroup?.name ?? platform.businessOwner ?? null
+  const ownerName = owner?.displayName ?? platform.platformOwner?.displayName ?? platform.businessOwnerUser?.displayName ?? platform.businessOwnerGroup?.name ?? platform.businessOwner ?? null
 
   const ownerIcon = platform.businessOwnerGroup ? <Users size={14} className="text-muted-foreground shrink-0" /> : <User size={14} className="text-muted-foreground shrink-0" />
 
@@ -256,7 +260,10 @@ const PlatformCard: React.FC<{ platform: PlatformsNodeNonNull }> = ({ platform }
         {ownerName && (
           <div className="flex items-center gap-1 text-sm text-muted-foreground truncate">
             {ownerIcon}
-            <span className="truncate">Owner: {ownerName}</span>
+            <span>Owner:</span>
+            <MemberDisplay isDeleted={owner?.isDeleted} displayName={ownerName}>
+              <span className="truncate">{ownerName}</span>
+            </MemberDisplay>
           </div>
         )}
 

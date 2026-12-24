@@ -3857,6 +3857,7 @@ export interface GetDocumentationTasksQuery {
         status: Types.TaskTaskStatus
         due: string | null
         updatedAt: any
+        assigneeID: string | null
         assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
       } | null
     } | null> | null
@@ -5354,7 +5355,7 @@ export interface GetFindingRemediationWorkQuery {
     tasks: {
       totalCount: number
       edges: Array<{
-        node: { id: string; displayID: string; title: string; status: Types.TaskTaskStatus; due: string | null; assignee: { id: string; displayName: string } | null } | null
+        node: { id: string; displayID: string; title: string; status: Types.TaskTaskStatus; due: string | null; assigneeID: string | null; assignee: { id: string; displayName: string } | null } | null
       } | null> | null
     }
     actionPlans: {
@@ -7174,6 +7175,7 @@ export interface OrgMembershipsQuery {
     edges: Array<{
       node: {
         id: string
+        isDeleted: boolean | null
         createdAt: any
         role: Types.OrgMembershipRole
         additionalRoles: Array<string> | null
@@ -7201,7 +7203,9 @@ export type OrgMembershipsByIdsQueryVariables = Exact<{
 }>
 
 export interface OrgMembershipsByIdsQuery {
-  orgMemberships: { edges: Array<{ node: { user: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } } | null } | null> | null }
+  orgMemberships: {
+    edges: Array<{ node: { isDeleted: boolean | null; user: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } } | null } | null> | null
+  }
 }
 
 export type OrgMembershipsExportQueryVariables = Exact<{
@@ -7217,6 +7221,7 @@ export interface OrgMembershipsExportQuery {
     edges: Array<{
       node: {
         id: string
+        isDeleted: boolean | null
         createdAt: any
         role: Types.OrgMembershipRole
         additionalRoles: Array<string> | null
@@ -7233,10 +7238,11 @@ export interface OrgMembershipsExportQuery {
 export type GetOrgMemberNamesQueryVariables = Exact<{
   where?: Types.OrgMembershipWhereInput | null | undefined
   first?: number | null | undefined
+  after?: any
 }>
 
 export interface GetOrgMemberNamesQuery {
-  orgMemberships: { edges: Array<{ node: { id: string; user: { id: string; displayName: string } } | null } | null> | null }
+  orgMemberships: { pageInfo: { endCursor: any; hasNextPage: boolean }; edges: Array<{ node: { id: string; user: { id: string; displayName: string } } | null } | null> | null }
 }
 
 export type NarrativesWithFilterQueryVariables = Exact<{
@@ -7973,7 +7979,9 @@ export interface PlatformsWithFilterQuery {
         updatedBy: string | null
         platformOwnerID: string | null
         businessOwner: string | null
+        businessOwnerUserID: string | null
         technicalOwner: string | null
+        technicalOwnerUserID: string | null
         platformOwner: { id: string; displayName: string; email: string } | null
         businessOwnerUser: { id: string; displayName: string; email: string } | null
         businessOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
@@ -8038,10 +8046,14 @@ export interface PlatformQuery {
     dataFlowSummary: string | null
     trustBoundaryDescription: string | null
     businessOwner: string | null
+    businessOwnerUserID: string | null
     technicalOwner: string | null
+    technicalOwnerUserID: string | null
     platformOwnerID: string | null
     internalOwner: string | null
+    internalOwnerUserID: string | null
     securityOwner: string | null
+    securityOwnerUserID: string | null
     businessOwnerUser: { id: string; displayName: string; email: string } | null
     businessOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
     businessOwnerGroup: { id: string; name: string } | null
@@ -8532,6 +8544,7 @@ export interface GetProgramWorkTasksQuery {
         status: Types.TaskTaskStatus
         due: string | null
         createdAt: any
+        assigneeID: string | null
         assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
         controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
         internalPolicies: { edges: Array<{ node: { id: string; name: string } | null } | null> | null }
@@ -8916,6 +8929,7 @@ export interface GetProgramDashboardQuery {
         status: Types.ProgramProgramStatus
         endDate: any
         startDate: any
+        programOwnerID: string | null
         programOwner: { id: string; displayName: string } | null
         openTasks: { totalCount: number }
         controls: { totalCount: number }
@@ -11416,6 +11430,8 @@ export interface TasksWithFilterQuery {
         source: string | null
         sourceKey: string | null
         metadata: any
+        assignerID: string | null
+        assigneeID: string | null
         assigner: { displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
         assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
       } | null
@@ -11456,6 +11472,7 @@ export type TaskQueryVariables = Exact<{
 export interface TaskQuery {
   task: {
     tags: Array<string> | null
+    assigneeID: string | null
     id: string
     taskKindName: string | null
     title: string
@@ -13102,7 +13119,7 @@ export interface GetVulnerabilityRemediationWorkQuery {
     tasks: {
       totalCount: number
       edges: Array<{
-        node: { id: string; displayID: string; title: string; status: Types.TaskTaskStatus; due: string | null; assignee: { id: string; displayName: string } | null } | null
+        node: { id: string; displayID: string; title: string; status: Types.TaskTaskStatus; due: string | null; assigneeID: string | null; assignee: { id: string; displayName: string } | null } | null
       } | null> | null
     }
     actionPlans: {

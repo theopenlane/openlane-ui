@@ -2,7 +2,7 @@
 import { type ColumnDef } from '@theopenlane/ui/table-types'
 import { GlobeIcon, LockIcon, StarsIcon } from 'lucide-react'
 import { type Group, type User } from '@repo/codegen/src/schema'
-import { type AuthorToken } from '@/lib/authors'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import AvatarList from '@/components/shared/avatar-list/avatar-list'
 import TagChip from '@/components/shared/tag-chip.tsx/tag-chip'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
@@ -11,7 +11,7 @@ import { TruncatedCell } from '@theopenlane/ui/data-table'
 import { getMappedColumns } from '@/components/shared/crud-base/columns/get-mapped-columns'
 
 type Params = {
-  userMap?: Record<string, User>
+  userMap?: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
 }
 

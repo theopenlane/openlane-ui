@@ -1,8 +1,7 @@
 import { type ColumnDef } from '@theopenlane/ui/table-types'
-import { type User } from '@repo/codegen/src/schema'
 import { type TasksWithFilterNode } from '@/lib/graphql-hooks/task'
-import { type AuthorToken } from '@/lib/authors'
-import { Avatar } from '@/components/shared/avatar/avatar.tsx'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
+import { UserCell } from '@/components/shared/crud-base/columns/user-cell'
 import { formatDate } from '@/utils/date'
 import { TaskStatusIconMapper } from '@/components/shared/enum-mapper/task-enum'
 import AssigneeCell from './assignee-cell'
@@ -16,7 +15,7 @@ import { createSelectColumn } from '@/components/shared/crud-base/columns/select
 import { Badge } from '@theopenlane/ui/badge'
 
 type ColumnOptions = {
-  userMap: Record<string, User>
+  userMap: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
   convertToReadOnly?: (data: string, padding?: number, style?: React.CSSProperties) => React.JSX.Element
   selectedTasks: { id: string }[]
@@ -76,15 +75,7 @@ export const getTaskColumns = ({ userMap, tokenMap, convertToReadOnly, selectedT
       meta: {
         exportPrefix: 'assigner.displayName',
       },
-      cell: ({ row }) => {
-        const fullName = row.original.assigner?.displayName
-        return (
-          <div className="flex items-center space-x-1">
-            <Avatar entity={row.original.assigner} className="w-[28px] h-[28px]" />
-            <p>{fullName}</p>
-          </div>
-        )
-      },
+      cell: ({ row }) => <UserCell user={userMap[row.original.assignerID ?? ''] ?? row.original.assigner} fallback="-" className="h-7 w-7" />,
       size: 160,
     },
     {
@@ -93,7 +84,7 @@ export const getTaskColumns = ({ userMap, tokenMap, convertToReadOnly, selectedT
       meta: {
         exportPrefix: 'assignee.displayName',
       },
-      cell: ({ row }) => <AssigneeCell assignee={row.original.assignee ?? undefined} taskId={row.original.id ?? ''} />,
+      cell: ({ row }) => <AssigneeCell assignee={userMap[row.original.assigneeID ?? ''] ?? row.original.assignee} taskId={row.original.id ?? ''} />,
       size: 160,
     },
     {

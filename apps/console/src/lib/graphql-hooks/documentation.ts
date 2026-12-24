@@ -1,3 +1,4 @@
+import { useOrgMemberMap } from '@/lib/graphql-hooks/member'
 import { useQuery } from '@tanstack/react-query'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { resolveTasksWhere } from '@/lib/graphql-hooks/task-where'
@@ -16,7 +17,7 @@ import type {
   Risk,
   RiskOrder,
   RiskWhereInput,
-  Task,
+  GetDocumentationTasksQuery,
   TaskOrder,
   TaskWhereInput,
 } from '@repo/codegen/src/schema'
@@ -79,18 +80,19 @@ export const useDocumentationProcedures = ({ where, orderBy, pagination, enabled
   }
 }
 
-type DocTasksQuery = { tasks: Connection<Pick<Task, 'id' | 'title' | 'taskKindName' | 'status' | 'due' | 'updatedAt' | 'assignee'>> }
 export const useDocumentationTasks = ({ where, orderBy, pagination, enabled = true }: UseDocListArgs<TaskWhereInput, TaskOrder>) => {
   const { client } = useGraphQLClient()
   const effectiveWhere = resolveTasksWhere(where)
 
-  const queryResult = useQuery<DocTasksQuery>({
+  const queryResult = useQuery<GetDocumentationTasksQuery>({
     queryKey: ['tasks', 'documentation-tab', effectiveWhere, orderBy, pagination?.page, pagination?.pageSize],
     queryFn: () => client.request(GET_DOCUMENTATION_TASKS, { where: effectiveWhere, orderBy, ...pagination?.query }),
     enabled,
   })
 
-  const tasks = getNodes(queryResult.data?.tasks)
+  const nodes = getNodes(queryResult.data?.tasks)
+  const { userMap } = useOrgMemberMap(nodes.map((task) => task.assigneeID))
+  const tasks = nodes.map((task) => ({ ...task, assignee: userMap[task.assigneeID ?? ''] ?? task.assignee }))
 
   return {
     ...queryResult,

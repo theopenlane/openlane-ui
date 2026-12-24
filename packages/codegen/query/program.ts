@@ -405,6 +405,7 @@ export const GET_PROGRAM_DASHBOARD = gql`
           status
           endDate
           startDate
+          programOwnerID
           programOwner {
             id
             displayName

@@ -1,5 +1,7 @@
 'use client'
 
+import { MemberDisplay } from '@/components/shared/user-display/author-cell'
+import { useOrgMemberMap } from '@/lib/graphql-hooks/member'
 import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
@@ -109,6 +111,21 @@ const PlatformDetailPage: React.FC<PlatformDetailPageProps> = ({ platformId, onC
   const [hideOutOfScope, setHideOutOfScope] = useState(true)
 
   const platform = data?.platform
+  const { userMap } = useOrgMemberMap([platform?.platformOwnerID, platform?.businessOwnerUserID, platform?.technicalOwnerUserID, platform?.internalOwnerUserID, platform?.securityOwnerUserID])
+  const resolveOwner = (id: string | null | undefined, user: PlatformDetail['platformOwner'] | undefined) => {
+    const member = id ? userMap[id] : undefined
+    const owner = user ?? member
+    if (!owner) return null
+
+    return { id: owner.id, displayName: owner.displayName, email: user?.email, isDeleted: member?.isDeleted }
+  }
+
+  const platformOwner = resolveOwner(platform?.platformOwnerID, platform?.platformOwner)
+  const businessOwnerUser = resolveOwner(platform?.businessOwnerUserID, platform?.businessOwnerUser)
+  const technicalOwnerUser = resolveOwner(platform?.technicalOwnerUserID, platform?.technicalOwnerUser)
+  const internalOwnerUser = resolveOwner(platform?.internalOwnerUserID, platform?.internalOwnerUser)
+  const securityOwnerUser = resolveOwner(platform?.securityOwnerUserID, platform?.securityOwnerUser)
+
   const areLinksPending = isAssetsPending || isVendorsPending
   const areLinksLoaded = isAssetsLoaded && isVendorsLoaded
   const canEditPlatform = canEdit(permission?.roles, session)
@@ -140,28 +157,28 @@ const PlatformDetailPage: React.FC<PlatformDetailPageProps> = ({ platformId, onC
     scopeName: platform.scopeName,
     environmentName: platform.environmentName,
     containsPii: platform.containsPii ?? false,
-    platformOwner: platform.platformOwnerID ? { type: 'user' as const, value: platform.platformOwnerID, displayName: platform.platformOwner?.displayName ?? platform.platformOwnerID } : undefined,
+    platformOwner: platform.platformOwnerID ? { type: 'user' as const, value: platform.platformOwnerID, displayName: platformOwner?.displayName ?? platform.platformOwnerID } : undefined,
     businessOwner: normalizeResponsibilityField({
       personnel: platform.businessOwnerIdentityHolder,
-      user: platform.businessOwnerUser ? { id: platform.businessOwnerUser.id, displayName: platform.businessOwnerUser.displayName } : null,
+      user: businessOwnerUser,
       group: platform.businessOwnerGroup ? { id: platform.businessOwnerGroup.id, displayName: platform.businessOwnerGroup.name } : null,
       stringValue: platform.businessOwner,
     }),
     technicalOwner: normalizeResponsibilityField({
       personnel: platform.technicalOwnerIdentityHolder,
-      user: platform.technicalOwnerUser ? { id: platform.technicalOwnerUser.id, displayName: platform.technicalOwnerUser.displayName } : null,
+      user: technicalOwnerUser,
       group: platform.technicalOwnerGroup ? { id: platform.technicalOwnerGroup.id, displayName: platform.technicalOwnerGroup.name } : null,
       stringValue: platform.technicalOwner,
     }),
     internalOwner: normalizeResponsibilityField({
       personnel: platform.internalOwnerIdentityHolder,
-      user: platform.internalOwnerUser ? { id: platform.internalOwnerUser.id, displayName: platform.internalOwnerUser.displayName } : null,
+      user: internalOwnerUser,
       group: platform.internalOwnerGroup ? { id: platform.internalOwnerGroup.id, displayName: platform.internalOwnerGroup.name } : null,
       stringValue: platform.internalOwner,
     }),
     securityOwner: normalizeResponsibilityField({
       personnel: platform.securityOwnerIdentityHolder,
-      user: platform.securityOwnerUser ? { id: platform.securityOwnerUser.id, displayName: platform.securityOwnerUser.displayName } : null,
+      user: securityOwnerUser,
       group: platform.securityOwnerGroup ? { id: platform.securityOwnerGroup.id, displayName: platform.securityOwnerGroup.name } : null,
       stringValue: platform.securityOwner,
     }),
@@ -222,15 +239,20 @@ const PlatformDetailPage: React.FC<PlatformDetailPageProps> = ({ platformId, onC
 
   if (!platform) return null
 
-  const renderOwner = (label: string, icon: React.ReactNode, name?: string | null, email?: string | null) => {
+  const renderOwner = (label: string, icon: React.ReactNode, owner: ReturnType<typeof resolveOwner>, fallbackName?: string | null) => {
+    const name = owner?.displayName ?? fallbackName
+    const email = owner?.email
     if (!name && !email) return null
+
     return (
       <PropertyRow icon={icon} label={label}>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="min-w-0 wrap-anywhere">{name || email}</span>
-          {name && email && <span className="min-w-0 wrap-anywhere text-muted-foreground text-xs">({email})</span>}
-          {email && <CopyIconButton value={email} label="email" />}
-        </div>
+        <MemberDisplay isDeleted={owner?.isDeleted} displayName={name}>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="min-w-0 wrap-anywhere">{name || email}</span>
+            {name && email && <span className="min-w-0 wrap-anywhere text-muted-foreground text-xs">({email})</span>}
+            {email && <CopyIconButton value={email} label="email" />}
+          </div>
+        </MemberDisplay>
       </PropertyRow>
     )
   }
@@ -262,47 +284,27 @@ const PlatformDetailPage: React.FC<PlatformDetailPageProps> = ({ platformId, onC
   const ownershipSidebar = (
     <div className="space-y-4">
       <PropertyCard title="Ownership">
-        {platform.platformOwner && renderOwner('Platform Owner', <User size={16} />, platform.platformOwner.displayName, platform.platformOwner.email)}
-        {(platform.businessOwnerUser || platform.businessOwnerGroup || platform.businessOwner) &&
-          renderOwner(
-            'Business Owner',
-            platform.businessOwnerGroup ? <Users size={16} /> : <User size={16} />,
-            platform.businessOwnerUser?.displayName ?? platform.businessOwnerGroup?.name ?? platform.businessOwner,
-            platform.businessOwnerUser?.email,
-          )}
-        {(platform.technicalOwnerUser || platform.technicalOwnerGroup || platform.technicalOwner) &&
-          renderOwner(
-            'Technical Owner',
-            platform.technicalOwnerGroup ? <Users size={16} /> : <User size={16} />,
-            platform.technicalOwnerUser?.displayName ?? platform.technicalOwnerGroup?.name ?? platform.technicalOwner,
-            platform.technicalOwnerUser?.email,
-          )}
-        {(platform.internalOwnerUser || platform.internalOwnerGroup || platform.internalOwner) &&
-          renderOwner(
-            'Internal Owner',
-            platform.internalOwnerGroup ? <Users size={16} /> : <User size={16} />,
-            platform.internalOwnerUser?.displayName ?? platform.internalOwnerGroup?.name ?? platform.internalOwner,
-            platform.internalOwnerUser?.email,
-          )}
-        {(platform.securityOwnerUser || platform.securityOwnerGroup || platform.securityOwner) &&
-          renderOwner(
-            'Security Owner',
-            platform.securityOwnerGroup ? <Users size={16} /> : <User size={16} />,
-            platform.securityOwnerUser?.displayName ?? platform.securityOwnerGroup?.name ?? platform.securityOwner,
-            platform.securityOwnerUser?.email,
-          )}
-        {!platform.platformOwner &&
-          !platform.businessOwnerUser &&
+        {platformOwner && renderOwner('Platform Owner', <User size={16} />, platformOwner)}
+        {(businessOwnerUser || platform.businessOwnerGroup || platform.businessOwner) &&
+          renderOwner('Business Owner', platform.businessOwnerGroup ? <Users size={16} /> : <User size={16} />, businessOwnerUser, platform.businessOwnerGroup?.name ?? platform.businessOwner)}
+        {(technicalOwnerUser || platform.technicalOwnerGroup || platform.technicalOwner) &&
+          renderOwner('Technical Owner', platform.technicalOwnerGroup ? <Users size={16} /> : <User size={16} />, technicalOwnerUser, platform.technicalOwnerGroup?.name ?? platform.technicalOwner)}
+        {(internalOwnerUser || platform.internalOwnerGroup || platform.internalOwner) &&
+          renderOwner('Internal Owner', platform.internalOwnerGroup ? <Users size={16} /> : <User size={16} />, internalOwnerUser, platform.internalOwnerGroup?.name ?? platform.internalOwner)}
+        {(securityOwnerUser || platform.securityOwnerGroup || platform.securityOwner) &&
+          renderOwner('Security Owner', platform.securityOwnerGroup ? <Users size={16} /> : <User size={16} />, securityOwnerUser, platform.securityOwnerGroup?.name ?? platform.securityOwner)}
+        {!platformOwner &&
+          !businessOwnerUser &&
           !platform.businessOwnerGroup &&
           !platform.businessOwner &&
           !platform.technicalOwner &&
-          !platform.technicalOwnerUser &&
+          !technicalOwnerUser &&
           !platform.technicalOwnerGroup &&
           !platform.internalOwner &&
-          !platform.internalOwnerUser &&
+          !internalOwnerUser &&
           !platform.internalOwnerGroup &&
           !platform.securityOwner &&
-          !platform.securityOwnerUser &&
+          !securityOwnerUser &&
           !platform.securityOwnerGroup && <p className="text-sm text-muted-foreground">No owners assigned.</p>}
       </PropertyCard>
 
