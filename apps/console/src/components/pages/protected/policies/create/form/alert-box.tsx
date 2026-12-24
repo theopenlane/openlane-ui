@@ -58,6 +58,11 @@ const HelperText = ({ form, editorRef, initialAIPolicyName }: THelperProps) => {
 
   // Insert AI suggestions into the editor
   const handleInsertIntoEditor = (text: string) => {
+    if (!editorRef.current) {
+      errorNotification({ title: 'Editor is not ready', description: 'Wait for the editor to load, then try again.' })
+      return
+    }
+
     const trimmed = text.replace(/^\s+/, '')
     editorRef.current.insertContent(trimmed, true)
     if (pendingFrameworkNames.length > 0) {
