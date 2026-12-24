@@ -2,25 +2,27 @@
 
 import React, { createContext, use, useCallback, useMemo, useState } from 'react'
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
-import { ViewPolicySheet } from '@/components/pages/protected/policies/view-policy-sheet'
-import { ViewProcedureSheet } from '@/components/pages/protected/procedures/view-procedure-sheet'
-import ViewVulnerabilitySheet from '@/components/pages/protected/vulnerabilities/view-vulnerability-sheet'
-import ViewRiskSheet from '@/components/pages/protected/risks/view-risk-sheet'
-import ViewScanSheet from '@/components/pages/protected/scans/view-scan-sheet'
-import ViewFindingSheet from '@/components/pages/protected/findings/view-finding-sheet'
-import RemediationSheet from '@/components/pages/protected/remediations/sheet/remediation-sheet'
-import ViewAssetSheet from '@/components/pages/protected/assets/view-asset-sheet'
-import ControlObjectiveDetailsSheet from '@/components/pages/protected/controls/tabs/implementation/control-objectives-components/control-objective-details-sheet'
-import ControlImplementationDetailsSheet from '@/components/pages/protected/controls/tabs/implementation/control-implementation-components/control-implementation-details-sheet'
-import TaskDetailsSheet from '@/components/pages/protected/tasks/create-task/sidebar/task-details-sheet'
-import ViewVendorSheet from '@/components/pages/protected/vendors/view-vendor-sheet'
-import ViewPersonnelSheet from '@/components/pages/protected/personnel/view-personnel-sheet'
-import ViewContactSheet from '@/components/pages/protected/contacts/view-contact-sheet'
-import ViewSystemDetailSheet from '@/components/pages/protected/system-details/view-system-detail-sheet'
-import EvidenceDetailsSheet from '@/components/pages/protected/evidence/evidence-details-sheet'
-import ReviewSheetResolver from '@/components/pages/protected/reviews/common/review-sheet-resolver'
+import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { getHrefForObjectType } from '@/utils/getHrefForObjectType'
+
+const ViewPolicySheet = dynamic(() => import('@/components/pages/protected/policies/view-policy-sheet').then((m) => m.ViewPolicySheet))
+const ViewProcedureSheet = dynamic(() => import('@/components/pages/protected/procedures/view-procedure-sheet').then((m) => m.ViewProcedureSheet))
+const ViewVulnerabilitySheet = dynamic(() => import('@/components/pages/protected/vulnerabilities/view-vulnerability-sheet'))
+const ViewRiskSheet = dynamic(() => import('@/components/pages/protected/risks/view-risk-sheet'))
+const ViewScanSheet = dynamic(() => import('@/components/pages/protected/scans/view-scan-sheet'))
+const ViewFindingSheet = dynamic(() => import('@/components/pages/protected/findings/view-finding-sheet'))
+const RemediationSheet = dynamic(() => import('@/components/pages/protected/remediations/sheet/remediation-sheet'))
+const ViewAssetSheet = dynamic(() => import('@/components/pages/protected/assets/view-asset-sheet'))
+const ControlObjectiveDetailsSheet = dynamic(() => import('@/components/pages/protected/controls/tabs/implementation/control-objectives-components/control-objective-details-sheet'))
+const ControlImplementationDetailsSheet = dynamic(() => import('@/components/pages/protected/controls/tabs/implementation/control-implementation-components/control-implementation-details-sheet'))
+const TaskDetailsSheet = dynamic(() => import('@/components/pages/protected/tasks/create-task/sidebar/task-details-sheet'))
+const ViewVendorSheet = dynamic(() => import('@/components/pages/protected/vendors/view-vendor-sheet'))
+const ViewPersonnelSheet = dynamic(() => import('@/components/pages/protected/personnel/view-personnel-sheet'))
+const ViewContactSheet = dynamic(() => import('@/components/pages/protected/contacts/view-contact-sheet'))
+const ViewSystemDetailSheet = dynamic(() => import('@/components/pages/protected/system-details/view-system-detail-sheet'))
+const EvidenceDetailsSheet = dynamic(() => import('@/components/pages/protected/evidence/evidence-details-sheet'))
+const ReviewSheetResolver = dynamic(() => import('@/components/pages/protected/reviews/common/review-sheet-resolver'))
 
 export const FULL_PAGE_KINDS = new Set<string>([ObjectAssociationNodeEnum.CONTROL, ObjectAssociationNodeEnum.SUBCONTROL])
 
