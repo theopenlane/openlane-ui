@@ -1,6 +1,7 @@
 import { GoogleGenAI, type Content, type GenerateContentConfig, type GenerateContentResponse } from '@google/genai'
 import { aiEnabled, googleAIRegion, googleProjectID } from '@repo/dally/ai'
 import { getGoogleServiceAccountCredentials } from '@/lib/google/credentials'
+import { googleClientOptions } from '@/lib/google/google-auth'
 import { sanitizePrompt } from '@/lib/model-armor/sanitize'
 
 export type ScreenedGenerateContentParameters = {
@@ -35,7 +36,7 @@ export const getVertexGenAI = (): ScreenedGenAI | null => {
     return client
   }
 
-  const genAI = new GoogleGenAI({ vertexai: true, project: googleProjectID, location: googleAIRegion, googleAuthOptions: { credentials } })
+  const genAI = new GoogleGenAI({ vertexai: true, project: googleProjectID, location: googleAIRegion, googleAuthOptions: { credentials, clientOptions: googleClientOptions } })
 
   client = {
     models: {

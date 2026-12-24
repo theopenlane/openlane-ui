@@ -1,8 +1,4 @@
-import type { VertexRagServiceClient } from '@google-cloud/aiplatform'
-import type { ScreenedGenAI } from '@/lib/google/vertex-genai'
 import type { DocsHelpChunk } from '@/types/docs-help'
-
-export type DocsHelpClients = { rag: VertexRagServiceClient; genAI: ScreenedGenAI }
 
 export type SectionLookup = { query: string; prefer?: string; extractSection: string | string[] }
 export type SectionResult = { section: string; title: string; source: string }
