@@ -1,4 +1,5 @@
 import 'server-only'
+import { createHmac, randomUUID } from 'node:crypto'
 import { DnsVerificationDnsVerificationStatus } from '@repo/codegen/src/schema'
 import { getTrustCenterUrlState } from '@/components/pages/protected/trust-center/shared/trust-center-urls'
 import { type TrustCenterNode } from '@/lib/graphql-hooks/trust-center'
@@ -7,18 +8,24 @@ import { type TTrustCenterStatus, type TTrustCenterStatusResponse } from '@/type
 import { toHostname } from '@/utils/normalizeUrl'
 
 const IDENTITY_PATH = '/.well-known/openlane-trust-center'
-const TRUST_CENTER_ID_HEADER = 'x-openlane-trust-center-id'
+const PROOF_HEADER = 'x-openlane-trust-center-proof'
 const REQUEST_TIMEOUT_MS = 10_000 // 10s
 const HTTP_NO_CONTENT = 204
 const HTTP_SERVER_ERROR = 500
 const INCONCLUSIVE_STATUSES = new Set([401, 403, 408, 425, 429])
 
-const requestStatus = async (url: URL, trustCenterId: string): Promise<TTrustCenterStatus> => {
+const signChallenge = (challenge: string, trustCenterId: string) => createHmac('sha256', trustCenterId).update(challenge).digest('hex')
+
+const requestStatus = async (identityUrl: URL, trustCenterId: string): Promise<TTrustCenterStatus> => {
+  const challenge = randomUUID()
+  const url = new URL(identityUrl)
+  url.searchParams.set('challenge', challenge)
+
   try {
     const response = await fetch(url, { redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
     await response.body?.cancel()
 
-    if (response.status === HTTP_NO_CONTENT && response.headers.get(TRUST_CENTER_ID_HEADER) === trustCenterId) return 'LIVE'
+    if (response.status === HTTP_NO_CONTENT && response.headers.get(PROOF_HEADER) === signChallenge(challenge, trustCenterId)) return 'LIVE'
     if (response.status >= HTTP_SERVER_ERROR || INCONCLUSIVE_STATUSES.has(response.status)) return 'UNKNOWN'
     return 'NOT_LIVE'
   } catch (error) {
