@@ -1,28 +1,40 @@
 'use client'
 
-import React, { createContext, use, useCallback, useMemo, useState } from 'react'
+import React, { createContext, Suspense, use, useCallback, useMemo, useState } from 'react'
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
+import { SheetLoading, SheetLoadFailed } from '@/components/shared/sheet-fallback/sheet-fallback'
 import { getHrefForObjectType } from '@/utils/getHrefForObjectType'
 
-const ViewPolicySheet = dynamic(() => import('@/components/pages/protected/policies/view-policy-sheet').then((m) => m.ViewPolicySheet))
-const ViewProcedureSheet = dynamic(() => import('@/components/pages/protected/procedures/view-procedure-sheet').then((m) => m.ViewProcedureSheet))
-const ViewVulnerabilitySheet = dynamic(() => import('@/components/pages/protected/vulnerabilities/view-vulnerability-sheet'))
-const ViewRiskSheet = dynamic(() => import('@/components/pages/protected/risks/view-risk-sheet'))
-const ViewScanSheet = dynamic(() => import('@/components/pages/protected/scans/view-scan-sheet'))
-const ViewFindingSheet = dynamic(() => import('@/components/pages/protected/findings/view-finding-sheet'))
-const RemediationSheet = dynamic(() => import('@/components/pages/protected/remediations/sheet/remediation-sheet'))
-const ViewAssetSheet = dynamic(() => import('@/components/pages/protected/assets/view-asset-sheet'))
-const ControlObjectiveDetailsSheet = dynamic(() => import('@/components/pages/protected/controls/tabs/implementation/control-objectives-components/control-objective-details-sheet'))
-const ControlImplementationDetailsSheet = dynamic(() => import('@/components/pages/protected/controls/tabs/implementation/control-implementation-components/control-implementation-details-sheet'))
-const TaskDetailsSheet = dynamic(() => import('@/components/pages/protected/tasks/create-task/sidebar/task-details-sheet'))
-const ViewVendorSheet = dynamic(() => import('@/components/pages/protected/vendors/view-vendor-sheet'))
-const ViewPersonnelSheet = dynamic(() => import('@/components/pages/protected/personnel/view-personnel-sheet'))
-const ViewContactSheet = dynamic(() => import('@/components/pages/protected/contacts/view-contact-sheet'))
-const ViewSystemDetailSheet = dynamic(() => import('@/components/pages/protected/system-details/view-system-detail-sheet'))
-const EvidenceDetailsSheet = dynamic(() => import('@/components/pages/protected/evidence/evidence-details-sheet'))
-const ReviewSheetResolver = dynamic(() => import('@/components/pages/protected/reviews/common/review-sheet-resolver'))
+const noop = () => {}
+
+// A tab left open across a deployment can request a chunk that no longer exists. Without the
+// catch that error reaches the root and replaces the whole page.
+const lazySheet = <P extends { onClose?: () => void }>(load: () => Promise<React.ComponentType<P>>) =>
+  dynamic<P>(() => load().catch((): React.ComponentType<P> => ({ onClose }: P) => <SheetLoadFailed onClose={onClose ?? noop} />))
+
+const ViewPolicySheet = lazySheet(() => import('@/components/pages/protected/policies/view-policy-sheet').then((m) => m.ViewPolicySheet))
+const ViewProcedureSheet = lazySheet(() => import('@/components/pages/protected/procedures/view-procedure-sheet').then((m) => m.ViewProcedureSheet))
+const ViewVulnerabilitySheet = lazySheet(() => import('@/components/pages/protected/vulnerabilities/view-vulnerability-sheet').then((m) => m.default))
+const ViewRiskSheet = lazySheet(() => import('@/components/pages/protected/risks/view-risk-sheet').then((m) => m.default))
+const ViewScanSheet = lazySheet(() => import('@/components/pages/protected/scans/view-scan-sheet').then((m) => m.default))
+const ViewFindingSheet = lazySheet(() => import('@/components/pages/protected/findings/view-finding-sheet').then((m) => m.default))
+const RemediationSheet = lazySheet(() => import('@/components/pages/protected/remediations/sheet/remediation-sheet').then((m) => m.default))
+const ViewAssetSheet = lazySheet(() => import('@/components/pages/protected/assets/view-asset-sheet').then((m) => m.default))
+const ControlObjectiveDetailsSheet = lazySheet(() =>
+  import('@/components/pages/protected/controls/tabs/implementation/control-objectives-components/control-objective-details-sheet').then((m) => m.default),
+)
+const ControlImplementationDetailsSheet = lazySheet(() =>
+  import('@/components/pages/protected/controls/tabs/implementation/control-implementation-components/control-implementation-details-sheet').then((m) => m.default),
+)
+const TaskDetailsSheet = lazySheet(() => import('@/components/pages/protected/tasks/create-task/sidebar/task-details-sheet').then((m) => m.default))
+const ViewVendorSheet = lazySheet(() => import('@/components/pages/protected/vendors/view-vendor-sheet').then((m) => m.default))
+const ViewPersonnelSheet = lazySheet(() => import('@/components/pages/protected/personnel/view-personnel-sheet').then((m) => m.default))
+const ViewContactSheet = lazySheet(() => import('@/components/pages/protected/contacts/view-contact-sheet').then((m) => m.default))
+const ViewSystemDetailSheet = lazySheet(() => import('@/components/pages/protected/system-details/view-system-detail-sheet').then((m) => m.default))
+const EvidenceDetailsSheet = lazySheet(() => import('@/components/pages/protected/evidence/evidence-details-sheet').then((m) => m.default))
+const ReviewSheetResolver = lazySheet(() => import('@/components/pages/protected/reviews/common/review-sheet-resolver').then((m) => m.default))
 
 export const FULL_PAGE_KINDS = new Set<string>([ObjectAssociationNodeEnum.CONTROL, ObjectAssociationNodeEnum.SUBCONTROL])
 
@@ -141,7 +153,7 @@ export const SheetNavigationProvider = ({ children }: { children: React.ReactNod
   return (
     <SheetNavigationContext value={contextValue}>
       {children}
-      {renderSheet(activeSheet, closeSheet)}
+      <Suspense fallback={<SheetLoading onClose={closeSheet} />}>{renderSheet(activeSheet, closeSheet)}</Suspense>
     </SheetNavigationContext>
   )
 }
