@@ -88,7 +88,7 @@ export const SEGMENTS: Record<string, string[]> = {
     'vendors-flows.spec.ts',
   ],
 
-  'trust-center': ['trust-center-crud.spec.ts', 'trust-center-documents-flows.spec.ts', 'trust-center-settings-flows.spec.ts', 'trust-center.spec.ts'],
+  'trust-center': ['trust-center-controls.spec.ts', 'trust-center-crud.spec.ts', 'trust-center-documents-flows.spec.ts', 'trust-center-settings-flows.spec.ts', 'trust-center.spec.ts'],
 
   admin: [
     'connected-apps.spec.ts',

@@ -17,6 +17,7 @@ import { controlAssociationFilter } from '@/lib/graphql-hooks/control-associatio
 import { ControlObjectiveObjectiveStatus, type UpdateControlInput, type UpdateSubcontrolInput } from '@repo/codegen/src/schema'
 import { useSuggestPublicRepresentation } from '@/hooks/useDocsHelp'
 import { useNotification } from '@/hooks/useNotification'
+import { usePublicRepresentationSync } from '@/components/shared/public-representation-sync/use-public-representation-sync'
 import { Callout } from '@/components/shared/callout/callout'
 import ControlContextPanel from '@/components/pages/protected/controls/control-context-panel'
 
@@ -42,6 +43,7 @@ const PublicRepresentationDialog: React.FC<PublicRepresentationDialogProps> = ({
 
   const { mutateAsync: updateControl, isPending: isSavingControl } = useUpdateControl()
   const { mutateAsync: updateSubcontrol, isPending: isSavingSubcontrol } = useUpdateSubcontrol()
+  const { saveWithSync, isSavingWithSync, syncDialog } = usePublicRepresentationSync()
   const { mutateAsync: suggest, isPending: isSuggesting } = useSuggestPublicRepresentation()
 
   const existing = record?.publicRepresentation ?? ''
@@ -112,7 +114,14 @@ const PublicRepresentationDialog: React.FC<PublicRepresentationDialogProps> = ({
       if (isSubcontrol) {
         await updateSubcontrol({ updateSubcontrolId: subcontrolId, input })
       } else {
-        await updateControl({ updateControlId: controlId, input })
+        const isSaved = await saveWithSync({
+          controlId,
+          input,
+          save: async () => {
+            await updateControl({ updateControlId: controlId, input })
+          },
+        })
+        if (!isSaved) return
       }
       successNotification({ title: 'Public representation saved' })
       onOpenChange(false)
@@ -121,10 +130,10 @@ const PublicRepresentationDialog: React.FC<PublicRepresentationDialogProps> = ({
     }
   }
 
-  const isSaving = isSavingControl || isSavingSubcontrol
+  const isSaving = isSavingWithSync || isSavingControl || isSavingSubcontrol
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(nextOpen) => !isSaving && onOpenChange(nextOpen)}>
       <DialogContent className="max-w-3xl" onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -160,7 +169,7 @@ const PublicRepresentationDialog: React.FC<PublicRepresentationDialogProps> = ({
             </Button>
           )}
           <div className="flex gap-2">
-            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="secondary" disabled={isSaving} onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
             <Button type="button" disabled={isSaving} onClick={handleSave}>
@@ -168,6 +177,7 @@ const PublicRepresentationDialog: React.FC<PublicRepresentationDialogProps> = ({
             </Button>
           </div>
         </DialogFooter>
+        {syncDialog}
       </DialogContent>
     </Dialog>
   )

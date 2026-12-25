@@ -2344,11 +2344,9 @@ export type ControlListStandardFieldsFragment = {
   mappedCategories: Array<string> | null
   tags: Array<string> | null
   referenceFramework: string | null
-  trustCenterVisibility: Types.ControlTrustCenterControlVisibility | null
   subcontrols: { totalCount: number }
   controlObjectives: { edges: Array<{ node: { desiredOutcome: string | null } | null } | null> | null }
   controlImplementations: { edges: Array<{ node: { details: string | null } | null } | null> | null }
-  relatedControls?: Array<{ id: string; status: Types.ControlControlStatus | null }> | null
 }
 
 export type ControlDetailsFieldsFragment = {
@@ -2801,7 +2799,6 @@ export interface GetControlByIdMinifiedQuery {
 export type GetControlsPaginatedWithListFieldsQueryVariables = Exact<{
   where?: Types.ControlWhereInput | null | undefined
   after?: any
-  includeRelatedControls?: boolean | null | undefined
 }>
 
 export interface GetControlsPaginatedWithListFieldsQuery {
@@ -2820,11 +2817,9 @@ export interface GetControlsPaginatedWithListFieldsQuery {
         mappedCategories: Array<string> | null
         tags: Array<string> | null
         referenceFramework: string | null
-        trustCenterVisibility: Types.ControlTrustCenterControlVisibility | null
         subcontrols: { totalCount: number }
         controlObjectives: { edges: Array<{ node: { desiredOutcome: string | null } | null } | null> | null }
         controlImplementations: { edges: Array<{ node: { details: string | null } | null } | null> | null }
-        relatedControls?: Array<{ id: string; status: Types.ControlControlStatus | null }> | null
       } | null
     } | null> | null
     pageInfo: { hasNextPage: boolean; endCursor: any }
@@ -11818,6 +11813,102 @@ export type UpdateTrustCenterComplianceMutationVariables = Exact<{
 
 export interface UpdateTrustCenterComplianceMutation {
   updateTrustCenterCompliance: { trustCenterCompliance: { id: string } }
+}
+
+export type GetTrustCenterControlsQueryVariables = Exact<{
+  where?: Types.ControlWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+  withRelatedControls: boolean
+}>
+
+export interface GetTrustCenterControlsQuery {
+  controls: {
+    pageInfo: { hasNextPage: boolean; endCursor: any }
+    edges: Array<{
+      node: {
+        id: string
+        refCode: string
+        title: string | null
+        description: string | null
+        category: string | null
+        tags: Array<string> | null
+        referenceFramework: string | null
+        trustCenterVisibility: Types.ControlTrustCenterControlVisibility | null
+        relatedControls?: Array<{ id: string; refCode: string; referenceFramework: string | null; status: Types.ControlControlStatus | null; isSubcontrol: boolean }> | null
+      } | null
+    } | null> | null
+  }
+}
+
+export type GetPublicRepresentationControlsQueryVariables = Exact<{
+  where?: Types.ControlWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
+
+export interface GetPublicRepresentationControlsQuery {
+  controls: {
+    pageInfo: { hasNextPage: boolean; endCursor: any }
+    edges: Array<{
+      node: {
+        id: string
+        refCode: string
+        title: string | null
+        category: string | null
+        publicRepresentation: string | null
+        referenceFramework: string | null
+        relatedControls: Array<{ id: string; refCode: string; referenceFramework: string | null; isSubcontrol: boolean }> | null
+      } | null
+    } | null> | null
+  }
+}
+
+export type GetTrustCenterControlLinksQueryVariables = Exact<{
+  where?: Types.MappedControlWhereInput | null | undefined
+  trustCenterControlWhere?: Types.ControlWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
+
+export interface GetTrustCenterControlLinksQuery {
+  mappedControls: {
+    pageInfo: { hasNextPage: boolean; endCursor: any }
+    edges: Array<{
+      node: {
+        id: string
+        fromSubcontrols: { totalCount: number }
+        toSubcontrols: { totalCount: number }
+        allToControls: { totalCount: number }
+        fromControls: {
+          totalCount: number
+          edges: Array<{
+            node: {
+              id: string
+              refCode: string
+              title: string | null
+              referenceFramework: string | null
+              relatedControls: Array<{ id: string; refCode: string; referenceFramework: string | null; isSubcontrol: boolean }> | null
+            } | null
+          } | null> | null
+        }
+        toControls: {
+          edges: Array<{
+            node: { id: string; refCode: string; title: string | null; description: string | null; trustCenterVisibility: Types.ControlTrustCenterControlVisibility | null } | null
+          } | null> | null
+        }
+      } | null
+    } | null> | null
+  }
+}
+
+export type CreateTrustCenterControlFromControlMutationVariables = Exact<{
+  controlID: string
+  trustCenterVisibility?: Types.ControlTrustCenterControlVisibility | null | undefined
+}>
+
+export interface CreateTrustCenterControlFromControlMutation {
+  createTrustCenterControlFromControl: { control: { id: string } }
 }
 
 export type GetTrustCenterDocsQueryVariables = Exact<{

@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient, useInfiniteQuery, type InfiniteData, type QueryClient } from '@tanstack/react-query'
 import type { GraphQLClient } from 'graphql-request'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
-import { compareNatural } from '@/lib/sort'
 import {
   CREATE_CONTROL,
   CREATE_CSV_BULK_CONTROL,
@@ -121,6 +120,7 @@ import {
 } from '@repo/codegen/src/schema'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { getNodes } from '@/lib/graphql-hooks/connection'
+import { excludeTrustCenterControls } from '@/constants/system-standards'
 import { useModuleGatedQuery } from '@/lib/graphql-hooks/use-module-gated-query'
 import { evidenceAssociationsQueryKey } from '@/lib/graphql-hooks/evidence-association-keys'
 import { type TPagination } from '@theopenlane/ui/pagination-types'
@@ -553,21 +553,20 @@ export function useAllControlsGrouped({ where, enabled = true }: { where?: Contr
   }
 }
 
-export function useFetchAllControlsWithListFields(where?: ControlWhereInput, enabled = true, includeRelatedControls = false) {
+export function useFetchAllControlsWithListFields(where?: ControlWhereInput, enabled = true) {
   const { client } = useGraphQLClient()
 
   return useInfiniteQuery<
     GetControlsPaginatedWithListFieldsQuery['controls'],
     Error,
     InfiniteData<GetControlsPaginatedWithListFieldsQuery['controls']>,
-    ['controls', 'infinite', ControlWhereInput | undefined, boolean]
+    ['controls', 'infinite', 'listFields', ControlWhereInput | undefined]
   >({
-    queryKey: ['controls', 'infinite', where, includeRelatedControls],
+    queryKey: ['controls', 'infinite', 'listFields', where],
     queryFn: async ({ pageParam }) => {
       const { controls } = await client.request<GetControlsPaginatedWithListFieldsQuery, GetControlsPaginatedWithListFieldsQueryVariables>(GET_CONTROLS_PAGINATED_WITH_LIST_FIELDS, {
         where,
         after: pageParam,
-        includeRelatedControls,
       })
       return controls
     },
@@ -577,8 +576,8 @@ export function useFetchAllControlsWithListFields(where?: ControlWhereInput, ena
   })
 }
 
-export function useAllControlsGroupedWithListFields({ where, enabled = true, includeRelatedControls = false }: { where?: ControlWhereInput; enabled?: boolean; includeRelatedControls?: boolean }) {
-  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, isFetching, ...rest } = useFetchAllControlsWithListFields(where, enabled, includeRelatedControls)
+export function useAllControlsGroupedWithListFields({ where, enabled = true }: { where?: ControlWhereInput; enabled?: boolean }) {
+  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, isFetching, ...rest } = useFetchAllControlsWithListFields(where, enabled)
 
   useEffect(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -591,29 +590,11 @@ export function useAllControlsGroupedWithListFields({ where, enabled = true, inc
     return raw.filter((c): c is ControlListStandardFieldsFragment => c != null)
   }, [data?.pages])
 
-  const groupedControls = useMemo(() => {
-    const groups = allControls.reduce<Record<string, ControlListStandardFieldsFragment[]>>((acc, control) => {
-      const category = control.category || 'Uncategorized'
-      if (!acc[category]) acc[category] = []
-      acc[category].push(control)
-      return acc
-    }, {})
-
-    for (const controls of Object.values(groups)) {
-      controls.sort((a, b) => compareNatural(a.refCode, b.refCode))
-    }
-
-    const sortedEntries = Object.entries(groups).sort(([, controlsA], [, controlsB]) => compareNatural(controlsA[0]?.refCode ?? '', controlsB[0]?.refCode ?? ''))
-
-    return Object.fromEntries(sortedEntries)
-  }, [allControls])
-
   const isLoadingAll = isLoading || isFetchingNextPage || hasNextPage || isFetching
 
   return {
     isLoading: isLoadingAll,
     allControls,
-    groupedControls,
     hasNextPage,
     fetchNextPage,
     ...rest,
@@ -717,12 +698,18 @@ export const useGetControlsByRefCode = ({ refCodeIn, enabled = true }: UseGetCon
   })
 }
 
+const withoutTrustCenterRelatedControls = (data: GetControlRelatedControlsQuery): GetControlRelatedControlsQuery => ({
+  ...data,
+  control: { ...data.control, relatedControls: excludeTrustCenterControls(data.control.relatedControls) },
+})
+
 export const useGetControlRelatedControls = (controlId?: string | null, enabled = true) => {
   const { client } = useGraphQLClient()
 
   return useQuery<GetControlRelatedControlsQuery, unknown>({
     queryKey: ['controls', controlId, 'relatedControls'],
     queryFn: async () => client.request(GET_CONTROL_RELATED_CONTROLS, { controlId }),
+    select: withoutTrustCenterRelatedControls,
     enabled: !!controlId && enabled,
   })
 }

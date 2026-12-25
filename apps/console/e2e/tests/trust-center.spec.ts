@@ -53,9 +53,9 @@ test.describe('trust-center — subprocessor change notifications (#1948)', () =
 test.describe('trust-center — recommended controls tab (ISS-1917)', () => {
   test.use({ authProfile: 'demo' })
 
-  test('the controls page offers all four filter tabs with counts', async ({ page }) => {
+  test('the catalog offers all four filter tabs with counts', async ({ page }) => {
     test.slow()
-    await page.goto('/trust-center/controls', { waitUntil: 'domcontentloaded', timeout: 180_000 })
+    await page.goto('/trust-center/controls?tab=catalog', { waitUntil: 'domcontentloaded', timeout: 180_000 })
 
     await expect(page.getByRole('tab', { name: /^All \(\d+\)$/ })).toBeVisible({ timeout: 90_000 })
     for (const label of [/^Added \(\d+\)$/, /^Not Added \(\d+\)$/, /^Recommended \(\d+\)$/]) {
@@ -65,7 +65,7 @@ test.describe('trust-center — recommended controls tab (ISS-1917)', () => {
 
   test('selecting Recommended activates that filter', async ({ page }) => {
     test.slow()
-    await page.goto('/trust-center/controls', { waitUntil: 'domcontentloaded', timeout: 180_000 })
+    await page.goto('/trust-center/controls?tab=catalog', { waitUntil: 'domcontentloaded', timeout: 180_000 })
 
     const recommended = page.getByRole('tab', { name: /^Recommended \(\d+\)$/ })
     await expect(recommended).toBeVisible({ timeout: 90_000 })
