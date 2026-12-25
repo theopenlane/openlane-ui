@@ -1,67 +1,31 @@
 import { activatable } from '@theopenlane/ui/lib/a11y'
-import { type SiteExistsResponse } from '@/types/site-exists'
 import { formatDate } from '@/utils/date'
 import { normalizeUrl } from '@/utils/normalizeUrl'
 import { Button } from '@theopenlane/ui/button'
 import { Card, CardContent } from '@theopenlane/ui/cardpanel'
 import { ExternalLink, Shield } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useSnapshot } from '@/lib/query-hooks/snapshot'
+import { useTrustCenterStatus } from '@/lib/query-hooks/trust-center-status'
+import { TrustCenterStatusRow } from './trust-center-status-row'
 
 export const OVERVIEW_URL_CARD_WIDTH = 'w-[550px] shrink-0'
 
-export interface LivePreviewTrustCenter {
-  customDomain?: {
-    cnameRecord: string
-  } | null
+interface LivePreviewProps {
+  trustCenterId: string
+  publicUrl: string
+  isPublicUrlVerified: boolean
   updatedAt: string
 }
 
-interface LivePreviewProps {
-  trustCenter: LivePreviewTrustCenter
-}
-
-export const LivePreview = ({ trustCenter }: LivePreviewProps) => {
-  const cnameRecord = trustCenter?.customDomain?.cnameRecord
-  const lastUpdated = trustCenter?.updatedAt
-  const normalizedUrl = normalizeUrl(cnameRecord)
-  const [isLive, setIsLive] = useState<boolean>(false)
-  const [isLoading, setIsLoading] = useState<boolean>(false)
-
+export const LivePreview = ({ trustCenterId, publicUrl, isPublicUrlVerified, updatedAt }: LivePreviewProps) => {
+  const normalizedUrl = normalizeUrl(publicUrl)
   const [showModal, setShowModal] = useState(false)
 
-  const snapshotData = useSnapshot({ url: normalizedUrl || '' })
-  const snapshot = snapshotData.data
-  const snapshotLoading = snapshotData?.status === 'pending'
-
-  useEffect(() => {
-    if (!normalizedUrl) return
-
-    const checkForSite = async () => {
-      try {
-        setIsLoading(true)
-        const res = await fetch('/api/site-exists', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: normalizedUrl }),
-        })
-
-        const siteData: SiteExistsResponse = await res.json()
-
-        if (!res.ok) {
-          setIsLive(false)
-          return
-        }
-        setIsLive(siteData.exists)
-      } catch {
-        setIsLive(false)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    checkForSite()
-  }, [normalizedUrl])
+  const { data, isLoading: snapshotLoading } = useSnapshot({ url: isPublicUrlVerified ? normalizedUrl : '' })
+  const snapshot = isPublicUrlVerified ? data : undefined
+  const status = useTrustCenterStatus({ trustCenterId, publicUrl, isPublicUrlVerified })
+  const canOpenSite = isPublicUrlVerified && (status === 'LIVE' || status === 'UNKNOWN')
 
   return (
     <Card className={OVERVIEW_URL_CARD_WIDTH}>
@@ -107,32 +71,20 @@ export const LivePreview = ({ trustCenter }: LivePreviewProps) => {
         </div>
         <div className="flex justify-between">
           <p className="text-trust-center-text">Last published</p>
-          <p>{formatDate(lastUpdated)}</p>
+          <p>{formatDate(updatedAt)}</p>
         </div>
-        <div className="flex justify-between">
-          <p className="text-trust-center-text">Status</p>
-          {isLoading ? (
-            <div className="flex flex-row items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-tasks" />
-              <div className="text-tasks">Pending...</div>
-            </div>
-          ) : isLive ? (
-            <div className="flex flex-row items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-trust-center-green-dot" />
-              <div className="text-trust-center-green-dot">Live</div>
-            </div>
-          ) : (
-            <div className="flex flex-row items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-trust-center-red-dot" />
-              <div className="text-trust-center-red-dot">Not live</div>
-            </div>
-          )}
-        </div>
-        <a href={normalizeUrl(cnameRecord) ?? undefined} rel="noreferrer" target="_blank" className="w-full">
-          <Button disabled={!cnameRecord || !isLive} variant="secondary" iconPosition="left" icon={<ExternalLink />} className="w-full">
+        <TrustCenterStatusRow status={status} />
+        {canOpenSite ? (
+          <Button asChild variant="secondary" iconPosition="left" icon={<ExternalLink />} className="w-full">
+            <a href={normalizedUrl} rel="noopener noreferrer" target="_blank">
+              View live site
+            </a>
+          </Button>
+        ) : (
+          <Button disabled variant="secondary" iconPosition="left" icon={<ExternalLink />} className="w-full">
             View live site
           </Button>
-        </a>
+        )}
       </CardContent>
     </Card>
   )

@@ -5,7 +5,7 @@ import { formatDate } from '@/utils/date'
 import { Card, CardContent } from '@theopenlane/ui/cardpanel'
 import { PageHeading } from '@theopenlane/ui/page-heading'
 import { Brush, Globe, Megaphone, Server, Upload } from 'lucide-react'
-import { LivePreview, OVERVIEW_URL_CARD_WIDTH, type LivePreviewTrustCenter } from './live-preview'
+import { LivePreview, OVERVIEW_URL_CARD_WIDTH } from './live-preview'
 import { useGetTrustCenterSubprocessors } from '@/lib/graphql-hooks/trust-center-subprocessor'
 import { useRouter } from 'next/navigation'
 import { SuggestedActionCard } from './suggested-action-card'
@@ -42,16 +42,7 @@ const OverviewPage: React.FC = () => {
   const mostRecentUpdatedAt = updatedAtValues.length > 0 ? new Date(Math.max(...updatedAtValues.map((d) => new Date(d).getTime()))).toISOString() : null
 
   const urls = useCreateTrustCenterUrls()
-  const { publicUrl, needsSetup, isDefaultDomainDisabled } = getTrustCenterUrlState(trustCenter)
-
-  const trustCenterLivePreview: LivePreviewTrustCenter | undefined = publicUrl
-    ? {
-        customDomain: {
-          cnameRecord: publicUrl,
-        },
-        updatedAt: mostRecentUpdatedAt ?? new Date(0).toISOString(),
-      }
-    : undefined
+  const { publicUrl, isPublicUrlVerified, needsSetup, isDefaultDomainDisabled } = getTrustCenterUrlState(trustCenter)
 
   const { posts, isLoadingPosts, error: postsError } = useGetTrustCenterPosts()
 
@@ -157,8 +148,8 @@ const OverviewPage: React.FC = () => {
 
           {trustCenter && (
             <div className="basis-[35%]">
-              {trustCenterLivePreview ? (
-                <LivePreview trustCenter={trustCenterLivePreview} />
+              {publicUrl ? (
+                <LivePreview trustCenterId={trustCenter.id} publicUrl={publicUrl} isPublicUrlVerified={isPublicUrlVerified} updatedAt={mostRecentUpdatedAt ?? new Date(0).toISOString()} />
               ) : (
                 <div className={OVERVIEW_URL_CARD_WIDTH}>
                   {needsSetup && <TrustCenterUrlsCard urls={urls} description="Create your Trust Center URLs to preview your changes and publish when you're ready." />}
