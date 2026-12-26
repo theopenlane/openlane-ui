@@ -110,7 +110,7 @@
     "@ai-sdk/openai": "^4.0.117",
     "@ai-sdk/provider": "^4.0.38",
     "@ai-sdk/provider-utils": "^5.0.81",
-    "@ai-sdk/react": "4.0.198",
+    "@ai-sdk/react": "4.0.211",
     "@ariakit/react": "^0.4.43",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
