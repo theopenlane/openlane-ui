@@ -1,17 +1,18 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { useNotification } from '@/hooks/useNotification.tsx'
 import { useGetInternalPolicyHistories, useUpdateInternalPolicy } from '@/lib/graphql-hooks/internal-policy'
 import { useAuthorMaps } from '@/lib/graphql-hooks/authors'
 import { useGetGroupNames } from '@/lib/graphql-hooks/group'
 import { type InternalPolicyByIdFragment, InternalPolicyDocumentManagementMode, InternalPolicyDocumentStatus, InternalPolicyFrequency, type UpdateInternalPolicyInput } from '@repo/codegen/src/schema'
 import HistoryRow from './history-row'
-import VersionSlideout from './version-slideout'
 import RestoreDialog from './restore-dialog'
-import { stringToPlateValue } from '@/components/shared/plate/plate-utils'
 import { resolveAuthor } from '@/lib/authors'
 import { useFetchNextPageOnVisible } from '@/hooks/useFetchNextPageOnVisible'
+
+const VersionSlideout = dynamic(() => import('./version-slideout'), { ssr: false })
 
 const hasStr = (s: string | null | undefined): s is string => typeof s === 'string' && s.length > 0
 const hasArr = (a: ReadonlyArray<unknown> | null | undefined): a is ReadonlyArray<unknown> => Array.isArray(a) && a.length > 0
@@ -70,7 +71,7 @@ const HistoryTab: React.FC<HistoryTabProps> = ({ policyId, policy }) => {
     const target = historyNodes.find((n) => n.id === historyId)
     if (!target) return
     const hasDetailsJSON = Array.isArray(target.detailsJSON) && target.detailsJSON.length > 0
-    const derivedDetailsJSON = hasDetailsJSON ? target.detailsJSON : stringToPlateValue(target.details)
+    const derivedDetailsJSON = hasDetailsJSON ? target.detailsJSON : (await import('@/components/shared/plate/plate-convert')).stringToPlateValue(target.details)
 
     const input: UpdateInternalPolicyInput = {
       status: InternalPolicyDocumentStatus.NEEDS_APPROVAL,

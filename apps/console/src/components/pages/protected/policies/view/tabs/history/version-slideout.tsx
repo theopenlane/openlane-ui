@@ -12,7 +12,7 @@ import FieldsSummary from './fields-summary'
 import FieldsDiff from './fields-diff'
 import { type HistoryNode } from './types'
 import { toPlateValue } from './utils'
-import { stringToPlateValue } from '@/components/shared/plate/plate-utils'
+import { stringToPlateValue } from '@/components/shared/plate/plate-convert'
 import CollapsibleSection from '@/components/shared/collapsible-section/collapsible-section'
 import { SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
 
