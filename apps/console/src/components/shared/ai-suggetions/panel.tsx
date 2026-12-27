@@ -5,7 +5,7 @@ interface AISuggestionsPanelProps {
   suggestions: { text: string }
   loading?: boolean
   onDismiss?: () => void
-  onInsert?: (text: string) => void
+  onInsert?: (text: string) => boolean
   variant?: 'inline' | 'popup'
 }
 
@@ -20,8 +20,7 @@ export function AISuggestionsPanel({ suggestions, loading = false, onDismiss, on
   }
 
   const handleInsert = () => {
-    if (onInsert) {
-      onInsert(suggestions.text)
+    if (onInsert?.(suggestions.text)) {
       setInserted(true)
       setTimeout(() => setInserted(false), 2000)
     }
