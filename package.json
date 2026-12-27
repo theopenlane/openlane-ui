@@ -53,7 +53,7 @@
     "@types/react-dom": "19.3.0",
     "@radix-ui/react-slot": "1.5.3",
     "postcss": "^8.5.33",
-    "next": "16.5.2",
+    "next": "16.5.3",
     "effect": "^3.22.2",
     "@effect/platform": "^0.97.3",
     "dompurify": "^3.4.18",
