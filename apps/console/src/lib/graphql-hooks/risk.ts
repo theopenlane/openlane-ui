@@ -78,23 +78,27 @@ const RISK_COMMENTS_KEY = 'riskComments'
 
 const RISK_FIELDS_SHOWN_ON_VENDORS = ['name', 'details', 'clearDetails'] as const satisfies readonly (keyof UpdateRiskInput)[]
 
+export type RiskIncludeVars = Pick<GetAllRisksQueryVariables, 'includeLinkedControls'>
+
 type UseRisksProps = {
   where?: RiskWhereInput
   pagination?: TPagination
   orderBy?: GetAllRisksQueryVariables['orderBy']
+  includeVars?: RiskIncludeVars
   enabled?: boolean
 }
 
-export const useRisks = ({ where, pagination, orderBy, enabled = true }: UseRisksProps) => {
+export const useRisks = ({ where, pagination, orderBy, includeVars, enabled = true }: UseRisksProps) => {
   const { client } = useGraphQLClient()
 
   const queryResult = useQuery({
-    queryKey: ['risks', { where, pagination, orderBy }],
+    queryKey: ['risks', { where, pagination, orderBy, includeVars }],
     queryFn: async () =>
       await client.request<GetAllRisksQuery>(GET_ALL_RISKS, {
         where,
         ...pagination?.query,
         orderBy,
+        ...includeVars,
       }),
     enabled,
   })

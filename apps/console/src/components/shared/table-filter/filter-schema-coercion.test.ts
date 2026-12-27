@@ -33,6 +33,7 @@ import { getRisksFilterFields, mapRiskFilterKey } from '@/components/pages/prote
 import { getTasksFilterFields, getTaskQuickFilters } from '@/components/pages/protected/tasks/table/table-config'
 import { getTasksFilterFields as getStandardsFilterFields } from '@/components/pages/protected/standards/table/table-config'
 import { getSubprocessorsFilterFields } from '@/components/pages/protected/trust-center/subprocessors/table/table-config'
+import { accessGrantFilterFields, mapAccessGrantFilterKey } from '@/components/pages/protected/trust-center/access-grants/table-config'
 import { ndaRequestsFilterFields } from '@/components/pages/protected/trust-center/NDAs/table/table-config'
 import { trustCenterDocsFilterFields, mapTrustCenterDocFilterKey } from '@/components/pages/protected/trust-center/reports-and-certifications/table/table-config'
 import { getAuditorDashboardFilterFields, createAuditorControlsFilterMapper, getAuditorDashboardQuickFilters } from '@/components/pages/protected/auditor-dashboard/table/table-config'
@@ -148,11 +149,12 @@ const suites: Suite[] = [
   { page: 'reviews', whereInput: 'ReviewWhereInput', fields: getReviewFilterFields(emptyEnumOptions(), [{ value: 'user:u1', label: 'User' }]), mapper: mapReviewFilterKey },
   { page: 'reviews (group owner)', whereInput: 'ReviewWhereInput', fields: getReviewFilterFields(emptyEnumOptions(), [{ value: 'group:g1', label: 'Group' }]), mapper: mapReviewFilterKey },
   { page: 'reviews/risk-review', whereInput: 'ReviewWhereInput', fields: REVIEW_FILTER_FIELDS },
-  { page: 'risks', whereInput: 'RiskWhereInput', fields: getRisksFilterFields(noOptions, noOptions, noOptions, noOptions, true), mapper: mapRiskFilterKey },
+  { page: 'risks', whereInput: 'RiskWhereInput', fields: getRisksFilterFields(noOptions, noOptions, noOptions, noOptions, true, true), mapper: mapRiskFilterKey },
   { page: 'scans', whereInput: 'ScanWhereInput', fields: getScanFilterFields(emptyEnumOptions()) },
   { page: 'standards', whereInput: 'StandardWhereInput', fields: getStandardsFilterFields() },
   { page: 'system-details', whereInput: 'SystemDetailWhereInput', fields: getSystemDetailFilterFields(emptyEnumOptions(), true) },
   { page: 'tasks', whereInput: 'TaskWhereInput', fields: getTasksFilterFields([], noOptions, noOptions, true) },
+  { page: 'trust-center/access-grants', whereInput: 'AccessGrantWhereInput', fields: accessGrantFilterFields, mapper: mapAccessGrantFilterKey },
   { page: 'trust-center/ndas', whereInput: 'TrustCenterNDARequestWhereInput', fields: ndaRequestsFilterFields },
   { page: 'trust-center/reports', whereInput: 'TrustCenterDocWhereInput', fields: trustCenterDocsFilterFields, mapper: mapTrustCenterDocFilterKey },
   { page: 'trust-center/subprocessors', whereInput: 'TrustCenterSubprocessorWhereInput', fields: getSubprocessorsFilterFields(noOptions) },

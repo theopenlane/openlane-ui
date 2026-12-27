@@ -122,6 +122,25 @@ const RISK_TABLE_FIELDS = gql`
       fullName
       email
     }
+    controls(orderBy: [{ field: ref_code, direction: ASC }]) @include(if: $includeLinkedControls) {
+      edges {
+        node {
+          id
+          refCode
+          referenceFramework
+        }
+      }
+    }
+    subcontrols(orderBy: [{ field: ref_code, direction: ASC }]) @include(if: $includeLinkedControls) {
+      edges {
+        node {
+          id
+          refCode
+          referenceFramework
+          controlID
+        }
+      }
+    }
   }
 `
 
@@ -135,7 +154,7 @@ export const GET_RISK_BY_ID = gql`
 `
 
 export const GET_ALL_RISKS = gql`
-  query GetAllRisks($where: RiskWhereInput, $orderBy: [RiskOrder!], $first: Int, $after: Cursor, $last: Int, $before: Cursor) {
+  query GetAllRisks($where: RiskWhereInput, $orderBy: [RiskOrder!], $first: Int, $after: Cursor, $last: Int, $before: Cursor, $includeLinkedControls: Boolean = false) {
     risks(where: $where, orderBy: $orderBy, first: $first, after: $after, last: $last, before: $before) {
       pageInfo {
         endCursor

@@ -1,9 +1,8 @@
 import { auth } from '@/lib/auth/auth'
 import { FinishReason } from '@google/genai'
 import { type NextRequest, NextResponse } from 'next/server'
-import { VertexRagServiceClient } from '@google-cloud/aiplatform'
-import { Storage } from '@google-cloud/storage'
-import { getGoogleServiceAccountCredentials } from '@/lib/google/credentials'
+import { retrieveRagContexts } from '@/lib/google/rag'
+import { uploadJsonObject } from '@/lib/google/storage'
 import { getVertexGenAI } from '@/lib/google/vertex-genai'
 import { sanitizePrompt } from '@/lib/model-armor/sanitize'
 import { modelArmorErrorResponse } from '@/lib/model-armor/responses'
@@ -31,53 +30,15 @@ const requestSchema = z.object({
   context: z.unknown().optional(),
 })
 
-let storage: Storage | null = null
-let ragClient: VertexRagServiceClient | null = null
-
-const genAI = getVertexGenAI()
-const creds = genAI ? getGoogleServiceAccountCredentials() : null
-
-if (creds) {
-  // Initialize Storage client
-  storage = new Storage({
-    projectId: googleProjectID,
-    credentials: creds,
-  })
-
-  ragClient = new VertexRagServiceClient({
-    project: googleProjectID,
-    location: googleAIRegion,
-    apiEndpoint: `${googleAIRegion}-aiplatform.googleapis.com`,
-    credentials: creds,
-  })
-}
-
-async function logQuestionToBucket(prompt: string, context: string, response?: string, error?: string) {
-  if (!storage || !aiLogBucket) {
-    console.warn('Storage not initialized or ai_log_bucket not set')
+const logQuestionToBucket = async (prompt: string, context: string, response: string) => {
+  if (!aiLogBucket) {
+    console.warn('ai_log_bucket not set')
     return
   }
 
   try {
-    const bucket = storage.bucket(aiLogBucket)
     const timestamp = new Date().toISOString()
-    const fileName = `questions/${timestamp.replace(/:/g, '-')}-${Date.now()}.json`
-
-    const logData = {
-      timestamp,
-      prompt,
-      context,
-      response,
-      error,
-    }
-
-    const file = bucket.file(fileName)
-    await file.save(JSON.stringify(logData, null, 2), {
-      contentType: 'application/json',
-      metadata: {
-        timestamp,
-      },
-    })
+    await uploadJsonObject(aiLogBucket, `questions/${timestamp.replace(/:/g, '-')}-${Date.now()}.json`, { timestamp, prompt, context, response })
   } catch (err) {
     console.error('Failed to log to bucket:', err)
   }
@@ -85,6 +46,7 @@ async function logQuestionToBucket(prompt: string, context: string, response?: s
 
 export async function POST(req: NextRequest) {
   // Return early if AI is not enabled
+  const genAI = getVertexGenAI()
   if (!aiEnabled || !genAI) {
     return new Response(JSON.stringify({ error: 'AI suggestions are not enabled' }), { status: 503 })
   }
@@ -105,7 +67,7 @@ export async function POST(req: NextRequest) {
 
     // Configure additional context for RAG if corpus ID is provided
     if (ragCorpusID) {
-      contextData = await getContext(prompt, req.signal)
+      contextData = await getContext(ragCorpusID, prompt, req.signal)
     }
 
     const systemInstruction = section === 'policy' ? `${aiSystemInstruction}\n${policySystemInstruction}` : `${aiSystemInstruction}\n${controlSystemInstruction}`
@@ -138,11 +100,7 @@ export async function POST(req: NextRequest) {
       console.warn('response finished with reason:', response.candidates?.[0]?.finishReason)
     }
 
-    try {
-      await logQuestionToBucket(prompt, toText(context), text)
-    } catch (loggingError) {
-      console.log('Failed to log question to bucket:', loggingError)
-    }
+    await logQuestionToBucket(prompt, toText(context), text)
 
     return new Response(JSON.stringify({ text }), {
       headers: {
@@ -160,34 +118,9 @@ export async function POST(req: NextRequest) {
   }
 }
 
-const getContext = async (prompt: string, signal: AbortSignal): Promise<string> => {
-  const ragCorpus = `projects/${googleProjectID}/locations/${googleAIRegion}/ragCorpora/${ragCorpusID}`
-  const parent = `projects/${googleProjectID}/locations/${googleAIRegion}`
-
-  if (!ragClient) {
-    return ''
-  }
-
-  const [response] = await ragClient.retrieveContexts({
-    parent,
-    query: {
-      text: await sanitizePrompt(prompt, signal),
-    },
-    vertexRagStore: {
-      ragResources: [{ ragCorpus: ragCorpus }],
-    },
-  })
-
-  const chunks = response.contexts?.contexts ?? []
-
-  return (
-    chunks
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .filter((c: any) => c && typeof c.text === 'string' && c.text.length > 0)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .map((c: any) => c.text)
-      .join('\n\n')
-  )
+const getContext = async (corpusId: string, prompt: string, signal: AbortSignal): Promise<string> => {
+  const contexts = await retrieveRagContexts({ projectId: googleProjectID, location: googleAIRegion, corpusId, text: await sanitizePrompt(prompt, signal), signal })
+  return contexts.map(({ text }) => text).join('\n\n')
 }
 
 const toText = (v: unknown): string => {

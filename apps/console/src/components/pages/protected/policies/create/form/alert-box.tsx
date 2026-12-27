@@ -57,7 +57,12 @@ const HelperText = ({ form, editorRef, initialAIPolicyName }: THelperProps) => {
   const { suggestions, loading, activeSection, getAISuggestions, clearSuggestions } = useAISuggestions()
 
   // Insert AI suggestions into the editor
-  const handleInsertIntoEditor = (text: string) => {
+  const handleInsertIntoEditor = (text: string): boolean => {
+    if (!editorRef.current) {
+      errorNotification({ title: 'Editor is not ready', description: 'Wait for the editor to load, then try again.' })
+      return false
+    }
+
     const trimmed = text.replace(/^\s+/, '')
     editorRef.current.insertContent(trimmed, true)
     if (pendingFrameworkNames.length > 0) {
@@ -65,6 +70,7 @@ const HelperText = ({ form, editorRef, initialAIPolicyName }: THelperProps) => {
     }
     setPendingFrameworkNames([])
     clearSuggestions()
+    return true
   }
 
   const handleDismissSuggestions = () => {

@@ -1,5 +1,7 @@
+import { useMemo } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
+import { getNodes } from '@/lib/graphql-hooks/connection'
 import {
   type ApproveAccessGrantMutation,
   type ApproveAccessGrantMutationVariables,
@@ -36,12 +38,11 @@ export const useGetAccessGrants = ({ where, orderBy, pagination, enabled = true 
     enabled,
   })
 
-  const edges = queryResult.data?.accessGrants?.edges ?? []
-  const grants = edges.map((edge) => edge?.node).filter((node): node is AccessGrantNode => !!node)
+  const grants = useMemo<AccessGrantNode[]>(() => getNodes(queryResult.data?.accessGrants), [queryResult.data])
   const paginationMeta = {
     totalCount: queryResult.data?.accessGrants?.totalCount ?? 0,
     pageInfo: queryResult.data?.accessGrants?.pageInfo ?? {},
-    isLoading: queryResult.isLoading,
+    isLoading: queryResult.isLoading || queryResult.isPlaceholderData,
   }
 
   return {
