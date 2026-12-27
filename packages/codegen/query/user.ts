@@ -20,6 +20,7 @@ export const GET_USER_PROFILE = gql`
       }
       setting {
         id
+        emailConfirmed
         status
         tags
         isWebauthnAllowed

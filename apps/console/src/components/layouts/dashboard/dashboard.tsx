@@ -21,6 +21,7 @@ import { useCurrentUserRole } from '@/lib/graphql-hooks/member'
 import { SheetNavigationProvider } from '@/providers/sheet-navigation-provider'
 import { DndProvider } from 'react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
+import EmailVerificationBanner from '@/components/shared/global-banners/email-verification-banner'
 import ImpersonationBanner from '@/components/shared/impersonation-banner/impersonation-banner'
 import { BOTTOM_BANNER_HEIGHT_VAR, GLOBAL_BANNER_HEIGHT_VAR, MAIN_SCROLLBAR_HEIGHT_VAR, SIDEBAR_WIDTH_VAR, TOP_BANNER_HEIGHT_VAR } from '@/constants/layout'
 import { ONBOARDING_ROUTE } from '@/constants'
@@ -140,7 +141,7 @@ export function DashboardLayout({ children, error }: DashboardLayoutProps) {
         <DocsHelpTopicProvider>
           <>
             <div ref={bannerRef} className="fixed left-0 right-0 z-50" style={{ top: `var(${GLOBAL_BANNER_HEIGHT_VAR}, 0px)` }}>
-              <ImpersonationBanner />
+              {sessionData?.user?.isImpersonation ? <ImpersonationBanner /> : <EmailVerificationBanner />}
             </div>
 
             <SSORequiredModal requirement={ssoRequirement} />

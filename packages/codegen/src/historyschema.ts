@@ -9852,6 +9852,8 @@ export type RiskTableFieldsFragment = {
   stakeholderUser: { id: string; displayName: string } | null
   stakeholderGroup: { id: string; displayName: string } | null
   stakeholderIdentityHolder: { id: string; fullName: string; email: string } | null
+  controls?: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
+  subcontrols?: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
 }
 
 export type GetRiskByIdQueryVariables = Exact<{
@@ -9908,6 +9910,7 @@ export type GetAllRisksQueryVariables = Exact<{
   after?: any
   last?: number | null | undefined
   before?: any
+  includeLinkedControls?: boolean | null | undefined
 }>
 
 export interface GetAllRisksQuery {
@@ -9951,6 +9954,8 @@ export interface GetAllRisksQuery {
         stakeholderUser: { id: string; displayName: string } | null
         stakeholderGroup: { id: string; displayName: string } | null
         stakeholderIdentityHolder: { id: string; fullName: string; email: string } | null
+        controls?: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
+        subcontrols?: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
       } | null
     } | null> | null
   }
@@ -12654,7 +12659,14 @@ export interface GetUserProfileQuery {
     email: string
     avatarRemoteURL: string | null
     avatarFile: { base64: string | null } | null
-    setting: { id: string; status: Types.UserSettingUserStatus; tags: Array<string> | null; isWebauthnAllowed: boolean | null; defaultOrg: { id: string; displayName: string } | null }
+    setting: {
+      id: string
+      emailConfirmed: boolean
+      status: Types.UserSettingUserStatus
+      tags: Array<string> | null
+      isWebauthnAllowed: boolean | null
+      defaultOrg: { id: string; displayName: string } | null
+    }
   }
 }
 
