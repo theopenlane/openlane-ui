@@ -8,17 +8,17 @@ export const outfit = localFont({
       style: 'normal',
     },
     {
-      path: '/Outfit-Medium.ttf',
+      path: './Outfit-Medium.ttf',
       weight: '500',
       style: 'medium',
     },
     {
-      path: '/Outfit-SemiBold.ttf',
+      path: './Outfit-SemiBold.ttf',
       weight: '700',
       style: 'bold',
     },
     {
-      path: '/Outfit-ExtraBold.ttf',
+      path: './Outfit-ExtraBold.ttf',
       weight: '800',
       style: 'extrabold',
     },
