@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient, useInfiniteQuery, type InfiniteData, type QueryClient } from '@tanstack/react-query'
 import type { GraphQLClient } from 'graphql-request'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
+import { compareNatural } from '@/lib/sort'
 import {
   CREATE_CONTROL,
   CREATE_CSV_BULK_CONTROL,
