@@ -364,7 +364,7 @@ export default function CreateControlForm() {
     return <ProtectedArea />
   }
 
-  if (permissionsLoading) {
+  if (permissionsLoading || isLoading) {
     return <Loading />
   }
 
