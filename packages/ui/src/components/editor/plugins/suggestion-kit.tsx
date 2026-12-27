@@ -1,7 +1,7 @@
 'use client'
 
 import { type BaseSuggestionConfig, BaseSuggestionPlugin } from '@platejs/suggestion'
-import { type ExtendConfig, type Path, isSlateEditor, isSlateElement, isSlateString } from 'platejs'
+import { type ExtendConfig, type Path, type Value, isSlateEditor, isSlateElement, isSlateString } from 'platejs'
 import { toTPlatePlugin } from 'platejs/react'
 
 import { BlockSuggestion } from '@theopenlane/ui/components/ui/block-suggestion.tsx'
@@ -11,6 +11,7 @@ export type SuggestionConfig = ExtendConfig<
   BaseSuggestionConfig,
   {
     activeId: string | null
+    baseline: Value | null
     hoverId: string | null
     uniquePathMap: Map<string, Path>
   }
@@ -19,6 +20,7 @@ export type SuggestionConfig = ExtendConfig<
 export const suggestionPlugin = toTPlatePlugin<SuggestionConfig>(BaseSuggestionPlugin, {
   options: {
     activeId: null,
+    baseline: null,
     currentUserId: null,
     hoverId: null,
     uniquePathMap: new Map(),

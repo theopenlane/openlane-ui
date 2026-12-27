@@ -21,6 +21,7 @@ export type NdaRequestRow = {
   approvedAt?: string
   approvedBy?: ResolvedAuthor
   autoApproved: boolean
+  needsApproval: boolean
   signedAt?: string
 }
 
@@ -112,6 +113,8 @@ export const getNdaRequestColumns = ({
       accessorKey: 'actions',
       header: '',
       cell: ({ row }) => {
+        if (!row.original.needsApproval) return null
+
         const requestId = row.original.id
         const isApproving = actionLoadingId === requestId && actionLoadingType === 'approve'
         const isDenying = actionLoadingId === requestId && actionLoadingType === 'deny'

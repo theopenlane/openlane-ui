@@ -23,6 +23,18 @@ const toDiscountParams = (discounts: readonly TDiscountRef[] | null | undefined)
     return coupon ? [{ coupon }] : []
   })
 
+const toInvoiceSettingsParams = (settings: Stripe.SubscriptionSchedule.Phase.InvoiceSettings | null): Stripe.SubscriptionScheduleUpdateParams.Phase.InvoiceSettings | undefined =>
+  settings
+    ? {
+        account_tax_ids: settings.account_tax_ids?.map((taxId) => (typeof taxId === 'string' ? taxId : taxId.id)),
+        custom_fields: settings.custom_fields ?? undefined,
+        days_until_due: settings.days_until_due ?? undefined,
+        description: settings.description ?? undefined,
+        footer: settings.footer ?? undefined,
+        issuer: settings.issuer ? { type: settings.issuer.type, account: settings.issuer.account ? idOf(settings.issuer.account) : undefined } : undefined,
+      }
+    : undefined
+
 export const toPhaseParams = (phase: Stripe.SubscriptionSchedule.Phase): Stripe.SubscriptionScheduleUpdateParams.Phase => ({
   start_date: phase.start_date,
   end_date: phase.end_date,
@@ -31,6 +43,7 @@ export const toPhaseParams = (phase: Stripe.SubscriptionSchedule.Phase): Stripe.
   billing_cycle_anchor: phase.billing_cycle_anchor ?? undefined,
   collection_method: phase.collection_method ?? undefined,
   default_payment_method: idOf(phase.default_payment_method),
+  invoice_settings: toInvoiceSettingsParams(phase.invoice_settings),
   metadata: phase.metadata ?? undefined,
   discounts: toDiscountParams(phase.discounts),
   trial: phase.trial,

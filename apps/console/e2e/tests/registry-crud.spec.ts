@@ -812,7 +812,7 @@ test.describe('registry — asset ownership by personnel (#2271)', () => {
     await expect(page.getByRole('heading', { level: 1, name: assetName })).toBeVisible({ timeout: 60_000 })
     await expect(page.getByRole('button', { name: 'Edit asset' })).toBeVisible({ timeout: 30_000 })
 
-    await expect(responsibilityValue(main, 'Owner')).toContainText('Not set', { timeout: 30_000 })
+    await expect(responsibilityValue(main, 'Owner')).toContainText('—', { timeout: 30_000 })
     await setResponsibilityOption(page, main, 'Owner', person, person, 'UpdateAsset')
     await expect(responsibilityValue(main, 'Owner')).toContainText(person, { timeout: 30_000 })
 

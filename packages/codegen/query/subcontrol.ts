@@ -29,6 +29,10 @@ export const GET_SUBCONTROL_BY_ID = gql`
     subcontrol(id: $subcontrolId) {
       __typename
       id
+      createdAt
+      createdBy
+      updatedAt
+      updatedBy
       category
       refCode
       subcategory

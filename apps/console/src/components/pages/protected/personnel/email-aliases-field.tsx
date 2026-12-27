@@ -1,13 +1,14 @@
 'use client'
 
 import { activatable } from '@theopenlane/ui/lib/a11y'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import { Controller, useFormContext } from 'react-hook-form'
 import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import { InfoIcon, X } from 'lucide-react'
 import { cn } from '@theopenlane/ui/lib/utils'
 import { type UpdateIdentityHolderInput } from '@repo/codegen/src/schema'
 import { type EditPersonnelFormData } from './hooks/use-form-schema'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import { CopyIconButton } from '@/components/shared/copy-icon-button/copy-icon-button'
 
 type EmailAliasesFieldProps = {
@@ -34,6 +35,8 @@ export const EmailAliasesField: React.FC<EmailAliasesFieldProps> = ({
   labelClassName,
 }) => {
   const { control } = useFormContext<EditPersonnelFormData>()
+  const labelId = useId()
+  const valueId = useId()
   const [input, setInput] = useState('')
   const containerRef = useRef<HTMLDivElement>(null)
   const isFieldEditing = isCreate || isEditing || internalEditing === 'emailAliases'
@@ -56,7 +59,9 @@ export const EmailAliasesField: React.FC<EmailAliasesFieldProps> = ({
   return (
     <div className="flex flex-col space-y-2" ref={containerRef}>
       <div className="flex items-center gap-1">
-        <label className={cn('text-base font-sans leading-none', labelClassName)}>{label}</label>
+        <label id={labelId} className={cn('text-base font-sans leading-none', labelClassName)}>
+          {label}
+        </label>
         <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={tooltipContent} />
       </div>
       <Controller
@@ -110,9 +115,14 @@ export const EmailAliasesField: React.FC<EmailAliasesFieldProps> = ({
           }
 
           return (
-            <div className="text-sm py-2 rounded-md cursor-pointer px-1 hover:bg-accent" {...activatable(isEditAllowed ? enterEdit : undefined)}>
+            <div
+              id={valueId}
+              aria-labelledby={isEditAllowed ? `${labelId} ${valueId}` : undefined}
+              className="text-sm py-2 rounded-md cursor-pointer px-1 hover:bg-accent"
+              {...activatable(isEditAllowed ? enterEdit : undefined)}
+            >
               {values.length === 0 ? (
-                <span className="text-muted-foreground italic">Not set</span>
+                <EmptyValue />
               ) : (
                 <div className="flex flex-col gap-1">
                   {values.map((alias) => (

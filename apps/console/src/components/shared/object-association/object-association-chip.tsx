@@ -8,6 +8,7 @@ import { useSheetNavigation, isSheetKind, FULL_PAGE_KINDS } from '@/providers/sh
 import { useRouter } from 'next/navigation'
 import { getAssociationDisplayModel } from '@/components/shared/object-association/utils'
 import { type TBaseAssociatedNode } from '@/components/shared/object-association/types/object-association-types'
+import { isObjectAssociationType } from '@/components/shared/enum-mapper/object-association-enum'
 
 export interface ObjectChipProps {
   object: TBaseAssociatedNode & { link: string }
@@ -49,7 +50,13 @@ const ObjectAssociationChip: React.FC<ObjectChipProps> = ({ object, kind, remova
             handleNavigate()
           }}
         >
-          <ObjectsChip name={display.name} objectType={objectKind} removable={removable} onRemove={onRemove ? () => onRemove() : undefined} onClick={handleNavigate} />
+          <ObjectsChip
+            name={display.name}
+            objectType={isObjectAssociationType(objectKind) ? objectKind : undefined}
+            removable={removable}
+            onRemove={onRemove ? () => onRemove() : undefined}
+            onClick={handleNavigate}
+          />
         </TooltipTrigger>
 
         <TooltipContent side="top" className="p-3 rounded-md text-xs min-w-60">

@@ -217,36 +217,41 @@ export const useResolveSuggestion = (suggestionNodes: NodeEntry<TElement | TSugg
 
   const { api, editor, getOption, setOption } = useEditorPlugin(suggestionPlugin)
 
-  suggestionNodes.forEach(([node]) => {
-    const id = api.suggestion.nodeId(node)
+  const uniquePathMap = usePluginOption(suggestionPlugin, 'uniquePathMap')
+
+  React.useLayoutEffect(() => {
     const map = getOption('uniquePathMap')
+    let nextMap: Map<string, Path> | undefined
 
-    if (!id) return
+    suggestionNodes.forEach(([node]) => {
+      const id = api.suggestion.nodeId(node)
 
-    const previousPath = map.get(id)
+      if (!id) return
 
-    // If there are no suggestion nodes in the corresponding path in the map, then update it.
-    if (PathApi.isPath(previousPath)) {
-      const nodes = api.suggestion.node({ id, at: previousPath, isText: true })
-      const parentNode = api.node(previousPath)
-      let lineBreakId: string | null = null
+      const previousPath = map.get(id)
 
-      if (parentNode && ElementApi.isElement(parentNode[0])) {
-        lineBreakId = api.suggestion.nodeId(parentNode[0]) ?? null
+      if (PathApi.isPath(previousPath) && PathApi.equals(previousPath, blockPath)) return
+
+      if (PathApi.isPath(previousPath)) {
+        const nodes = api.suggestion.node({ id, at: previousPath, isText: true })
+        const parentNode = api.node(previousPath)
+        let lineBreakId: string | null = null
+
+        if (parentNode && ElementApi.isElement(parentNode[0])) {
+          lineBreakId = api.suggestion.nodeId(parentNode[0]) ?? null
+        }
+
+        if (nodes || lineBreakId === id) return
       }
 
-      if (!nodes && lineBreakId !== id) {
-        return setOption('uniquePathMap', new Map(map).set(id, blockPath))
-      }
+      nextMap ??= new Map(map)
+      nextMap.set(id, blockPath)
+    })
 
-      return
-    }
-    setOption('uniquePathMap', new Map(map).set(id, blockPath))
+    if (nextMap) setOption('uniquePathMap', nextMap)
   })
 
   const resolvedSuggestion: ResolvedSuggestion[] = React.useMemo(() => {
-    const map = getOption('uniquePathMap')
-
     if (suggestionNodes.length === 0) return []
 
     const suggestionIds = new Set(
@@ -272,7 +277,7 @@ export const useResolveSuggestion = (suggestionNodes: NodeEntry<TElement | TSugg
     suggestionIds.forEach((id) => {
       if (!id) return
 
-      const path = map.get(id)
+      const path = uniquePathMap.get(id)
 
       if (!path || !PathApi.isPath(path)) return
       if (!PathApi.equals(path, blockPath)) return
@@ -406,7 +411,7 @@ export const useResolveSuggestion = (suggestionNodes: NodeEntry<TElement | TSugg
     })
 
     return res
-  }, [api.suggestion, blockPath, discussions, editor.api, getOption, suggestionNodes])
+  }, [api.suggestion, blockPath, discussions, editor.api, suggestionNodes, uniquePathMap])
 
   return resolvedSuggestion
 }

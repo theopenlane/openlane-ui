@@ -14,6 +14,8 @@ import { REVIEWS_SORT_FIELDS } from './table-config'
 import { type TTableProps } from '@/components/shared/crud-base/page'
 import { objectName, tableKey } from './types'
 import { isUlid } from '@/lib/validators'
+import { useRouter } from 'next/navigation'
+import { accessReviewHref, hasAccessReviewKind } from '@/components/pages/protected/reviews/common/access-review-target'
 
 const TableComponent = ({
   onSortChange,
@@ -29,6 +31,7 @@ const TableComponent = ({
   rowHref,
 }: TTableProps<ReviewWhereInput>) => {
   const { replace } = useSmartRouter()
+  const router = useRouter()
 
   const orderBy = useMemo(() => {
     if (!orderByFilter) return undefined
@@ -88,6 +91,10 @@ const TableComponent = ({
       loading={fetching || fetchingUsers}
       sorting={orderBy}
       onRowClick={(item) => {
+        if (hasAccessReviewKind(item)) {
+          router.push(accessReviewHref(item.id))
+          return
+        }
         replace({ id: item.id })
       }}
       rowHref={rowHref}

@@ -17,6 +17,13 @@ const FIELD_MESSAGE_LAYOUT_CLASS_NAMES: Record<TFieldLayout, string | undefined>
   cell: undefined,
 }
 
+const FIELD_LABEL_LAYOUT_CLASS_NAMES: Record<TFieldLayout, string | undefined> = {
+  vertical: undefined,
+  horizontal: 'mb-0!',
+  'property-row': 'mb-0! text-sm font-normal',
+  cell: 'mb-0!',
+}
+
 const COMPACT_DISPLAY_CLASS_NAME = 'py-0.5 -ml-1'
 
 const FIELD_DISPLAY_LAYOUT_CLASS_NAMES: Record<TFieldLayout, string | undefined> = {
@@ -32,4 +39,4 @@ export const fieldMessageLayoutClassName = (layout: TFieldLayout = 'vertical'): 
 
 export const fieldDisplayLayoutClassName = (layout: TFieldLayout = 'vertical'): string | undefined => FIELD_DISPLAY_LAYOUT_CLASS_NAMES[layout]
 
-export const fieldLabelLayoutClassName = (layout: TFieldLayout = 'vertical'): string | undefined => (layout === 'vertical' ? undefined : 'mb-0!')
+export const fieldLabelLayoutClassName = (layout: TFieldLayout = 'vertical'): string | undefined => FIELD_LABEL_LAYOUT_CLASS_NAMES[layout]

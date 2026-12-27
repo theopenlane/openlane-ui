@@ -385,24 +385,8 @@ const EvidenceMetadataSection: React.FC<TEvidenceMetadataSectionProps> = ({ form
           <>
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-2 text-sm w-45">
-                <CalendarCheck2 size={16} className="text-accent-secondary" />
-                Created At
-              </div>
-              <p className="text-sm text-right">{formatDate(evidence.createdAt)}</p>
-            </div>
-
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-2 text-sm w-45">
-                <UserRoundCheck size={16} className="text-accent-secondary" />
-                Created By
-              </div>
-              <AuthorCell id={evidence.createdBy} {...authorMaps} className="text-sm justify-end flex items-center gap-2" />
-            </div>
-
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-2 text-sm w-45">
                 <CalendarClock size={16} className="text-accent-secondary" />
-                Updated At
+                Updated
               </div>
               <p className="text-sm text-right">{formatDate(evidence.updatedAt)}</p>
             </div>
@@ -413,6 +397,22 @@ const EvidenceMetadataSection: React.FC<TEvidenceMetadataSectionProps> = ({ form
                 Updated By
               </div>
               <AuthorCell id={evidence.updatedBy} {...authorMaps} className="text-sm justify-end flex items-center gap-2" />
+            </div>
+
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-2 text-sm w-45">
+                <CalendarCheck2 size={16} className="text-accent-secondary" />
+                Created
+              </div>
+              <p className="text-sm text-right">{formatDate(evidence.createdAt)}</p>
+            </div>
+
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-2 text-sm w-45">
+                <UserRoundCheck size={16} className="text-accent-secondary" />
+                Created By
+              </div>
+              <AuthorCell id={evidence.createdBy} {...authorMaps} className="text-sm justify-end flex items-center gap-2" />
             </div>
           </>
         )}

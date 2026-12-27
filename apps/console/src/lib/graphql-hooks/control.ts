@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient, useInfiniteQuery, type InfiniteData, type QueryClient } from '@tanstack/react-query'
+import type { GraphQLClient } from 'graphql-request'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import {
   CREATE_CONTROL,
@@ -7,10 +8,10 @@ import {
   GET_ALL_CONTROLS,
   GET_CONTROL_BY_ID,
   GET_CONTROL_BY_ID_MINIFIED,
-  GET_CONTROL_CATEGORIES,
+  GET_CONTROL_GROUP_KEYS,
   GET_CONTROL_COUNTS_BY_STATUS,
   GET_CONTROL_SELECT_OPTIONS,
-  GET_CONTROL_SUBCATEGORIES,
+  GET_SUBCONTROL_GROUP_KEYS,
   GET_CONTROLS_PAGINATED,
   UPDATE_CONTROL,
   GET_CONTROLS_PAGINATED_WITH_LIST_FIELDS,
@@ -34,7 +35,6 @@ import {
   UPDATE_CSV_BULK_CONTROL,
   GET_EXISTING_CONTROLS_FOR_ORGANIZATION,
   GET_AUDITOR_DASHBOARD_CONTROLS,
-  GET_CONTROL_CATEGORIES_BY_FRAMEWORK,
   GET_CONTROL_IDS,
   GET_CONTROLS_FOR_IMPORT_PREVIEW,
   GET_CONTROL_ACTIVITY,
@@ -56,13 +56,17 @@ import {
   type GetTemplateControlsWithMappingsQuery,
   type GetControlByIdMinifiedQueryVariables,
   type GetControlByIdQuery,
-  type GetControlCategoriesQuery,
+  type GetControlGroupKeysQuery,
+  type GetControlGroupKeysQueryVariables,
+  ControlGroupByField,
   type GetControlCountsByStatusQuery,
   type GetControlSelectOptionsQuery,
   type GetControlSelectOptionsQueryVariables,
   type GetControlsPaginatedQuery,
   type GetControlsPaginatedQueryVariables,
-  type GetControlSubcategoriesQuery,
+  type GetSubcontrolGroupKeysQuery,
+  type GetSubcontrolGroupKeysQueryVariables,
+  SubcontrolGroupByField,
   type UpdateBulkCsvControlMutation,
   type UpdateBulkCsvControlMutationVariables,
   type UpdateControlMutation,
@@ -101,8 +105,6 @@ import {
   type ControlReportsQueryVariables,
   type GetAuditorDashboardControlsQuery,
   type GetAuditorDashboardControlsQueryVariables,
-  type GetControlCategoriesByFrameworkQuery,
-  type GetControlCategoriesByFrameworkQueryVariables,
   type GetControlIdsQuery,
   type GetControlIdsQueryVariables,
   ControlReportOrderField,
@@ -124,6 +126,8 @@ import { evidenceAssociationsQueryKey } from '@/lib/graphql-hooks/evidence-assoc
 import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql.ts'
 import { ExportTooLargeError, fetchAllConnectionNodes } from '@/lib/graphql-hooks/fetch-all-connection-nodes'
+import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
+import { CONTROL_GROUP_KEYS_QUERY_KEY } from '@/lib/graphql-hooks/control-group-keys'
 import { useCallback, useEffect, useMemo } from 'react'
 import { chunk, mapWithConcurrency } from '@/utils/async'
 
@@ -305,8 +309,7 @@ export const invalidateControlQueries = (queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey: ['controls'] })
   queryClient.invalidateQueries({ queryKey: ['mappedControls'] })
   queryClient.invalidateQueries({ queryKey: ['standards'] })
-  queryClient.invalidateQueries({ queryKey: ['controlCategories'] })
-  queryClient.invalidateQueries({ queryKey: ['controlSubcategories'] })
+  queryClient.invalidateQueries({ queryKey: CONTROL_GROUP_KEYS_QUERY_KEY })
 }
 
 export const useUpdateControl = () => {
@@ -314,9 +317,10 @@ export const useUpdateControl = () => {
 
   return useMutation<UpdateControlMutation, unknown, UpdateControlMutationVariables>({
     mutationFn: async (variables) => client.request(UPDATE_CONTROL, variables),
-    onSuccess: () => {
+    onSuccess: (_, { input }) => {
       queryClient.invalidateQueries({ queryKey: ['controlsDiscussion'] })
       invalidateControlQueries(queryClient)
+      if (input.refCode) queryClient.invalidateQueries({ queryKey: ['risks'] })
     },
   })
 }
@@ -405,6 +409,7 @@ export const useDeleteControl = () => {
     mutationFn: async (variables) => client.request(DELETE_CONTROL, variables),
     onSuccess: () => {
       invalidateControlQueries(queryClient)
+      queryClient.invalidateQueries({ queryKey: ['risks'] })
     },
   })
 }
@@ -415,8 +420,9 @@ export const useCreateControl = () => {
 
   return useMutation<CreateControlMutation, unknown, CreateControlMutationVariables>({
     mutationFn: async (variables) => client.request(CREATE_CONTROL, variables),
-    onSuccess: () => {
+    onSuccess: (_, { input }) => {
       invalidateControlQueries(queryClient)
+      if (input.riskIDs?.length) queryClient.invalidateQueries({ queryKey: ['risks'] })
     },
   })
 }
@@ -449,24 +455,53 @@ export const useControlSelect = ({ where, enabled = true }: { where?: ControlWhe
   }
 }
 
-export const useGetControlCategories = ({ enabled = true }: { enabled?: boolean }) => {
-  const { client } = useGraphQLClient()
-
-  return useQuery<GetControlCategoriesQuery, Error>({
-    queryKey: ['controlCategories'],
-    queryFn: () => client.request<GetControlCategoriesQuery>(GET_CONTROL_CATEGORIES),
-    enabled,
-  })
+const SUBCONTROL_GROUP_BY_FIELD: Record<ControlGroupByField, SubcontrolGroupByField> = {
+  [ControlGroupByField.CATEGORY]: SubcontrolGroupByField.CATEGORY,
+  [ControlGroupByField.SUBCATEGORY]: SubcontrolGroupByField.SUBCATEGORY,
 }
 
-export const useGetControlSubcategories = ({ enabled = true }: { enabled?: boolean }) => {
+const EMPTY_GROUP_KEYS: string[] = []
+
+const presentGroupKeys = (buckets: { key?: string | null }[]): string[] => buckets.flatMap(({ key }) => (key ? [key] : []))
+
+const fetchControlGroupKeys = (client: GraphQLClient, field: ControlGroupByField, where?: ControlWhereInput) =>
+  fetchAllConnectionNodes(
+    async (after) =>
+      (
+        await client.request<GetControlGroupKeysQuery, GetControlGroupKeysQueryVariables>(GET_CONTROL_GROUP_KEYS, {
+          field,
+          where,
+          first: MAX_CONNECTION_RESULTS,
+          after,
+        })
+      ).controlsGroupBy,
+  ).then(presentGroupKeys)
+
+const fetchSubcontrolGroupKeys = (client: GraphQLClient, field: SubcontrolGroupByField) =>
+  fetchAllConnectionNodes(
+    async (after) =>
+      (
+        await client.request<GetSubcontrolGroupKeysQuery, GetSubcontrolGroupKeysQueryVariables>(GET_SUBCONTROL_GROUP_KEYS, {
+          field,
+          first: MAX_CONNECTION_RESULTS,
+          after,
+        })
+      ).subcontrolsGroupBy,
+  ).then(presentGroupKeys)
+
+export const useControlGroupKeys = ({ field, enabled = true }: { field: ControlGroupByField; enabled?: boolean }) => {
   const { client } = useGraphQLClient()
 
-  return useQuery<GetControlSubcategoriesQuery, Error>({
-    queryKey: ['controlSubcategories'],
-    queryFn: () => client.request<GetControlSubcategoriesQuery>(GET_CONTROL_SUBCATEGORIES),
+  const queryResult = useQuery<string[], Error>({
+    queryKey: [...CONTROL_GROUP_KEYS_QUERY_KEY, 'controls-and-subcontrols', field],
+    queryFn: async () => {
+      const [controlKeys, subcontrolKeys] = await Promise.all([fetchControlGroupKeys(client, field), fetchSubcontrolGroupKeys(client, SUBCONTROL_GROUP_BY_FIELD[field])])
+      return Array.from(new Set([...controlKeys, ...subcontrolKeys])).sort(compareNatural)
+    },
     enabled,
   })
+
+  return { ...queryResult, keys: queryResult.data ?? EMPTY_GROUP_KEYS }
 }
 
 export function useFetchAllControls(where?: ControlWhereInput, enabled = true) {
@@ -716,6 +751,7 @@ export const useBulkDeleteControls = () => {
     mutationFn: async (variables) => client.request(BULK_DELETE_CONTROL, variables),
     onSuccess: () => {
       invalidateControlQueries(queryClient)
+      queryClient.invalidateQueries({ queryKey: ['risks'] })
     },
   })
 }
@@ -807,15 +843,13 @@ export const useTemplateControlsWithMappings = ({ where, enabled = true }: { whe
 export const useGetControlCategoriesByFramework = ({ where, enabled = true }: { where?: ControlWhereInput; enabled?: boolean }) => {
   const { client } = useGraphQLClient()
 
-  const queryResult = useQuery<GetControlCategoriesByFrameworkQuery, Error>({
-    queryKey: ['controlCategories', 'by-framework', where],
-    queryFn: () => client.request<GetControlCategoriesByFrameworkQuery, GetControlCategoriesByFrameworkQueryVariables>(GET_CONTROL_CATEGORIES_BY_FRAMEWORK, { where }),
+  const queryResult = useQuery<string[], Error>({
+    queryKey: [...CONTROL_GROUP_KEYS_QUERY_KEY, 'by-framework', where],
+    queryFn: () => fetchControlGroupKeys(client, ControlGroupByField.CATEGORY, where),
     enabled,
   })
 
-  const categories = useMemo(() => Array.from(new Set((queryResult.data?.controlCategoriesByFramework ?? []).map((edge) => edge.node.name))), [queryResult.data])
-
-  return { ...queryResult, categories }
+  return { ...queryResult, categories: queryResult.data ?? EMPTY_GROUP_KEYS }
 }
 
 const CONTROL_IDS_PAGE_SIZE = 100

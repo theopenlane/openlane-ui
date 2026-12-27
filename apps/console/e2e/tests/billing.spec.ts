@@ -7,7 +7,7 @@ import { formatDate } from '@/utils/date'
 
 import { test, expect } from '../fixtures/auth'
 import { fetchBillingCatalog, pickProducts, priceIdFor, type BillingCatalog, type CatalogProduct } from '../utils/billing-catalog'
-import { FAKE_SCHEDULE_ID, VISA, fakeInvoice, installBillingFake, type BillingFake, type BillingScenario } from '../utils/billing-fake'
+import { FAKE_SCHEDULE_ID, TEST_BANK_ACCOUNT, VISA, fakeInvoice, installBillingFake, type BillingFake, type BillingScenario } from '../utils/billing-fake'
 import { BILLING_PATH, confirmDialog, disabledReason, intervalButton, openBilling, productAction } from '../utils/billing-page'
 import { toast } from '../utils/mutations'
 
@@ -105,6 +105,22 @@ test.describe('billing — subscription state', () => {
       await expect(page.getByText('Expires 04/34')).toBeVisible()
     })
 
+    test('shows a saved bank account', async ({ page }) => {
+      await open(page, { card: null, bankAccount: TEST_BANK_ACCOUNT })
+
+      await expect(page.getByText(TEST_BANK_ACCOUNT.bank_name ?? '', { exact: true })).toBeVisible()
+      await expect(page.getByText(TEST_BANK_ACCOUNT.last4 ?? '', { exact: true })).toBeVisible()
+      await expect(page.getByText('Checking account')).toBeVisible()
+      await expect(page.getByText('No payment method on file')).toHaveCount(0)
+    })
+
+    test('an invoiced organization without a payment method shows its invoice terms', async ({ page }) => {
+      await open(page, { card: null, invoiceDays: 30 })
+
+      await expect(page.getByText('Paid by invoice, Net 30')).toBeVisible()
+      await expect(page.getByText('No payment method on file')).toHaveCount(0)
+    })
+
     test('shows the remaining time of a trial', async ({ page }) => {
       await open(page, { status: 'trialing', trial: true })
       await expect(page.getByText('Trial', { exact: true })).toBeVisible()
@@ -171,6 +187,32 @@ test.describe('billing — subscription state', () => {
       await open(page, { card: null })
 
       await expect(page.getByText('No payment method on file')).toBeVisible()
+      await productAction(page, secondary, 'Subscribe').click()
+      await confirmDialog(page, `Add ${secondary.display_name}?`, 'Confirm')
+
+      await expect(toast(page, 'Payment method required')).toBeVisible()
+      expect(updates).toHaveLength(0)
+    })
+
+    test('an invoiced organization subscribes without a payment method', async ({ page }) => {
+      await open(page, { card: null, invoiceDays: 30 })
+
+      const added = await bodyOfRequest(page, '/api/stripe/schedules/update', async () => {
+        await productAction(page, secondary, 'Subscribe').click()
+        await confirmDialog(page, `Add ${secondary.display_name}?`, 'Confirm')
+      })
+      expect(added).toEqual({ scheduleId: FAKE_SCHEDULE_ID, priceId: priceIdFor(secondary, 'month'), quantity: 1, action: 'subscribe' })
+      await expect(toast(page, 'Subscribed successfully')).toBeVisible()
+    })
+
+    test('an organization invoiced now but charged automatically next period still needs a payment method', async ({ page }) => {
+      const updates: Request[] = []
+      page.on('request', (request) => {
+        if (request.url().endsWith('/api/stripe/schedules/update')) updates.push(request)
+      })
+      const priceIds = [priceIdFor(primary, 'month')]
+      await open(page, { card: null, invoiceDays: 30, nextPhasePriceIds: priceIds, nextPhaseCollection: 'charge_automatically' })
+
       await productAction(page, secondary, 'Subscribe').click()
       await confirmDialog(page, `Add ${secondary.display_name}?`, 'Confirm')
 

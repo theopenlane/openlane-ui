@@ -28,6 +28,7 @@ import { tableActionAnchor } from '@/components/shared/element-anchor/element-an
 import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
 import { IMPORT_ROUTES } from '@/components/shared/record-import/lib/import-routes'
 import { useOpenImport } from '@/components/shared/record-import/lib/use-open-import'
+import AccessGrantsTable from '../access-grants/access-grants-table'
 
 const NDAsPage = () => {
   const { latestFile, isLoading, latestTemplate } = useGetTrustCenterNDAFiles()
@@ -161,12 +162,10 @@ const NDAsPage = () => {
             </CardContent>
           </Card>
         </div>
-        {ndaApprovalRequired && (
-          <div className="mt-4">
-            <h3 className="text-lg font-medium">Approval Notification Recipients</h3>
-            <NdaApprovalGroupCard selectedGroup={trustCenterSetting?.ndaApproverGroup} canEdit={canEditTc} disabled={isUpdatingSetting} onSelect={handleUpdateSetting} />
-          </div>
-        )}
+        <div className="mt-4">
+          <h3 className="text-lg font-medium">Approval Notification Recipients</h3>
+          <NdaApprovalGroupCard selectedGroup={trustCenterSetting?.ndaApproverGroup} canEdit={canEditTc} disabled={isUpdatingSetting} onSelect={handleUpdateSetting} />
+        </div>
         <div className="mt-4 min-w-0">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-lg font-medium">NDA Requests</h3>
@@ -180,6 +179,11 @@ const NDAsPage = () => {
           </div>
 
           <NdaRequestsTable requireApproval={ndaApprovalRequired} canRevoke={canEditNdaRequest} />
+        </div>
+        <div className="mt-4 min-w-0">
+          <h3 className="text-lg font-medium">Document Access</h3>
+          <p className="mt-1 mb-3 text-sm text-muted-foreground">Everyone who has been given access to protected documents, and the documents each person can open.</p>
+          <AccessGrantsTable canEdit={canEditTc} />
         </div>
       </div>
     </div>

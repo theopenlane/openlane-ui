@@ -71,6 +71,7 @@ const ReportsAndCertificationsPage = () => {
         title: doc?.title ?? '',
         category: doc?.trustCenterDocKindName ?? '',
         visibility: doc?.visibility ?? '',
+        approvalMethod: doc?.approvalMethod ?? '',
         tags: doc?.tags ?? [],
         createdAt: doc?.createdAt ?? '',
         updatedAt: doc?.updatedAt ?? '',

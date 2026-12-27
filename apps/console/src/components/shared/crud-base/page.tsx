@@ -39,7 +39,7 @@ import { type TQuickFilter } from '@/components/shared/table-filter/table-filter
 import { type User } from '@repo/codegen/src/schema'
 import { type AuthorToken } from '@/lib/authors'
 import { MergeModeProvider } from '@/components/shared/merge-records/merge-mode-context'
-import type { BulkDeletePayload, BulkUpdatePayload, ViewEditMode, CreateMode } from './types'
+import type { BulkDeletePayload, BulkUpdatePayload, ViewEditMode, CreateMode, TCreateOption } from './types'
 import { type Session } from 'next-auth'
 
 type TOrderByInput = { field: string; direction?: OrderDirection }[] | undefined
@@ -140,6 +140,7 @@ interface GenericTablePageBaseConfig<TEntity extends { id: string }, TFormData e
   // View/Create mode configuration
   viewEditMode?: ViewEditMode<TSheetEntity, TUpdateInput>
   createMode?: CreateMode
+  createOptions?: TCreateOption[]
 
   // Bulk operations
   onBulkDelete: (ids: string[]) => Promise<BulkDeletePayload>
@@ -477,6 +478,7 @@ export function GenericTablePage<
           storageKey={tableKey}
           responsibilityFields={config.responsibilityFields}
           createMode={createMode}
+          createOptions={config.createOptions}
           hideCreate={config.hideCreate}
           createPermission={config.createPermission}
           additionalActiveFilterCount={additionalWhereFilter ? Object.values(additionalWhereFilter).filter((v) => v != null).length : 0}

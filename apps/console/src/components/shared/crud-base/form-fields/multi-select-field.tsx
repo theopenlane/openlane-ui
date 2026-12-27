@@ -8,6 +8,7 @@ import { InfoIcon } from 'lucide-react'
 import MultipleSelector, { type Option } from '@theopenlane/ui/multiple-selector'
 import { Badge } from '@theopenlane/ui/badge'
 import { type InternalEditingType } from '../generic-sheet'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import useClickOutsideWithPortal from '@/hooks/useClickOutsideWithPortal'
 import useEscapeKey from '@/hooks/useEscapeKey'
 import { cn } from '@theopenlane/ui/lib/utils'
@@ -131,7 +132,7 @@ export const MultiSelectField = <TUpdateInput,>({
                   </Badge>
                 ))
               ) : (
-                <span className="text-muted-foreground italic">Not set</span>
+                <EmptyValue />
               )}
             </InlineEditDisplay>
           )}

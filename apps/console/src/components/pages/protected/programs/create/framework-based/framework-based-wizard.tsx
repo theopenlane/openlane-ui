@@ -4,7 +4,7 @@ import { useForm, FormProvider, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@theopenlane/ui/button'
 import React, { use, useEffect, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { Separator } from '@theopenlane/ui/separator'
 import { StepHeader } from '@/components/shared/step-header/step-header'
 import TeamSetupStep from '../shared/steps/team-setup-step'
@@ -20,7 +20,8 @@ import { recreateSeededControlMappings } from '@/lib/graphql-hooks/suggested-con
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { addYears } from 'date-fns'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
-import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
+import { useProgramWizardExitGuard } from '../shared/use-program-wizard-exit-guard'
+import { PROGRAM_CREATE_HREF } from '@/constants/programs'
 import SelectCategoryStep from '../shared/steps/select-category-step'
 import SuggestedControlsStep from '../shared/steps/suggested-controls-step'
 import { useCloneControls } from '@/lib/graphql-hooks/standard'
@@ -31,7 +32,6 @@ const today = new Date()
 const oneYearFromToday = addYears(today, 1)
 
 const FrameworkBasedWizard = () => {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const defaultFramework = searchParams.get('framework') ?? undefined
   const includeSuggestedControls = searchParams.get('suggestedControls') === 'true'
@@ -44,7 +44,6 @@ const FrameworkBasedWizard = () => {
   const { mutateAsync: cloneControls, isPending: isControlBeingCloned } = useCloneControls()
   const { mutateAsync: createMappedControl } = useCreateMappedControl()
   const { setCrumbs } = use(BreadcrumbContext)
-  const [showExitConfirm, setShowExitConfirm] = useState(false)
 
   const [{ useStepper }] = useState(() =>
     defineStepper([
@@ -61,11 +60,14 @@ const FrameworkBasedWizard = () => {
     resolver: zodResolver(wizardSchema),
     mode: 'onChange',
     defaultValues: {
+      framework: '',
       categories: [SOC_2_REQUIRED_CATEGORY],
       suggestedControlIDs: [],
       suggestedControlCategories: [],
     },
   })
+
+  const { exitWizard, navigateAfterSave, leaveDialog } = useProgramWizardExitGuard(methods.formState.isDirty || !stepper.isFirst)
 
   const framework = useWatch({ control: methods.control, name: 'framework' })
   const disabledIDs = includeSuggestedControls || isSoc2Framework(framework) ? [] : ['1']
@@ -100,7 +102,7 @@ const FrameworkBasedWizard = () => {
 
   const handleBack = () => {
     if (stepper.isFirst) {
-      setShowExitConfirm(true)
+      exitWizard()
     } else {
       let prevStepIndex = stepper.steps.findIndex((s) => s.id === stepper.current.id) - 1
       while (disabledIDs.includes(stepper.steps[prevStepIndex]?.id)) {
@@ -181,7 +183,7 @@ const FrameworkBasedWizard = () => {
         })
       }
 
-      router.push(`/programs/${programID}`)
+      navigateAfterSave(`/programs/${programID}`)
     } catch (e) {
       errorNotification({
         title: 'Error',
@@ -195,7 +197,7 @@ const FrameworkBasedWizard = () => {
       { label: 'Home', href: '/dashboard' },
       { label: 'Compliance', href: '/programs' },
       { label: 'Programs', href: '/programs' },
-      { label: 'Create', href: '/programs/create' },
+      { label: 'Create', href: PROGRAM_CREATE_HREF },
       { label: 'Framework based', href: '/programs/create/framework-based' },
     ])
   }, [setCrumbs])
@@ -227,14 +229,7 @@ const FrameworkBasedWizard = () => {
         </FormProvider>
       </div>
 
-      <ConfirmationDialog
-        open={showExitConfirm}
-        onOpenChange={setShowExitConfirm}
-        onConfirm={() => router.push('/programs/create')}
-        title="Exit Program Creation"
-        description="Are you sure you want to exit Program Creation? You can't undo this."
-        confirmationText="Exit"
-      />
+      {leaveDialog}
     </>
   )
 }

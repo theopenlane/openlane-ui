@@ -4,6 +4,7 @@ import { useRef } from 'react'
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@theopenlane/ui/form'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@theopenlane/ui/select'
 import { type FieldValues, useFormContext } from 'react-hook-form'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import { CustomTypeEnumOptionChip, CustomTypeEnumValue } from '@/components/shared/custom-type-enum-chip/custom-type-enum-chip'
 import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import { InfoIcon } from 'lucide-react'
@@ -151,10 +152,10 @@ export const SelectField = <TUpdateInput,>({
                 rawValue ? (
                   <CustomTypeEnumValue value={rawValue} options={options} placeholder={rawValue} />
                 ) : (
-                  <span className="text-muted-foreground italic">Not set</span>
+                  <EmptyValue />
                 )
               ) : (
-                displayValue || <span className="text-muted-foreground italic">Not set</span>
+                displayValue || <EmptyValue />
               )}
             </InlineEditDisplay>
           )}

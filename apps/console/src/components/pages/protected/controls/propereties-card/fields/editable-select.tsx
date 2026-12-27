@@ -7,6 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useId, useRef, useState } from 'react'
 import { Controller, useFormContext, useWatch } from 'react-hook-form'
 import { FolderIcon } from 'lucide-react'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
+import { PropertyRow } from '@/components/shared/property-row/property-row'
 import { controlIconsMap } from '@/components/shared/enum-mapper/control-enum'
 import { CustomTypeEnumOptionChip, CustomTypeEnumValue } from '@/components/shared/custom-type-enum-chip/custom-type-enum-chip'
 import { type Option } from '@theopenlane/ui/multiple-selector'
@@ -16,8 +18,7 @@ type TControlClearKey = Extract<keyof UpdateControlInput & keyof UpdateSubcontro
 
 const SelectedDisplay = ({ name, options }: { name: string; options: (Option & { color?: string; description?: string })[] }) => {
   const val = useWatch({ name })
-  const option = options.find((o) => o.value === val)
-  return option ? <CustomTypeEnumOptionChip option={{ ...option, description: option.description ?? '' }} /> : <CustomTypeEnumValue value={val ?? ''} options={options} placeholder="-" />
+  return val ? <CustomTypeEnumValue value={val} options={options} showUnmatchedValue /> : <EmptyValue />
 }
 
 export const EditableSelect = ({
@@ -105,62 +106,54 @@ export const EditableSelect = ({
   const isEditable = isEditAllowed && (isEditing || isActive)
 
   return (
-    <div className="grid grid-cols-[160px_1fr] items-start gap-x-3 narrow-rail:rail-row-stacked border-b border-border pb-3 last:border-b-0">
-      <div className="flex items-start gap-2">
-        <div className="pt-0.5">{controlIconsMap[label] ?? <FolderIcon size={16} />}</div>
-        <div id={labelId} className="text-sm">
-          {label}
-        </div>
-      </div>
-      <div ref={triggerRef} className="text-sm">
-        {isEditable ? (
-          <Controller
-            control={control}
-            name={name}
-            render={({ field }) =>
-              onCreateOption ? (
-                <CreatableCustomTypeEnumSelect
-                  itemLabel={label.toLowerCase()}
-                  value={field.value}
-                  options={options}
-                  onCreateOption={onCreateOption}
-                  clearable={!!clearKey}
-                  contentRef={popoverRef}
-                  onValueChange={(val) => handleChange(val, field.onChange)}
-                />
-              ) : (
-                <Select
-                  value={field.value}
-                  onValueChange={(val) => {
-                    if (val) {
-                      handleChange(val, field.onChange)
-                    }
-                  }}
-                >
-                  <SelectTrigger aria-labelledby={labelId}>
-                    <SelectValue placeholder={`Select ${label.toLowerCase()}`}>
-                      <CustomTypeEnumValue value={field.value} options={options} placeholder={`Select ${label.toLowerCase()}`} />
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent ref={popoverRef}>
-                    {options.map((opt, i) => (
-                      <SelectItem key={`${opt.value}-${i}`} value={opt.value}>
-                        <CustomTypeEnumOptionChip option={opt} />
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )
-            }
-          />
-        ) : (
-          <HoverPencilWrapper showPencil={isEditAllowed} className={isEditAllowed ? 'cursor-pointer' : 'cursor-not-allowed'} onPencilClick={isEditAllowed ? handleClick : undefined}>
-            <div onDoubleClick={isEditAllowed ? handleClick : undefined} className="flex items-center min-h-6">
-              <SelectedDisplay name={name} options={options} />
-            </div>
-          </HoverPencilWrapper>
-        )}
-      </div>
-    </div>
+    <PropertyRow icon={controlIconsMap[label] ?? <FolderIcon size={16} />} label={label} labelId={labelId} valueRef={triggerRef}>
+      {isEditable ? (
+        <Controller
+          control={control}
+          name={name}
+          render={({ field }) =>
+            onCreateOption ? (
+              <CreatableCustomTypeEnumSelect
+                itemLabel={label.toLowerCase()}
+                value={field.value}
+                options={options}
+                onCreateOption={onCreateOption}
+                clearable={!!clearKey}
+                contentRef={popoverRef}
+                onValueChange={(val) => handleChange(val, field.onChange)}
+              />
+            ) : (
+              <Select
+                value={field.value}
+                onValueChange={(val) => {
+                  if (val) {
+                    handleChange(val, field.onChange)
+                  }
+                }}
+              >
+                <SelectTrigger aria-labelledby={labelId}>
+                  <SelectValue placeholder={`Select ${label.toLowerCase()}`}>
+                    <CustomTypeEnumValue value={field.value} options={options} placeholder={`Select ${label.toLowerCase()}`} />
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent ref={popoverRef}>
+                  {options.map((opt, i) => (
+                    <SelectItem key={`${opt.value}-${i}`} value={opt.value}>
+                      <CustomTypeEnumOptionChip option={opt} />
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )
+          }
+        />
+      ) : (
+        <HoverPencilWrapper showPencil={isEditAllowed} className={isEditAllowed ? 'cursor-pointer' : 'cursor-not-allowed'} onPencilClick={isEditAllowed ? handleClick : undefined}>
+          <div onDoubleClick={isEditAllowed ? handleClick : undefined} className="flex items-center min-h-6">
+            <SelectedDisplay name={name} options={options} />
+          </div>
+        </HoverPencilWrapper>
+      )}
+    </PropertyRow>
   )
 }

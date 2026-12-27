@@ -9,6 +9,13 @@
 // compile-time guarantee that both files agree on the set of enums.
 
 import {
+  AccessGrantAccessGrantApprovalMethod,
+  AccessGrantAccessGrantScope,
+  AccessGrantAccessGrantStatus,
+  AccessGrantDocumentAccessGrantApprovalMethod,
+  AccessGrantDocumentAccessGrantStatus,
+  AccessGrantDocumentOrderField,
+  AccessGrantOrderField,
   ActionPlanDocumentManagementMode,
   ActionPlanDocumentStatus,
   ActionPlanFrequency,
@@ -33,7 +40,6 @@ import {
   CheckResultOrderField,
   ContactOrderField,
   ContactUserStatus,
-  ControlCategoryOrderField,
   ControlControlImplementationStatus,
   ControlControlSource,
   ControlControlStatus,
@@ -200,6 +206,7 @@ import {
   TemplateTemplateKind,
   TfaSettingOrderField,
   TrustCenterComplianceOrderField,
+  TrustCenterDocAccessGrantApprovalMethod,
   TrustCenterDocOrderField,
   TrustCenterDocTrustCenterDocumentVisibility,
   TrustCenterDocWatermarkStatus,
@@ -248,6 +255,13 @@ import {
 } from './schema'
 
 export const SCHEMA_ENUMS = {
+  AccessGrantAccessGrantApprovalMethod,
+  AccessGrantAccessGrantScope,
+  AccessGrantAccessGrantStatus,
+  AccessGrantDocumentAccessGrantApprovalMethod,
+  AccessGrantDocumentAccessGrantStatus,
+  AccessGrantDocumentOrderField,
+  AccessGrantOrderField,
   ActionPlanDocumentManagementMode,
   ActionPlanDocumentStatus,
   ActionPlanFrequency,
@@ -272,7 +286,6 @@ export const SCHEMA_ENUMS = {
   CheckResultOrderField,
   ContactOrderField,
   ContactUserStatus,
-  ControlCategoryOrderField,
   ControlControlImplementationStatus,
   ControlControlSource,
   ControlControlStatus,
@@ -439,6 +452,7 @@ export const SCHEMA_ENUMS = {
   TemplateTemplateKind,
   TfaSettingOrderField,
   TrustCenterComplianceOrderField,
+  TrustCenterDocAccessGrantApprovalMethod,
   TrustCenterDocOrderField,
   TrustCenterDocTrustCenterDocumentVisibility,
   TrustCenterDocWatermarkStatus,

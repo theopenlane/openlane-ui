@@ -5,6 +5,7 @@ import { Input } from '@theopenlane/ui/input'
 import { Textarea } from '@theopenlane/ui/textarea'
 import { type ControllerRenderProps, type FieldValues, useFormContext } from 'react-hook-form'
 import { type InternalEditingType } from '../generic-sheet'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import { formatDate } from '@/utils/date'
 import { findCurrency, formatCurrencyWithSymbol, INVALID_CURRENCY_SYMBOL, invalidCurrencyMessage } from '@/utils/currency'
 import { toDecimalInputValue, toIntegerInputValue } from '@/utils/numeric-input'
@@ -150,7 +151,7 @@ export const TextField = <TUpdateInput,>({
     multiline && 'whitespace-pre-wrap',
   )
 
-  const notSet = <span className="text-muted-foreground italic">Not set</span>
+  const notSet = <EmptyValue />
 
   const renderDisplayValue = () => {
     if (type === 'date') {

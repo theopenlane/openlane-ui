@@ -8,21 +8,25 @@ import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { withReviewStatusTransition } from '../common/review-approval-actions'
 
-export const useReviewStatusUpdate = (review: ReviewDetailNode | undefined, enabled: boolean) => {
+export const useStampLinkedRisks = (reviewId: string | undefined) => {
   const { errorNotification } = useNotification()
-  const { mutateAsync: updateReview, isPending } = useUpdateReview()
   const { mutateAsync: updateRisk } = useUpdateRisk()
-  const { data: associations } = useGetReviewAssociations(enabled ? review?.id : undefined)
+  const { data: associations } = useGetReviewAssociations(reviewId)
   const linkedRiskIds = getEdgeIds(associations?.review?.risks?.edges)
   const canEditRisk = useCanEditObjects(ObjectTypes.RISK, linkedRiskIds)
 
-  const stampLinkedRisks = async (lastReviewedAt: string) => {
+  return async (lastReviewedAt: string) => {
     const results = await Promise.allSettled(linkedRiskIds.filter(canEditRisk).map((riskId) => updateRisk({ updateRiskId: riskId, input: { lastReviewedAt } })))
     const failure = results.find((result) => result.status === 'rejected')
     if (failure) {
       errorNotification({ title: 'Linked risk not updated', description: parseErrorMessage(failure.reason) })
     }
   }
+}
+
+export const useReviewStatusUpdate = (review: ReviewDetailNode | undefined, enabled: boolean) => {
+  const { mutateAsync: updateReview, isPending } = useUpdateReview()
+  const stampLinkedRisks = useStampLinkedRisks(enabled ? review?.id : undefined)
 
   const mutateAsync = async ({ id, input }: { id: string; input: UpdateReviewInput }) => {
     const stored = review?.id === id ? review : undefined

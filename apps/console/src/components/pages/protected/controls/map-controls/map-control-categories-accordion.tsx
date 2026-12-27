@@ -2,7 +2,8 @@ import React, { useEffect, useMemo } from 'react'
 import { Accordion, AccordionContent, AccordionItem } from '@radix-ui/react-accordion'
 import ControlChip from './shared/control-chip'
 import RelationsAccordionTrigger from '@/components/shared/relations-accordion-trigger.tsx/relations-accordion-trigger'
-import { useGetControlCategories } from '@/lib/graphql-hooks/control'
+import { useControlGroupKeys } from '@/lib/graphql-hooks/control'
+import { ControlGroupByField } from '@repo/codegen/src/schema'
 import { useMapControls } from './shared/use-selectable-controls'
 import ContextMenu from '@/components/shared/context-menu/context-menu'
 import { type MapControl } from '@/types'
@@ -37,7 +38,7 @@ interface Props {
 }
 
 const MapControlCategoriesAccordion = ({ controlData, droppedControls, expandedItems, setExpandedItems, subcontrolData, title, setDroppedControls }: Props) => {
-  const { data } = useGetControlCategories({})
+  const { keys: categoryValues } = useControlGroupKeys({ field: ControlGroupByField.CATEGORY })
 
   const { availableControls, selectedIds, setSelectedIds, contextMenu, setContextMenu, handleContextMenu, handleAddToMapping, createDragPreview } = useMapControls({
     controlData,
@@ -46,11 +47,7 @@ const MapControlCategoriesAccordion = ({ controlData, droppedControls, expandedI
     title,
   })
 
-  const categories = useMemo(() => {
-    const cats = data?.controlCategories?.filter((c): c is string => !!c) || []
-    cats.push('Custom')
-    return cats
-  }, [data])
+  const categories = useMemo(() => [...categoryValues, 'Custom'], [categoryValues])
 
   const controlsByCategory = useMemo(() => {
     const map: Record<string, MapControl[]> = {}

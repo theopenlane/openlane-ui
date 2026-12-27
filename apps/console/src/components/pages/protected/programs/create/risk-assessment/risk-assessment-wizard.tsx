@@ -5,8 +5,7 @@ import { useForm, FormProvider } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@theopenlane/ui/button'
 
-import React, { use, useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import React, { use, useEffect } from 'react'
 import { Separator } from '@theopenlane/ui/separator'
 import { StepHeader } from '@/components/shared/step-header/step-header'
 import { type CreateProgramWithMembersInput, ProgramMembershipRole } from '@repo/codegen/src/schema'
@@ -21,7 +20,8 @@ import { addYears, getYear } from 'date-fns'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import { ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
 import { useAssociationChanges } from '@/components/shared/object-association/picker/use-association-changes'
-import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
+import { useProgramWizardExitGuard } from '../shared/use-program-wizard-exit-guard'
+import { PROGRAM_CREATE_HREF } from '@/constants/programs'
 
 const today = new Date()
 const oneYearFromToday = addYears(today, 1)
@@ -34,11 +34,9 @@ const { useStepper } = defineStepper([
 ])
 
 export default function RiskAssessmentWizard() {
-  const router = useRouter()
   const { errorNotification, successNotification } = useNotification()
   const { mutateAsync: createProgram, isPending } = useCreateProgramWithMembers()
   const { setCrumbs } = use(BreadcrumbContext)
-  const [showExitConfirm, setShowExitConfirm] = useState(false) // ✅ new state
 
   const associations = useAssociationChanges()
 
@@ -55,6 +53,8 @@ export default function RiskAssessmentWizard() {
       programKindName: 'Risk Assessment',
     },
   })
+
+  const { exitWizard, navigateAfterSave, leaveDialog } = useProgramWizardExitGuard(methods.formState.isDirty || !stepper.isFirst || associations.changes.length > 0)
 
   const handleSubmit = async () => {
     const values = methods.getValues()
@@ -91,7 +91,7 @@ export default function RiskAssessmentWizard() {
         title: 'Program Created',
         description: `Your program, ${values.name}, has been successfully created`,
       })
-      router.push(`/programs/${resp.createProgramWithMembers.program.id}`)
+      navigateAfterSave(`/programs/${resp.createProgramWithMembers.program.id}`)
     } catch (e) {
       const errorMessage = parseErrorMessage(e)
       errorNotification({
@@ -115,7 +115,7 @@ export default function RiskAssessmentWizard() {
 
   const handleBack = () => {
     if (stepper.isFirst) {
-      setShowExitConfirm(true)
+      exitWizard()
     } else {
       goToPrecedingStep(stepper)
     }
@@ -126,7 +126,7 @@ export default function RiskAssessmentWizard() {
       { label: 'Home', href: '/dashboard' },
       { label: 'Compliance', href: '/programs' },
       { label: 'Programs', href: '/programs' },
-      { label: 'Create', href: '/programs/create' },
+      { label: 'Create', href: PROGRAM_CREATE_HREF },
       { label: 'Risk Assessment', href: '/programs/create/risk-assessment' },
     ])
   }, [setCrumbs])
@@ -157,14 +157,7 @@ export default function RiskAssessmentWizard() {
         </FormProvider>
       </div>
 
-      <ConfirmationDialog
-        open={showExitConfirm}
-        onOpenChange={setShowExitConfirm}
-        onConfirm={() => router.push('/programs/create')}
-        title="Exit Program Creation"
-        description="Are you sure you want to exit Program Creation? You can't undo this."
-        confirmationText="Exit"
-      />
+      {leaveDialog}
     </>
   )
 }

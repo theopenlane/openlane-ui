@@ -1,14 +1,14 @@
 'use client'
 
-import React, { useState } from 'react'
+import React from 'react'
 import { TabsContent } from '@theopenlane/ui/tabs'
-import { ReadOnlyToolbarPortalContext } from '@theopenlane/ui/components/editor/read-only-toolbar-portal.ts'
 import { type GetInternalPolicyAssociationsByIdQuery, type InternalPolicyByIdFragment, type PolicyDiscussionFieldsFragment } from '@repo/codegen/src/schema'
 import DetailTabs from '@/components/shared/detail-tabs/detail-tabs'
 import { type TDetailTab, useDetailTabs } from '@/components/shared/detail-tabs/use-detail-tabs'
 import { usePolicyAcknowledgementCount } from '@/lib/graphql-hooks/assessment'
 import { usePolicyCommentCount } from '@/lib/graphql-hooks/internal-policy'
 import { countDiscussionThreads } from '@/components/shared/plate/discussions'
+import { ReadOnlyToolbarArea } from '@/components/shared/plate/read-only-toolbar-area'
 import LinkedProcedures from './fields/linked-procedures'
 import HistoryTab from './tabs/history/history-tab'
 import { AcknowledgementsTab } from './tabs/acknowledgements/acknowledgements-tab'
@@ -38,7 +38,6 @@ type TPolicyDetailTabsProps = {
 
 export const PolicyDetailTabs = ({ policy, policyPanel, procedures, procedureCount, discussionEntity, onSendAcknowledgementRequest }: TPolicyDetailTabsProps) => {
   const { count: acknowledgementCount, isResolving } = usePolicyAcknowledgementCount(policy.id)
-  const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null)
   const { data: generalCommentCount = 0 } = usePolicyCommentCount(policy.id)
   const commentCount = generalCommentCount + countDiscussionThreads(discussionEntity)
   const tabs = useDetailTabs({
@@ -50,9 +49,9 @@ export const PolicyDetailTabs = ({ policy, policyPanel, procedures, procedureCou
   })
 
   return (
-    <DetailTabs state={tabs} counts={{ procedures: procedureCount, comments: commentCount, acknowledgements: acknowledgementCount }} end={<div ref={setToolbarSlot} />}>
+    <DetailTabs state={tabs} counts={{ procedures: procedureCount, comments: commentCount, acknowledgements: acknowledgementCount }}>
       <TabsContent value="policy">
-        <ReadOnlyToolbarPortalContext value={toolbarSlot}>{policyPanel}</ReadOnlyToolbarPortalContext>
+        <ReadOnlyToolbarArea>{policyPanel}</ReadOnlyToolbarArea>
       </TabsContent>
 
       <TabsContent value="procedures">

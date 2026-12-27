@@ -1,5 +1,5 @@
 'use client'
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
 import BillingEmailDialog from './billing-email-dialog'
 import BillingContactDialog from './billing-contract-dialog'
 import CancelSubscriptionSection from './cancel-subscription-section'
@@ -14,8 +14,15 @@ import { Card } from '@theopenlane/ui/cardpanel'
 import { CreditCard, ExternalLink } from 'lucide-react'
 import { useOpenBillingPortal } from '@/hooks/useBillingPortal'
 import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
+import { invoiceTermsLabel, isPaidByInvoice } from '@/lib/billing/payment-methods'
+import { describePaymentMethod } from '@/lib/billing/payment-method-display'
+import type { Subscription } from '@/types/stripe'
 
-const BillingSettings: React.FC = () => {
+type TBillingSettingsProps = {
+  subscription: Subscription | null
+}
+
+const BillingSettings = ({ subscription }: TBillingSettingsProps) => {
   const { panel, section, sectionContent, emailText, paragraph, text } = billingSettingsStyles()
   const { currentOrgId } = useOrganization()
   const { data } = useGetOrganizationBilling(currentOrgId)
@@ -28,9 +35,12 @@ const BillingSettings: React.FC = () => {
   const stripeCustomerId = data?.organization.stripeCustomerID
   const { data: paymentData } = usePaymentMethodsQuery(stripeCustomerId)
 
-  const defaultCard = useMemo(() => {
-    return paymentData?.defaultPaymentMethod?.card ? paymentData.defaultPaymentMethod.card : paymentData?.paymentMethods?.[0]?.card
+  const paymentMethod = useMemo(() => {
+    const method = paymentData?.defaultPaymentMethod ?? paymentData?.paymentMethods?.[0]
+    return method ? describePaymentMethod(method) : null
   }, [paymentData])
+  const PaymentMethodIcon = paymentMethod?.icon ?? CreditCard
+  const paymentMethodFallbackLabel = isPaidByInvoice(subscription) ? invoiceTermsLabel(subscription) : paymentData?.hasPaymentMethod ? 'Payment method on file' : 'No payment method on file'
 
   return (
     <div id="billing-settings" className={cn(panel())}>
@@ -84,22 +94,26 @@ const BillingSettings: React.FC = () => {
       </h2>
       <Card className="bg-transparent p-4 flex size-fit gap-4">
         <div className="flex gap-5 items-center">
-          <CreditCard size={16} />
-          {paymentData?.hasPaymentMethod && defaultCard ? (
+          <PaymentMethodIcon size={16} />
+          {paymentMethod ? (
             <div className="flex-col gap-1">
               <div className="flex gap-1">
-                <span>{defaultCard.brand.charAt(0).toUpperCase() + defaultCard.brand.slice(1)} </span>
-                <span className="block mt-0.5">••••</span>
-                <span className="block mt-0.5">••••</span>
-                <span className="block mt-0.5">••••</span>
-                <span className="mr-16">{defaultCard.last4}</span>
+                <span>{paymentMethod.label} </span>
+                {paymentMethod.last4 && (
+                  <>
+                    {Array.from({ length: paymentMethod.maskGroups }, (_, index) => (
+                      <span key={index} className="block mt-0.5">
+                        ••••
+                      </span>
+                    ))}
+                    <span className="mr-16">{paymentMethod.last4}</span>
+                  </>
+                )}
               </div>
-              <span className="text-text-informational text-sm">
-                Expires {String(defaultCard.exp_month).padStart(2, '0')}/{String(defaultCard.exp_year).slice(-2)}
-              </span>
+              {paymentMethod.detail && <span className="text-text-informational text-sm">{paymentMethod.detail}</span>}
             </div>
           ) : (
-            <p className="text-sm text-text-informational">No payment method on file</p>
+            <p className="text-sm text-text-informational">{paymentMethodFallbackLabel}</p>
           )}
         </div>
         <DisabledReasonTooltip reason={stripeCustomerId ? null : 'This organization has no billing account yet.'}>

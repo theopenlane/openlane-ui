@@ -2,6 +2,7 @@
 
 import React, { useMemo, useRef } from 'react'
 import { useFormContext, Controller } from 'react-hook-form'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import { usePersistFormField, type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 import { Tag } from 'lucide-react'
 import MultipleSelector from '@theopenlane/ui/multiple-selector'
@@ -46,8 +47,8 @@ const Properties: React.FC<PropertiesProps> = ({ isEditing, data, internalEditin
     const hasTags = data?.tags && data.tags.length > 0
 
     return (
-      <div className={`${isEditAllowed ? 'cursor-pointer' : 'cursor-not-allowed'} flex flex-wrap gap-2`}>
-        {hasTags ? data?.tags?.map((tag, i) => tag && <TagChip tag={tag} key={i} />) : <span className="text-muted-foreground text-sm italic">No tags</span>}
+      <div className={`${isEditAllowed ? 'cursor-pointer' : 'cursor-not-allowed'} flex flex-wrap gap-2 text-sm`}>
+        {hasTags ? data?.tags?.map((tag, i) => tag && <TagChip tag={tag} key={i} />) : <EmptyValue />}
       </div>
     )
   }

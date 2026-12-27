@@ -148,7 +148,7 @@ test.describe('procedures — list bulk actions', () => {
 })
 
 test.describe('procedures — detail metadata', () => {
-  test('history/properties sidebar shows the Historical authorship fields', async ({ page }) => {
+  test('properties sidebar shows the authorship fields', async ({ page }) => {
     const name = uniqueProcedureName()
     const id = await createProcedure(ownerApi, name)
 
@@ -156,7 +156,7 @@ test.describe('procedures — detail metadata', () => {
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible({ timeout: 20_000 })
 
     await expect(page.getByText(/^Created By$/).first()).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByText(/^Created At$/).first()).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText(/^Created$/).first()).toBeVisible({ timeout: 10_000 })
   })
 })
 

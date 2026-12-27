@@ -9,6 +9,7 @@ function buildSelectColumn<T extends { id: string }>(
   setSelectedItems: React.Dispatch<React.SetStateAction<{ id: string }[]>>,
   isSelectable?: (item: T) => boolean,
 ): ColumnDef<T> {
+  const selectedIds = new Set(selectedItems.map(({ id }) => id))
   const canSelect = (item: T) => (isSelectable ? isSelectable(item) : true)
 
   return {
@@ -18,7 +19,7 @@ function buildSelectColumn<T extends { id: string }>(
         .getRowModel()
         .rows.map((row) => row.original)
         .filter(canSelect)
-      const allSelected = currentPageItems.length > 0 && currentPageItems.every((item) => selectedItems.some((sc) => sc.id === item.id))
+      const allSelected = currentPageItems.length > 0 && currentPageItems.every((item) => selectedIds.has(item.id))
 
       return (
         <div role="presentation" onClick={(e) => e.stopPropagation()}>
@@ -42,7 +43,7 @@ function buildSelectColumn<T extends { id: string }>(
       }
 
       const { id } = item
-      const isChecked = selectedItems.some((c) => c.id === id)
+      const isChecked = selectedIds.has(id)
 
       return (
         <div role="presentation" onClick={(e) => e.stopPropagation()}>

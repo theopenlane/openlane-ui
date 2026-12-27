@@ -22,13 +22,14 @@ import {
   ScanScanType,
   TaskTaskStatus,
   type ControlWhereInput,
+  ControlGroupByField,
   type GroupWhereInput,
 } from '@repo/codegen/src/schema'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
 import { buildCustomStandardFilterWhere, CUSTOM_STANDARD_FILTER_OPTION } from '@/components/shared/table-filter/custom-standard-filter'
 import { organizationStandardsWhere } from '@/constants/standards'
-import { useControlSelect, useGetControlCategories } from '@/lib/graphql-hooks/control'
+import { useControlSelect, useControlGroupKeys } from '@/lib/graphql-hooks/control'
 import { GLOBAL_ENUM_FIELD, INTERNAL_POLICY_KIND_ENUM, PROCEDURE_KIND_ENUM, RISK_CATEGORY_ENUM, RISK_KIND_ENUM, useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { useGroupSelect } from '@/lib/graphql-hooks/group'
 import { useUserSelect } from '@/lib/graphql-hooks/member'
@@ -148,8 +149,8 @@ const useFrameworkOptions = (): TFilterOptionsResult => {
 }
 
 const useCategoryOptions = (): TFilterOptionsResult => {
-  const { data, isFetching, isError } = useGetControlCategories({})
-  const options = useMemo(() => (data?.controlCategories ?? []).map((category) => ({ value: category, label: category })), [data])
+  const { keys, isFetching, isError } = useControlGroupKeys({ field: ControlGroupByField.CATEGORY })
+  const options = useMemo(() => keys.map((category) => ({ value: category, label: category })), [keys])
   return { options, isFetching, isError, isServerSearch: false }
 }
 

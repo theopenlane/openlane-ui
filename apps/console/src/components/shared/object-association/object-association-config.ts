@@ -95,7 +95,7 @@ import {
   VulnerabilityOrderField,
   ActionPlanOrderField,
 } from '@repo/codegen/src/schema'
-import { ObjectAssociationMap } from '@/components/shared/enum-mapper/object-association-enum'
+import { isObjectAssociationType, ObjectAssociationMap } from '@/components/shared/enum-mapper/object-association-enum'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { type useQueryClient } from '@tanstack/react-query'
 import { type RequestDocument } from 'graphql-request'
@@ -1145,11 +1145,9 @@ export const getSectionDisplayName = (key: string): string => {
   return SECTION_DISPLAY_NAMES_OVERRIDES[key as AssociationSectionKey] ?? key.charAt(0).toUpperCase() + key.slice(1)
 }
 
-const isAssociationMapKey = (key: string): key is keyof typeof ObjectAssociationMap => key in ObjectAssociationMap
-
 export const getAssociationTypeLabel = (objectType: ObjectTypeObjects): string => {
   const { sectionKey } = OBJECT_QUERY_CONFIG[objectType]
-  return isAssociationMapKey(sectionKey) ? ObjectAssociationMap[sectionKey].label : getSectionDisplayName(sectionKey)
+  return isObjectAssociationType(sectionKey) ? ObjectAssociationMap[sectionKey].label : getSectionDisplayName(sectionKey)
 }
 
 export const buildSubcontrolWhere = (ownerID: string, hiddenIds: string[]): SubcontrolWhereInput => ({
@@ -1253,7 +1251,20 @@ export const RISK_ASSOCIATION_SECTIONS = [
   'findings',
 ] as const
 export const ASSET_ASSOCIATION_SECTIONS = ['scans', 'entities', 'identityHolders', 'controls', 'subcontrols', 'policies', 'findings', 'vulnerabilities', 'reviews', 'remediations'] as const
-export const ENTITY_ASSOCIATION_SECTIONS = ['assets', 'scans', 'campaigns', 'identityHolders', 'controls', 'subcontrols', 'policies', 'findings', 'vulnerabilities', 'reviews', 'remediations'] as const
+export const ENTITY_ASSOCIATION_SECTIONS = [
+  'assets',
+  'scans',
+  'campaigns',
+  'identityHolders',
+  'controls',
+  'subcontrols',
+  'policies',
+  'findings',
+  'vulnerabilities',
+  'reviews',
+  'remediations',
+  'risks',
+] as const
 export const IDENTITY_HOLDER_ASSOCIATION_SECTIONS = ['assets', 'controls', 'subcontrols', 'entities', 'campaigns', 'policies', 'tasks'] as const
 export const FINDING_ASSOCIATION_SECTIONS = ['controls', 'subcontrols', 'vulnerabilities', 'remediations', 'reviews', 'assets', 'tasks', 'programs', 'actionPlans', 'risks', 'scans'] as const
 const REVIEW_ASSOCIATION_SECTIONS = ['controls', 'subcontrols', 'remediations', 'entities', 'tasks', 'assets', 'programs', 'risks', 'platforms', 'systemDetails'] as const

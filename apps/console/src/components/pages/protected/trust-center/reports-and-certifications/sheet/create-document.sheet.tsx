@@ -8,7 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Sheet, SheetContent } from '@theopenlane/ui/sheet'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { TrustCenterDocTrustCenterDocumentVisibility, TrustCenterDocWatermarkStatus, type UpdateTrustCenterDocInput } from '@repo/codegen/src/schema'
+import { TrustCenterDocAccessGrantApprovalMethod, TrustCenterDocTrustCenterDocumentVisibility, TrustCenterDocWatermarkStatus, type UpdateTrustCenterDocInput } from '@repo/codegen/src/schema'
 import { useCreateTrustCenterDoc, useDeleteTrustCenterDoc, useGetTrustCenterDocById, useUpdateTrustCenterDoc } from '@/lib/graphql-hooks/trust-center-doc'
 import { useGetTrustCenter } from '@/lib/graphql-hooks/trust-center'
 import { useNotification } from '@/hooks/useNotification'
@@ -18,6 +18,7 @@ import { DocumentFiles } from './document-files'
 import { TitleField } from './form-fields/title-field'
 import { CategoryField } from '../../shared/category-field'
 import { VisibilityField } from './form-fields/visibility-field'
+import { ApprovalMethodField } from './form-fields/approval-method-field'
 import { TagsField } from './form-fields/tags-field'
 import { FileField } from './form-fields/file-field'
 import { pdfAcceptedFileTypes } from '@/components/shared/file-upload/file-upload-config'
@@ -45,6 +46,7 @@ const buildSchema = (requireCategory: boolean) =>
     visibility: z.enum(TrustCenterDocTrustCenterDocumentVisibility, {
       error: (issue) => (issue.input === undefined ? 'Visibility is required' : undefined),
     }),
+    approvalMethod: z.enum(TrustCenterDocAccessGrantApprovalMethod),
     tags: z.array(z.string()).optional(),
     file: z.instanceof(File).optional(),
     status: z.enum(TrustCenterDocWatermarkStatus).optional(),
@@ -61,6 +63,7 @@ const DOCUMENT_UPDATE_FIELDS = {
   status: omit,
   standardID: orClear('clearStandard'),
   title: passthrough,
+  approvalMethod: passthrough,
 } satisfies TFieldMappers<FormData, UpdateTrustCenterDocInput>
 
 export const CreateDocumentSheet: React.FC = () => {
@@ -108,6 +111,7 @@ export const CreateDocumentSheet: React.FC = () => {
       title: '',
       category: '',
       visibility: TrustCenterDocTrustCenterDocumentVisibility.NOT_VISIBLE,
+      approvalMethod: TrustCenterDocAccessGrantApprovalMethod.AUTOMATIC,
       tags: [],
       file: undefined,
     },
@@ -167,6 +171,7 @@ export const CreateDocumentSheet: React.FC = () => {
             title: data.title,
             trustCenterDocKindName: data.category,
             visibility: data.visibility,
+            approvalMethod: data.approvalMethod,
             tags: data.tags ?? [],
             trustCenterID,
             watermarkingEnabled: isWatermarkEnabled,
@@ -196,6 +201,7 @@ export const CreateDocumentSheet: React.FC = () => {
       title: doc?.title ?? '',
       category: doc?.trustCenterDocKindName ?? '',
       visibility: doc?.visibility ?? TrustCenterDocTrustCenterDocumentVisibility.NOT_VISIBLE,
+      approvalMethod: doc?.approvalMethod ?? TrustCenterDocAccessGrantApprovalMethod.AUTOMATIC,
       tags: doc?.tags ?? [],
       file: undefined,
       status: doc?.watermarkStatus ?? undefined,
@@ -234,6 +240,7 @@ export const CreateDocumentSheet: React.FC = () => {
         title: '',
         category: '',
         visibility: TrustCenterDocTrustCenterDocumentVisibility.NOT_VISIBLE,
+        approvalMethod: TrustCenterDocAccessGrantApprovalMethod.AUTOMATIC,
         tags: [],
         file: undefined,
       })
@@ -294,6 +301,7 @@ export const CreateDocumentSheet: React.FC = () => {
               <TitleField isEditing={isEditing || isCreateMode} />
               <CategoryField objectType={ObjectTypes.TRUST_CENTER_DOC} isEditing={isEditing || isCreateMode} canCreate={canCreateCategory} />
               <VisibilityField isEditing={isEditing || isCreateMode} />
+              {visibilityValue === TrustCenterDocTrustCenterDocumentVisibility.PROTECTED && <ApprovalMethodField isEditing={isEditing || isCreateMode} />}
               {isCreateMode && visibilityValue === TrustCenterDocTrustCenterDocumentVisibility.PROTECTED && !hasNdaTemplate && (
                 <Callout variant="warning" compact>
                   <span>Protected documents require a NDA to be uploaded. </span>

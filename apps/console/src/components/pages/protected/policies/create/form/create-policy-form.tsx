@@ -72,7 +72,7 @@ const CreatePolicyForm: React.FC = () => {
         input: {
           ...data,
           detailsJSON: data.detailsJSON,
-          details: await plateEditorHelper.convertToHtml(data.detailsJSON as Value),
+          details: await plateEditorHelper.convertToHtml(data.detailsJSON ?? data.details),
           tags: data?.tags ?? [],
           approverID: data.approverID || undefined,
           delegateID: data.delegateID || undefined,
@@ -182,7 +182,7 @@ const CreatePolicyForm: React.FC = () => {
           </div>
 
           <div className="shrink-0 w-[380px] space-y-4">
-            <AuthorityCard form={form} isEditing={true} inputClassName="w-[162px]" editAllowed={true} isCreate={true} />
+            <AuthorityCard form={form} isEditing={true} editAllowed={true} isCreate={true} />
             <StatusCard form={form} />
             <TagsCard form={form} />
           </div>

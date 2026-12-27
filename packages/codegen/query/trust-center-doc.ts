@@ -13,6 +13,7 @@ export const GET_ALL_TRUST_CENTER_DOCS = gql`
                 title
                 trustCenterDocKindName
                 visibility
+                approvalMethod
                 tags
                 createdAt
                 updatedAt
@@ -77,6 +78,7 @@ export const GET_ALL_TRUST_CENTER_DOC_BY_ID = gql`
       title
       trustCenterDocKindName
       visibility
+      approvalMethod
       tags
       file {
         id

@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation'
 import { FormProvider, useForm } from 'react-hook-form'
 import { Badge } from '@theopenlane/ui/badge'
 import { Button } from '@theopenlane/ui/button'
-import { Ban, CalendarClock, Lock, Mail, Rocket, SendHorizontal } from 'lucide-react'
+import { Ban, CalendarClock, CalendarDays, CalendarX, CircleCheck, Lock, Mail, RefreshCw, Rocket, SendHorizontal, Shapes, Tag } from 'lucide-react'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import { CAMPAIGN_TERMINAL_STATUSES, useCampaign, useUpdateCampaign, useLaunchCampaign, useResendCampaignIncompleteTargets } from '@/lib/graphql-hooks/campaign'
 import { useCampaignEmailTemplateSelect } from '@/lib/graphql-hooks/email-template'
@@ -16,6 +16,10 @@ import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { diffBuiltInput, hasInputChanges } from '@/utils/input-diff'
 import { CampaignCampaignStatus, CampaignCampaignType, type UpdateCampaignInput } from '@repo/codegen/src/schema'
 import { formatDate, formatDateTime, formatDateTimeWithZone } from '@/utils/date'
+import { AuditPropertyRows } from '@/components/shared/property-row/audit-property-rows'
+import { PropertyCard } from '@/components/shared/property-row/property-card'
+import { PropertyRow } from '@/components/shared/property-row/property-row'
+import { TagsCell } from '@/components/shared/crud-base/columns/tags-cell'
 import Skeleton from '@/components/shared/skeleton/skeleton'
 import SlideBarLayout from '@/components/shared/slide-bar/slide-bar'
 import { deleteMenuAction } from '@/components/shared/crud-base/slideout-header'
@@ -335,7 +339,7 @@ const CampaignDetailPage: React.FC = () => {
 
   const emailTemplateName = emailTemplateOptions.find((option) => option.value === campaign.emailTemplateID)?.label
   const emailTemplateLabel = emailTemplateName ?? (hasEmailTemplate ? (emailTemplatesLoading ? 'Loading...' : 'Unavailable template') : undefined)
-  const questionnaireLabel = questionnaire?.name ? `${questionnaire.name} (${questionnaire.detail})` : undefined
+  const questionnaireLabel = questionnaire ? [questionnaire.name, questionnaire.detail && `(${questionnaire.detail})`].filter(Boolean).join(' ') : undefined
 
   const sharedFieldProps = {
     isEditing: false as const,
@@ -345,8 +349,7 @@ const CampaignDetailPage: React.FC = () => {
     internalEditing,
     setInternalEditing,
     handleUpdate: handleInlineFieldUpdate,
-    layout: 'horizontal' as const,
-    labelClassName: 'text-sm text-muted-foreground',
+    layout: 'property-row' as const,
   }
 
   const emailTemplateFieldProps = {
@@ -379,82 +382,53 @@ const CampaignDetailPage: React.FC = () => {
 
   const sidebarContent = (
     <>
-      <div className="rounded-md border border-border bg-card p-4">
-        <h3 className="text-sm font-semibold mb-3">Properties</h3>
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-4 narrow-rail:rail-row-stacked">
-            <span className="text-sm text-muted-foreground">Type</span>
-            <span className="text-sm">{campaignTypeLabel}</span>
-          </div>
-          {isQuestionnaireCampaign ? (
-            <div className="flex items-center justify-between gap-4 narrow-rail:rail-row-stacked">
-              <span className="text-sm text-muted-foreground">Email Template</span>
-              <span className="text-sm py-2 px-1">{emailTemplateLabel ?? 'System template'}</span>
-            </div>
-          ) : (
-            <SelectField name="emailTemplateID" label="Email Template" options={emailTemplateOptions} useCustomDisplay={false} {...emailTemplateFieldProps} />
-          )}
-          {campaign.tags && campaign.tags.length > 0 && (
-            <div>
-              <span className="text-xs text-muted-foreground">Tags</span>
-              <div className="flex flex-wrap gap-1.5 mt-1">
-                {campaign.tags.map((tag) => (
-                  <Badge key={tag} variant="outline" className="text-xs">
-                    {tag}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          )}
-          <div className="flex items-center justify-between gap-4 narrow-rail:rail-row-stacked">
-            <span className="text-sm text-muted-foreground">Created</span>
-            <span className="text-sm py-2 px-1">{campaign.createdAt ? formatDate(campaign.createdAt as string) : '—'}</span>
-          </div>
-          {campaign.completedAt && (
-            <div className="flex items-center justify-between gap-4 narrow-rail:rail-row-stacked">
-              <span className="text-sm text-muted-foreground">Completed</span>
-              <span className="text-sm py-2 px-1">{formatDate(campaign.completedAt as string)}</span>
-            </div>
-          )}
-        </div>
-      </div>
+      <PropertyCard>
+        <PropertyRow icon={<Shapes size={16} />} label="Type">
+          {campaignTypeLabel}
+        </PropertyRow>
+        {isQuestionnaireCampaign ? (
+          <PropertyRow icon={<Mail size={16} />} label="Email Template">
+            {emailTemplateLabel ?? 'System template'}
+          </PropertyRow>
+        ) : (
+          <SelectField name="emailTemplateID" label="Email Template" icon={<Mail size={16} />} options={emailTemplateOptions} useCustomDisplay={false} {...emailTemplateFieldProps} />
+        )}
+        {campaign.completedAt && (
+          <PropertyRow icon={<CircleCheck size={16} />} label="Completed">
+            {formatDate(campaign.completedAt as string)}
+          </PropertyRow>
+        )}
+        <AuditPropertyRows record={campaign} />
+        {!!campaign.tags?.length && (
+          <PropertyRow icon={<Tag size={16} />} label="Tags">
+            <TagsCell tags={campaign.tags} />
+          </PropertyRow>
+        )}
+      </PropertyCard>
 
-      <div className="rounded-md border border-border bg-card p-4">
-        <h3 className="text-sm font-semibold mb-3">Schedule</h3>
-        <div className="flex flex-col gap-3">
-          {isQuestionnaireCampaign && (
-            <div className="rounded-md border border-border px-2.5">
-              <DateField name="dueDate" label="Due Date" {...sharedFieldProps} />
-            </div>
-          )}
-          <div className="flex flex-col gap-2">
-            <span className="text-sm text-muted-foreground">Recurrence</span>
-            <div className="flex flex-col divide-y divide-border rounded-md border border-border">
-              <div className="flex items-center justify-between gap-4 p-2.5">
-                <span className="text-sm text-muted-foreground">Frequency</span>
-                <span className="text-sm">{describeCampaignRecurrence(campaign)}</span>
-              </div>
-              {campaign.isRecurring && campaign.nextRunAt && (
-                <div className="flex items-center justify-between gap-4 p-2.5">
-                  <span className="text-sm text-muted-foreground">Next Run</span>
-                  <span className="text-sm">{formatDateTime(campaign.nextRunAt as string)}</span>
-                </div>
-              )}
-              {campaign.isRecurring && campaign.recurrenceEndAt && (
-                <div className="flex items-center justify-between gap-4 p-2.5">
-                  <span className="text-sm text-muted-foreground">Ends</span>
-                  <span className="text-sm">{formatDate(campaign.recurrenceEndAt as string)}</span>
-                </div>
-              )}
-            </div>
-            {canEditRecurrence && (
-              <Button variant="secondary" type="button" className="w-full justify-center" icon={<CalendarClock size={16} />} iconPosition="left" onClick={() => setEditRecurrenceOpen(true)}>
-                {campaign.isRecurring ? 'Change recurrence' : 'Set up recurrence'}
-              </Button>
-            )}
+      <PropertyCard title="Schedule">
+        {isQuestionnaireCampaign && <DateField name="dueDate" label="Due Date" icon={<CalendarDays size={16} />} {...sharedFieldProps} />}
+        <PropertyRow icon={<RefreshCw size={16} />} label="Frequency">
+          {describeCampaignRecurrence(campaign)}
+        </PropertyRow>
+        {campaign.isRecurring && campaign.nextRunAt && (
+          <PropertyRow icon={<CalendarClock size={16} />} label="Next Run">
+            {formatDateTime(campaign.nextRunAt as string)}
+          </PropertyRow>
+        )}
+        {campaign.isRecurring && campaign.recurrenceEndAt && (
+          <PropertyRow icon={<CalendarX size={16} />} label="Ends">
+            {formatDate(campaign.recurrenceEndAt as string)}
+          </PropertyRow>
+        )}
+        {canEditRecurrence && (
+          <div>
+            <Button variant="secondary" type="button" className="w-full justify-center" icon={<CalendarClock size={16} />} iconPosition="left" onClick={() => setEditRecurrenceOpen(true)}>
+              {campaign.isRecurring ? 'Change recurrence' : 'Set up recurrence'}
+            </Button>
           </div>
-        </div>
-      </div>
+        )}
+      </PropertyCard>
 
       {questionnaire && <CampaignQuestionnaireCard questionnaire={questionnaire} responsesHref={assessmentHref} launched={launched} />}
     </>

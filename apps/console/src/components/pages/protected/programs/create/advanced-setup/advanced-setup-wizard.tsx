@@ -4,7 +4,7 @@ import React, { use, useEffect, useState } from 'react'
 import { defineStepper, type Step } from '@stepperize/react'
 import { useForm, FormProvider, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { Button } from '@theopenlane/ui/button'
 import { cn } from '@theopenlane/ui/lib/utils'
 import { Separator } from '@theopenlane/ui/separator'
@@ -23,7 +23,8 @@ import { addYears } from 'date-fns'
 import { AdvancedSetupFormSummary } from './advanced-setup-form-summary'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import SelectCategoryStep from '../shared/steps/select-category-step'
-import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
+import { useProgramWizardExitGuard } from '../shared/use-program-wizard-exit-guard'
+import { PROGRAM_CREATE_HREF } from '@/constants/programs'
 import { PROGRAM_KIND } from '../shared/program-kind'
 import { useOrgMemberPermissions } from '@/lib/authz/use-org-member-permissions'
 import MembersInviteSheet from '@/components/pages/protected/user-management/members/sidebar/members-invite-sheet'
@@ -49,12 +50,10 @@ const { useStepper } = defineStepper([
 const AdvancedSetupWizard = () => {
   const { errorNotification, successNotification } = useNotification()
   const { mutateAsync: createProgram, isPending } = useCreateProgramWithMembers()
-  const router = useRouter()
   const searchParams = useSearchParams()
   const defaultFrameworks = searchParams.getAll('frameworks')
   const [summaryData, setSummaryData] = useState<WizardValues>({} as WizardValues)
   const { setCrumbs } = use(BreadcrumbContext)
-  const [showExitConfirm, setShowExitConfirm] = useState(false)
   const [isMemberSheetOpen, setIsMemberSheetOpen] = useState(false)
   const { canInvite } = useOrgMemberPermissions()
 
@@ -68,6 +67,7 @@ const AdvancedSetupWizard = () => {
     defaultValues: {
       name: '',
       description: '',
+      framework: '',
       startDate: today,
       endDate: oneYearFromToday,
       auditPartnerName: '',
@@ -81,6 +81,8 @@ const AdvancedSetupWizard = () => {
       ...(defaultFrameworks.length > 0 ? { programKindName: PROGRAM_KIND.FRAMEWORK } : {}),
     },
   })
+
+  const { exitWizard, navigateAfterSave, leaveDialog } = useProgramWizardExitGuard(form.formState.isDirty || !stepper.isFirst || associations.changes.length > 0)
 
   const framework = useWatch({ control: form.control, name: 'framework' })
 
@@ -111,7 +113,7 @@ const AdvancedSetupWizard = () => {
 
   const handleBack = () => {
     if (stepper.isFirst) {
-      setShowExitConfirm(true)
+      exitWizard()
       return
     }
 
@@ -182,7 +184,7 @@ const AdvancedSetupWizard = () => {
         title: 'Program Created',
         description: `Your program, ${data.name}, has been successfully created`,
       })
-      router.push(`/programs/${resp.createProgramWithMembers.program.id}`)
+      navigateAfterSave(`/programs/${resp.createProgramWithMembers.program.id}`)
     } catch (e) {
       const errorMessage = parseErrorMessage(e)
       errorNotification({
@@ -205,7 +207,7 @@ const AdvancedSetupWizard = () => {
       { label: 'Home', href: '/dashboard' },
       { label: 'Compliance', href: '/programs' },
       { label: 'Programs', href: '/programs' },
-      { label: 'Create', href: '/programs/create' },
+      { label: 'Create', href: PROGRAM_CREATE_HREF },
       { label: 'Advanced Setup', href: '/programs/create/advanced-setup' },
     ])
   }, [setCrumbs])
@@ -253,14 +255,7 @@ const AdvancedSetupWizard = () => {
         </FormProvider>
       </div>
 
-      <ConfirmationDialog
-        open={showExitConfirm}
-        onOpenChange={setShowExitConfirm}
-        onConfirm={() => router.push('/programs/create')}
-        title="Exit Program Creation"
-        description="Are you sure you want to exit Program Creation? You can't undo this."
-        confirmationText="Exit"
-      />
+      {leaveDialog}
     </>
   )
 }

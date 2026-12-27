@@ -9,9 +9,11 @@ import { ReadOnlyRichText } from '@/components/pages/protected/exposure/detail/r
 import { ReadOnlyRow } from '@/components/pages/protected/exposure/detail/read-only-row'
 import DescriptionField from '../../../create/form/fields/description-field'
 import { type EnumCreateHandlers, type EnumOptions } from '../../../table/types'
-import { ASSET_ROW_LABEL_CLASS, assetRowFieldProps, type TAssetSectionProps } from '../../asset-field-props'
+import { assetFieldProps, type TAssetSectionProps } from '../../asset-field-props'
 import AuditReadinessCard from './audit-readiness-card'
 import { type TReadinessAction, type TReadinessCheck } from './readiness-checks'
+
+const ASSET_ROW_LABEL_CLASS = 'text-sm text-muted-foreground'
 
 type TAssetOverviewTabProps = TAssetSectionProps & {
   enumOpts: EnumOptions
@@ -24,7 +26,7 @@ type TAssetOverviewTabProps = TAssetSectionProps & {
 
 const AssetOverviewTab: React.FC<TAssetOverviewTabProps> = ({ enumOpts, enumCreateHandlers, checks, isReadinessLoading, availableActions, onReadinessAction, ...sectionProps }) => {
   const { asset, isEditing } = sectionProps
-  const fieldProps = assetRowFieldProps(sectionProps)
+  const fieldProps = { ...assetFieldProps(sectionProps), layout: 'horizontal' as const, labelClassName: ASSET_ROW_LABEL_CLASS }
 
   return (
     <div className="space-y-5">

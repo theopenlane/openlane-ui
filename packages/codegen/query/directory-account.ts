@@ -102,3 +102,74 @@ export const DELETE_DIRECTORY_ACCOUNT = gql`
     }
   }
 `
+
+export const GET_DIRECTORIES = gql`
+  query GetDirectories($where: DirectoryAccountWhereInput, $first: Int, $after: Cursor) {
+    directoryAccountsGroupBy(field: DIRECTORY_NAME, where: $where, first: $first, after: $after) {
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+      edges {
+        node {
+          key
+          count
+          directoryAccounts(first: 1) {
+            edges {
+              node {
+                id
+                sourceDefinitionID
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`
+
+export const GET_ACCESS_REVIEW_ACCOUNTS = gql`
+  query GetAccessReviewAccounts($where: DirectoryAccountWhereInput, $first: Int, $after: Cursor, $withPersonnel: Boolean!) {
+    directoryAccounts(where: $where, orderBy: [{ field: created_at, direction: ASC }], first: $first, after: $after) {
+      totalCount
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+      edges {
+        node {
+          id
+          displayName
+          givenName
+          familyName
+          canonicalEmail
+          externalID
+          accountType
+          status
+          mfaState
+          observedAt
+          integrationID
+          sourceDefinitionID
+          identityHolder @include(if: $withPersonnel) {
+            id
+            fullName
+            title
+            status
+            endDate
+            isActive
+          }
+          memberships(first: 100, where: { removedAtIsNil: true }) {
+            totalCount
+            edges {
+              node {
+                directoryGroup {
+                  displayName
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`

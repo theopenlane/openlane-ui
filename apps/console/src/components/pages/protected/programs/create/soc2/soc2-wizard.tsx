@@ -5,8 +5,7 @@ import { useForm, FormProvider } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@theopenlane/ui/button'
 
-import React, { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import React, { useEffect } from 'react'
 import { Separator } from '@theopenlane/ui/separator'
 import { StepHeader } from '@/components/shared/step-header/step-header'
 import SelectCategoryStep from '../shared/steps/select-category-step'
@@ -20,7 +19,8 @@ import { useCreateProgramWithMembers } from '@/lib/graphql-hooks/program'
 import { addYears, getYear } from 'date-fns'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import { useStandardsSelect } from '@/lib/graphql-hooks/standard'
-import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
+import { useProgramWizardExitGuard } from '../shared/use-program-wizard-exit-guard'
+import { PROGRAM_CREATE_HREF } from '@/constants/programs'
 import { SOC_2_FRAMEWORK_NAME, SOC_2_REQUIRED_CATEGORY } from '@/constants/trust-services-category-names'
 
 const today = new Date()
@@ -34,12 +34,10 @@ const { useStepper } = defineStepper([
 ])
 
 export default function Soc2Wizard() {
-  const router = useRouter()
   const { errorNotification, successNotification } = useNotification()
   const { mutateAsync: createProgram, isPending } = useCreateProgramWithMembers()
   const { setCrumbs } = React.use(BreadcrumbContext)
   const { data } = useStandardsSelect({ where: { shortNameEqualFold: SOC_2_FRAMEWORK_NAME } })
-  const [showExitConfirm, setShowExitConfirm] = useState(false)
 
   const standardID = data?.standards?.edges?.[0]?.node?.id
 
@@ -52,6 +50,8 @@ export default function Soc2Wizard() {
       categories: [SOC_2_REQUIRED_CATEGORY],
     },
   })
+
+  const { exitWizard, navigateAfterSave, leaveDialog } = useProgramWizardExitGuard(methods.formState.isDirty || !stepper.isFirst)
 
   const handleSubmit = async () => {
     const data = methods.getValues()
@@ -89,7 +89,7 @@ export default function Soc2Wizard() {
         title: 'Program Created',
         description: `Your program has been successfully created`,
       })
-      router.push(`/programs/${resp.createProgramWithMembers.program.id}`)
+      navigateAfterSave(`/programs/${resp.createProgramWithMembers.program.id}`)
     } catch (e) {
       const errorMessage = parseErrorMessage(e)
       errorNotification({
@@ -121,7 +121,7 @@ export default function Soc2Wizard() {
 
   const handleBack = () => {
     if (stepper.isFirst) {
-      setShowExitConfirm(true)
+      exitWizard()
     } else {
       goToPrecedingStep(stepper)
     }
@@ -132,7 +132,7 @@ export default function Soc2Wizard() {
       { label: 'Home', href: '/dashboard' },
       { label: 'Compliance', href: '/programs' },
       { label: 'Programs', href: '/programs' },
-      { label: 'Create', href: '/programs/create' },
+      { label: 'Create', href: PROGRAM_CREATE_HREF },
       { label: 'SOC2', href: '/programs/create/soc2' },
     ])
   }, [setCrumbs])
@@ -162,14 +162,7 @@ export default function Soc2Wizard() {
           </form>
         </FormProvider>
       </div>
-      <ConfirmationDialog
-        open={showExitConfirm}
-        onOpenChange={setShowExitConfirm}
-        onConfirm={() => router.push('/programs/create')}
-        title="Exit Program Creation"
-        description="Are you sure you want to exit Program Creation? You can't undo this."
-        confirmationText="Exit"
-      />
+      {leaveDialog}
     </>
   )
 }

@@ -122,6 +122,7 @@ const entityAllowedObjectTypes = [
   ObjectTypeObjects.VULNERABILITY,
   ObjectTypeObjects.REVIEW,
   ObjectTypeObjects.REMEDIATION,
+  ObjectTypeObjects.RISK,
 ]
 const entityInitialDataKeys = {
   assetIDs: 'assets',
@@ -134,6 +135,7 @@ const entityInitialDataKeys = {
   vulnerabilityIDs: 'vulnerabilities',
   reviewIDs: 'reviews',
   remediationIDs: 'remediations',
+  riskIDs: 'risks',
 }
 const entityAssociationKeys = [
   'assetIDs',
@@ -146,6 +148,7 @@ const entityAssociationKeys = [
   'vulnerabilityIDs',
   'reviewIDs',
   'remediationIDs',
+  'riskIDs',
 ] as const satisfies readonly (keyof typeof entityInitialDataKeys)[]
 
 export const ENTITY_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
@@ -166,6 +169,7 @@ export const ENTITY_ASSOCIATION_CONFIG = buildAssociationEntityConfig({
     SECTION_MAPPINGS.vulnerabilities,
     SECTION_MAPPINGS.reviews,
     SECTION_MAPPINGS.remediations,
+    SECTION_MAPPINGS.risks,
   ],
   dialogConfig: {
     dataRootField: 'entity',

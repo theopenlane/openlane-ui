@@ -3,6 +3,7 @@
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@theopenlane/ui/form'
 import { type FieldValues, useFormContext } from 'react-hook-form'
 import { type InternalEditingType } from '../generic-sheet'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import { formatDate } from '@/utils/date'
 import { CalendarPopover } from '@theopenlane/ui/calendar-popover'
 import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
@@ -97,7 +98,7 @@ export const DateField = <TUpdateInput,>({
               )}
               onActivate={isEditAllowed ? handleClick : undefined}
             >
-              {value ? formatDate(value) : <span className="text-muted-foreground italic">Not set</span>}
+              {value ? formatDate(value) : <EmptyValue />}
             </InlineEditDisplay>
           )}
           <FormMessage className={fieldMessageLayoutClassName(layout)} />

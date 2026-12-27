@@ -72,6 +72,7 @@ const formSchema = z.object({
   scanIDs: z.array(z.string()).optional(),
   campaignIDs: z.array(z.string()).optional(),
   identityHolderIDs: z.array(z.string()).optional(),
+  riskIDs: z.array(z.string()).optional(),
   contactIDs: z.array(z.string()).optional(),
 })
 

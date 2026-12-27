@@ -1,13 +1,11 @@
 import { usePersistFormField, type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
-import { Avatar } from '@/components/shared/avatar/avatar'
-import { HoverPencilWrapper } from '@/components/shared/hover-pencil-wrapper/hover-pencil-wrapper'
+import { AuthorityValue } from '@/components/shared/property-row/authority-value'
 import { SearchableSingleSelect } from '@/components/shared/searchableSingleSelect/searchable-single-select'
 import { buildClearableUpdate } from '@/components/shared/searchableSingleSelect/clearable-update'
 import { type Entity, type Group, type UpdateControlInput, type UpdateSubcontrolInput } from '@repo/codegen/src/schema'
 import { type Option } from '@theopenlane/ui/multiple-selector'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@theopenlane/ui/tooltip'
 import { useFormContext, Controller } from 'react-hook-form'
-import { HelpCircle } from 'lucide-react'
+import { PropertyRow } from '@/components/shared/property-row/property-row'
 
 const CONTROL_AUTHORITY_CLEAR_KEYS: Record<'controlOwnerID' | 'delegateID' | 'responsiblePartyID', 'clearControlOwner' | 'clearDelegate' | 'clearResponsibleParty'> = {
   controlOwnerID: 'clearControlOwner',
@@ -49,32 +47,14 @@ export const AuthorityField = ({
   const { control } = useFormContext()
   const persistField = usePersistFormField()
 
-  const displayName = value?.displayName || `No ${label}`
   const editing = isEditAllowed && (isEditing || editingField === editingKey)
 
-  return (
-    <div className="grid grid-cols-[160px_1fr] items-start gap-x-3 narrow-rail:rail-row-stacked border-b border-border pb-3">
-      <div className="flex items-start gap-2">
-        <div className="pt-0.5">{icon}</div>
-        {tooltip ? (
-          <div>
-            <div className="flex gap-1 items-start">
-              <span className="leading-none text-sm">{label}</span>
-              <TooltipProvider disableHoverableContent>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <HelpCircle size={12} className="mb-1 ml-1 text-muted-foreground" />
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom">{tooltip}</TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </div>
-          </div>
-        ) : (
-          <div className="text-sm">{label}</div>
-        )}
-      </div>
+  const startEditing = () => {
+    if (!isEditing && isEditAllowed) setEditingField(editingKey)
+  }
 
+  return (
+    <PropertyRow icon={icon} label={label} tooltip={tooltip}>
       {editing ? (
         <Controller
           control={control}
@@ -104,30 +84,8 @@ export const AuthorityField = ({
           )}
         />
       ) : (
-        <HoverPencilWrapper
-          onPencilClick={() => {
-            if (!isEditing && isEditAllowed) setEditingField(editingKey)
-          }}
-        >
-          <TooltipProvider disableHoverableContent>
-            <Tooltip>
-              <TooltipTrigger
-                type="button"
-                className={`max-w-45 ${isEditAllowed ? 'cursor-pointer ' : 'cursor-not-allowed'} bg-unset `}
-                onClick={() => {
-                  if (!isEditing && isEditAllowed) setEditingField(editingKey)
-                }}
-              >
-                <div className="flex gap-2 items-center">
-                  {!hideAvatar && <Avatar entity={value} variant="small" />}
-                  <span className="truncate text-sm">{displayName}</span>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">{displayName}</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </HoverPencilWrapper>
+        <AuthorityValue label={label} value={value} canEdit={isEditAllowed} onEdit={startEditing} showPencil hideAvatar={hideAvatar} />
       )}
-    </div>
+    </PropertyRow>
   )
 }

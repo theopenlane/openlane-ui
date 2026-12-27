@@ -8,6 +8,8 @@ import { useId, useRef, useState } from 'react'
 import { useFormContext, Controller } from 'react-hook-form'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@theopenlane/ui/select'
 import { ControlIconMapper16, controlIconsMap, ControlStatusOptions } from '@/components/shared/enum-mapper/control-enum'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
+import { PropertyRow } from '@/components/shared/property-row/property-row'
 import { HoverPencilWrapper } from '@/components/shared/hover-pencil-wrapper/hover-pencil-wrapper'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 
@@ -100,47 +102,39 @@ export const Status = ({
   )
 
   return (
-    <div className="grid grid-cols-[160px_1fr] items-start gap-x-3 narrow-rail:rail-row-stacked border-b border-border pb-3 last:border-b-0">
-      <div className="flex items-start gap-2">
-        <div className="pt-0.5">{controlIconsMap.Status}</div>
-        <div id={labelId} className="text-sm">
-          Status
-        </div>
-      </div>
-      <div ref={triggerRef} className="text-sm">
-        {editing ? (
-          <Controller
-            control={control}
-            name="status"
-            render={({ field }) => (
-              <Select
-                value={field.value}
-                onValueChange={(val: ControlControlStatus | SubcontrolControlStatus) => {
-                  handleChange(val, field.onChange)
-                }}
-              >
-                <SelectTrigger data-testid="control-status-select" aria-labelledby={labelId}>
-                  <SelectValue>{field.value === 'NULL' ? '-' : getEnumLabel(field.value as ControlControlStatus)}</SelectValue>
-                </SelectTrigger>
-                <SelectContent ref={popoverRef}>
-                  {ControlStatusOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-        ) : (
-          <HoverPencilWrapper showPencil={isEditAllowed} onPencilClick={isEditAllowed ? handleClick : undefined}>
-            <div data-testid="control-status-trigger" className={`flex items-center space-x-2 ${isEditAllowed ? 'cursor-pointer' : 'cursor-not-allowed'}`} onDoubleClick={handleClick}>
-              {ControlIconMapper16[data?.status as ControlControlStatus]}
-              <p>{getEnumLabel(data?.status as ControlControlStatus) || '-'}</p>
-            </div>
-          </HoverPencilWrapper>
-        )}
-      </div>
-    </div>
+    <PropertyRow icon={controlIconsMap.Status} label="Status" labelId={labelId} valueRef={triggerRef}>
+      {editing ? (
+        <Controller
+          control={control}
+          name="status"
+          render={({ field }) => (
+            <Select
+              value={field.value}
+              onValueChange={(val: ControlControlStatus | SubcontrolControlStatus) => {
+                handleChange(val, field.onChange)
+              }}
+            >
+              <SelectTrigger data-testid="control-status-select" aria-labelledby={labelId}>
+                <SelectValue>{field.value === 'NULL' ? '-' : getEnumLabel(field.value as ControlControlStatus)}</SelectValue>
+              </SelectTrigger>
+              <SelectContent ref={popoverRef}>
+                {ControlStatusOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        />
+      ) : (
+        <HoverPencilWrapper showPencil={isEditAllowed} onPencilClick={isEditAllowed ? handleClick : undefined}>
+          <div data-testid="control-status-trigger" className={`flex items-center space-x-2 ${isEditAllowed ? 'cursor-pointer' : 'cursor-not-allowed'}`} onDoubleClick={handleClick}>
+            {ControlIconMapper16[data?.status as ControlControlStatus]}
+            <p>{getEnumLabel(data?.status as ControlControlStatus) || <EmptyValue />}</p>
+          </div>
+        </HoverPencilWrapper>
+      )}
+    </PropertyRow>
   )
 }

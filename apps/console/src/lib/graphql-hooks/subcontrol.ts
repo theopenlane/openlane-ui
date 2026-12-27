@@ -54,6 +54,7 @@ import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { useModuleGatedQuery } from '@/lib/graphql-hooks/use-module-gated-query'
 import { evidenceAssociationsQueryKey } from '@/lib/graphql-hooks/evidence-association-keys'
+import { CONTROL_GROUP_KEYS_QUERY_KEY } from '@/lib/graphql-hooks/control-group-keys'
 import {
   type GetSubcontrolCommentsQuery,
   type GetSubcontrolCommentsQueryVariables,
@@ -185,10 +186,12 @@ export const useUpdateSubcontrol = () => {
 
   return useMutation<UpdateSubcontrolMutation, unknown, UpdateSubcontrolMutationVariables>({
     mutationFn: async (variables) => client.request(UPDATE_SUBCONTROL, variables),
-    onSuccess: () => {
+    onSuccess: (_, { input }) => {
       queryClient.invalidateQueries({ queryKey: ['subcontrolsDiscussion'] })
       queryClient.invalidateQueries({ queryKey: ['subcontrols'] })
       queryClient.invalidateQueries({ queryKey: ['mappedControls'] })
+      queryClient.invalidateQueries({ queryKey: CONTROL_GROUP_KEYS_QUERY_KEY })
+      if (input.refCode) queryClient.invalidateQueries({ queryKey: ['risks'] })
     },
   })
 }
@@ -202,6 +205,7 @@ export const useBulkEditSubcontrol = () => {
       queryClient.invalidateQueries({ queryKey: ['subcontrols'] })
       queryClient.invalidateQueries({ queryKey: ['controls'] })
       queryClient.invalidateQueries({ queryKey: ['mappedControls'] })
+      queryClient.invalidateQueries({ queryKey: CONTROL_GROUP_KEYS_QUERY_KEY })
     },
   })
 }
@@ -215,6 +219,8 @@ export const useDeleteSubcontrol = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subcontrols'] })
       queryClient.invalidateQueries({ queryKey: ['mappedControls'] })
+      queryClient.invalidateQueries({ queryKey: CONTROL_GROUP_KEYS_QUERY_KEY })
+      queryClient.invalidateQueries({ queryKey: ['risks'] })
     },
   })
 }
@@ -225,9 +231,11 @@ export const useCreateSubcontrol = () => {
 
   return useMutation<CreateSubcontrolMutation, unknown, CreateSubcontrolMutationVariables>({
     mutationFn: async (variables) => client.request(CREATE_SUBCONTROL, variables),
-    onSuccess: () => {
+    onSuccess: (_, { input }) => {
       queryClient.invalidateQueries({ queryKey: ['subcontrols'] })
       queryClient.invalidateQueries({ queryKey: ['mappedControls'] })
+      queryClient.invalidateQueries({ queryKey: CONTROL_GROUP_KEYS_QUERY_KEY })
+      if (input.riskIDs?.length) queryClient.invalidateQueries({ queryKey: ['risks'] })
     },
   })
 }

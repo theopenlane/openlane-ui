@@ -1,6 +1,7 @@
 import React from 'react'
 import { type RiskRiskImpact } from '@repo/codegen/src/schema'
 import { cn } from '@theopenlane/ui/lib/utils'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import { formatRiskBandRange, riskLevelMeta, type TRiskBand } from '@/lib/risk-scoring'
 import { riskLevelSurfaceStyle } from './risk-score-badge'
@@ -52,7 +53,7 @@ export const SuggestedResponse: React.FC<TSuggestedResponseProps> = ({ level, la
       ) : (
         <span className="text-muted-foreground">{label}</span>
       )}
-      {meta?.response ? <span className="font-medium">{meta.response}</span> : <span className="italic text-muted-foreground">Not set</span>}
+      {meta?.response ? <span className="font-medium">{meta.response}</span> : <EmptyValue />}
     </div>
   )
 }

@@ -61,7 +61,7 @@ const AdvancedSetupStep1 = () => {
                 key={item.id}
                 className={`flex flex-1 items-center gap-3 rounded-xl p-6 hover:border-primary transition cursor-pointer
                 ${isActive ? 'border-primary shadow-primary24' : 'border-border'}`}
-                onClick={() => setValue('programKindName', item.value, { shouldValidate: true })}
+                onClick={() => setValue('programKindName', item.value, { shouldValidate: true, shouldDirty: true })}
               >
                 <div className="flex items-center justify-center w-12 h-12 rounded-md bg-secondary border shrink-0">
                   <div className={isActive ? 'text-primary' : 'text-muted-foreground'}>{item.icon}</div>

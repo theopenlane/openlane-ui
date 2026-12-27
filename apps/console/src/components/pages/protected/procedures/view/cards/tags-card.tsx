@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react'
 import { Tag } from 'lucide-react'
 import { type UseFormReturn } from 'react-hook-form'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import { usePersistFormField, type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 import { InputRow } from '@theopenlane/ui/input'
 import { FormControl, FormField, FormMessage } from '@theopenlane/ui/form'
@@ -11,6 +12,7 @@ import { type ProcedureByIdFragment, type UpdateProcedureInput } from '@repo/cod
 import { type CreateProcedureFormData } from '../../create/hooks/use-form-schema'
 import useClickOutside from '@/hooks/useClickOutside'
 import useEscapeKey from '@/hooks/useEscapeKey'
+import { PropertyRow } from '@/components/shared/property-row/property-row'
 import { HoverPencilWrapper } from '@/components/shared/hover-pencil-wrapper/hover-pencil-wrapper'
 import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
 import TagChip from '@/components/shared/tag-chip.tsx/tag-chip'
@@ -78,76 +80,63 @@ const TagsCard: React.FC<TTagsCardProps> = ({ form, procedure, isEditing, editAl
   )
 
   return (
-    <div className={`flex justify-between items-start narrow-rail:rail-row-stacked ${isEditing || internalEditing ? 'flex-col items-start' : ''}`}>
-      <div className="min-w-40">
-        <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-          <div className="flex gap-2 items-center">
-            <Tag size={16} />
-            <span className="text-sm">Tags</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid w-full items-center gap-2">
-        <div className="flex gap-2 items-center flex-wrap" ref={wrapperRef}>
-          {isEditing || internalEditing ? (
-            <InputRow className="w-full">
-              <FormField
-                control={form.control}
-                name="tags"
-                render={({ field }) => (
-                  <>
-                    <FormControl>
-                      <MultipleSelector
-                        options={tagOptions}
-                        hideClearAllButton
-                        className="w-full"
-                        placeholder="Add tag..."
-                        creatable={canCreateTags}
-                        value={tagValues}
-                        onChange={(selectedOptions) => {
-                          const newTags = selectedOptions.map((opt) => opt.value)
-                          field.onChange(newTags)
-                        }}
-                      />
-                    </FormControl>
-                    <FormMessage error={form.formState.errors.tags} />
-                  </>
-                )}
-              />
-            </InputRow>
-          ) : (
-            <HoverPencilWrapper
-              showPencil={editAllowed}
-              className={`flex gap-2 flex-wrap w-full ${editAllowed ? 'cursor-pointer' : 'cursor-not-allowed'}`}
-              onPencilClick={() => {
-                if (!isEditing && editAllowed) {
-                  setInternalEditing(true)
-                }
-              }}
-            >
-              <div
-                onDoubleClick={() => {
-                  if (!isEditing && editAllowed) {
-                    setInternalEditing(true)
-                  }
-                }}
-              >
-                {procedure.tags?.length ? (
-                  <div className="flex gap-2 flex-wrap">
-                    {procedure.tags.map((tag) => (
-                      <TagChip key={tag} tag={tag} />
-                    ))}
-                  </div>
-                ) : (
-                  <span className="text-muted-foreground text-sm italic">No tags</span>
-                )}
+    <PropertyRow icon={<Tag size={16} />} label="Tags" valueRef={wrapperRef}>
+      {isEditing || internalEditing ? (
+        <InputRow className="w-full">
+          <FormField
+            control={form.control}
+            name="tags"
+            render={({ field }) => (
+              <>
+                <FormControl>
+                  <MultipleSelector
+                    options={tagOptions}
+                    hideClearAllButton
+                    className="w-full"
+                    placeholder="Add tag..."
+                    creatable={canCreateTags}
+                    value={tagValues}
+                    onChange={(selectedOptions) => {
+                      const newTags = selectedOptions.map((opt) => opt.value)
+                      field.onChange(newTags)
+                    }}
+                  />
+                </FormControl>
+                <FormMessage error={form.formState.errors.tags} />
+              </>
+            )}
+          />
+        </InputRow>
+      ) : (
+        <HoverPencilWrapper
+          showPencil={editAllowed}
+          className={`w-full ${editAllowed ? 'cursor-pointer' : 'cursor-not-allowed'}`}
+          onPencilClick={() => {
+            if (!isEditing && editAllowed) {
+              setInternalEditing(true)
+            }
+          }}
+        >
+          <div
+            onDoubleClick={() => {
+              if (!isEditing && editAllowed) {
+                setInternalEditing(true)
+              }
+            }}
+          >
+            {procedure.tags?.length ? (
+              <div className="flex gap-2 flex-wrap">
+                {procedure.tags.map((tag) => (
+                  <TagChip key={tag} tag={tag} />
+                ))}
               </div>
-            </HoverPencilWrapper>
-          )}
-        </div>
-      </div>
-    </div>
+            ) : (
+              <EmptyValue />
+            )}
+          </div>
+        </HoverPencilWrapper>
+      )}
+    </PropertyRow>
   )
 }
 

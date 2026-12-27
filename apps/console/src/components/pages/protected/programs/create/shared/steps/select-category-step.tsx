@@ -20,9 +20,10 @@ const SelectCategoryStep = () => {
       setValue(
         'categories',
         selected.filter((c) => c !== cat),
+        { shouldDirty: true },
       )
     } else {
-      setValue('categories', [...selected, cat])
+      setValue('categories', [...selected, cat], { shouldDirty: true })
     }
   }
 

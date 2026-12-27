@@ -6,10 +6,13 @@ import { type TaskQuery } from '@repo/codegen/src/schema'
 import { getHrefForObjectType } from '@/utils/getHrefForObjectType'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@theopenlane/ui/tooltip'
 import ObjectsChip from '@/components/shared/objects-chip/objects-chip'
+import { type ObjectAssociationType } from '@/components/shared/enum-mapper/object-association-enum'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { Link } from '@/components/shared/link/link'
 import { useTaskAssociations } from '@/lib/graphql-hooks/task'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
+
+type TRelatedItem = { id: string; value: string; controlId?: string; details?: string | null; kind: ObjectAssociationType }
 
 type RelatedObjectsProps = {
   taskData: TaskQuery['task'] | undefined
@@ -20,9 +23,9 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
   const { data: associationData } = useTaskAssociations(taskData?.id)
 
   const handleRelatedObjects = () => {
-    const itemsDictionary: Record<string, { id: string; value: string; controlId?: string; details?: string | null; kind: string }> = {
+    const itemsDictionary: Record<string, TRelatedItem> = {
       ...associationData?.task?.controlObjectives?.edges?.reduce(
-        (acc: Record<string, { id: string; value: string; controlId?: string; details?: string | null; kind: string }>, item) => {
+        (acc: Record<string, TRelatedItem>, item) => {
           const key = item?.node?.name || item?.node?.displayID
           const id = item?.node?.id
           const details = item?.node?.desiredOutcome
@@ -30,7 +33,7 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
           if (key && id) acc[key] = { id, value: 'Control objective', controlId, details: details, kind: 'controlObjectives' }
           return acc
         },
-        {} as Record<string, { id: string; value: string; details?: string | null; kind: string }>,
+        {} as Record<string, TRelatedItem>,
       ),
 
       ...associationData?.task?.controls?.edges?.reduce(
@@ -41,11 +44,11 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
           if (key && id) acc[key] = { id, value: ObjectTypes.CONTROL, details: details, kind: 'controls' }
           return acc
         },
-        {} as Record<string, { id: string; value: string; details?: string | null; kind: string }>,
+        {} as Record<string, TRelatedItem>,
       ),
 
       ...associationData?.task?.subcontrols?.edges?.reduce(
-        (acc: Record<string, { id: string; value: string; controlId?: string; details?: string | null; kind: string }>, item) => {
+        (acc: Record<string, TRelatedItem>, item) => {
           const key = item?.node?.refCode || item?.node?.displayID
           const id = item?.node?.id
           const controlId = item?.node?.controlID
@@ -55,7 +58,7 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
           }
           return acc
         },
-        {} as Record<string, { id: string; value: string; controlId?: string; details?: string | null; kind: string }>,
+        {} as Record<string, TRelatedItem>,
       ),
 
       ...associationData?.task?.programs?.edges?.reduce(
@@ -66,7 +69,7 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
           if (key && id) acc[key] = { id, value: 'Program', details: details, kind: 'programs' }
           return acc
         },
-        {} as Record<string, { id: string; value: string; details?: string | null; kind: string }>,
+        {} as Record<string, TRelatedItem>,
       ),
 
       ...associationData?.task?.procedures?.edges?.reduce(
@@ -77,7 +80,7 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
           if (key && id) acc[key] = { id, value: 'Procedure', details: details, kind: 'procedures' }
           return acc
         },
-        {} as Record<string, { id: string; value: string; details?: string | null; kind: string }>,
+        {} as Record<string, TRelatedItem>,
       ),
 
       ...associationData?.task?.internalPolicies?.edges?.reduce(
@@ -88,7 +91,7 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
           if (key && id) acc[key] = { id, value: 'Policy', details: details, kind: 'policies' }
           return acc
         },
-        {} as Record<string, { id: string; value: string; details?: string | null; kind: string }>,
+        {} as Record<string, TRelatedItem>,
       ),
 
       ...associationData?.task?.evidence?.edges?.reduce(
@@ -99,7 +102,7 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
           if (key && id) acc[key] = { id, value: 'Evidence', details: details, kind: 'evidences' }
           return acc
         },
-        {} as Record<string, { id: string; value: string; details?: string | null; kind: string }>,
+        {} as Record<string, TRelatedItem>,
       ),
 
       ...associationData?.task?.groups?.edges?.reduce(
@@ -110,7 +113,7 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
           if (key && id) acc[key] = { id, value: 'Group', details: details, kind: 'groups' }
           return acc
         },
-        {} as Record<string, { id: string; value: string; details?: string | null; kind: string }>,
+        {} as Record<string, TRelatedItem>,
       ),
 
       ...associationData?.task?.risks?.edges?.reduce(
@@ -121,7 +124,7 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
           if (key && id) acc[key] = { id, value: 'Risk', details: details, kind: 'risks' }
           return acc
         },
-        {} as Record<string, { id: string; value: string; details?: string | null; kind: string }>,
+        {} as Record<string, TRelatedItem>,
       ),
 
       ...taskData?.tasks?.reduce(
@@ -132,7 +135,7 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
           if (key && id) acc[key] = { id, value: 'Task', details: details, kind: 'tasks' }
           return acc
         },
-        {} as Record<string, { id: string; value: string; details?: string | null; kind: string }>,
+        {} as Record<string, TRelatedItem>,
       ),
     }
 

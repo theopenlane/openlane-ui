@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { chunk } from '@/utils/async'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { getNodes } from '@/lib/graphql-hooks/connection'
 import { fetchAllConnectionNodes } from '@/lib/graphql-hooks/fetch-all-connection-nodes'
@@ -30,6 +31,8 @@ import {
   type InputMaybe,
   type ReviewActivityQuery,
   type ReviewActivityQueryVariables,
+  type GetReviewCompletionStatesQuery,
+  type GetReviewCompletionStatesQueryVariables,
   type GetReviewFollowUpsQuery,
   type GetReviewFollowUpsQueryVariables,
   type GetReviewCommentsQuery,
@@ -57,6 +60,7 @@ import {
   GET_PROGRAM_REVIEW_STATS,
   GET_REVIEW_ACTIVITY,
   GET_REVIEW_FOLLOW_UPS,
+  GET_REVIEW_COMPLETION_STATES,
   GET_REVIEW_COMMENTS,
   UPDATE_REVIEW_COMMENT,
 } from '@repo/codegen/query/review'
@@ -155,9 +159,10 @@ export const useUploadReviewFiles = () => {
   const { queryClient } = useGraphQLClient()
   return useMutation<UpdateReviewMutation, unknown, UpdateReviewMutationVariables>({
     mutationFn: async (variables) => fetchGraphQLWithUpload({ query: UPDATE_REVIEW, variables }),
-    onSuccess: () => {
+    onSuccess: (_, { input }) => {
       invalidateReviewFileQueries(queryClient)
       queryClient.invalidateQueries({ queryKey: ['reviews'] })
+      invalidateEdgeUpdateTargets(input, queryClient)
     },
   })
 }
@@ -297,6 +302,19 @@ export const useReviewActivity = ({ enabled, ...variables }: ReviewActivityQuery
 }
 
 export type ReviewFollowUpNode = NonNullable<NonNullable<NonNullable<GetReviewFollowUpsQuery['review']['tasks']['edges']>[number]>['node']>
+
+export const useLoadReviewCompletionStates = () => {
+  const { client } = useGraphQLClient()
+
+  return async (ids: string[]) => {
+    const pages = await Promise.all(
+      chunk(ids, MAX_CONNECTION_RESULTS).map((page) =>
+        client.request<GetReviewCompletionStatesQuery, GetReviewCompletionStatesQueryVariables>(GET_REVIEW_COMPLETION_STATES, { ids: page, first: MAX_CONNECTION_RESULTS }),
+      ),
+    )
+    return pages.flatMap(({ reviews }) => getNodes(reviews))
+  }
+}
 
 export const useReviewFollowUps = (reviewId: string | null | undefined) => {
   const { client } = useGraphQLClient()

@@ -1,12 +1,12 @@
 'use client'
 
 import React, { useCallback, useEffect, useState } from 'react'
-import { Card } from '@theopenlane/ui/cardpanel'
 import { CircleUser, CircleArrowRight, Tag, Building2 } from 'lucide-react'
 import { ControlControlSource, type UpdateControlInput, type UpdateSubcontrolInput } from '@repo/codegen/src/schema'
 
 import { type Entity, type Group } from '@repo/codegen/src/schema'
 import MultipleSelector, { type Option } from '@theopenlane/ui/multiple-selector'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import { useGroupSelect } from '@/lib/graphql-hooks/group'
 import { useVendorsWithFilter } from '@/lib/graphql-hooks/entity'
 import { GLOBAL_ENUM_FIELD, useCreatableEnumOptions } from '@/lib/graphql-hooks/custom-type-enum'
@@ -26,6 +26,9 @@ import { useOrganizationRoles } from '@/lib/query-hooks/permissions'
 import { canEdit as canEditCheck } from '@/lib/authz/utils'
 import useClickOutside from '@/hooks/useClickOutside'
 import useEscapeKey from '@/hooks/useEscapeKey'
+import { AuditPropertyRows } from '@/components/shared/property-row/audit-property-rows'
+import { PropertyCard } from '@/components/shared/property-row/property-card'
+import { PropertyRow } from '@/components/shared/property-row/property-row'
 import { HoverPencilWrapper } from '@/components/shared/hover-pencil-wrapper/hover-pencil-wrapper'
 import TagChip from '@/components/shared/tag-chip.tsx/tag-chip'
 import type { ControlByIdNode } from '@/lib/graphql-hooks/control'
@@ -156,238 +159,224 @@ const PropertiesCard: React.FC<PropertiesCardProps> = ({ data, isEditing, handle
   }))
 
   return (
-    <Card className="p-4 bg-card rounded-xl shadow-xs">
-      <h3 className="text-lg font-medium mb-4">Properties</h3>
-      <div className="space-y-3">
+    <PropertyCard>
+      <AuthorityField
+        label="Owner"
+        fieldKey="controlOwnerID"
+        icon={<CircleUser size={16} />}
+        value={data?.controlOwner as Group}
+        editingKey="owner"
+        isEditing={isEditing}
+        isEditAllowed={authorityEditAllowed}
+        editingField={editingField}
+        setEditingField={setEditingField}
+        options={options}
+        isLoadingOptions={isLoadingGroups}
+        handleUpdate={handleUpdateAdapter}
+        tooltip="The group responsible for maintaining the control and ensuring it is up to date"
+      />
+      <AuthorityField
+        label="Delegate"
+        fieldKey="delegateID"
+        icon={<CircleArrowRight size={16} />}
+        value={data?.delegate as Group}
+        editingKey="delegate"
+        isEditing={isEditing}
+        isEditAllowed={authorityEditAllowed}
+        editingField={editingField}
+        setEditingField={setEditingField}
+        options={options}
+        isLoadingOptions={isLoadingGroups}
+        handleUpdate={handleUpdateAdapter}
+        tooltip="The group responsible for maintaining the control when the owner is unavailable, such as during a leave of absence"
+      />
+
+      {isEditing || data?.responsibleParty ? (
         <AuthorityField
-          label="Owner"
-          fieldKey="controlOwnerID"
-          icon={<CircleUser size={16} />}
-          value={data?.controlOwner as Group}
-          editingKey="owner"
+          label="Responsible Party"
+          fieldKey="responsiblePartyID"
+          icon={<Building2 size={16} />}
+          value={data?.responsibleParty as Entity}
+          editingKey="responsibleParty"
           isEditing={isEditing}
           isEditAllowed={authorityEditAllowed}
           editingField={editingField}
           setEditingField={setEditingField}
-          options={options}
-          isLoadingOptions={isLoadingGroups}
+          options={vendorOptions}
+          isLoadingOptions={isLoadingVendors}
           handleUpdate={handleUpdateAdapter}
-          tooltip="The group responsible for maintaining the control and ensuring it is up to date"
+          tooltip="External vendor responsible for the control"
+          hideAvatar
         />
-        <AuthorityField
-          label="Delegate"
-          fieldKey="delegateID"
-          icon={<CircleArrowRight size={16} />}
-          value={data?.delegate as Group}
-          editingKey="delegate"
-          isEditing={isEditing}
-          isEditAllowed={authorityEditAllowed}
-          editingField={editingField}
-          setEditingField={setEditingField}
-          options={options}
-          isLoadingOptions={isLoadingGroups}
-          handleUpdate={handleUpdateAdapter}
-          tooltip="The group responsible for maintaining the control when the owner is unavailable, such as during a leave of absence"
-        />
+      ) : null}
 
-        {isEditing || data?.responsibleParty ? (
-          <AuthorityField
-            label="Responsible Party"
-            fieldKey="responsiblePartyID"
-            icon={<Building2 size={16} />}
-            value={data?.responsibleParty as Entity}
-            editingKey="responsibleParty"
-            isEditing={isEditing}
-            isEditAllowed={authorityEditAllowed}
-            editingField={editingField}
-            setEditingField={setEditingField}
-            options={vendorOptions}
-            isLoadingOptions={isLoadingVendors}
-            handleUpdate={handleUpdateAdapter}
-            tooltip="External vendor responsible for the control"
-            hideAvatar
-          />
-        ) : null}
-
-        {data && <Property value={data.referenceFramework || 'CUSTOM'} label="Framework"></Property>}
-        {data?.__typename === 'Subcontrol' && <LinkedProperty label="Control" href={`/controls/${data.control.id}/`} value={data.control.refCode} icon={controlIconsMap.Control} />}
-        <EditableSelectFromQuery
-          label="Category"
-          name="category"
-          isEditAllowed={isEditAllowed}
-          isEditing={isEditing}
-          icon={controlIconsMap.Category}
-          handleUpdate={handleUpdateAdapter}
-          activeField={editingField}
-          setActiveField={setEditingField}
-          fieldId="category"
-        />
-        <EditableSelectFromQuery
-          label="Subcategory"
-          name="subcategory"
-          isEditAllowed={isEditAllowed}
-          isEditing={isEditing}
-          icon={controlIconsMap.Subcategory}
-          handleUpdate={handleUpdateAdapter}
-          activeField={editingField}
-          setActiveField={setEditingField}
-          fieldId="subcategory"
-        />
-        <Status data={data} isEditing={isEditing} isEditAllowed={canEdit} handleUpdate={handleUpdateAdapter} activeField={editingField} setActiveField={setEditingField} fieldId="status" />
-        <MappedCategories
+      {data && <Property value={data.referenceFramework || 'CUSTOM'} label="Framework"></Property>}
+      {data?.__typename === 'Subcontrol' && <LinkedProperty label="Control" href={`/controls/${data.control.id}/`} value={data.control.refCode} icon={controlIconsMap.Control} />}
+      <EditableSelectFromQuery
+        label="Category"
+        name="category"
+        isEditAllowed={isEditAllowed}
+        isEditing={isEditing}
+        icon={controlIconsMap.Category}
+        handleUpdate={handleUpdateAdapter}
+        activeField={editingField}
+        setActiveField={setEditingField}
+        fieldId="category"
+      />
+      <EditableSelectFromQuery
+        label="Subcategory"
+        name="subcategory"
+        isEditAllowed={isEditAllowed}
+        isEditing={isEditing}
+        icon={controlIconsMap.Subcategory}
+        handleUpdate={handleUpdateAdapter}
+        activeField={editingField}
+        setActiveField={setEditingField}
+        fieldId="subcategory"
+      />
+      <Status data={data} isEditing={isEditing} isEditAllowed={canEdit} handleUpdate={handleUpdateAdapter} activeField={editingField} setActiveField={setEditingField} fieldId="status" />
+      <MappedCategories
+        isEditing={isEditing}
+        isEditAllowed={canEdit}
+        data={data}
+        activeField={editingField}
+        setActiveField={setEditingField}
+        fieldId="mappedCategories"
+        onSave={handleMappedCategoriesSave}
+      />
+      <EditableSelect
+        label="Source"
+        name="source"
+        isEditing={isEditing}
+        options={enumToOptions(ControlControlSource)}
+        handleUpdate={handleUpdateAdapter}
+        isEditAllowed={isEditAllowed}
+        activeField={editingField}
+        setActiveField={setEditingField}
+        fieldId="source"
+      />
+      {isEditing || (data?.controlOriginName && !isSourceFramework) ? (
+        <EditableSelect
+          label="Origin"
+          name="controlOriginName"
           isEditing={isEditing}
           isEditAllowed={canEdit}
-          data={data}
-          activeField={editingField}
-          setActiveField={setEditingField}
-          fieldId="mappedCategories"
-          onSave={handleMappedCategoriesSave}
-        />
-        <EditableSelect
-          label="Source"
-          name="source"
-          isEditing={isEditing}
-          options={enumToOptions(ControlControlSource)}
-          handleUpdate={handleUpdateAdapter}
-          isEditAllowed={isEditAllowed}
-          activeField={editingField}
-          setActiveField={setEditingField}
-          fieldId="source"
-        />
-        {isEditing || (data?.controlOriginName && !isSourceFramework) ? (
-          <EditableSelect
-            label="Origin"
-            name="controlOriginName"
-            isEditing={isEditing}
-            isEditAllowed={canEdit}
-            options={originOptions}
-            onCreateOption={onCreateOriginOption}
-            clearKey="clearControlOriginName"
-            handleUpdate={handleUpdateAdapter}
-            activeField={editingField}
-            setActiveField={setEditingField}
-            fieldId="controlOriginName"
-          />
-        ) : null}
-        <EditableSelect
-          label="Type"
-          name={data?.__typename === 'Subcontrol' || isCreateSubcontrol ? 'subcontrolKindName' : 'controlKindName'}
-          isEditing={isEditing}
-          isEditAllowed={isEditAllowed}
-          options={enumOptions}
-          onCreateOption={onCreateOption}
+          options={originOptions}
+          onCreateOption={onCreateOriginOption}
+          clearKey="clearControlOriginName"
           handleUpdate={handleUpdateAdapter}
           activeField={editingField}
           setActiveField={setEditingField}
-          fieldId={data?.__typename === 'Subcontrol' || isCreateSubcontrol ? 'subcontrolKindName' : 'controlKindName'}
+          fieldId="controlOriginName"
         />
-        {isEditing || data?.referenceID ? (
-          <ReferenceProperty
-            isEditAllowed={canEdit}
-            handleUpdate={handleUpdateAdapter}
-            name="referenceID"
-            label="Ref ID"
-            tooltip="Internal reference id of the control, used to map across internal systems"
-            value={data?.referenceID}
-            isEditing={isEditing}
-            activeField={editingField}
-            setActiveField={setEditingField}
-            fieldId="referenceID"
-            icon={controlIconsMap.ID}
-          />
-        ) : null}
-        {isEditing || data?.auditorReferenceID ? (
-          <ReferenceProperty
-            isEditAllowed={canEdit}
-            handleUpdate={handleUpdateAdapter}
-            name="auditorReferenceID"
-            label="Auditor ID"
-            tooltip="Reference ID used by auditor, may vary from defined reference code from standard"
-            value={data?.auditorReferenceID}
-            isEditing={isEditing}
-            activeField={editingField}
-            setActiveField={setEditingField}
-            fieldId="auditorReferenceID"
-            icon={controlIconsMap.ID}
-          />
-        ) : null}
-        {data?.__typename === 'Control' && (isEditing || data.externalUUID) ? (
-          <ReferenceProperty
-            isEditAllowed={canEdit}
-            handleUpdate={handleUpdateAdapter}
-            name="externalUUID"
-            label="External ID"
-            tooltip="External ID when a control is sourced from an external system"
-            value={data.externalUUID}
-            isEditing={isEditing}
-            activeField={editingField}
-            setActiveField={setEditingField}
-            fieldId="externalUUID"
-            icon={controlIconsMap.ID}
-          />
-        ) : null}
-        {data?.__typename === 'Control' && data.aliases?.length ? <Property value={data.aliases.join(', ')} label="Alias" /> : null}
+      ) : null}
+      <EditableSelect
+        label="Type"
+        name={data?.__typename === 'Subcontrol' || isCreateSubcontrol ? 'subcontrolKindName' : 'controlKindName'}
+        isEditing={isEditing}
+        isEditAllowed={isEditAllowed}
+        options={enumOptions}
+        onCreateOption={onCreateOption}
+        handleUpdate={handleUpdateAdapter}
+        activeField={editingField}
+        setActiveField={setEditingField}
+        fieldId={data?.__typename === 'Subcontrol' || isCreateSubcontrol ? 'subcontrolKindName' : 'controlKindName'}
+      />
+      {isEditing || data?.referenceID ? (
+        <ReferenceProperty
+          isEditAllowed={canEdit}
+          handleUpdate={handleUpdateAdapter}
+          name="referenceID"
+          label="Ref ID"
+          tooltip="Internal reference id of the control, used to map across internal systems"
+          value={data?.referenceID}
+          isEditing={isEditing}
+          activeField={editingField}
+          setActiveField={setEditingField}
+          fieldId="referenceID"
+          icon={controlIconsMap.ID}
+        />
+      ) : null}
+      {isEditing || data?.auditorReferenceID ? (
+        <ReferenceProperty
+          isEditAllowed={canEdit}
+          handleUpdate={handleUpdateAdapter}
+          name="auditorReferenceID"
+          label="Auditor ID"
+          tooltip="Reference ID used by auditor, may vary from defined reference code from standard"
+          value={data?.auditorReferenceID}
+          isEditing={isEditing}
+          activeField={editingField}
+          setActiveField={setEditingField}
+          fieldId="auditorReferenceID"
+          icon={controlIconsMap.ID}
+        />
+      ) : null}
+      {data?.__typename === 'Control' && (isEditing || data.externalUUID) ? (
+        <ReferenceProperty
+          isEditAllowed={canEdit}
+          handleUpdate={handleUpdateAdapter}
+          name="externalUUID"
+          label="External ID"
+          tooltip="External ID when a control is sourced from an external system"
+          value={data.externalUUID}
+          isEditing={isEditing}
+          activeField={editingField}
+          setActiveField={setEditingField}
+          fieldId="externalUUID"
+          icon={controlIconsMap.ID}
+        />
+      ) : null}
+      {data?.__typename === 'Control' && data.aliases?.length ? <Property value={data.aliases.join(', ')} label="Alias" /> : null}
 
-        <div className={`flex justify-between items-start narrow-rail:rail-row-stacked ${isEditing || editingField === 'tags' ? 'flex-col items-start' : ''}`}>
-          <div className="min-w-40">
-            <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-              <div className="flex gap-2 items-center">
-                <Tag size={16} />
-                <span className="text-sm">Tags</span>
-              </div>
-            </div>
-          </div>
+      {data && <AuditPropertyRows record={data} />}
 
-          <div className="grid w-full items-center gap-2" ref={tagsRef}>
-            <div className="flex gap-2 items-center flex-wrap">
-              {isEditing || editingField === 'tags' ? (
-                <MultipleSelector
-                  options={tagOptions}
-                  hideClearAllButton
-                  className="w-full"
-                  placeholder="Add tag..."
-                  creatable={canCreateTags}
-                  value={selectedTags}
-                  onChange={(opts) => {
-                    setSelectedTags(opts)
-                  }}
-                />
+      <PropertyRow icon={<Tag size={16} />} label="Tags" valueRef={tagsRef}>
+        {isEditing || editingField === 'tags' ? (
+          <MultipleSelector
+            options={tagOptions}
+            hideClearAllButton
+            className="w-full"
+            placeholder="Add tag..."
+            creatable={canCreateTags}
+            value={selectedTags}
+            onChange={(opts) => {
+              setSelectedTags(opts)
+            }}
+          />
+        ) : (
+          <HoverPencilWrapper
+            showPencil={canEdit}
+            className={`w-full ${canEdit ? 'cursor-pointer' : 'cursor-not-allowed'}`}
+            onPencilClick={() => {
+              if (!isEditing && canEdit) {
+                setSelectedTags((data?.tags ?? []).map((t) => ({ value: t, label: t })))
+                setEditingField('tags')
+              }
+            }}
+          >
+            <div
+              onDoubleClick={() => {
+                if (!isEditing && canEdit) {
+                  setSelectedTags((data?.tags ?? []).map((t) => ({ value: t, label: t })))
+                  setEditingField('tags')
+                }
+              }}
+            >
+              {data?.tags?.length ? (
+                <div className="flex gap-2 flex-wrap">
+                  {data.tags.map((tag) => (
+                    <TagChip key={tag} tag={tag} />
+                  ))}
+                </div>
               ) : (
-                <HoverPencilWrapper
-                  showPencil={canEdit}
-                  className={`w-full flex gap-2 flex-wrap ${canEdit ? 'cursor-pointer' : 'cursor-not-allowed'}`}
-                  onPencilClick={() => {
-                    if (!isEditing && canEdit) {
-                      setSelectedTags((data?.tags ?? []).map((t) => ({ value: t, label: t })))
-                      setEditingField('tags')
-                    }
-                  }}
-                >
-                  <div
-                    onDoubleClick={() => {
-                      if (!isEditing && canEdit) {
-                        setSelectedTags((data?.tags ?? []).map((t) => ({ value: t, label: t })))
-                        setEditingField('tags')
-                      }
-                    }}
-                  >
-                    {data?.tags?.length ? (
-                      <div className="flex gap-2 flex-wrap">
-                        {data.tags.map((tag) => (
-                          <TagChip key={tag} tag={tag} />
-                        ))}
-                      </div>
-                    ) : (
-                      <span className="text-muted-foreground text-sm italic">No tags</span>
-                    )}
-                  </div>
-                </HoverPencilWrapper>
+                <EmptyValue />
               )}
             </div>
-          </div>
-        </div>
-      </div>
-    </Card>
+          </HoverPencilWrapper>
+        )}
+      </PropertyRow>
+    </PropertyCard>
   )
 }
 

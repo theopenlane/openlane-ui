@@ -14,12 +14,14 @@ import usePdfExportDialog from '@/components/shared/export/use-pdf-export-dialog
 
 type TDetailsFieldProps = {
   isEditing: boolean
+  canEdit: boolean
+  onUnsavedSuggestionsChange: (hasUnsavedSuggestions: boolean) => void
   form: UseFormReturn<EditProcedureMetadataFormData>
   procedure: ProcedureByIdFragment
   discussionData?: ProcedureDiscussionFieldsFragment
 }
 
-const DetailsField: React.FC<TDetailsFieldProps> = ({ isEditing, form, procedure, discussionData }) => {
+const DetailsField: React.FC<TDetailsFieldProps> = ({ isEditing, canEdit, onUnsavedSuggestionsChange, form, procedure, discussionData }) => {
   const hydrate = usePlateHydration(form)
   const { data: sessionData } = useSession()
   const userId = sessionData?.user.userId
@@ -68,6 +70,8 @@ const DetailsField: React.FC<TDetailsFieldProps> = ({ isEditing, form, procedure
         readonly={true}
         variant="readonly"
         onExportPdf={openPdfExportDialog}
+        canEditDocument={canEdit}
+        onUnsavedSuggestionsChange={onUnsavedSuggestionsChange}
       />
       {pdfExportDialog}
     </div>

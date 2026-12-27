@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogFooter, Dialo
 import { Button } from '@theopenlane/ui/button'
 import { Pencil, PlusIcon as Plus, Trash2 } from 'lucide-react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@theopenlane/ui/select'
-import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
+import { parseErrorMessage, UserFacingError } from '@/utils/graphQlErrorMatcher'
 import { useNotification } from '@/hooks/useNotification'
 import { ClientError } from 'graphql-request'
 import { Input } from '@theopenlane/ui/input'
@@ -220,6 +220,8 @@ export function GenericBulkEditDialog<T extends { id: string }, TUpdateInput>({
       let errorMessage: string | undefined
       if (error instanceof ClientError) {
         errorMessage = parseErrorMessage(error.response.errors)
+      } else if (error instanceof UserFacingError) {
+        errorMessage = error.message
       }
       errorNotification({
         title: errorMessage ?? `Failed to bulk edit ${entityLabel?.toLowerCase()}. Please try again.`,

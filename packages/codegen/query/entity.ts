@@ -474,6 +474,17 @@ export const GET_ENTITY_ASSOCIATIONS = gql`
         }
         totalCount
       }
+      risks {
+        edges {
+          node {
+            id
+            name
+            displayID
+            details
+          }
+        }
+        totalCount
+      }
     }
   }
 `

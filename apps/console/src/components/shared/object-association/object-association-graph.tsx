@@ -6,7 +6,7 @@ import ReactDOM from 'react-dom'
 import ForceGraph, { type ForceGraphMethods, type NodeObject } from 'react-force-graph-2d'
 import usePlateEditor from '../plate/usePlateEditor'
 import { ExternalLink, Info, PencilLine, SlidersHorizontal, X, XIcon } from 'lucide-react'
-import { ObjectAssociationMap } from '@/components/shared/enum-mapper/object-association-enum.tsx'
+import { isObjectAssociationType, ObjectAssociationMap } from '@/components/shared/enum-mapper/object-association-enum.tsx'
 import { getHrefForObjectType, type NormalizedObject } from '@/utils/getHrefForObjectType.ts'
 import { type Section, type TBaseAssociatedNode, type TEdgeNode } from '@/components/shared/object-association/types/object-association-types.ts'
 import { useTheme } from 'next-themes'
@@ -250,7 +250,7 @@ const ObjectAssociationGraph: React.FC<TObjectAssociationGraphProps> = ({
 
     Object.entries(sections).forEach(([sectionType, connection]) => {
       if (!connection) return
-      const mapEntry = ObjectAssociationMap[sectionType as keyof typeof ObjectAssociationMap]
+      const mapEntry = isObjectAssociationType(sectionType) ? ObjectAssociationMap[sectionType] : undefined
 
       if ('edges' in connection && Array.isArray(connection.edges)) {
         const nodes = extractNodes(connection.edges)
@@ -302,17 +302,12 @@ const ObjectAssociationGraph: React.FC<TObjectAssociationGraphProps> = ({
       __typename: getType(centerNode.type),
     }
 
-    if (!colorMap[centerNode.type])
-      colorMap[centerNode.type] = ObjectAssociationMap[centerNode.type as keyof typeof ObjectAssociationMap]
-        ? resolveCssVar(ObjectAssociationMap[centerNode.type as keyof typeof ObjectAssociationMap]?.color ?? '')
-        : '#ccc'
+    const resolveTypeColor = (type: string) => (isObjectAssociationType(type) ? resolveCssVar(ObjectAssociationMap[type].color) : '#ccc')
+
+    colorMap[centerNode.type] = resolveTypeColor(centerNode.type)
 
     Object.entries(groupedSections).forEach(([sectionType, group]) => {
-      if (!colorMap[sectionType]) {
-        colorMap[sectionType] = ObjectAssociationMap[sectionType as keyof typeof ObjectAssociationMap]
-          ? resolveCssVar(ObjectAssociationMap[sectionType as keyof typeof ObjectAssociationMap]?.color ?? '')
-          : '#ccc'
-      }
+      colorMap[sectionType] ??= resolveTypeColor(sectionType)
       nodes.push({
         id: sectionType,
         name: group.label,
@@ -434,7 +429,7 @@ const ObjectAssociationGraph: React.FC<TObjectAssociationGraphProps> = ({
   const renderDetailList = () => {
     if (!selectedGroup || !groupedSections[selectedGroup]) return null
     const group = groupedSections[selectedGroup]
-    const mapEntry = ObjectAssociationMap[selectedGroup as keyof typeof ObjectAssociationMap]
+    const mapEntry = isObjectAssociationType(selectedGroup) ? ObjectAssociationMap[selectedGroup] : undefined
     const typeColor = colorMap[selectedGroup] || '#ccc'
     const TypeIcon = mapEntry?.icon
 

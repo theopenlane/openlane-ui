@@ -179,8 +179,8 @@ const ResponseMetadata: React.FC<{ response: AssessmentResponseDetail }> = ({ re
     <DetailRow label="Started At" value={formatDate(response.startedAt)} />
     <DetailRow label="Completed At" value={formatDate(response.completedAt)} />
     <DetailRow label="Due Date" value={formatDate(response.dueDate)} />
-    <DetailRow label="Created At" value={formatDate(response.createdAt)} />
-    <DetailRow label="Updated At" value={formatDate(response.updatedAt)} />
+    <DetailRow label="Updated" value={formatDate(response.updatedAt)} />
+    <DetailRow label="Created" value={formatDate(response.createdAt)} />
   </div>
 )
 

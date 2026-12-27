@@ -33,12 +33,6 @@ import DraftRestoreModal from '@/components/shared/draft-restore-modal/draft-res
 
 const PROCEDURE_DRAFT_KEY = 'draft:procedure-create'
 
-export type TMetadata = {
-  createdAt: string
-  updatedAt: string
-  revision: string
-}
-
 const CreateProcedureForm: React.FC = () => {
   const { form } = useFormSchema()
   const procedureName = useWatch({ control: form.control, name: 'name' })
@@ -193,7 +187,7 @@ const CreateProcedureForm: React.FC = () => {
           </div>
 
           <div className="shrink-0 w-[380px] space-y-4">
-            <AuthorityCard form={form} isEditing={true} inputClassName="w-[162px]" editAllowed={true} isCreate={true} />
+            <AuthorityCard form={form} isEditing={true} editAllowed={true} isCreate={true} />
             <StatusCard form={form} />
             <TagsCard form={form} />
           </div>

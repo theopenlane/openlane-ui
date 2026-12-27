@@ -2,16 +2,16 @@
 
 import React from 'react'
 import { CalendarClock, Eye, Factory, Gauge, LockOpen, Tag, Tags } from 'lucide-react'
-import { Card } from '@theopenlane/ui/cardpanel'
 import { type UpdateFindingInput } from '@repo/codegen/src/schema'
 import { CheckboxField } from '@/components/shared/crud-base/form-fields/checkbox-field'
 import { type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { type FindingDetailNode } from '@/lib/graphql-hooks/finding'
 import { formatDateTime } from '@/utils/date'
-import { ReadOnlyRow } from '../../exposure/detail/read-only-row'
+import { PropertyCard } from '@/components/shared/property-row/property-card'
+import { PropertyRow } from '@/components/shared/property-row/property-row'
 
-const iconClass = 'h-4 w-4 text-muted-foreground'
+const iconClass = 'h-4 w-4'
 const noopSetInternalEditing = () => undefined
 
 const FLAG_ROWS = [
@@ -35,55 +35,54 @@ const FindingAdditionalDetailsCard: React.FC<TFindingAdditionalDetailsCardProps>
   ].filter(({ value }) => !!value)
 
   return (
-    <Card className="rounded-xl bg-card p-4 shadow-xs">
-      <h3 className="mb-4 text-lg font-medium">Additional Details</h3>
-      <div className="flex flex-col gap-3">
-        {isEditing ? (
-          FLAG_ROWS.map(({ name, label }) => (
-            <CheckboxField
-              key={name}
-              name={name}
-              label={label}
-              isEditing
-              isEditAllowed={canEdit}
-              isCreate={false}
-              data={finding}
-              internalEditing={null}
-              setInternalEditing={noopSetInternalEditing}
-              handleUpdate={handleUpdate}
-            />
-          ))
-        ) : (
-          <>
-            {finding.category?.trim() && (
-              <ReadOnlyRow icon={<Tag className={iconClass} />} label="Category">
-                {finding.category}
-              </ReadOnlyRow>
-            )}
-            {finding.findingClass?.trim() && (
-              <ReadOnlyRow icon={<Tags className={iconClass} />} label="Class">
-                {getEnumLabel(finding.findingClass)}
-              </ReadOnlyRow>
-            )}
-            {typeof finding.numericSeverity === 'number' && finding.numericSeverity > 0 && (
-              <ReadOnlyRow icon={<Gauge className={iconClass} />} label="Numeric severity">
-                {finding.numericSeverity}
-              </ReadOnlyRow>
-            )}
-            {FLAG_ROWS.map(({ name, label, icon: Icon }) => (
-              <ReadOnlyRow key={name} icon={<Icon className={iconClass} />} label={label}>
-                {finding[name] ? 'Yes' : 'No'}
-              </ReadOnlyRow>
-            ))}
-            {timestamps.map(({ label, value }) => (
-              <ReadOnlyRow key={label} icon={<CalendarClock className={iconClass} />} label={label}>
-                {formatDateTime(value)}
-              </ReadOnlyRow>
-            ))}
-          </>
-        )}
-      </div>
-    </Card>
+    <PropertyCard title="Additional Details">
+      {isEditing ? (
+        FLAG_ROWS.map(({ name, label, icon: Icon }) => (
+          <CheckboxField
+            key={name}
+            name={name}
+            label={label}
+            icon={<Icon className={iconClass} />}
+            layout="property-row"
+            isEditing
+            isEditAllowed={canEdit}
+            isCreate={false}
+            data={finding}
+            internalEditing={null}
+            setInternalEditing={noopSetInternalEditing}
+            handleUpdate={handleUpdate}
+          />
+        ))
+      ) : (
+        <>
+          {finding.category?.trim() && (
+            <PropertyRow icon={<Tag className={iconClass} />} label="Category">
+              {finding.category}
+            </PropertyRow>
+          )}
+          {finding.findingClass?.trim() && (
+            <PropertyRow icon={<Tags className={iconClass} />} label="Class">
+              {getEnumLabel(finding.findingClass)}
+            </PropertyRow>
+          )}
+          {typeof finding.numericSeverity === 'number' && finding.numericSeverity > 0 && (
+            <PropertyRow icon={<Gauge className={iconClass} />} label="Numeric severity">
+              {finding.numericSeverity}
+            </PropertyRow>
+          )}
+          {FLAG_ROWS.map(({ name, label, icon: Icon }) => (
+            <PropertyRow key={name} icon={<Icon className={iconClass} />} label={label}>
+              {finding[name] ? 'Yes' : 'No'}
+            </PropertyRow>
+          ))}
+          {timestamps.map(({ label, value }) => (
+            <PropertyRow key={label} icon={<CalendarClock className={iconClass} />} label={label}>
+              {formatDateTime(value)}
+            </PropertyRow>
+          ))}
+        </>
+      )}
+    </PropertyCard>
   )
 }
 

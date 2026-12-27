@@ -3,9 +3,11 @@ import path from 'node:path'
 
 import { test as authTest } from '../fixtures/auth'
 import {
+  createAccessReview,
   createAsset,
   createControl,
   createControlImplementation,
+  createDirectoryAccount,
   createFinding,
   createIdentityHolder,
   createInternalPolicy,
@@ -19,12 +21,19 @@ import {
   createVendor,
   createVulnerability,
   getDemoApi,
+  type ApiSession,
 } from '../utils/api'
 import { createAssessment, createAutomationCampaign, createQuestionnaireTemplate, createWorkflowDefinition } from '../utils/api-automation'
 import { A11Y_TAG, COLOR_SCHEMES, expectNoA11yViolations, waitForPageToSettle } from '../utils/accessibility'
 import { isSeededRecords, RECORD_SCAN_CASES, type SeededRecords } from '../utils/accessibility-routes'
 import { AUTH_DIR, readManifest } from '../utils/manifest'
 import { uniqueName, uniqueRef } from '../utils/unique'
+
+const seedAccessReview = async (api: ApiSession): Promise<string> => {
+  const directory = uniqueName('E2E A11y Directory')
+  await createDirectoryAccount(api, directory, 'E2E A11y Account', `${uniqueRef('a11y-account').toLowerCase()}@e2e-openlane.dev`)
+  return createAccessReview(api, uniqueName('E2E A11y Access Review'), directory)
+}
 
 const seedRecords = async (): Promise<SeededRecords> => {
   const api = await getDemoApi()
@@ -55,6 +64,7 @@ const seedRecords = async (): Promise<SeededRecords> => {
     campaign: await createAutomationCampaign(api, name('Campaign'), { assessmentID: assessment }),
     questionnaireTemplate: await createQuestionnaireTemplate(api, name('Template')),
     workflowDefinition: await createWorkflowDefinition(api, name('Workflow')),
+    accessReview: await seedAccessReview(api),
   }
 }
 

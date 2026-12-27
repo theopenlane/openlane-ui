@@ -109,6 +109,7 @@ const VENDOR_UPDATE_FIELDS = {
   scanIDs: omit,
   campaignIDs: omit,
   identityHolderIDs: omit,
+  riskIDs: omit,
   contactIDs: omit,
   ssoEnforced: orClear('clearSSOEnforced'),
 } satisfies TFieldMappers<VendorFormValues, UpdateEntityInput>

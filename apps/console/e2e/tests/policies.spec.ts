@@ -139,12 +139,7 @@ test.describe('policies — edit', () => {
 })
 
 test.describe('policies — create form details', () => {
-  const statusCardSelect = (page: Page, label: string) =>
-    page
-      .locator('div.grid')
-      .filter({ has: page.getByText(label, { exact: true }) })
-      .getByRole('combobox')
-      .first()
+  const statusCardSelect = (page: Page, label: string) => page.getByRole('combobox', { name: label, exact: true })
 
   test('set status dropdown — choosing Published updates the trigger', async ({ page }) => {
     await page.goto('/policies/create', { waitUntil: 'domcontentloaded' })

@@ -20,7 +20,7 @@ import { getColumns } from './columns'
 import TableComponent from './table'
 import { VendorScoringSummary } from '../scoring/vendor-scoring-summary'
 import { useGetTags } from '@/lib/graphql-hooks/tag-definition'
-import { buildAssociationPayload } from '@/components/shared/object-association/utils'
+import { splitAssociationFields } from '@/components/shared/object-association/utils'
 import { ENTITY_ASSOCIATION_CONFIG } from '@/components/shared/object-association/association-configs'
 
 const normalizeData = (data: EntitiesNodeNonNull) =>
@@ -138,15 +138,15 @@ const VendorPage: React.FC = () => {
     createMutation,
     deleteMutation,
     buildPayload: async (data) => {
-      const { assetIDs, internalPolicyIDs, subcontrolIDs, scanIDs, campaignIDs, identityHolderIDs, contactIDs, internalOwner, reviewedBy, ...rest } = data
-      const description = rest.description ? await plateEditorHelper.convertToHtml(rest.description as Value) : undefined
-      const associationPayload = buildAssociationPayload(ENTITY_ASSOCIATION_CONFIG.associationKeys, { assetIDs, internalPolicyIDs, subcontrolIDs, scanIDs, campaignIDs, identityHolderIDs }, true, {})
+      const { contactIDs, internalOwner, reviewedBy, ...values } = data
+      const { fields, associations } = splitAssociationFields(values, ENTITY_ASSOCIATION_CONFIG.associationKeys)
+      const description = fields.description ? await plateEditorHelper.convertToHtml(fields.description as Value) : undefined
 
       return {
-        ...rest,
+        ...fields,
         description,
-        tier: rest.tier as EntityVendorTier | undefined,
-        ...associationPayload,
+        tier: fields.tier as EntityVendorTier | undefined,
+        ...associations,
         ...(contactIDs && contactIDs.length > 0 ? { contactIDs } : {}),
         ...buildResponsibilityPayload('internalOwner', internalOwner, { mode: 'create' }),
         ...buildResponsibilityPayload('reviewedBy', reviewedBy, { mode: 'create' }),

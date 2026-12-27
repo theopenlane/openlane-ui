@@ -89,11 +89,13 @@ const Providers = ({ children }: ProvidersProps) => {
 
   if (isPublicPage) {
     return (
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-        <QueryClientProvider client={queryClient}>
-          <AppTooltipProvider>{children}</AppTooltipProvider>
-        </QueryClientProvider>
-      </ThemeProvider>
+      <NavigationGuardProvider>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <QueryClientProvider client={queryClient}>
+            <AppTooltipProvider>{children}</AppTooltipProvider>
+          </QueryClientProvider>
+        </ThemeProvider>
+      </NavigationGuardProvider>
     )
   }
 

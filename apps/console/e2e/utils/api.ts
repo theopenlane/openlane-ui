@@ -219,6 +219,24 @@ export const deleteSubcontrol = async (sess: ApiSession, id: string): Promise<vo
 export const createReview = (sess: ApiSession, title: string, extra: Record<string, unknown> = {}): Promise<string> =>
   seedEntity(sess, 'createReview', 'CreateReviewInput', 'review', { title, ...extra })
 
+export const createAccessReview = (sess: ApiSession, title: string, directoryName: string, extra: Record<string, unknown> = {}): Promise<string> =>
+  createReview(sess, title, { reviewKindName: 'User Access Review', source: directoryName, status: 'IN_PROGRESS', metadata: { accessReview: { directoryName } }, ...extra })
+
+export const createDirectoryAccount = (sess: ApiSession, directoryName: string, displayName: string, email: string): Promise<string> =>
+  seedEntity(sess, 'createDirectoryAccount', 'CreateDirectoryAccountInput', 'directoryAccount', {
+    directoryName,
+    displayName,
+    canonicalEmail: email,
+    externalID: email,
+    observedAt: new Date().toISOString(),
+    accountType: 'USER',
+    status: 'ACTIVE',
+  })
+
+export const deleteDirectoryAccount = async (sess: ApiSession, id: string): Promise<void> => {
+  await gql(sess, `mutation($id: ID!){ deleteDirectoryAccount(id: $id){ deletedID } }`, { id })
+}
+
 export const deleteReview = async (sess: ApiSession, id: string): Promise<void> => {
   await gql(sess, `mutation($id: ID!){ deleteReview(id: $id){ deletedID } }`, { id })
 }

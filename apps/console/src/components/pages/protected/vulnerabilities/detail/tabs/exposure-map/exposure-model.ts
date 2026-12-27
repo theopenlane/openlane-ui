@@ -14,7 +14,6 @@ export type TExposureRow = {
   asset: TExposureAsset | null
   environment: string
   isFirstForReport: boolean
-  hiddenAssetCount: number
 }
 
 export type TEnvironmentGroup = {
@@ -43,10 +42,11 @@ export const exposureStatusLabel = (row: TExposureRow): string => {
   return 'Closed'
 }
 
+export const countHiddenAssets = (report: VulnerabilityExposureNode): number => Math.max((report.assets.totalCount ?? 0) - getNodes({ edges: report.assets.edges }).length, 0)
+
 export const buildExposureRows = (reports: VulnerabilityExposureNode[], currentId: string | null): TExposureRow[] => {
   const rows = reports.flatMap((report) => {
     const assets: (TExposureAsset | null)[] = getNodes({ edges: report.assets.edges })
-    const hiddenAssetCount = Math.max((report.assets.totalCount ?? 0) - assets.length, 0)
     return (assets.length ? assets : [null]).map((asset, index) => ({
       key: `${report.id}:${asset?.id ?? 'unlinked'}`,
       report,
@@ -55,7 +55,6 @@ export const buildExposureRows = (reports: VulnerabilityExposureNode[], currentI
       asset,
       environment: resolveExposureEnvironment(report, asset),
       isFirstForReport: index === 0,
-      hiddenAssetCount: index === 0 ? hiddenAssetCount : 0,
     }))
   })
 

@@ -53,7 +53,7 @@ test.describe('standards — detail', () => {
     await expect(page.getByText('Short name', { exact: true })).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText('Governing body', { exact: true })).toBeVisible()
     await expect(page.getByText('Framework', { exact: true }).first()).toBeVisible()
-    await expect(page.getByText('Last Updated', { exact: true })).toBeVisible()
+    await expect(page.getByText('Updated', { exact: true })).toBeVisible()
   })
 
   test('the controls accordion renders Domains with expandable category sections', async ({ page }) => {

@@ -68,7 +68,7 @@ export const useSaveDiscussion = () => {
 
   const saveDocument = async () => {
     const target = getTarget()
-    if (!target) return
+    if (!target) throw new Error('The document is not ready to be saved yet')
 
     await target.saveDocument(target.entityId, stripUnsavedCommentMarks(editor.children as Value, editor.getOption(discussionPlugin, 'pendingAiDiscussions')))
   }

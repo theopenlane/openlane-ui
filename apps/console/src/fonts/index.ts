@@ -8,38 +8,22 @@ export const outfit = localFont({
       style: 'normal',
     },
     {
-      path: '/Outfit-Medium.ttf',
+      path: './Outfit-Medium.ttf',
       weight: '500',
       style: 'medium',
     },
     {
-      path: '/Outfit-SemiBold.ttf',
+      path: './Outfit-SemiBold.ttf',
       weight: '700',
       style: 'bold',
     },
     {
-      path: '/Outfit-ExtraBold.ttf',
+      path: './Outfit-ExtraBold.ttf',
       weight: '800',
       style: 'extrabold',
     },
   ],
   variable: '--font-outfit',
-})
-
-export const mincho = localFont({
-  src: [
-    {
-      path: './BIZUDPMincho-Regular.ttf',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: './BIZUDPMincho-Bold.ttf',
-      weight: '500',
-      style: 'medium',
-    },
-  ],
-  variable: '--font-mincho',
 })
 
 export const jetBrainsMono = localFont({

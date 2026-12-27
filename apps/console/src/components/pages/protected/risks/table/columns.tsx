@@ -8,6 +8,9 @@ import { riskLevelMeta } from '@/lib/risk-scoring'
 import { AuthorCell } from '@/components/shared/user-display/author-cell'
 import { DateCell } from '@/components/shared/crud-base/columns/date-cell'
 import { createSelectColumn } from '@/components/shared/crud-base/columns/select-column'
+import { RelatedControlsCell } from '@/components/shared/crud-base/columns/related-controls-cell'
+import Skeleton from '@/components/shared/skeleton/skeleton'
+import { type RiskIncludeVars } from '@/lib/graphql-hooks/risk'
 import RiskResponsibilityCell from './risk-responsibility-cell'
 
 type Params = {
@@ -17,13 +20,29 @@ type Params = {
   selectedRisks: { id: string }[]
   setSelectedRisks: React.Dispatch<React.SetStateAction<{ id: string }[]>>
   isEditAllowed?: boolean
+  showLinkedControls?: boolean
 }
 
 const renderImpact = (impact: RiskRiskImpact | null) => (impact ? riskLevelMeta(impact).label : '-')
 
 const renderLikelihood = (likelihood: RiskRiskLikelihood | null) => (likelihood ? riskLikelihoodStyle(likelihood, true) : '-')
 
-export const getRiskColumns = ({ userMap, tokenMap, convertToReadOnly, selectedRisks, setSelectedRisks, isEditAllowed = true }: Params) => {
+export const linkedControlsColumn: ColumnDef<RiskTableFieldsFragment> = {
+  accessorKey: 'controls',
+  header: 'Linked Controls',
+  size: 260,
+  meta: {
+    gqlInclude: ['includeLinkedControls'] satisfies (keyof RiskIncludeVars)[],
+    exportFields: ['controls.refCode', 'subcontrols.refCode'],
+  },
+  cell: ({ row }) => {
+    const { controls, subcontrols } = row.original
+    if (!controls || !subcontrols) return <Skeleton height={14} className="w-full max-w-[160px] rounded-md" />
+    return <RelatedControlsCell controlEdges={controls.edges} subcontrolEdges={subcontrols.edges} />
+  },
+}
+
+export const getRiskColumns = ({ userMap, tokenMap, convertToReadOnly, selectedRisks, setSelectedRisks, isEditAllowed = true, showLinkedControls = false }: Params) => {
   const columns: ColumnDef<RiskTableFieldsFragment>[] = [
     createSelectColumn<RiskTableFieldsFragment>(selectedRisks, setSelectedRisks),
     {
@@ -136,6 +155,7 @@ export const getRiskColumns = ({ userMap, tokenMap, convertToReadOnly, selectedR
       cell: ({ cell }) => convertToReadOnly?.(cell.getValue() as string, 0) || '',
       size: 400,
     },
+    ...(showLinkedControls ? [linkedControlsColumn] : []),
     {
       accessorKey: 'createdBy',
       header: 'Created by',

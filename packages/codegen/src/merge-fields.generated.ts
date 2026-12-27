@@ -22,6 +22,7 @@ export type MergeFieldDescriptor = {
 
 export type MergeableTypeName =
   | 'APIToken'
+  | 'AccessGrant'
   | 'ActionPlan'
   | 'Assessment'
   | 'AssessmentPolicy'
@@ -120,6 +121,12 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'revokedReason', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'scopes', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
+  ],
+  AccessGrant: [
+    { name: 'companyName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'expiresAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'name', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'scope', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'AccessGrantAccessGrantScope' },
   ],
   ActionPlan: [
     { name: 'actionPlanKindID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
@@ -338,7 +345,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'scopeID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'scopeName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'source', kind: 'enum', list: false, nonNull: false, listItemNonNull: false, enumName: 'ControlControlSource' },
-    { name: 'sourceName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'standardID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'status', kind: 'enum', list: false, nonNull: false, listItemNonNull: false, enumName: 'ControlControlStatus' },
     { name: 'subcategory', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -755,7 +761,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'systemInternalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
   ],
   IdentityHolder: [
-    { name: 'alternateEmail', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'avatarRemoteURL', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'department', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'email', kind: 'string', list: false, nonNull: true, listItemNonNull: false },
@@ -773,7 +778,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'internalOwnerIdentityHolderID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'internalOwnerUserID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'isActive', kind: 'boolean', list: false, nonNull: true, listItemNonNull: false },
-    { name: 'isOpenlaneUser', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
     { name: 'location', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'metadata', kind: 'json', list: false, nonNull: false, listItemNonNull: false },
     { name: 'phoneNumber', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -1147,8 +1151,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
   Review: [
     { name: 'approved', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
     { name: 'approvedAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'category', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'classification', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'delegateGroupID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'delegateIdentityHolderID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'delegateName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -1167,7 +1169,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'metadata', kind: 'json', list: false, nonNull: false, listItemNonNull: false },
     { name: 'rawPayload', kind: 'json', list: false, nonNull: false, listItemNonNull: false },
     { name: 'reportedAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'reporter', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'reviewClassificationID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'reviewClassificationName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'reviewedAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
@@ -1175,7 +1176,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'reviewedByGroupID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'reviewedByIdentityHolderID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'reviewedByUserID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'reviewerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'reviewKindID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'reviewKindName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'reviewStateID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
@@ -1183,7 +1183,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'scopeID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'scopeName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'source', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'state', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'status', kind: 'enum', list: false, nonNull: false, listItemNonNull: false, enumName: 'ReviewReviewStatus' },
     { name: 'summary', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'systemInternalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -1194,7 +1193,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'businessCosts', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'businessCostsJSON', kind: 'json', list: true, nonNull: false, listItemNonNull: true },
     { name: 'delegateGroupID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'delegateID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'delegateIdentityHolderID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'delegateName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'delegateUserID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
@@ -1229,7 +1227,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'scopeName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'score', kind: 'number', list: false, nonNull: false, listItemNonNull: false },
     { name: 'stakeholderGroupID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'stakeholderID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'stakeholderIdentityHolderID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'stakeholderName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'stakeholderUserID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
@@ -1274,6 +1271,7 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
   ],
   ShareLink: [
     { name: 'maxUses', kind: 'number', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'message', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'name', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'revokedAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
@@ -1330,7 +1328,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'references', kind: 'json', list: true, nonNull: false, listItemNonNull: true },
     { name: 'responsiblePartyID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'source', kind: 'enum', list: false, nonNull: false, listItemNonNull: false, enumName: 'SubcontrolControlSource' },
-    { name: 'sourceName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'status', kind: 'enum', list: false, nonNull: false, listItemNonNull: false, enumName: 'SubcontrolControlStatus' },
     { name: 'subcategory', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'subcontrolKindID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
@@ -1445,6 +1442,8 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
   ],
   TrustCenterDoc: [
+    { name: 'agreementRequired', kind: 'boolean', list: false, nonNull: true, listItemNonNull: false },
+    { name: 'approvalMethod', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'TrustCenterDocAccessGrantApprovalMethod' },
     { name: 'fileID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'originalFileID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'standardID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
@@ -1482,6 +1481,8 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
   ],
   TrustCenterSetting: [
     { name: 'accentColor', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'accessApprovalRules', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
+    { name: 'accessApproverGroupID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'allowSubscribers', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
     { name: 'autoApprovalRules', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'backgroundColor', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -1670,6 +1671,7 @@ export type MergeEdgeDescriptor = {
 
 export const MERGEABLE_EDGES_BY_TYPE = {
   APIToken: [],
+  AccessGrant: [{ name: 'trustCenterDocs', addKey: 'addTrustCenterDocIDs', removeKey: 'removeTrustCenterDocIDs', acl: false }],
   ActionPlan: [
     { name: 'blockedGroups', addKey: 'addBlockedGroupIDs', removeKey: 'removeBlockedGroupIDs', acl: true },
     { name: 'controls', addKey: 'addControlIDs', removeKey: 'removeControlIDs', acl: false },
@@ -1891,7 +1893,6 @@ export const MERGEABLE_EDGES_BY_TYPE = {
     { name: 'organizations', addKey: 'addOrganizationIDs', removeKey: 'removeOrganizationIDs', acl: false },
     { name: 'orgSubscriptions', addKey: 'addOrgSubscriptionIDs', removeKey: 'removeOrgSubscriptionIDs', acl: false },
     { name: 'personalAccessTokens', addKey: 'addPersonalAccessTokenIDs', removeKey: 'removePersonalAccessTokenIDs', acl: false },
-    { name: 'secrets', addKey: 'addSecretIDs', removeKey: 'removeSecretIDs', acl: false },
     { name: 'subscribers', addKey: 'addSubscriberIDs', removeKey: 'removeSubscriberIDs', acl: false },
     { name: 'users', addKey: 'addUserIDs', removeKey: 'removeUserIDs', acl: false },
   ],
@@ -1919,7 +1920,6 @@ export const MERGEABLE_EDGES_BY_TYPE = {
     { name: 'events', addKey: 'addEventIDs', removeKey: 'removeEventIDs', acl: false },
     { name: 'groups', addKey: 'addGroupIDs', removeKey: 'removeGroupIDs', acl: true },
     { name: 'integrations', addKey: 'addIntegrationIDs', removeKey: 'removeIntegrationIDs', acl: false },
-    { name: 'secrets', addKey: 'addSecretIDs', removeKey: 'removeSecretIDs', acl: false },
     { name: 'trustCenterEntities', addKey: 'addTrustCenterEntityIDs', removeKey: 'removeTrustCenterEntityIDs', acl: false },
   ],
   Finding: [
@@ -2085,6 +2085,7 @@ export const MERGEABLE_EDGES_BY_TYPE = {
   OauthGrant: [],
   OrgMembership: [{ name: 'events', addKey: 'addEventIDs', removeKey: 'removeEventIDs', acl: false }],
   Organization: [
+    { name: 'accessGrantCreators', addKey: 'addAccessGrantCreatorIDs', removeKey: 'removeAccessGrantCreatorIDs', acl: true },
     { name: 'actionPlanCreators', addKey: 'addActionPlanCreatorIDs', removeKey: 'removeActionPlanCreatorIDs', acl: true },
     { name: 'apiTokenCreators', addKey: 'addAPITokenCreatorIDs', removeKey: 'removeAPITokenCreatorIDs', acl: true },
     { name: 'assessmentCreators', addKey: 'addAssessmentCreatorIDs', removeKey: 'removeAssessmentCreatorIDs', acl: true },
@@ -2309,7 +2310,6 @@ export const MERGEABLE_EDGES_BY_TYPE = {
     { name: 'findings', addKey: 'addFindingIDs', removeKey: 'removeFindingIDs', acl: false },
     { name: 'integrationRuns', addKey: 'addIntegrationRunIDs', removeKey: 'removeIntegrationRunIDs', acl: false },
     { name: 'internalPolicies', addKey: 'addInternalPolicyIDs', removeKey: 'removeInternalPolicyIDs', acl: false },
-    { name: 'legacyEntities', addKey: 'addLegacyEntityIDs', removeKey: 'removeLegacyEntityIDs', acl: false },
     { name: 'platforms', addKey: 'addPlatformIDs', removeKey: 'removePlatformIDs', acl: false },
     { name: 'procedures', addKey: 'addProcedureIDs', removeKey: 'removeProcedureIDs', acl: false },
     { name: 'programs', addKey: 'addProgramIDs', removeKey: 'removeProgramIDs', acl: false },
@@ -2530,6 +2530,7 @@ export type MergeableEdgeNamesFor<T extends MergeableTypeName> = (typeof MERGEAB
 
 export const SINGLE_RECORD_QUERY_FIELD_BY_TYPE = {
   APIToken: 'apiToken',
+  AccessGrant: 'accessGrant',
   ActionPlan: 'actionPlan',
   Assessment: 'assessment',
   AssessmentPolicy: 'assessmentPolicy',
@@ -2561,7 +2562,7 @@ export const SINGLE_RECORD_QUERY_FIELD_BY_TYPE = {
   Group: 'group',
   GroupMembership: 'groupMembership',
   GroupSetting: 'groupSetting',
-  Hush: 'hush',
+  Hush: null,
   IdentityHolder: 'identityHolder',
   InternalPolicy: 'internalPolicy',
   Invite: 'invite',

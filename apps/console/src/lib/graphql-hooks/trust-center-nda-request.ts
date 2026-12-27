@@ -118,6 +118,7 @@ export const useUpdateTrustCenterNdaRequest = () => {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['trustCenter', 'ndaRequests'] })
+      queryClient.invalidateQueries({ queryKey: ['trustCenter', 'accessGrants'] })
     },
   })
 }
@@ -196,6 +197,7 @@ export const useBulkDeleteTrustCenterNdaRequest = () => {
 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['trustCenter', 'ndaRequests'] })
+      queryClient.invalidateQueries({ queryKey: ['trustCenter', 'accessGrants'] })
     },
   })
 }
@@ -214,6 +216,7 @@ export const useCreateBulkCSVTrustCenterNdaRequest = () => {
     mutationFn: async (variables) => fetchGraphQLWithUpload({ query: CREATE_CSV_BULK_TRUST_CENTER_NDA_REQUEST, variables }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['trustCenter', 'ndaRequests'] })
+      queryClient.invalidateQueries({ queryKey: ['trustCenter', 'accessGrants'] })
     },
   })
 }

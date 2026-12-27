@@ -6,6 +6,7 @@ import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@theop
 import { type InternalEditingType } from '../generic-sheet'
 import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import { InfoIcon } from 'lucide-react'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import { InlineEditDisplay } from './inline-edit-display'
 
 interface NumberFieldProps {
@@ -81,7 +82,7 @@ export const NumberField: React.FC<NumberFieldProps> = ({
                 }
               }}
             >
-              {value || <span className="text-muted-foreground italic">Not set</span>}
+              {value || <EmptyValue />}
             </InlineEditDisplay>
           )}
           <FormMessage />

@@ -40,6 +40,7 @@ import { EXCLUDE_SYSTEM_STANDARDS_WHERE } from '@/constants/standards'
 import { type TSystemStandard } from '@/constants/system-standards'
 import { mergeWhere } from '@/lib/merge-where'
 import { getNodes } from './connection'
+import { CONTROL_GROUP_KEYS_QUERY_KEY } from '@/lib/graphql-hooks/control-group-keys'
 
 type TStandardsQueryArgs = {
   where?: StandardWhereInput | null
@@ -110,10 +111,13 @@ export const useStandardCategories = ({ enabled = true }: { enabled?: boolean } 
 }
 
 export const useCloneControls = () => {
-  const { client } = useGraphQLClient()
+  const { client, queryClient } = useGraphQLClient()
 
   return useMutation<CreateControlsByCloneMutation, Error, { input: CloneControlInput }>({
     mutationFn: ({ input }) => client.request(CREATE_CONTROLS_BY_CLONE, { input }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: CONTROL_GROUP_KEYS_QUERY_KEY })
+    },
   })
 }
 

@@ -1,11 +1,11 @@
 import React from 'react'
 import { CircleHelp, UserLock, UserRoundCheck, UserRoundMinus, UserRoundPlus, UserRoundX } from 'lucide-react'
-import { type ContactUserStatus, IdentityHolderUserStatus } from '@repo/codegen/src/schema'
+import { type ContactUserStatus, DirectoryAccountDirectoryAccountStatus, IdentityHolderUserStatus } from '@repo/codegen/src/schema'
 import { Badge } from '@theopenlane/ui/badge'
 import { cn } from '@theopenlane/ui/lib/utils'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 
-type UserStatus = IdentityHolderUserStatus | ContactUserStatus
+type UserStatus = IdentityHolderUserStatus | ContactUserStatus | DirectoryAccountDirectoryAccountStatus
 
 type UserStatusMeta = { icon: React.ReactNode; badgeClassName: string }
 
@@ -35,8 +35,12 @@ const USER_STATUS_META = {
     icon: <UserRoundPlus height={16} width={16} className="text-onboarding shrink-0" />,
     badgeClassName: 'text-personnel-onboarding bg-personnel-onboarding-muted border-personnel-onboarding-border',
   },
+  [DirectoryAccountDirectoryAccountStatus.DELETED]: {
+    icon: <UserRoundX height={16} width={16} className="text-deactivated shrink-0" />,
+    badgeClassName: 'text-personnel-deactivated bg-personnel-deactivated-muted border-personnel-deactivated-border',
+  },
   [IdentityHolderUserStatus.UNKNOWN]: UNKNOWN_META,
-} satisfies Record<IdentityHolderUserStatus, UserStatusMeta> & Record<ContactUserStatus, UserStatusMeta>
+} satisfies Record<IdentityHolderUserStatus, UserStatusMeta> & Record<ContactUserStatus, UserStatusMeta> & Record<DirectoryAccountDirectoryAccountStatus, UserStatusMeta>
 
 const userStatusMeta = (status: UserStatus): UserStatusMeta => USER_STATUS_META[status] ?? UNKNOWN_META
 

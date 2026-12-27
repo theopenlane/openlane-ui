@@ -1,10 +1,9 @@
 'use client'
-import React, { useId, use, useEffect, useState } from 'react'
+import React, { useId, use, useEffect } from 'react'
 import { useForm, FormProvider } from 'react-hook-form'
 import { Input } from '@theopenlane/ui/input'
 import { Textarea } from '@theopenlane/ui/textarea'
 import { Button } from '@theopenlane/ui/button'
-import { useRouter } from 'next/navigation'
 import ProgramTypeSelect from '../shared/form-fields/program-select'
 import { useCreateProgramWithMembers } from '@/lib/graphql-hooks/program'
 import { type CreateProgramWithMembersInput } from '@repo/codegen/src/schema'
@@ -12,7 +11,8 @@ import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { addYears } from 'date-fns'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
-import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
+import { useProgramWizardExitGuard } from '../shared/use-program-wizard-exit-guard'
+import { PROGRAM_CREATE_HREF } from '@/constants/programs'
 import { FormMessage } from '@theopenlane/ui/form'
 
 const today = new Date()
@@ -33,17 +33,17 @@ const GenericProgram = () => {
     },
   })
 
+  const { exitWizard, navigateAfterSave, leaveDialog } = useProgramWizardExitGuard(methods.formState.isDirty)
+
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = methods
 
-  const router = useRouter()
   const { successNotification, errorNotification } = useNotification()
-  const { mutateAsync: createProgram } = useCreateProgramWithMembers()
+  const { mutateAsync: createProgram, isPending } = useCreateProgramWithMembers()
   const { setCrumbs } = use(BreadcrumbContext)
-  const [showExitConfirm, setShowExitConfirm] = useState(false)
   const nameId = useId()
   const descriptionId = useId()
   const onSubmit = async (data: ProgramFormValues) => {
@@ -65,7 +65,7 @@ const GenericProgram = () => {
         description: `Your program "${resp?.createProgramWithMembers?.program?.name}" has been successfully created.`,
       })
 
-      router.push(`/programs/${resp.createProgramWithMembers.program.id}`)
+      navigateAfterSave(`/programs/${resp.createProgramWithMembers.program.id}`)
     } catch (e) {
       const errorMessage = parseErrorMessage(e)
       errorNotification({
@@ -75,16 +75,12 @@ const GenericProgram = () => {
     }
   }
 
-  const handleBack = () => {
-    setShowExitConfirm(true)
-  }
-
   useEffect(() => {
     setCrumbs([
       { label: 'Home', href: '/dashboard' },
       { label: 'Compliance', href: '/programs' },
       { label: 'Programs', href: '/programs' },
-      { label: 'Create', href: '/programs/create' },
+      { label: 'Create', href: PROGRAM_CREATE_HREF },
       { label: 'Generic based', href: '/programs/create/generic-program' },
     ])
   }, [setCrumbs])
@@ -126,23 +122,16 @@ const GenericProgram = () => {
 
           {/* Actions */}
           <div className="flex justify-between pt-4">
-            <Button variant="secondary" type="button" onClick={handleBack}>
+            <Button variant="secondary" type="button" onClick={exitWizard}>
               Back
             </Button>
-            <Button variant="secondary" type="submit">
+            <Button variant="secondary" type="submit" disabled={isPending || methods.formState.isSubmitting} loading={isPending}>
               Create Program
             </Button>
           </div>
         </form>
       </FormProvider>
-      <ConfirmationDialog
-        open={showExitConfirm}
-        onOpenChange={setShowExitConfirm}
-        onConfirm={() => router.push('/programs/create')}
-        title="Exit Program Creation"
-        description="Are you sure you want to exit Program Creation? You can't undo this."
-        confirmationText="Exit"
-      />
+      {leaveDialog}
     </>
   )
 }

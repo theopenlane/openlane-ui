@@ -1,4 +1,5 @@
 'use client'
+import { EmptyValue } from '@/components/shared/empty-value/empty-value'
 import { isIntegrationSourced } from '@/lib/integrations/utils'
 
 import { CheckboxField } from '@/components/shared/crud-base/form-fields/checkbox-field'
@@ -256,7 +257,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 }
 
 const ReadOnlyField: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => {
-  const notSet = <span className="text-muted-foreground italic">Not set</span>
+  const notSet = <EmptyValue />
   return (
     <FormItem>
       <div className="flex items-center gap-2 shrink-0">
@@ -339,7 +340,7 @@ export const ArrayTextField: React.FC<ArrayTextFieldProps> = ({ name, label, isE
     if (!isEditing && isEditAllowed) setInternalEditing(name)
   }
 
-  const notSet = <span className="text-muted-foreground italic">Not set</span>
+  const notSet = <EmptyValue />
 
   return (
     <FormItem>

@@ -7,6 +7,7 @@ import { useEditorRef, usePluginOption } from 'platejs/react'
 
 import { commentPlugin } from '@theopenlane/ui/components/editor/plugins/comment-kit.tsx'
 import { canCommentOnEntity, discussionPlugin } from '@theopenlane/ui/components/editor/plugins/discussion-kit.tsx'
+import { suggestionPlugin } from '@theopenlane/ui/components/editor/plugins/suggestion-kit.tsx'
 
 import { ToolbarButton } from './toolbar'
 
@@ -20,8 +21,9 @@ export const useCanComment = (): boolean => {
 export function CommentToolbarButton() {
   const editor = useEditorRef()
   const canComment = useCanComment()
+  const isInSuggestingSession = usePluginOption(suggestionPlugin, 'baseline') !== null
 
-  if (!canComment) return null
+  if (!canComment || isInSuggestingSession) return null
 
   return (
     <ToolbarButton

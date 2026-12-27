@@ -5,12 +5,13 @@ import { defineStepper } from '@stepperize/react'
 import { goToPrecedingStep } from '@/utils/stepper'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { addYears } from 'date-fns'
 import { Button } from '@theopenlane/ui/button'
 import { Separator } from '@theopenlane/ui/separator'
-import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
+import { useProgramWizardExitGuard } from '../shared/use-program-wizard-exit-guard'
+import { PROGRAM_CREATE_HREF } from '@/constants/programs'
 import { StepHeader } from '@/components/shared/step-header/step-header'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import { useNotification } from '@/hooks/useNotification'
@@ -42,16 +43,15 @@ const stepTriggerFields: Partial<Record<string, (keyof WizardValues)[]>> = {
 }
 
 const FromExistingProgramWizard = () => {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const { successNotification, errorNotification } = useNotification()
   const { mutateAsync: createProgram, isPending } = useCreateProgramWithMembers()
   const { setCrumbs } = use(BreadcrumbContext)
   const { data: session } = useSession()
   const currentUserID = session?.user?.userId
-  const [showExitConfirm, setShowExitConfirm] = useState(false)
   const [today] = useState(() => new Date())
   const [oneYearFromToday] = useState(() => addYears(new Date(), 1))
+  const [initialSourceProgramID] = useState(() => searchParams.get('from') ?? '')
 
   const stepper = useStepper()
 
@@ -59,7 +59,7 @@ const FromExistingProgramWizard = () => {
     resolver: zodResolver(wizardSchema),
     mode: 'onChange',
     defaultValues: {
-      sourceProgramID: searchParams.get('from') ?? '',
+      sourceProgramID: initialSourceProgramID,
       name: '',
       description: '',
       framework: '',
@@ -72,6 +72,8 @@ const FromExistingProgramWizard = () => {
   })
 
   const sourceProgramID = useWatch({ control: methods.control, name: 'sourceProgramID' })
+
+  const { exitWizard, navigateAfterSave, leaveDialog } = useProgramWizardExitGuard(methods.formState.isDirty || !stepper.isFirst || sourceProgramID !== initialSourceProgramID)
 
   const {
     sourceProgram,
@@ -121,7 +123,7 @@ const FromExistingProgramWizard = () => {
 
   const handleBack = () => {
     if (stepper.isFirst) {
-      setShowExitConfirm(true)
+      exitWizard()
       return
     }
 
@@ -164,7 +166,7 @@ const FromExistingProgramWizard = () => {
         title: 'Program Created',
         description: `Your program, ${values.name}, has been successfully created`,
       })
-      router.push(`/programs/${programID}`)
+      navigateAfterSave(`/programs/${programID}`)
     } catch (e) {
       errorNotification({
         title: 'Error',
@@ -178,7 +180,7 @@ const FromExistingProgramWizard = () => {
       { label: 'Home', href: '/dashboard' },
       { label: 'Compliance', href: '/programs' },
       { label: 'Programs', href: '/programs' },
-      { label: 'Create', href: '/programs/create' },
+      { label: 'Create', href: PROGRAM_CREATE_HREF },
       { label: 'Clone', href: '/programs/create/from-existing' },
     ])
   }, [setCrumbs])
@@ -237,14 +239,7 @@ const FromExistingProgramWizard = () => {
         </FormProvider>
       </div>
 
-      <ConfirmationDialog
-        open={showExitConfirm}
-        onOpenChange={setShowExitConfirm}
-        onConfirm={() => router.push('/programs/create')}
-        title="Exit Program Creation"
-        description="Are you sure you want to exit Program Creation? You can't undo this."
-        confirmationText="Exit"
-      />
+      {leaveDialog}
     </>
   )
 }

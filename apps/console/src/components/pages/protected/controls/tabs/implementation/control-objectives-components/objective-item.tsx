@@ -26,8 +26,8 @@ export const ObjectiveItem: React.FC<Props> = ({ node, canEdit, onEdit, onUnarch
           <Menu
             closeOnSelect
             trigger={
-              <Button type="button" variant="secondary" className="h-8 px-2" aria-label="Objective actions">
-                <span className="sr-only">Objective actions</span>
+              <Button type="button" variant="secondary" className="h-8 px-2">
+                <span className="sr-only">Objective actions for {node.name}</span>
                 <MoreHorizontal size={16} />
               </Button>
             }
