@@ -72,11 +72,16 @@ const usePlateEditor = () => {
   const { resolvedTheme } = useTheme()
   const themeForRender = resolvedTheme === 'light' || resolvedTheme === 'dark' ? resolvedTheme : undefined
 
-  const convertToHtml = useCallback(async (data: Value) => {
+  const convertToHtml = useCallback(async (data: Value | string | null | undefined) => {
     // Converts PlateJs data format into serializable html which we can save in database.
     // Theme is intentionally NOT applied so that serialized HTML preserves the author's literal color.
     if (!data || isPlateValueEmpty(data)) {
       return ''
+    }
+
+    // Prefilled text stays a string until the editor loads and turns it into Plate data
+    if (typeof data === 'string') {
+      return data
     }
 
     const trimmed = trimPlateValue(data)

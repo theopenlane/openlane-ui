@@ -26,22 +26,6 @@ export const outfit = localFont({
   variable: '--font-outfit',
 })
 
-export const mincho = localFont({
-  src: [
-    {
-      path: './BIZUDPMincho-Regular.ttf',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: './BIZUDPMincho-Bold.ttf',
-      weight: '500',
-      style: 'medium',
-    },
-  ],
-  variable: '--font-mincho',
-})
-
 export const jetBrainsMono = localFont({
   src: [
     {
