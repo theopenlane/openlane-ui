@@ -2,8 +2,8 @@
 
 import React from 'react'
 import { BadgeCheck } from 'lucide-react'
-import { Button } from '@repo/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@repo/ui/dialog'
+import { Button } from '@theopenlane/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@theopenlane/ui/dialog'
 import { elementAnchor } from '@/components/shared/element-anchor/element-anchor'
 import { SocBadgePanel } from './soc-badge-panel'
 import { SOC_BADGE_DESCRIPTION, SOC_BADGE_TITLE } from './soc-badge-config'

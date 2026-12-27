@@ -2,14 +2,14 @@
 
 import React, { useId, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
-import { Label } from '@repo/ui/label'
-import { Checkbox } from '@repo/ui/checkbox'
-import { CalendarPopover } from '@repo/ui/calendar-popover'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/select'
+import { Label } from '@theopenlane/ui/label'
+import { Checkbox } from '@theopenlane/ui/checkbox'
+import { CalendarPopover } from '@theopenlane/ui/calendar-popover'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@theopenlane/ui/select'
 import { Callout } from '@/components/shared/callout/callout'
 import { StepBadge } from '@/components/shared/step-badge/step-badge'
 import { formatDate } from '@/utils/date'
-import { cn } from '@repo/ui/lib/utils'
+import { cn } from '@theopenlane/ui/lib/utils'
 import {
   AICPA_LOGO_GUIDELINES_URL,
   AVAILABLE_SOC_REPORT_TYPES,

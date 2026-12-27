@@ -3,10 +3,10 @@
 import React, { useRef, useState } from 'react'
 import Image from 'next/image'
 import { Download } from 'lucide-react'
-import { Button } from '@repo/ui/button'
-import { CodeBlock } from '@repo/ui/code-block'
+import { Button } from '@theopenlane/ui/button'
+import { CodeBlock } from '@theopenlane/ui/code-block'
 import { useNotification } from '@/hooks/useNotification'
-import { fileDownload } from '@/components/shared/lib/export'
+import { downloadFile } from '@/utils/downloadFile'
 import { SOC_BADGE_EMBED_WIDTH, type TSocBadge, buildSocBadgeEmbedCode } from './soc-badge-config'
 
 type TSocBadgeAssetsProps = {
@@ -23,7 +23,12 @@ export const SocBadgeAssets: React.FC<TSocBadgeAssetsProps> = ({ badge }) => {
     downloadInFlightRef.current = true
     setIsDownloading(true)
     try {
-      await fileDownload(badge.imageUrl, badge.fileName, errorNotification)
+      const response = await fetch(badge.imageUrl)
+      if (!response.ok) throw new Error('Failed to fetch file')
+      const blob = await response.blob()
+      downloadFile([blob], badge.fileName, blob.type)
+    } catch {
+      errorNotification({ title: 'An error occurred while downloading file. Please try again.' })
     } finally {
       downloadInFlightRef.current = false
       setIsDownloading(false)

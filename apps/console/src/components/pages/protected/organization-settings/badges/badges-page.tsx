@@ -1,8 +1,8 @@
 'use client'
 
 import React, { use, useEffect } from 'react'
-import { PageHeading } from '@repo/ui/page-heading'
-import { Panel, PanelHeader } from '@repo/ui/panel'
+import { PageHeading } from '@theopenlane/ui/page-heading'
+import { Panel, PanelHeader } from '@theopenlane/ui/panel'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import EmptyTabState from '@/components/shared/crud-base/tabs/empty-tab-state'
 import Skeleton from '@/components/shared/skeleton/skeleton'
