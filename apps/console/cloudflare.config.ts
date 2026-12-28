@@ -41,7 +41,7 @@ const runtimeVars = Object.fromEntries(
 export default defineConfig({
   worker: defineWorker({
     name: 'openlane-ui',
-    entrypoint: 'vinext/server/fetch-handler',
+    entrypoint: './worker/index.ts',
     placement: { mode: 'smart' },
     compatibilityDate: '2026-12-22',
     workersDev: false,
