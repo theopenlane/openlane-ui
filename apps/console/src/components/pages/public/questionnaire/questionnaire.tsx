@@ -14,6 +14,7 @@ import { CircleCheckBig, MailCheck } from 'lucide-react'
 import { Button } from '@theopenlane/ui/button'
 import { recaptchaSiteKey } from '@repo/dally/auth'
 import { QuestionnaireLayout } from './questionnaire-layout'
+import { QuestionnaireMessageCard } from './questionnaire-message-card'
 
 interface QuestionnairePageProps {
   token?: string
@@ -236,74 +237,64 @@ const QuestionnaireContent: React.FC<QuestionnaireContentProps> = ({
 }) => {
   if (emailMismatch) {
     return (
-      <div className="relative z-20 shadow-2xl bg-white dark:bg-card rounded-lg flex flex-col justify-center mx-auto my-auto py-16 px-12 w-full max-w-lg">
-        <div className="flex flex-col items-center space-y-4">
-          <p className="text-sm text-destructive font-medium">Access Denied</p>
-          <p className="text-sm text-muted-foreground text-center">
-            The questionnaire token does not match your current logged-in account. Please log out and use the correct account, or ask the questionnaire creator to resend to your current email.
-          </p>
-          <div className="text-sm text-muted-foreground text-center">Alternatively, you can contact support.</div>
-        </div>
-      </div>
+      <QuestionnaireMessageCard>
+        <p className="text-sm text-destructive font-medium">Access Denied</p>
+        <p className="text-sm text-muted-foreground text-center">
+          The questionnaire token does not match your current logged-in account. Please log out and use the correct account, or ask the questionnaire creator to resend to your current email.
+        </p>
+        <div className="text-sm text-muted-foreground text-center">Alternatively, you can contact support.</div>
+      </QuestionnaireMessageCard>
     )
   }
 
   if (tokenExpired && token) {
     return (
-      <div className="relative z-20 shadow-2xl bg-white dark:bg-card rounded-lg flex flex-col justify-center mx-auto my-auto py-16 px-12 w-full max-w-lg">
-        <div className="flex flex-col items-center space-y-4">
-          {linkResent ? (
-            <>
-              <MailCheck size={37} strokeWidth={1.5} />
-              <p className="text-sm font-medium text-center">New Link Sent</p>
-              <p className="text-sm text-muted-foreground text-center">
-                A new authentication link has been sent to your email. Please check your inbox and use the new link to access the questionnaire.
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="text-sm text-destructive font-medium">Link Expired</p>
-              <p className="text-sm text-muted-foreground text-center">Your authentication link has expired. Please request a new one to continue.</p>
-              <Button onClick={onResendLink} loading={isResendingLink} variant="primary" size="md">
-                Request new link
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
+      <QuestionnaireMessageCard>
+        {linkResent ? (
+          <>
+            <MailCheck size={37} strokeWidth={1.5} />
+            <p className="text-sm font-medium text-center">New Link Sent</p>
+            <p className="text-sm text-muted-foreground text-center">
+              A new authentication link has been sent to your email. Please check your inbox and use the new link to access the questionnaire.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-destructive font-medium">Link Expired</p>
+            <p className="text-sm text-muted-foreground text-center">Your authentication link has expired. Please request a new one to continue.</p>
+            <Button onClick={onResendLink} loading={isResendingLink} variant="primary" size="md">
+              Request new link
+            </Button>
+          </>
+        )}
+      </QuestionnaireMessageCard>
     )
   }
 
   if (loading) {
     return (
-      <div className="relative z-20 shadow-2xl bg-white dark:bg-card rounded-lg flex flex-col justify-center mx-auto my-auto py-16 px-12 w-full max-w-lg">
-        <div className="flex flex-col items-center space-y-4">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-          <p className="text-sm text-muted-foreground">Loading questionnaire...</p>
-        </div>
-      </div>
+      <QuestionnaireMessageCard>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <p className="text-sm text-muted-foreground">Loading questionnaire...</p>
+      </QuestionnaireMessageCard>
     )
   }
 
   if (!hasQuestionnaireData) {
     return (
-      <div className="relative z-20 shadow-2xl bg-white dark:bg-card rounded-lg flex flex-col justify-center mx-auto my-auto py-16 px-12 w-full max-w-lg">
-        <div className="flex flex-col items-center space-y-4">
-          <p className="text-sm text-muted-foreground">Unable to load questionnaire. Please try again later.</p>
-        </div>
-      </div>
+      <QuestionnaireMessageCard>
+        <p className="text-sm text-muted-foreground">Unable to load questionnaire. Please try again later.</p>
+      </QuestionnaireMessageCard>
     )
   }
 
   if (isSubmitted) {
     return (
-      <div className="relative z-20 shadow-2xl bg-white dark:bg-card rounded-lg flex flex-col justify-center mx-auto my-auto py-16 px-12 w-full max-w-lg">
-        <div className="flex flex-col items-center space-y-4">
-          <CircleCheckBig size={37} strokeWidth={1.5} />
-          <p className="text-sm font-medium text-center">Questionnaire Submitted Successfully</p>
-          <p className="text-sm text-muted-foreground text-center">Thank you for completing the questionnaire. Your response have been submitted successfully.</p>
-        </div>
-      </div>
+      <QuestionnaireMessageCard>
+        <CircleCheckBig size={37} strokeWidth={1.5} />
+        <p className="text-sm font-medium text-center">Questionnaire Submitted Successfully</p>
+        <p className="text-sm text-muted-foreground text-center">Thank you for completing the questionnaire. Your response have been submitted successfully.</p>
+      </QuestionnaireMessageCard>
     )
   }
 
