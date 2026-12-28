@@ -2,7 +2,7 @@ import type { NextAuthConfig } from 'next-auth'
 import NextAuth from 'next-auth'
 import GithubProvider from 'next-auth/providers/github'
 import GoogleProvider from 'next-auth/providers/google'
-import { csrfCookieName, isDevelopment, openlaneAPIUrl } from '@repo/dally/auth'
+import { csrfCookieName, isDevelopment, openlaneAPIUrl, useInsecureCookies } from '@repo/dally/auth'
 import { jwtDecode } from 'jwt-decode'
 import { type JwtPayload } from 'jsonwebtoken'
 import { credentialsProvider } from './providers/credentials'
@@ -42,6 +42,7 @@ export const config = {
     strategy: 'jwt',
     maxAge,
   },
+  useSecureCookies: useInsecureCookies ? false : undefined,
   providers: [
     GithubProvider({
       clientId: process.env.AUTH_GITHUB_ID,

@@ -33,9 +33,9 @@ export PLAYWRIGHT_JUNIT_OUTPUT_NAME="e2e/results/junit-${REPORT_ID}.xml"
 
 cd apps/console
 
-# the console build step's production build (.next), shared by every shard
-if [[ -f /workdir/console-next.tgz ]]; then
-  tar -xzf /workdir/console-next.tgz
+# the console build step's worker build (.cloudflare/output), shared by every shard
+if [[ -f /workdir/console-vinext.tgz ]]; then
+  tar -xzf /workdir/console-vinext.tgz
   export E2E_SKIP_BUILD=1
 fi
 
