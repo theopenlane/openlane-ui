@@ -49,10 +49,11 @@ steps:
               npm install -g bun@1.4.4 >/dev/null
               bun install --frozen-lockfile
               cd apps/console
-              bun run build
-              tar --exclude=.next/cache -czf /workdir/console-next.tgz .next
+              bunx tsc --noEmit
+              bun run build:vinext
+              tar -czf /workdir/console-vinext.tgz .cloudflare/output
     artifact_paths:
-      - 'console-next.tgz'
+      - 'console-vinext.tgz'
 
   - label: ':performing_arts: console e2e %n'
     key: 'e2e'
@@ -77,8 +78,8 @@ steps:
       - &console_build
         artifacts#v1.11.0:
           download:
-            - from: 'console-next.tgz'
-              to: 'console/console-next.tgz'
+            - from: 'console-vinext.tgz'
+              to: 'console/console-vinext.tgz'
       - docker-compose#v5.18.0:
           run: e2e
           config:

@@ -1,8 +1,8 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
 
 @plugin 'tailwind-scrollbar-hide';
 @plugin '@tailwindcss/typography';
-@import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant narrow-rail (@container details-rail (width < 22.5rem));
