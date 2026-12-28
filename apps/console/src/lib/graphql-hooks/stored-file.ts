@@ -28,6 +28,14 @@ const STATUS_MESSAGES = new Map([
 const UNAVAILABLE_MESSAGE = 'The file could not be loaded. Please try again later.'
 const STALLED_MESSAGE = 'The file stopped loading. Check your connection and try again.'
 
+export class StoredFileError extends UserFacingError {
+  constructor(readonly status: number) {
+    super(STATUS_MESSAGES.get(status) ?? UNAVAILABLE_MESSAGE)
+  }
+}
+
+export const isRefusedStoredFile = (error: Error): boolean => error instanceof StoredFileError && error.status < 500
+
 type TStoredFile = { id: string; downloadURL?: string | null }
 
 export type TDownloadableFile = TStoredFile & { providedFileName: string }
@@ -40,10 +48,19 @@ const requestStoredFile = async (downloadURL: string, signal: AbortSignal) => {
   return fetch(downloadURL, { headers: { Authorization: `Bearer ${await currentAccessToken()}` }, signal })
 }
 
-const requestWithFreshLink = async (client: GraphQLClient, fileId: string, signal: AbortSignal) => {
-  const { file } = await client.request<GetFileDownloadUrlQuery, GetFileDownloadUrlQueryVariables>({ document: GET_FILE_DOWNLOAD_URL, variables: { fileId }, signal })
-  if (!file.downloadURL) throw new UserFacingError(UNAVAILABLE_MESSAGE)
-  return requestStoredFile(file.downloadURL, signal)
+type TRequestLink = (signal: AbortSignal) => Promise<string | null | undefined>
+
+const requestFileLink =
+  (client: GraphQLClient, fileId: string): TRequestLink =>
+  async (signal) => {
+    const { file } = await client.request<GetFileDownloadUrlQuery, GetFileDownloadUrlQueryVariables>({ document: GET_FILE_DOWNLOAD_URL, variables: { fileId }, signal })
+    return file.downloadURL
+  }
+
+const requestWithFreshLink = async (requestLink: TRequestLink, signal: AbortSignal) => {
+  const downloadURL = await requestLink(signal)
+  if (!downloadURL) throw new UserFacingError(UNAVAILABLE_MESSAGE)
+  return requestStoredFile(downloadURL, signal)
 }
 
 const createStallGuard = (cancelSignal: AbortSignal) => {
@@ -79,13 +96,13 @@ const readBlob = async (response: Response, onChunk: () => void) => {
   return new Blob(chunks, { type: response.headers.get('content-type') ?? '' })
 }
 
-const loadStoredFile = async (client: GraphQLClient, { id, downloadURL }: TStoredFile, cancelSignal: AbortSignal): Promise<Blob> => {
+export const loadStoredFile = async (downloadURL: string | null | undefined, requestLink: TRequestLink, cancelSignal: AbortSignal): Promise<Blob> => {
   const { signal, keepAlive, release } = createStallGuard(cancelSignal)
 
   try {
     const firstResponse = downloadURL ? await requestStoredFile(downloadURL, signal) : null
-    const response = firstResponse && !REFRESHABLE_STATUSES.has(firstResponse.status) ? firstResponse : await requestWithFreshLink(client, id, signal)
-    if (!response.ok) throw new UserFacingError(STATUS_MESSAGES.get(response.status) ?? UNAVAILABLE_MESSAGE)
+    const response = firstResponse && !REFRESHABLE_STATUSES.has(firstResponse.status) ? firstResponse : await requestWithFreshLink(requestLink, signal)
+    if (!response.ok) throw new StoredFileError(response.status)
     return await readBlob(response, keepAlive)
   } catch (error) {
     if (signal.aborted) throw signal.reason
@@ -97,7 +114,7 @@ const loadStoredFile = async (client: GraphQLClient, { id, downloadURL }: TStore
 }
 
 const storedFileQueryOptions = (client: GraphQLClient, file: TStoredFile) => ({
-  queryFn: ({ signal }: { signal: AbortSignal }) => loadStoredFile(client, file, signal),
+  queryFn: ({ signal }: { signal: AbortSignal }) => loadStoredFile(file.downloadURL, requestFileLink(client, file.id), signal),
   gcTime: 0,
   retry: (failureCount: number, error: Error) => error instanceof SessionUnavailableError && !getIsSessionInvalid() && failureCount < MAX_SESSION_RETRIES,
 })

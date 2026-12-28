@@ -1,28 +1,38 @@
 import { gql } from 'graphql-request'
 
-export const GET_FILE_CONTENTS = gql`
-  query GetFileContents($where: FileWhereInput, $first: Int) {
+export const GET_FILE_DOWNLOAD_LINKS = gql`
+  query GetFileDownloadLinks($where: FileWhereInput, $first: Int) {
     files(where: $where, first: $first) {
       edges {
         node {
           id
-          base64
+          downloadURL
         }
       }
     }
   }
 `
 
-export const GET_AVATAR_FILE_CONTENTS = gql`
-  query GetAvatarFileContents($fileIds: [ID!]!, $first: Int!) {
+export const GET_AVATAR_DOWNLOAD_LINKS = gql`
+  query GetAvatarDownloadLinks($fileIds: [ID!]!, $first: Int!) {
     orgMemberships(where: { hasUserWith: [{ avatarLocalFileIDIn: $fileIds }] }, first: $first) {
       edges {
         node {
           user {
             avatarFile {
               id
-              base64
+              downloadURL
             }
+          }
+        }
+      }
+    }
+    organizations(where: { avatarLocalFileIDIn: $fileIds }, first: $first) {
+      edges {
+        node {
+          avatarFile {
+            id
+            downloadURL
           }
         }
       }
@@ -32,7 +42,7 @@ export const GET_AVATAR_FILE_CONTENTS = gql`
         node {
           avatarFile {
             id
-            base64
+            downloadURL
           }
         }
       }

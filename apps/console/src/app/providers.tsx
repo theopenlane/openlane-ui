@@ -18,6 +18,7 @@ import { NotificationToastContainer } from '@/components/shared/SystemNotificati
 import { resetSessionProbe, SessionUnavailableError } from '@/lib/auth/utils/session-health'
 import { getIsSessionInvalid } from '@/lib/auth/utils/session-status'
 import { isNonRetryableGraphQlError } from '@/utils/graphQlErrorMatcher'
+import { isRefusedStoredFile } from '@/lib/graphql-hooks/stored-file'
 
 interface ProvidersProps {
   children: ReactNode
@@ -73,7 +74,7 @@ const Providers = ({ children }: ProvidersProps) => {
             placeholderData: (prev: unknown) => prev,
             refetchOnWindowFocus: false,
             retry: (failureCount: number, error: Error) => {
-              if (getIsSessionInvalid() || isNonRetryableGraphQlError(error)) return false
+              if (getIsSessionInvalid() || isNonRetryableGraphQlError(error) || isRefusedStoredFile(error)) return false
               return error instanceof SessionUnavailableError ? failureCount < 5 : failureCount < 3
             },
             retryDelay: sessionRetryDelay,

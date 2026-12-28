@@ -11,7 +11,7 @@ import { RESET_SUCCESS_STATE_MS } from '@/constants'
 import { useOrganization } from '@/hooks/useOrganization'
 import { AvatarUpload } from '@/components/shared/avatar-upload/avatar-upload'
 import { useUpdateOrganization, useUpdateOrgAvatar } from '@/lib/graphql-hooks/organization'
-import { toBase64DataUri } from '@/lib/image-utils'
+import { useAvatarImageSrc } from '@/components/shared/avatar/avatar'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { SaveButton } from '@/components/shared/save-button/save-button'
@@ -32,7 +32,7 @@ const OrganizationNameForm = ({ canEdit }: OrganizationNameFormProps) => {
   const { currentOrgId, allOrgs } = useOrganization()
   const currentOrganization = allOrgs.filter((org) => org?.node?.id === currentOrgId)[0]?.node
 
-  const image = (currentOrganization?.avatarFile?.base64 ? toBase64DataUri(currentOrganization.avatarFile.base64) : null) || currentOrganization?.avatarRemoteURL || ''
+  const image = useAvatarImageSrc(currentOrganization)
   const formSchema = z.object({
     displayName: z.string().min(2, {
       message: 'Display name must be at least 2 characters',

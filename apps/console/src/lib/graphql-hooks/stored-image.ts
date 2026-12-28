@@ -1,78 +1,138 @@
 import { useCallback } from 'react'
-import { queryOptions, useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query'
+import { type QueryCache, QueryObserver, queryOptions, useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query'
 import { type GraphQLClient } from 'graphql-request'
-import { type GetAvatarFileContentsQuery, type GetAvatarFileContentsQueryVariables, type GetFileContentsQuery, type GetFileContentsQueryVariables } from '@repo/codegen/src/schema'
-import { GET_AVATAR_FILE_CONTENTS, GET_FILE_CONTENTS } from '@repo/codegen/query/file'
+import { type GetAvatarDownloadLinksQuery, type GetAvatarDownloadLinksQueryVariables, type GetFileDownloadLinksQuery, type GetFileDownloadLinksQueryVariables } from '@repo/codegen/src/schema'
+import { GET_AVATAR_DOWNLOAD_LINKS, GET_FILE_DOWNLOAD_LINKS } from '@repo/codegen/query/file'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { getNodes } from '@/lib/graphql-hooks/connection'
-import { toBase64DataUri } from '@/lib/image-utils'
-import { chunk, mapWithConcurrency } from '@/utils/async'
+import { loadStoredFile, StoredFileError } from '@/lib/graphql-hooks/stored-file'
+import { chunk, createConcurrencyLimiter, mapWithConcurrency } from '@/utils/async'
 import { MAX_CONNECTION_RESULTS } from '@/constants/pagination'
 
-const IMAGE_BATCH_SIZE = 10
+const AVATAR_BATCH_SIZE = 10
 
-const IMAGE_BATCH_CONCURRENCY = 3
+const LINK_BATCH_CONCURRENCY = 3
+
+const MAX_CONCURRENT_DOWNLOADS = 6
 
 const MISSING_IMAGE_STALE_TIME_MS = 15 * 60 * 1000 // 15min
 
 const IMAGE_GC_TIME_MS = 30 * 60 * 1000 // 30min
 
+const SVG_SNIFF_BYTES = 4096
+
+const MISSING_IMAGE_STATUSES = new Set([403, 404])
+
+const STORED_IMAGE_QUERY_ROOT = 'storedImage'
+
 export type TStoredImageSource = 'file' | 'avatar'
 
-type TImageFile = { id: string; base64?: string | null } | null | undefined
+type TLinkedFile = { id: string; downloadURL?: string | null } | null | undefined
 
-type TPendingImage = { fileId: string; resolve: (imageUrl: string | null) => void; reject: (reason: unknown) => void }
+type TPendingLink = { fileId: string; resolve: (downloadURL: string | null) => void; reject: (reason: unknown) => void }
 
-const toImageUrlEntries = (files: TImageFile[]) => files.flatMap((file): [string, string][] => (file?.base64 ? [[file.id, toBase64DataUri(file.base64)]] : []))
+const toLinkEntries = (files: TLinkedFile[]) => files.flatMap((file): [string, string][] => (file?.downloadURL ? [[file.id, file.downloadURL]] : []))
 
-const loadFileImages = async (client: GraphQLClient, fileIds: string[]) => {
-  const { files } = await client.request<GetFileContentsQuery, GetFileContentsQueryVariables>(GET_FILE_CONTENTS, { where: { idIn: fileIds }, first: fileIds.length })
-  return new Map(toImageUrlEntries(getNodes(files)))
+type TRequestLinks = (client: GraphQLClient, fileIds: string[], signal?: AbortSignal) => Promise<Map<string, string>>
+
+const requestFileLinks: TRequestLinks = async (client, fileIds, signal) => {
+  const { files } = await client.request<GetFileDownloadLinksQuery, GetFileDownloadLinksQueryVariables>({
+    document: GET_FILE_DOWNLOAD_LINKS,
+    variables: { where: { idIn: fileIds }, first: fileIds.length },
+    signal,
+  })
+  return new Map(toLinkEntries(getNodes(files)))
 }
 
-const loadAvatarImages = async (client: GraphQLClient, fileIds: string[]) => {
-  const { orgMemberships, groups } = await client.request<GetAvatarFileContentsQuery, GetAvatarFileContentsQueryVariables>(GET_AVATAR_FILE_CONTENTS, { fileIds, first: MAX_CONNECTION_RESULTS })
-  return new Map([...toImageUrlEntries(getNodes(orgMemberships).map((membership) => membership.user.avatarFile)), ...toImageUrlEntries(getNodes(groups).map((group) => group.avatarFile))])
+const requestAvatarLinks: TRequestLinks = async (client, fileIds, signal) => {
+  const { orgMemberships, organizations, groups } = await client.request<GetAvatarDownloadLinksQuery, GetAvatarDownloadLinksQueryVariables>({
+    document: GET_AVATAR_DOWNLOAD_LINKS,
+    variables: { fileIds, first: MAX_CONNECTION_RESULTS },
+    signal,
+  })
+  return new Map(
+    toLinkEntries([
+      ...getNodes(orgMemberships).map((membership) => membership.user.avatarFile),
+      ...getNodes(organizations).map((organization) => organization.avatarFile),
+      ...getNodes(groups).map((group) => group.avatarFile),
+    ]),
+  )
 }
 
-const createImageBatcher = (loadImages: (client: GraphQLClient, fileIds: string[]) => Promise<Map<string, string>>) => {
-  let pendingImages: TPendingImage[] = []
+const createLinkBatcher = (requestLinks: TRequestLinks, batchSize: number) => {
+  let pendingLinks: TPendingLink[] = []
 
-  const loadBatch = async (client: GraphQLClient, batch: TPendingImage[]) => {
+  const loadBatch = async (client: GraphQLClient, batch: TPendingLink[]) => {
     try {
-      const imageUrls = await loadImages(
-        client,
-        batch.map(({ fileId }) => fileId),
-      )
-      batch.forEach(({ fileId, resolve }) => resolve(imageUrls.get(fileId) ?? null))
+      const links = await requestLinks(client, Array.from(new Set(batch.map(({ fileId }) => fileId))))
+      batch.forEach(({ fileId, resolve }) => resolve(links.get(fileId) ?? null))
     } catch (error) {
       batch.forEach(({ reject }) => reject(error))
     }
   }
 
   const flush = (client: GraphQLClient) => {
-    const batches = chunk(pendingImages, IMAGE_BATCH_SIZE)
-    pendingImages = []
-    void mapWithConcurrency(batches, IMAGE_BATCH_CONCURRENCY, (batch) => loadBatch(client, batch))
+    const batches = chunk(pendingLinks, batchSize)
+    pendingLinks = []
+    void mapWithConcurrency(batches, LINK_BATCH_CONCURRENCY, (batch) => loadBatch(client, batch))
   }
 
   return (client: GraphQLClient, fileId: string) =>
     new Promise<string | null>((resolve, reject) => {
-      if (pendingImages.length === 0) setTimeout(() => flush(client), 0)
-      pendingImages.push({ fileId, resolve, reject })
+      if (pendingLinks.length === 0) setTimeout(() => flush(client), 0)
+      pendingLinks.push({ fileId, resolve, reject })
     })
 }
 
-const IMAGE_FETCHERS: Record<TStoredImageSource, (client: GraphQLClient, fileId: string) => Promise<string | null>> = {
-  file: createImageBatcher(loadFileImages),
-  avatar: createImageBatcher(loadAvatarImages),
+const IMAGE_SOURCES = {
+  file: { requestLinks: requestFileLinks, queueLink: createLinkBatcher(requestFileLinks, MAX_CONNECTION_RESULTS) },
+  avatar: { requestLinks: requestAvatarLinks, queueLink: createLinkBatcher(requestAvatarLinks, AVATAR_BATCH_SIZE) },
+} satisfies Record<TStoredImageSource, { requestLinks: TRequestLinks; queueLink: ReturnType<typeof createLinkBatcher> }>
+
+const limitDownloads = createConcurrencyLimiter(MAX_CONCURRENT_DOWNLOADS)
+
+const revokingCaches = new WeakSet<QueryCache>()
+
+const revokeImagesOnRemoval = (cache: QueryCache) => {
+  if (revokingCaches.has(cache)) return
+  revokingCaches.add(cache)
+  cache.subscribe(({ type, query }) => {
+    if (type === 'removed' && query.queryKey[0] === STORED_IMAGE_QUERY_ROOT && typeof query.state.data === 'string') URL.revokeObjectURL(query.state.data)
+  })
+}
+
+const withImageType = async (blob: Blob): Promise<Blob> => {
+  if (blob.type.startsWith('image/')) return blob
+  const start = await blob.slice(0, SVG_SNIFF_BYTES).text()
+  return /<svg[\s>]/i.test(start) ? blob.slice(0, blob.size, 'image/svg+xml') : blob
+}
+
+const loadImageBlob = async (client: GraphQLClient, source: TStoredImageSource, fileId: string, signal: AbortSignal): Promise<Blob | null> => {
+  const { requestLinks, queueLink } = IMAGE_SOURCES[source]
+  const downloadURL = await queueLink(client, fileId)
+  if (!downloadURL) return null
+
+  const requestFreshLink = async (refreshSignal: AbortSignal) => (await requestLinks(client, [fileId], refreshSignal)).get(fileId)
+
+  try {
+    return await withImageType(await limitDownloads(() => loadStoredFile(downloadURL, requestFreshLink, signal), signal))
+  } catch (error) {
+    if (error instanceof StoredFileError && MISSING_IMAGE_STATUSES.has(error.status)) return null
+    throw error
+  }
 }
 
 const storedImageQuery = (client: GraphQLClient, source: TStoredImageSource, fileId: string) =>
   queryOptions({
-    queryKey: ['storedImage', source, fileId],
-    queryFn: () => IMAGE_FETCHERS[source](client, fileId),
-    staleTime: ({ state }) => (state.data ? Infinity : MISSING_IMAGE_STALE_TIME_MS),
+    queryKey: [STORED_IMAGE_QUERY_ROOT, source, fileId],
+    queryFn: async ({ client: queryClient, signal }) => {
+      const blob = await loadImageBlob(client, source, fileId, signal)
+      signal.throwIfAborted()
+      if (!blob) return null
+      revokeImagesOnRemoval(queryClient.getQueryCache())
+      return URL.createObjectURL(blob)
+    },
+    staleTime: ({ state }) => (state.data ? 'static' : MISSING_IMAGE_STALE_TIME_MS),
     gcTime: IMAGE_GC_TIME_MS,
     placeholderData: undefined,
   })
@@ -92,7 +152,16 @@ export const useStoredFileUrl = (fileId?: string | null): string | undefined => 
 
 export const useLoadStoredFileUrl = () => {
   const { client, queryClient } = useGraphQLClient()
-  return async (fileId?: string | null): Promise<string | null> => (fileId ? queryClient.fetchQuery(storedImageQuery(client, 'file', fileId)) : null)
+  return async (fileId?: string | null): Promise<string | null> => {
+    if (!fileId) return null
+    const query = storedImageQuery(client, 'file', fileId)
+    const releaseImage = new QueryObserver(queryClient, query).subscribe(() => {})
+    try {
+      return await queryClient.fetchQuery(query)
+    } finally {
+      releaseImage()
+    }
+  }
 }
 
 export type TStoredImages = { urls: Record<string, string>; isLoading: boolean }

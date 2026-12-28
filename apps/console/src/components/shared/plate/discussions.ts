@@ -10,7 +10,7 @@ import {
 import { type TDiscussion, type TDiscussionUser } from '@theopenlane/ui/components/editor/plugins/discussion-kit.tsx'
 import { type TComment } from '@theopenlane/ui/components/ui/comment.tsx'
 import { parseCommentTextToChildren } from '@theopenlane/ui/components/editor/plugins/mention-serialize.ts'
-import { getAvatarImageSrc } from '@/components/shared/avatar/avatar'
+import { type AvatarEntityLike, getRemoteAvatarSrc } from '@/components/shared/avatar/avatar'
 import { EMPTY_DISPLAY_NAME, resolveAuthor, UNKNOWN_AUTHOR_ID } from '@/lib/authors'
 import { useAuthorMaps } from '@/lib/graphql-hooks/authors'
 import { useStoredImages } from '@/lib/graphql-hooks/stored-image'
@@ -69,24 +69,28 @@ export const useDiscussionUsers = (discussions: TDiscussion[], currentUser?: TCu
     () =>
       Array.from(
         new Set(
-          authorIds.flatMap((id) => {
-            const author = resolveAuthor(id, authorMaps)
-            return author.kind === 'user' && author.user.avatarLocalFileID ? [author.user.avatarLocalFileID] : []
-          }),
+          [
+            currentUser?.avatarLocalFileID,
+            ...authorIds.map((id) => {
+              const author = resolveAuthor(id, authorMaps)
+              return author.kind === 'user' ? author.user.avatarLocalFileID : undefined
+            }),
+          ].flatMap((fileId) => fileId || []),
         ),
       ),
-    [authorIds, authorMaps],
+    [authorIds, authorMaps, currentUser?.avatarLocalFileID],
   )
   const storedAvatars = useStoredImages('avatar', authorAvatarFileIds)
 
   return useMemo(() => {
     const users: Record<string, TDiscussionUser> = {}
+    const avatarUrlOf = (user: AvatarEntityLike) => (user.avatarLocalFileID && storedAvatars.urls[user.avatarLocalFileID]) || getRemoteAvatarSrc(user)
 
     if (currentUser) {
       users[currentUser.id] = {
         id: currentUser.id,
         name: currentUser.displayName || EMPTY_DISPLAY_NAME,
-        avatarUrl: getAvatarImageSrc(currentUser),
+        avatarUrl: avatarUrlOf(currentUser),
       }
     }
 
@@ -99,7 +103,7 @@ export const useDiscussionUsers = (discussions: TDiscussion[], currentUser?: TCu
       users[id] = {
         id,
         name: author.displayName,
-        avatarUrl: author.kind === 'user' ? (author.user.avatarLocalFileID && storedAvatars.urls[author.user.avatarLocalFileID]) || getAvatarImageSrc(author.user) : undefined,
+        avatarUrl: author.kind === 'user' ? avatarUrlOf(author.user) : undefined,
       }
     })
 

@@ -33,6 +33,8 @@ export const PDF_MIME_TYPE = 'application/pdf'
 const EXTENSION_TO_KIND = new Map<string, TPreviewKind>(PREVIEWABLE_FORMATS.flatMap((fmt) => fmt.extensions.map((ext) => [ext, fmt.kind] as const)))
 const MIME_TO_KIND = new Map<string, TPreviewKind>(PREVIEWABLE_FORMATS.flatMap((fmt) => fmt.mimes.map((mime) => [mime, fmt.kind] as const)))
 
+const MIME_TO_EXTENSION = new Map<string, string>(PREVIEWABLE_FORMATS.flatMap((fmt) => fmt.mimes.map((mime) => [mime, fmt.extensions[0]] as const)))
+
 const AMBIGUOUS_MIMES: ReadonlySet<string> = new Set(['text/plain', 'application/octet-stream'])
 
 const KIND_CAPABILITIES = {
@@ -64,6 +66,8 @@ export const resolveFileExtension = (file: Pick<TFile, 'providedFileExtension' |
 }
 
 const normalizeMimeType = (mimeType: string | null | undefined): string => (mimeType ?? '').split(';')[0].trim().toLowerCase()
+
+export const extensionForMimeType = (mimeType: string): string | undefined => MIME_TO_EXTENSION.get(normalizeMimeType(mimeType))
 
 export const resolveFileKind = (file: TPreviewFileShape): TPreviewKind | null => {
   const detected = normalizeMimeType(file.detectedMimeType)

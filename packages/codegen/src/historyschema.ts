@@ -5097,23 +5097,24 @@ export interface GetExportsQuery {
   }
 }
 
-export type GetFileContentsQueryVariables = Exact<{
+export type GetFileDownloadLinksQueryVariables = Exact<{
   where?: Types.FileWhereInput | null | undefined
   first?: number | null | undefined
 }>
 
-export interface GetFileContentsQuery {
-  files: { edges: Array<{ node: { id: string; base64: string | null } | null } | null> | null }
+export interface GetFileDownloadLinksQuery {
+  files: { edges: Array<{ node: { id: string; downloadURL: string | null } | null } | null> | null }
 }
 
-export type GetAvatarFileContentsQueryVariables = Exact<{
+export type GetAvatarDownloadLinksQueryVariables = Exact<{
   fileIds: Array<string> | string
   first: number
 }>
 
-export interface GetAvatarFileContentsQuery {
-  orgMemberships: { edges: Array<{ node: { user: { avatarFile: { id: string; base64: string | null } | null } } | null } | null> | null }
-  groups: { edges: Array<{ node: { avatarFile: { id: string; base64: string | null } | null } | null } | null> | null }
+export interface GetAvatarDownloadLinksQuery {
+  orgMemberships: { edges: Array<{ node: { user: { avatarFile: { id: string; downloadURL: string | null } | null } } | null } | null> | null }
+  organizations: { edges: Array<{ node: { avatarFile: { id: string; downloadURL: string | null } | null } | null } | null> | null }
+  groups: { edges: Array<{ node: { avatarFile: { id: string; downloadURL: string | null } | null } | null } | null> | null }
 }
 
 export type GetFileDownloadUrlQueryVariables = Exact<{
@@ -7892,7 +7893,7 @@ export interface GetAllOrganizationsQuery {
         displayName: string
         avatarRemoteURL: string | null
         personalOrg: boolean | null
-        avatarFile: { id: string; base64: string | null } | null
+        avatarLocalFileID: string | null
         setting: { identityProviderLoginEnforced: boolean; ssoExemptDomains: Array<string> | null } | null
         members: { edges: Array<{ node: { id: string; role: Types.OrgMembershipRole; ssoExempt: boolean | null } | null } | null> | null }
       } | null
@@ -7941,7 +7942,7 @@ export interface GetSingleOrganizationMembersQuery {
             email: string
             role: Types.UserRole | null
             createdAt: any
-            avatarFile: { id: string; base64: string | null } | null
+            avatarLocalFileID: string | null
           }
         } | null
       } | null> | null
@@ -9852,6 +9853,8 @@ export type RiskTableFieldsFragment = {
   stakeholderUser: { id: string; displayName: string } | null
   stakeholderGroup: { id: string; displayName: string } | null
   stakeholderIdentityHolder: { id: string; fullName: string; email: string } | null
+  controls?: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
+  subcontrols?: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
 }
 
 export type GetRiskByIdQueryVariables = Exact<{
@@ -9908,6 +9911,7 @@ export type GetAllRisksQueryVariables = Exact<{
   after?: any
   last?: number | null | undefined
   before?: any
+  includeLinkedControls?: boolean | null | undefined
 }>
 
 export interface GetAllRisksQuery {
@@ -9951,6 +9955,8 @@ export interface GetAllRisksQuery {
         stakeholderUser: { id: string; displayName: string } | null
         stakeholderGroup: { id: string; displayName: string } | null
         stakeholderIdentityHolder: { id: string; fullName: string; email: string } | null
+        controls?: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
+        subcontrols?: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null; controlID: string } | null } | null> | null }
       } | null
     } | null> | null
   }
@@ -12653,7 +12659,7 @@ export interface GetUserProfileQuery {
     displayName: string
     email: string
     avatarRemoteURL: string | null
-    avatarFile: { base64: string | null } | null
+    avatarLocalFileID: string | null
     setting: { id: string; status: Types.UserSettingUserStatus; tags: Array<string> | null; isWebauthnAllowed: boolean | null; defaultOrg: { id: string; displayName: string } | null }
   }
 }
@@ -12665,7 +12671,7 @@ export type UpdateUserMutationVariables = Exact<{
 }>
 
 export interface UpdateUserMutation {
-  updateUser: { user: { id: string; avatarFile: { base64: string | null } | null } }
+  updateUser: { user: { id: string; avatarLocalFileID: string | null } }
 }
 
 export type UpdateUserSettingMutationVariables = Exact<{

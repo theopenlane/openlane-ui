@@ -1,6 +1,5 @@
 import { type Entity, type Group, type Organization, type User } from '@repo/codegen/src/schema'
 import { Avatar as AvatarComponent, AvatarFallback, AvatarImage } from '@theopenlane/ui/avatar'
-import { toBase64DataUri } from '@/lib/image-utils'
 import { type TStoredImageSource, useStoredImageSrc } from '@/lib/graphql-hooks/stored-image'
 
 export type AvatarEntityLike = {
@@ -10,7 +9,6 @@ export type AvatarEntityLike = {
   logoURL?: string | null
   avatarLocalFileID?: string | null
   logoFileID?: string | null
-  avatarFile?: { base64?: string | null } | null
 }
 
 interface AvatarProps {
@@ -19,23 +17,16 @@ interface AvatarProps {
   className?: string
 }
 
-export const getAvatarImageSrc = (entity?: AvatarEntityLike | null): string | undefined => {
-  if (!entity) return undefined
-
-  if (entity.avatarFile?.base64) return toBase64DataUri(entity.avatarFile.base64)
-
-  return entity.avatarRemoteURL || entity.gravatarLogoURL || entity.logoURL || undefined
-}
+export const getRemoteAvatarSrc = (entity?: AvatarEntityLike | null): string | undefined => entity?.avatarRemoteURL || entity?.gravatarLogoURL || entity?.logoURL || undefined
 
 const storedImageOf = (entity?: AvatarEntityLike | null): { source: TStoredImageSource; fileId?: string | null } => {
-  if (entity?.avatarFile?.base64) return { source: 'file', fileId: null }
   if (entity?.avatarLocalFileID) return { source: 'avatar', fileId: entity.avatarLocalFileID }
   return { source: 'file', fileId: entity?.logoFileID }
 }
 
 export const useAvatarImageSrc = (entity?: AvatarEntityLike | null): string | undefined => {
   const { source, fileId } = storedImageOf(entity)
-  return useStoredImageSrc(source, fileId, getAvatarImageSrc(entity))
+  return useStoredImageSrc(source, fileId, getRemoteAvatarSrc(entity))
 }
 
 export const getAvatarFallbackText = (entity: AvatarEntityLike, variant?: AvatarProps['variant']): string => entity.displayName?.substring(0, variant === 'small' ? 1 : 2) || 'N/A'
