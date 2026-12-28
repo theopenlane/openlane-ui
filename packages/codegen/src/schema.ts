@@ -4881,16 +4881,8 @@ export interface GetExportQuery {
     id: string
     status: Types.ExportExportStatus
     errorMessage: string | null
-    files: { edges: Array<{ node: { id: string; providedFileName: string; providedFileSize: number | null; detectedMimeType: string | null } | null } | null> | null }
+    files: { edges: Array<{ node: { id: string; providedFileName: string; providedFileSize: number | null; detectedMimeType: string | null; downloadURL: string | null } | null } | null> | null }
   }
-}
-
-export type GetExportFileContentQueryVariables = Exact<{
-  fileId: string
-}>
-
-export interface GetExportFileContentQuery {
-  file: { id: string; base64: string | null }
 }
 
 export type GetExportsQueryVariables = Exact<{
