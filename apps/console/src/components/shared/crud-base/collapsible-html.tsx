@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
+import { useElementSize } from '@/hooks/useElementSize'
 
 interface CollapsibleHtmlProps {
   children: React.ReactNode
@@ -11,28 +12,16 @@ const COLLAPSED_MAX_HEIGHT = 50
 
 const CollapsibleHtml: React.FC<CollapsibleHtmlProps> = ({ children }) => {
   const [isExpanded, setIsExpanded] = useState(false)
-  const [isTruncated, setIsTruncated] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const checkTruncation = () => {
-      if (!containerRef.current) return
-      const el = containerRef.current
-      const prevMax = el.style.maxHeight
-      el.style.maxHeight = 'none'
-      const fullHeight = el.scrollHeight
-      el.style.maxHeight = prevMax
-      setIsTruncated(fullHeight > COLLAPSED_MAX_HEIGHT + 4)
-    }
-
-    const timer = setTimeout(checkTruncation, 150)
-    return () => clearTimeout(timer)
-  }, [children])
+  const contentRef = useRef<HTMLDivElement>(null)
+  const { height } = useElementSize(contentRef)
+  const isTruncated = height > COLLAPSED_MAX_HEIGHT + 4
 
   return (
     <div>
-      <div ref={containerRef} className="relative overflow-hidden transition-[max-height] duration-300 ease-in-out" style={{ maxHeight: isExpanded ? '9999px' : `${COLLAPSED_MAX_HEIGHT}px` }}>
-        {children}
+      <div className="relative overflow-hidden transition-[max-height] duration-300 ease-in-out" style={{ maxHeight: isExpanded ? '9999px' : `${COLLAPSED_MAX_HEIGHT}px` }}>
+        <div ref={contentRef} className="flow-root">
+          {children}
+        </div>
         {!isExpanded && isTruncated && <div className="absolute bottom-0 left-0 right-0 h-10 bg-linear-to-t from-card to-transparent pointer-events-none" />}
       </div>
       {(isTruncated || isExpanded) && (

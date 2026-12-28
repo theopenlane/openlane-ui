@@ -2,17 +2,24 @@
 
 import React, { useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
+import { loadConverter } from '@/components/shared/plate/usePlateEditor'
+import { SheetLoadFailed } from '@/components/shared/sheet-fallback/sheet-fallback'
 import { useNotification } from '@/hooks/useNotification.tsx'
 import { useGetInternalPolicyHistories, useUpdateInternalPolicy } from '@/lib/graphql-hooks/internal-policy'
 import { useAuthorMaps } from '@/lib/graphql-hooks/authors'
 import { useGetGroupNames } from '@/lib/graphql-hooks/group'
 import { type InternalPolicyByIdFragment, InternalPolicyDocumentManagementMode, InternalPolicyDocumentStatus, InternalPolicyFrequency, type UpdateInternalPolicyInput } from '@repo/codegen/src/schema'
 import HistoryRow from './history-row'
+import type { VersionSlideoutProps } from './version-slideout'
 import RestoreDialog from './restore-dialog'
 import { resolveAuthor } from '@/lib/authors'
 import { useFetchNextPageOnVisible } from '@/hooks/useFetchNextPageOnVisible'
 
-const VersionSlideout = dynamic(() => import('./version-slideout'), { ssr: false })
+const VersionSlideoutLoadFailed = ({ historyId, onClose }: VersionSlideoutProps) => (historyId ? <SheetLoadFailed onClose={onClose} /> : null)
+
+const VersionSlideout = dynamic<VersionSlideoutProps>(() => import('./version-slideout').then((mod): React.ComponentType<VersionSlideoutProps> => mod.default).catch(() => VersionSlideoutLoadFailed), {
+  ssr: false,
+})
 
 const hasStr = (s: string | null | undefined): s is string => typeof s === 'string' && s.length > 0
 const hasArr = (a: ReadonlyArray<unknown> | null | undefined): a is ReadonlyArray<unknown> => Array.isArray(a) && a.length > 0
@@ -70,27 +77,28 @@ const HistoryTab: React.FC<HistoryTabProps> = ({ policyId, policy }) => {
   const handleRestore = async (historyId: string) => {
     const target = historyNodes.find((n) => n.id === historyId)
     if (!target) return
-    const hasDetailsJSON = Array.isArray(target.detailsJSON) && target.detailsJSON.length > 0
-    const derivedDetailsJSON = hasDetailsJSON ? target.detailsJSON : (await import('@/components/shared/plate/plate-convert')).stringToPlateValue(target.details)
-
-    const input: UpdateInternalPolicyInput = {
-      status: InternalPolicyDocumentStatus.NEEDS_APPROVAL,
-      ...(hasStr(target.name) && { name: target.name }),
-      ...(hasStr(target.details) && { details: target.details }),
-      ...(derivedDetailsJSON ? { detailsJSON: derivedDetailsJSON } : { clearDetailsJSON: true }),
-      ...(hasArr(target.tags) ? { tags: target.tags as string[] } : hasArr(policy.tags) ? { clearTags: true } : {}),
-      ...(target.approvalRequired != null ? { approvalRequired: target.approvalRequired } : policy.approvalRequired != null ? { clearApprovalRequired: true } : {}),
-      ...(target.reviewDue != null ? { reviewDue: target.reviewDue } : policy.reviewDue != null ? { clearReviewDue: true } : {}),
-      ...(target.reviewFrequency != null
-        ? { reviewFrequency: InternalPolicyFrequency[target.reviewFrequency as keyof typeof InternalPolicyFrequency] }
-        : policy.reviewFrequency != null
-          ? { clearReviewFrequency: true }
-          : {}),
-      ...(hasStr(target.approverID) ? { approverID: target.approverID } : policy.approver?.id ? { clearApprover: true } : {}),
-      ...(hasStr(target.delegateID) ? { delegateID: target.delegateID } : policy.delegate?.id ? { clearDelegate: true } : {}),
-      ...(hasStr(target.internalPolicyKindName) ? { internalPolicyKindName: target.internalPolicyKindName } : hasStr(policy.internalPolicyKindName) ? { clearInternalPolicyKindName: true } : {}),
-    }
     try {
+      const hasDetailsJSON = Array.isArray(target.detailsJSON) && target.detailsJSON.length > 0
+      const derivedDetailsJSON = hasDetailsJSON ? target.detailsJSON : (await loadConverter()).stringToPlateValue(target.details)
+
+      const input: UpdateInternalPolicyInput = {
+        status: InternalPolicyDocumentStatus.NEEDS_APPROVAL,
+        ...(hasStr(target.name) && { name: target.name }),
+        ...(hasStr(target.details) && { details: target.details }),
+        ...(derivedDetailsJSON ? { detailsJSON: derivedDetailsJSON } : { clearDetailsJSON: true }),
+        ...(hasArr(target.tags) ? { tags: target.tags as string[] } : hasArr(policy.tags) ? { clearTags: true } : {}),
+        ...(target.approvalRequired != null ? { approvalRequired: target.approvalRequired } : policy.approvalRequired != null ? { clearApprovalRequired: true } : {}),
+        ...(target.reviewDue != null ? { reviewDue: target.reviewDue } : policy.reviewDue != null ? { clearReviewDue: true } : {}),
+        ...(target.reviewFrequency != null
+          ? { reviewFrequency: InternalPolicyFrequency[target.reviewFrequency as keyof typeof InternalPolicyFrequency] }
+          : policy.reviewFrequency != null
+            ? { clearReviewFrequency: true }
+            : {}),
+        ...(hasStr(target.approverID) ? { approverID: target.approverID } : policy.approver?.id ? { clearApprover: true } : {}),
+        ...(hasStr(target.delegateID) ? { delegateID: target.delegateID } : policy.delegate?.id ? { clearDelegate: true } : {}),
+        ...(hasStr(target.internalPolicyKindName) ? { internalPolicyKindName: target.internalPolicyKindName } : hasStr(policy.internalPolicyKindName) ? { clearInternalPolicyKindName: true } : {}),
+      }
+
       await updatePolicy({ updateInternalPolicyId: policyId, input })
       successNotification({ title: 'Policy restored', description: `Restored ${target.revision ?? ''}`.trim() })
       setRestoreTargetId(null)

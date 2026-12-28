@@ -7,7 +7,7 @@ import { Globe, Loader2, Sparkles } from 'lucide-react'
 import { type Value } from 'platejs'
 import { docsHelpAvailable } from '@repo/dally/ai'
 import PlateEditor from '@/components/shared/plate/plate-editor'
-import usePlateEditor from '@/components/shared/plate/usePlateEditor'
+import usePlateEditor, { loadConverter } from '@/components/shared/plate/usePlateEditor'
 import { isPlateValueEmpty, plainTextToPlateValue } from '@/components/shared/plate/plate-utils'
 import { useGetControlById, useUpdateControl } from '@/lib/graphql-hooks/control'
 import { useGetSubcontrolById, useUpdateSubcontrol } from '@/lib/graphql-hooks/subcontrol'
@@ -96,20 +96,20 @@ const PublicRepresentationDialog: React.FC<PublicRepresentationDialogProps> = ({
     }
 
     const publicRepresentation = typeof value === 'string' ? value : await convertToHtml(value)
-    const { stringToPlateValue } = await import('@/components/shared/plate/plate-convert')
+    const { stringToPlateValue } = await loadConverter()
     const isUnchanged = publicRepresentation === existing || publicRepresentation === (await convertToHtml(stringToPlateValue(existing) ?? []))
     return isUnchanged ? null : { publicRepresentation }
   }
 
   const handleSave = async () => {
-    const input = await buildInput()
-
-    if (!input) {
-      onOpenChange(false)
-      return
-    }
-
     try {
+      const input = await buildInput()
+
+      if (!input) {
+        onOpenChange(false)
+        return
+      }
+
       if (isSubcontrol) {
         await updateSubcontrol({ updateSubcontrolId: subcontrolId, input })
       } else {

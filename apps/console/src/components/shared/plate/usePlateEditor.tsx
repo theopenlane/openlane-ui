@@ -5,7 +5,10 @@ import { type Value } from 'platejs'
 import { isPlateValueEmpty } from './plate-utils'
 import type { TPlateReadOnlyProps } from './plate-convert'
 
-const loadConverter = () => import('./plate-convert')
+export const loadConverter = () =>
+  import('./plate-convert').catch(() => {
+    throw new Error('Part of this page could not load. Copy any unsaved changes, then reload the page and try again.')
+  })
 
 const ReadOnlyLoadFailed = () => <span className="text-sm text-muted-foreground">This text could not load. Reload the page to see it.</span>
 

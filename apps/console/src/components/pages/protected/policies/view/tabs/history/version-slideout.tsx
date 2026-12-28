@@ -16,7 +16,7 @@ import { stringToPlateValue } from '@/components/shared/plate/plate-convert'
 import CollapsibleSection from '@/components/shared/collapsible-section/collapsible-section'
 import { SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
 
-type VersionSlideoutProps = {
+export type VersionSlideoutProps = {
   historyId: string | null
   histories: HistoryNode[]
   currentPolicy: InternalPolicyByIdFragment
