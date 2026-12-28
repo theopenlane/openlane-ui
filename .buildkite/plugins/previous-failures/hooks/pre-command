@@ -5,13 +5,16 @@ set -euo pipefail
 attempt="${BUILDKITE_RETRY_COUNT:-0}"
 [[ "${attempt}" -gt 0 ]] || exit 0
 
-cd "${BUILDKITE_BUILD_CHECKOUT_PATH}/console"
+# Buildkite keeps a hook's directory for the next hooks, so stay in the checkout root
+cd "${BUILDKITE_BUILD_CHECKOUT_PATH}"
 
 shard=$((${BUILDKITE_PARALLEL_JOB:-0} + 1))
 artifact="console/apps/console/e2e/results/failed-tests-${shard}-$((attempt - 1)).json"
+retry_dir=console/e2e-retry
+mkdir -p "${retry_dir}"
 
-if buildkite-agent artifact download --include-retried-jobs "${artifact}" e2e-retry/; then
-  mv "e2e-retry/${artifact}" e2e-retry/failed-tests.json
+if buildkite-agent artifact download --include-retried-jobs "${artifact}" "${retry_dir}/"; then
+  mv "${retry_dir}/${artifact}" "${retry_dir}/failed-tests.json"
 else
   echo "no failed test list from the previous attempt, running the whole shard"
 fi
