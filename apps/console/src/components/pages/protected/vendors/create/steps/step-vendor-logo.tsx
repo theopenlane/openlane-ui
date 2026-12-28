@@ -1,13 +1,14 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
-import { Check, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import FileUpload from '@/components/shared/file-upload/file-upload'
 import { type TUploadedFile } from '@/components/pages/protected/evidence/upload/types/TUploadedFile'
-import { fetchLogoAsFile } from '@/lib/vendor-logo'
-import { cn } from '@theopenlane/ui/lib/utils'
-import { useSuggestedVendorLogos } from '../../hooks/use-suggested-vendor-logos'
+import { SuggestedLogoGrid } from '../../suggested-logo-grid'
+import { useImageFallback } from '@/hooks/useImageFallback'
+import { fetchFirstLogo } from '@/lib/vendor-logo'
+import { type SuggestedLogo, useSuggestedVendorLogos } from '../../hooks/use-suggested-vendor-logos'
 import type { EditVendorFormData } from '../../hooks/use-form-schema'
 
 interface StepVendorLogoProps {
@@ -16,10 +17,12 @@ interface StepVendorLogoProps {
 
 const StepVendorLogo: React.FC<StepVendorLogoProps> = ({ onLogoFileChange }) => {
   const form = useFormContext<EditVendorFormData>()
-  const [preview, setPreview] = useState<string | null>(null)
+  const [previewUrls, setPreviewUrls] = useState<readonly string[]>([])
+  const preview = useImageFallback(previewUrls)
   const [selectedSuggestionId, setSelectedSuggestionId] = useState<string | null>(null)
-  const [autoSelecting, setAutoSelecting] = useState(false)
+  const [isFetchingLogo, setIsFetchingLogo] = useState(false)
   const hasAutoSelectedRef = useRef(false)
+  const latestPickRef = useRef(0)
 
   const vendorName = form.watch('name') ?? ''
   const vendorDisplayName = form.watch('displayName')
@@ -27,96 +30,68 @@ const StepVendorLogo: React.FC<StepVendorLogoProps> = ({ onLogoFileChange }) => 
 
   const suggestedLogos = useSuggestedVendorLogos({ vendorName, vendorDisplayName, domains })
 
+  const selectFirstLoadable = useCallback(
+    async (logos: SuggestedLogo[]) => {
+      latestPickRef.current += 1
+      const pick = latestPickRef.current
+      setIsFetchingLogo(true)
+
+      for (const logo of logos) {
+        setSelectedSuggestionId(logo.id)
+        setPreviewUrls(logo.previewUrls)
+        const file = await fetchFirstLogo(logo.originalUrls).catch(() => null)
+        if (latestPickRef.current !== pick) return
+        if (file) {
+          onLogoFileChange(file)
+          setIsFetchingLogo(false)
+          return
+        }
+      }
+
+      setSelectedSuggestionId(null)
+      setPreviewUrls([])
+      setIsFetchingLogo(false)
+    },
+    [onLogoFileChange],
+  )
+
   useEffect(() => {
     if (hasAutoSelectedRef.current) return
-    const first = suggestedLogos.find((logo) => logo.source === 'subprocessor')
-    if (!first) return
+    const subprocessorLogos = suggestedLogos.filter((logo) => logo.source === 'subprocessor')
+    if (subprocessorLogos.length === 0) return
     hasAutoSelectedRef.current = true
-
-    setSelectedSuggestionId(first.id)
-    setPreview(first.logoUrl)
-    setAutoSelecting(true)
-
-    fetchLogoAsFile(first.logoUrl)
-      .then((file) => {
-        onLogoFileChange(file)
-      })
-      .catch(() => {
-        setSelectedSuggestionId(null)
-        setPreview(null)
-      })
-      .finally(() => {
-        setAutoSelecting(false)
-      })
-  }, [suggestedLogos, onLogoFileChange])
+    void selectFirstLoadable(subprocessorLogos)
+  }, [suggestedLogos, selectFirstLoadable])
 
   const handleFileUpload = (uploaded: TUploadedFile) => {
-    const file = uploaded.file ?? null
-    if (file) {
-      onLogoFileChange(file)
-      setPreview(uploaded.url ?? null)
-      setSelectedSuggestionId(null)
-    }
+    if (!uploaded.file) return
+    latestPickRef.current += 1
+    hasAutoSelectedRef.current = true
+    onLogoFileChange(uploaded.file)
+    setPreviewUrls(uploaded.url ? [uploaded.url] : [])
+    setSelectedSuggestionId(null)
+    setIsFetchingLogo(false)
   }
 
-  const handleSuggestionSelect = async (logo: { id: string; logoUrl: string }) => {
-    setSelectedSuggestionId(logo.id)
-    setPreview(logo.logoUrl)
-    setAutoSelecting(true)
-
-    try {
-      const file = await fetchLogoAsFile(logo.logoUrl)
-      onLogoFileChange(file)
-    } catch {
-      setSelectedSuggestionId(null)
-      setPreview(null)
-      onLogoFileChange(null)
-    } finally {
-      setAutoSelecting(false)
-    }
+  const handleSuggestionSelect = (logo: SuggestedLogo) => {
+    hasAutoSelectedRef.current = true
+    onLogoFileChange(null)
+    void selectFirstLoadable([logo])
   }
 
   return (
     <div className="space-y-5">
-      {preview && (
+      {preview.src && (
         <div className="flex items-center gap-3">
           <div className="flex h-20 w-20 items-center justify-center rounded-lg border border-border bg-background overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={preview} alt="Logo preview" className="max-h-full max-w-full object-contain p-1" />
+            <img src={preview.src} onError={preview.onError} alt="Logo preview" className="max-h-full max-w-full object-contain p-1" />
           </div>
-          {autoSelecting && <Loader2 size={16} className="animate-spin text-muted-foreground" />}
+          {isFetchingLogo && <Loader2 size={16} className="animate-spin text-muted-foreground" />}
         </div>
       )}
 
-      {suggestedLogos.length > 0 && (
-        <div>
-          <p className="text-sm font-medium mb-2">Suggested Logos</p>
-          <div className="grid grid-cols-4 gap-3">
-            {suggestedLogos.map((logo) => (
-              <button
-                key={logo.id}
-                type="button"
-                onClick={() => handleSuggestionSelect(logo)}
-                className={cn(
-                  'relative flex flex-col items-center gap-1.5 rounded-lg border p-3 cursor-pointer transition-all bg-transparent hover:bg-muted/50',
-                  selectedSuggestionId === logo.id ? 'border-primary ring-1 ring-primary/30' : 'border-border',
-                )}
-              >
-                {selectedSuggestionId === logo.id && (
-                  <div className="absolute top-1 right-1">
-                    <Check size={14} className="text-primary" />
-                  </div>
-                )}
-                <div className="flex h-12 w-12 items-center justify-center overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={logo.logoUrl} alt={logo.name} className="max-h-full max-w-full object-contain" />
-                </div>
-                <span className="text-xs text-muted-foreground truncate w-full text-center">{logo.name}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      <SuggestedLogoGrid logos={suggestedLogos} selectedId={selectedSuggestionId} onSelect={handleSuggestionSelect} />
 
       <div>
         <p className="text-sm font-medium mb-2">Upload Logo</p>

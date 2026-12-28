@@ -22,7 +22,8 @@ import { useNotification } from '@/hooks/useNotification'
 import { isEmptyInputValue } from '@/hooks/useDirtyInput'
 import type { TAccessRole } from '@/types/authz'
 import type { EntityQuery, UpdateEntityInput } from '@repo/codegen/src/schema'
-import { useStoredFileUrl } from '@/lib/graphql-hooks/stored-image'
+import { useImageFallback } from '@/hooks/useImageFallback'
+import { storedLogoUrl } from '@/lib/stored-image'
 import { MergeRecordsSheet } from '@/components/shared/merge-records/merge-records-sheet'
 import { vendorMergeConfig } from '@/components/shared/merge-records/configs/vendor-merge-config'
 import { deleteMenuAction, mergeMenuAction } from '@/components/shared/crud-base/slideout-header'
@@ -70,7 +71,7 @@ const VendorDetailHeader: React.FC<VendorDetailHeaderProps> = ({ vendor, isEditi
     [hasIntegration, vendor.name, vendor.displayName, providersData?.providers],
   )
 
-  const logoUrl = useStoredFileUrl(vendor.logoFileID)
+  const logo = useImageFallback([storedLogoUrl(vendor.logoFileID)])
   const headingField = vendor.displayName ? 'displayName' : 'name'
   const headingLabel = vendorDisplayName(vendor)
 
@@ -133,9 +134,9 @@ const VendorDetailHeader: React.FC<VendorDetailHeaderProps> = ({ vendor, isEditi
             disabled={!canEditVendor}
             aria-label="Edit vendor logo"
           >
-            {logoUrl ? (
+            {logo.src ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={logoUrl} alt={headingLabel} className="h-full w-full object-contain p-1" />
+              <img src={logo.src} onError={logo.onError} alt={headingLabel} className="h-full w-full object-contain p-1" />
             ) : (
               <Building2 size={24} className="text-muted-foreground" />
             )}

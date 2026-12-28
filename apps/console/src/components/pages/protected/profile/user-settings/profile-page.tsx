@@ -13,7 +13,7 @@ import { Button } from '@theopenlane/ui/button'
 import { Panel, PanelHeader } from '@theopenlane/ui/panel'
 import { Badge } from '@theopenlane/ui/badge'
 import { useGetCurrentUser, useUpdateUserAvatar, useUpdateUserSetting } from '@/lib/graphql-hooks/user'
-import { toBase64DataUri } from '@/lib/image-utils'
+import { storedImageUrl } from '@/lib/stored-image'
 import { useCreateTfaSetting, useGetUserTFASettings, useUpdateTfaSetting } from '@/lib/graphql-hooks/tfa-setting'
 import PasskeySection from './passkeys-section'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
@@ -220,7 +220,7 @@ const ProfilePage = () => {
       <AvatarUpload
         fallbackString={userData?.user?.displayName?.substring(0, 2)}
         uploadCallback={handleUploadAvatar || 'N/A'}
-        placeholderImage={(userData?.user.avatarFile?.base64 ? toBase64DataUri(userData.user.avatarFile.base64) : null) || sessionData?.user?.image}
+        imageSources={[storedImageUrl('avatar', userData?.user.avatarLocalFileID), sessionData?.user?.image]}
       />
       <Suspense fallback={<Loader />}>
         <DefaultOrgForm />

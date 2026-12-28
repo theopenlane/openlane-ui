@@ -3,7 +3,7 @@ import { type CustomTypeEnumOption } from '@/lib/graphql-hooks/custom-type-enum'
 import { vendorDisplayName } from '@/lib/graphql-hooks/entity'
 import { htmlToText } from '@/lib/html/html-to-text'
 import { type TVendorSubprocessorCandidate } from '@/lib/graphql-hooks/subprocessor'
-import { fetchLogoAsFile } from '@/lib/vendor-logo'
+import { fetchStoredLogo } from '@/lib/vendor-logo'
 
 type TSubprocessorVendor = Pick<TVendorSubprocessorCandidate | EntityQuery['entity'], 'id' | 'name' | 'displayName' | 'description' | 'tags' | 'providedServices' | 'logoFileID'>
 
@@ -12,8 +12,6 @@ export const vendorSubprocessorName = (vendor: TSubprocessorVendor): string => v
 export const vendorSubprocessorDescription = (vendor: TSubprocessorVendor): string => (vendor.description ? htmlToText(vendor.description).trim() : '')
 
 type TVendorLinkOption = { linkVendor: boolean }
-
-type TVendorSubprocessorOptions = TVendorLinkOption & { logoUrl: string | null }
 
 const toVendorSubprocessorInput = (vendor: TSubprocessorVendor, { linkVendor }: TVendorLinkOption): CreateSubprocessorInput => {
   const description = vendorSubprocessorDescription(vendor)
@@ -25,9 +23,9 @@ const toVendorSubprocessorInput = (vendor: TSubprocessorVendor, { linkVendor }: 
   }
 }
 
-export const toVendorSubprocessorVariables = async (vendor: TSubprocessorVendor, { linkVendor, logoUrl }: TVendorSubprocessorOptions): Promise<CreateSubprocessorMutationVariables> => ({
+export const toVendorSubprocessorVariables = async (vendor: TSubprocessorVendor, { linkVendor }: TVendorLinkOption): Promise<CreateSubprocessorMutationVariables> => ({
   input: toVendorSubprocessorInput(vendor, { linkVendor }),
-  logoFile: logoUrl ? await fetchLogoAsFile(logoUrl) : undefined,
+  logoFile: await fetchStoredLogo(vendor.logoFileID),
 })
 
 export const matchVendorCategory = (vendor: TSubprocessorVendor, options: CustomTypeEnumOption[]): string => {

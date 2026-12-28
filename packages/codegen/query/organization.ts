@@ -10,10 +10,7 @@ export const GET_ALL_ORGANIZATIONS = gql`
           displayName
           avatarRemoteURL
           personalOrg
-          avatarFile {
-            id
-            base64
-          }
+          avatarLocalFileID
           setting {
             identityProviderLoginEnforced
             ssoExemptDomains
@@ -77,10 +74,7 @@ export const GET_SINGLE_ORGANIZATION_MEMBERS = gql`
               email
               role
               createdAt
-              avatarFile {
-                id
-                base64
-              }
+              avatarLocalFileID
             }
           }
         }

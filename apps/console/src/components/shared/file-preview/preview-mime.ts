@@ -19,7 +19,8 @@ const PREVIEWABLE_FORMATS: readonly PreviewableFormat[] = [
   { mimes: ['image/gif'], extensions: ['.gif'], kind: 'image' },
   { mimes: ['image/webp'], extensions: ['.webp'], kind: 'image' },
   { mimes: ['image/bmp'], extensions: ['.bmp'], kind: 'image' },
-  { mimes: ['image/x-icon'], extensions: ['.ico'], kind: 'image' },
+  { mimes: ['image/avif'], extensions: ['.avif'], kind: 'image' },
+  { mimes: ['image/x-icon', 'image/vnd.microsoft.icon'], extensions: ['.ico'], kind: 'image' },
   { mimes: ['image/svg+xml'], extensions: ['.svg'], kind: 'image' },
   { mimes: ['text/csv', 'text/tab-separated-values'], extensions: ['.csv', '.tsv'], kind: 'csv' },
   { mimes: ['text/markdown', 'text/x-markdown'], extensions: ['.md', '.mdx', '.markdown'], kind: 'markdown' },
@@ -32,6 +33,8 @@ export const PDF_MIME_TYPE = 'application/pdf'
 
 const EXTENSION_TO_KIND = new Map<string, TPreviewKind>(PREVIEWABLE_FORMATS.flatMap((fmt) => fmt.extensions.map((ext) => [ext, fmt.kind] as const)))
 const MIME_TO_KIND = new Map<string, TPreviewKind>(PREVIEWABLE_FORMATS.flatMap((fmt) => fmt.mimes.map((mime) => [mime, fmt.kind] as const)))
+
+const MIME_TO_EXTENSION = new Map<string, string>(PREVIEWABLE_FORMATS.flatMap((fmt) => fmt.mimes.map((mime) => [mime, fmt.extensions[0]] as const)))
 
 const AMBIGUOUS_MIMES: ReadonlySet<string> = new Set(['text/plain', 'application/octet-stream'])
 
@@ -63,7 +66,11 @@ export const resolveFileExtension = (file: Pick<TFile, 'providedFileExtension' |
   return name.slice(dot).toLowerCase()
 }
 
-const normalizeMimeType = (mimeType: string | null | undefined): string => (mimeType ?? '').split(';')[0].trim().toLowerCase()
+export const normalizeMimeType = (mimeType: string | null | undefined): string => (mimeType ?? '').split(';')[0].trim().toLowerCase()
+
+export const isImageMimeType = (mimeType: string): boolean => MIME_TO_KIND.get(normalizeMimeType(mimeType)) === 'image'
+
+export const extensionForMimeType = (mimeType: string): string | undefined => MIME_TO_EXTENSION.get(normalizeMimeType(mimeType))
 
 export const resolveFileKind = (file: TPreviewFileShape): TPreviewKind | null => {
   const detected = normalizeMimeType(file.detectedMimeType)

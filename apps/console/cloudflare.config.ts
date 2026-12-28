@@ -35,6 +35,7 @@ export default defineConfig({
       ...optionalVarsInEnv,
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
+      FILES: bindings.r2({ name: 'opln' }),
       VINEXT_KV_CACHE: bindings.kv({ id: '798ca500227442f7b61560035be936d5' }),
       API_FORWARDER_SECRET: bindings.secret(),
       API_REST_URL: bindings.secret(),

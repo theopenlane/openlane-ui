@@ -13,21 +13,23 @@ import getCroppedImg from './utils/getCroppedImage'
 import { type Scalars } from '@repo/codegen/src/schema'
 import { SaveButton } from '../save-button/save-button'
 import { CancelButton } from '../cancel-button.tsx/cancel-button'
+import { type TImageSource, useImageFallback } from '@/hooks/useImageFallback'
 
 interface AvatarUploadProps extends AvatarUploadVariants {
   className?: string
-  placeholderImage?: string
+  imageSources?: readonly TImageSource[]
   fallbackString?: string
   uploadCallback: (arg: Scalars['Upload']['input']) => void
 }
 
-const AvatarUpload = ({ className, placeholderImage, uploadCallback, fallbackString }: AvatarUploadProps) => {
+const AvatarUpload = ({ className, imageSources = [], uploadCallback, fallbackString }: AvatarUploadProps) => {
   const [isCroppingModalOpen, setIsCroppingModalOpen] = useState(false)
   const [crop, setCrop] = useState({ x: 0, y: 0 })
   const [uploadedImage, setUploadedImage] = useState<string | null>(null)
   const [avatarUrl, setAvatarUrl] = useState<null | string>()
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null)
   const [zoom, setZoom] = useState(1)
+  const { src, onError } = useImageFallback([avatarUrl, ...imageSources])
 
   const dropMessage = 'Drop to upload!'
   const defaultMessage = (
@@ -106,7 +108,7 @@ const AvatarUpload = ({ className, placeholderImage, uploadCallback, fallbackStr
         <p>{isDragActive ? dropMessage : defaultMessage}</p>
         <div className={avatarPreview()}>
           <Avatar variant="extra-large">
-            {(avatarUrl || placeholderImage) && <AvatarImage src={avatarUrl || placeholderImage} alt="Current avatar" />}
+            {src && <AvatarImage src={src} alt="Current avatar" onLoadingStatusChange={(status) => status === 'error' && onError()} />}
             <AvatarFallback>{fallbackString}</AvatarFallback>
           </Avatar>
         </div>

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import Image from 'next/image'
-import { useStoredImage } from '@/lib/graphql-hooks/stored-image'
-import Skeleton from '@/components/shared/skeleton/skeleton'
+import { useImageFallback } from '@/hooks/useImageFallback'
+import { storedLogoUrl } from '@/lib/stored-image'
 import Iso27001 from '@/assets/standards/iso27001'
 import Iso27002 from '@/assets/standards/iso27002'
 import Nist80053 from '@/assets/standards/nist80053'
@@ -35,25 +35,9 @@ export const STANDARD_ICON_WIDTH = 101
 export const STANDARD_ICON_HEIGHT = 110
 
 export const StandardsIconMapper = ({ shortName, height, width, logoSrc: providedLogoSrc, logoFileId, isCustom = false }: TStandardsIconMapperProps) => {
-  const storedLogo = useStoredImage('file', providedLogoSrc ? null : logoFileId)
-  const logoSrc = providedLogoSrc ?? storedLogo.src
-  const icon = useMemo(() => {
+  const { src: logoSrc, onError } = useImageFallback([providedLogoSrc, storedLogoUrl(logoFileId)])
+  const bundledIcon = useMemo(() => {
     const sizeProps = { height, width }
-    if (logoSrc) {
-      const logoWidth = width ?? STANDARD_ICON_WIDTH
-      const logoHeight = height ?? STANDARD_ICON_HEIGHT
-      return (
-        <Image
-          src={logoSrc}
-          alt={`${shortName} logo`}
-          width={logoWidth}
-          height={logoHeight}
-          style={{ width: logoWidth, height: logoHeight }}
-          unoptimized
-          className="shrink-0 rounded-md object-contain"
-        />
-      )
-    }
     if (isCustom) {
       return <Custom {...sizeProps} label={shortName} />
     }
@@ -78,7 +62,22 @@ export const StandardsIconMapper = ({ shortName, height, width, logoSrc: provide
       'FedRAMP Moderate': <FedrampModerate {...sizeProps} />,
     }
     return iconMap[shortName] || <Custom {...sizeProps} />
-  }, [shortName, width, height, logoSrc, isCustom])
-  if (storedLogo.isLoading) return <Skeleton width={width ?? STANDARD_ICON_WIDTH} height={height ?? STANDARD_ICON_HEIGHT} className="shrink-0 rounded-md" />
-  return <>{icon}</>
+  }, [shortName, width, height, isCustom])
+
+  if (!logoSrc) return <>{bundledIcon}</>
+
+  const logoWidth = width ?? STANDARD_ICON_WIDTH
+  const logoHeight = height ?? STANDARD_ICON_HEIGHT
+  return (
+    <Image
+      src={logoSrc}
+      alt={`${shortName} logo`}
+      width={logoWidth}
+      height={logoHeight}
+      style={{ width: logoWidth, height: logoHeight }}
+      unoptimized
+      className="shrink-0 rounded-md object-contain"
+      onError={onError}
+    />
+  )
 }

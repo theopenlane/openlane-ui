@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { Eye } from 'lucide-react'
 import { Label } from '@theopenlane/ui/label'
@@ -8,16 +8,17 @@ import { Input } from '@theopenlane/ui/input'
 import { RadioGroup, RadioGroupItem } from '@theopenlane/ui/radio-group'
 import FileUpload from '@/components/shared/file-upload/file-upload'
 import { type TUploadedFile } from '@/components/pages/protected/evidence/upload/types/TUploadedFile'
+import { useImageFallback } from '@/hooks/useImageFallback'
 import { normalizeUrl } from '@/utils/normalizeUrl'
 import { FormMessage } from '@theopenlane/ui/form'
 
 interface Props {
   onFileUpload: (file: TUploadedFile) => void
   isEditing: boolean
-  fallbackPreviewSrc?: string
+  storedLogoSrc?: string
 }
 
-export const LogoField = ({ onFileUpload, isEditing, fallbackPreviewSrc }: Props) => {
+export const LogoField = ({ onFileUpload, isEditing, storedLogoSrc }: Props) => {
   const {
     watch,
     setValue,
@@ -40,12 +41,7 @@ export const LogoField = ({ onFileUpload, isEditing, fallbackPreviewSrc }: Props
     }
   }, [logoFile, uploadMode])
 
-  const previewSrc = useMemo(() => {
-    if (preview) return normalizeUrl(preview)
-    const trimmedUrl = (logoUrl ?? '').trim()
-    if (trimmedUrl) return normalizeUrl(trimmedUrl)
-    return fallbackPreviewSrc ? normalizeUrl(fallbackPreviewSrc) : null
-  }, [preview, logoUrl, fallbackPreviewSrc])
+  const previewImage = useImageFallback([preview ?? (normalizeUrl(logoUrl) || storedLogoSrc)])
 
   return (
     <div className="space-y-4">
@@ -70,9 +66,9 @@ export const LogoField = ({ onFileUpload, isEditing, fallbackPreviewSrc }: Props
         <div>
           <Label className="mb-2 block text-sm"> {isEditing ? 'Preview' : 'Logo'}</Label>
           <div className="flex h-[110px] w-[110px] items-center justify-center rounded-md border border-muted bg-background overflow-hidden">
-            {previewSrc ? (
+            {previewImage.src ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={previewSrc} alt="Logo preview" className="max-h-24 object-contain p-2" onError={() => setPreview(null)} />
+              <img src={previewImage.src} alt="Logo preview" className="max-h-24 object-contain p-2" onError={previewImage.onError} />
             ) : (
               <div className="flex flex-col items-center gap-1 text-muted-foreground">
                 <Eye className="h-6 w-6" />

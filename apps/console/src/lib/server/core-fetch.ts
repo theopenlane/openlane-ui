@@ -6,11 +6,13 @@ const toOrigin = (url: string | URL | undefined): string | null => (url && URL.c
 
 const CORE_ORIGINS = new Set([openlaneAPIUrl, process.env.API_REST_URL, process.env.NEXT_PUBLIC_API_GQL_URL].map(toOrigin).filter((origin) => origin !== null))
 
-const forwardingHeadersFor = async (url: string | URL): Promise<Record<string, string>> => {
+export const isCoreUrl = (url: string | URL): boolean => {
   const origin = toOrigin(url)
 
-  return origin && CORE_ORIGINS.has(origin) ? clientIpForwardingHeaders() : {}
+  return !!origin && CORE_ORIGINS.has(origin)
 }
+
+const forwardingHeadersFor = async (url: string | URL): Promise<Record<string, string>> => (isCoreUrl(url) ? clientIpForwardingHeaders() : {})
 
 export const coreFetch = async (url: string | URL, init: RequestInit = {}): Promise<Response> => {
   const headers = new Headers(init.headers)
