@@ -4,10 +4,11 @@ import { useCallback } from 'react'
 import { ExportExportFormat, ExportExportType, InternalPolicyDocumentManagementMode } from '@repo/codegen/src/schema'
 import { useCreateExport, useExportFile } from '@/lib/graphql-hooks/export'
 import { type TExportMetadata } from '@/components/shared/export/use-file-export'
+import { useLoadStoredFile, type TDownloadableFile } from '@/lib/graphql-hooks/stored-file'
 import { useFetchInternalPolicyDocument, useFetchInternalPolicyRevision, type TInternalPolicyDocument } from '@/lib/graphql-hooks/internal-policy'
 import { PDF_MIME_TYPE } from '@/components/shared/file-preview/preview-mime'
 import { UserFacingError } from '@/utils/graphQlErrorMatcher'
-import { getDataUrlByteSize, toDataUrl } from '@/utils/data-url'
+import { blobToDataUrl } from '@/utils/data-url'
 import { type TPdfDocumentAttachment } from '@theopenlane/surveyjs-components'
 import { embedBudgetExceededMessage } from './pdf-document-budget'
 
@@ -32,32 +33,33 @@ const pdfFileName = (name: string | null | undefined, fallback: string) => {
 
 export const usePolicyPdfExport = () => {
   const { mutateAsync: createExport } = useCreateExport()
-  const { waitForExportFile, fetchExportFileContent } = useExportFile()
+  const { waitForExportFile } = useExportFile()
+  const { mutateAsync: loadStoredFile } = useLoadStoredFile()
   const fetchPolicyDocument = useFetchInternalPolicyDocument()
   const fetchPolicyRevision = useFetchInternalPolicyRevision()
 
   // toAttachment reads a stored PDF file and checks it against the embed budget and the policy revision it was read at
   const toAttachment = useCallback(
-    async (policy: TInternalPolicyDocument, fileId: string, fileName: string, revisionBefore: string | null, budgetBytes: number, signal: AbortSignal): Promise<TPdfDocumentAttachment> => {
+    async (policy: TInternalPolicyDocument, file: TDownloadableFile, revisionBefore: string | null, budgetBytes: number, signal: AbortSignal): Promise<TPdfDocumentAttachment> => {
       const revisionAfter = await fetchPolicyRevision(policy.id, signal)
       if (revisionAfter !== revisionBefore) throw policyChangedError()
 
-      const base64 = await fetchExportFileContent(fileId, signal)
-      if (!base64) throw new UserFacingError('The policy PDF could not be read. Please try again later.')
+      const pdf = await loadStoredFile({ file, signal })
+      if (pdf.size === 0) throw new UserFacingError('The policy PDF could not be read. Please try again later.')
+      if (pdf.size > budgetBytes) throw tooLargeError(pdf.size, budgetBytes)
 
-      const pdfData = toDataUrl(base64, PDF_MIME_TYPE)
-      const size = getDataUrlByteSize(pdfData)
-      if (size > budgetBytes) throw tooLargeError(size, budgetBytes)
+      const pdfData = await blobToDataUrl(pdf, PDF_MIME_TYPE)
+      signal.throwIfAborted()
 
       return {
         pdfData,
-        pdfFileName: pdfFileName(fileName, policy.name),
+        pdfFileName: pdfFileName(file.providedFileName, policy.name),
         policyId: policy.id,
         policyRevision: revisionAfter ?? '',
         suggestedTitle: policy.name,
       }
     },
-    [fetchExportFileContent, fetchPolicyRevision],
+    [fetchPolicyRevision, loadStoredFile],
   )
 
   return useCallback(
@@ -70,7 +72,7 @@ export const usePolicyPdfExport = () => {
       const storedPdf = storedPdfFile(current)
       if (storedPdf) {
         if ((storedPdf.providedFileSize ?? 0) > budgetBytes) throw tooLargeError(storedPdf.providedFileSize ?? 0, budgetBytes)
-        return toAttachment(policy, storedPdf.id, storedPdf.providedFileName, revisionBefore, budgetBytes, signal)
+        return toAttachment(policy, storedPdf, revisionBefore, budgetBytes, signal)
       }
 
       const { createExport: created } = await createExport({
@@ -87,7 +89,7 @@ export const usePolicyPdfExport = () => {
       if (file.detectedMimeType && file.detectedMimeType !== PDF_MIME_TYPE) throw new UserFacingError('The policy export did not produce a PDF.')
       if ((file.providedFileSize ?? 0) > budgetBytes) throw tooLargeError(file.providedFileSize ?? 0, budgetBytes)
 
-      return toAttachment(policy, file.id, file.providedFileName, revisionBefore, budgetBytes, signal)
+      return toAttachment(policy, file, revisionBefore, budgetBytes, signal)
     },
     [createExport, fetchPolicyDocument, toAttachment, waitForExportFile],
   )

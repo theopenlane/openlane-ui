@@ -6,8 +6,6 @@ import {
   type CreateExportMutationVariables,
   ExportExportStatus,
   type ExportWhereInput,
-  type GetExportFileContentQuery,
-  type GetExportFileContentQueryVariables,
   type GetExportQuery,
   type GetExportQueryVariables,
   type GetExportsQuery,
@@ -16,7 +14,7 @@ import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql.ts'
 import { getNodes } from '@/lib/graphql-hooks/connection'
 import { UserFacingError } from '@/utils/graphQlErrorMatcher'
 import { delay } from '@/utils/async'
-import { CREATE_EXPORT, GET_EXPORT, GET_EXPORT_FILE_CONTENT, GET_EXPORTS } from '@repo/codegen/query/export.ts'
+import { CREATE_EXPORT, GET_EXPORT, GET_EXPORTS } from '@repo/codegen/query/export.ts'
 
 export function useCreateExport() {
   const { queryClient } = useGraphQLClient()
@@ -56,10 +54,6 @@ export const useExportFile = () => {
           await delay(EXPORT_POLL_INTERVAL_MS, signal)
         }
         throw new UserFacingError('The export is taking longer than expected. Please try again later.')
-      },
-      fetchExportFileContent: async (fileId: string, signal: AbortSignal) => {
-        const { file } = await client.request<GetExportFileContentQuery, GetExportFileContentQueryVariables>({ document: GET_EXPORT_FILE_CONTENT, variables: { fileId }, signal })
-        return file.base64 ?? null
       },
     }),
     [client],

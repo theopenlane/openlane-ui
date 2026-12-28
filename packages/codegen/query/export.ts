@@ -23,18 +23,10 @@ export const GET_EXPORT = gql`
             providedFileName
             providedFileSize
             detectedMimeType
+            downloadURL
           }
         }
       }
-    }
-  }
-`
-
-export const GET_EXPORT_FILE_CONTENT = gql`
-  query GetExportFileContent($fileId: ID!) {
-    file(id: $fileId) {
-      id
-      base64
     }
   }
 `
