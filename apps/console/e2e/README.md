@@ -195,7 +195,7 @@ start the dev server itself.)
 
 ### Mode B — production build (fast, recommended for full runs)
 
-A `next build` + `next start` server has **no compile tax and no memory
+A `vinext` build served by `vite preview` has **no compile tax and no memory
 degradation**, so a full run is a small fraction of Mode A's. `task e2e:full`
 (`e2e/run-prod-suite.sh`) does the whole dance for you — build, serve, run, tear
 down — and serves on **:3004** so it never fights a `next dev` already on :3001:
@@ -212,8 +212,9 @@ Doing it by hand is still fine. Over HTTP `localhost` it needs two test-only env
 flags (both **default-off**, so production deploys are unaffected):
 
 ```bash
-COOKIE_PLAYWRIGHT_INSECURE=true bun run build
-COOKIE_PLAYWRIGHT_INSECURE=true AUTH_TRUST_HOST=true bun run start   # :3001
+export COOKIE_PLAYWRIGHT_INSECURE=true AUTH_TRUST_HOST=true
+bun run build:vinext
+bun run start:vinext --port 3001
 # in another shell:
 task e2e
 ```
@@ -221,14 +222,14 @@ task e2e
 - `COOKIE_PLAYWRIGHT_INSECURE=true` — emits dev-style cookies (`secure:false`, no
   `Domain`, `sameSite:lax`) so the browser accepts the session/CSRF cookies over
   HTTP. Without it a prod build sets `Secure; SameSite=None; Domain=.theopenlane.io`,
-  which the browser rejects on localhost → CSRF / session-expired errors. Read at
-  runtime, so it must be set on `bun run start` (setting it on `build` too is
-  harmless). See `packages/dally/src/index.ts` → `useInsecureCookies`.
+  which the browser rejects on localhost → CSRF / session-expired errors. It must
+  be set on both commands: the build declares it for the Worker, and the server reads
+  its value when it starts. See `packages/dally/src/index.ts` → `useInsecureCookies`.
 - `AUTH_TRUST_HOST=true` — Auth.js auto-trusts the host only in dev; a prod build
-  rejects every host (`UntrustedHost`) unless you opt in. Runtime flag, set on
-  `bun run start`.
+  rejects every host (`UntrustedHost`) unless you opt in. Read when the server
+  starts, so set it on `bun run start:vinext`.
 
-> Re-run `bun run build` only when app/auth code changes — not between test runs.
+> Re-run `bun run build:vinext` only when app/auth code changes — not between test runs.
 
 ### Environment variables
 
