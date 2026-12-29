@@ -24,6 +24,7 @@ import PropertiesCard from '@/components/pages/protected/controls/propereties-ca
 import { ControlControlSource, ControlControlStatus, type UpdateControlInput } from '@repo/codegen/src/schema.ts'
 import { useNavigationGuard } from 'nextjs-nav-guard'
 import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog.tsx'
+import { usePublicRepresentationSync } from '@/components/shared/public-representation-sync/use-public-representation-sync'
 import { canEdit } from '@/lib/authz/utils.ts'
 import EvidenceDetailsSheet from '@/components/pages/protected/evidence/evidence-details-sheet.tsx'
 import ControlHeaderActions from '@/components/pages/protected/controls/control-header-actions'
@@ -165,6 +166,8 @@ const ControlDetailsPage: React.FC = () => {
   const { isDirty } = form.formState
   const buildDirtyInput = useDirtyInput(form)
 
+  const { saveWithSync, isSavingWithSync, syncDialog } = usePublicRepresentationSync()
+
   const navGuard = useNavigationGuard({ enabled: isDirty })
 
   const onSubmit = async (values: FormValues) => {
@@ -177,10 +180,14 @@ const ControlDetailsPage: React.FC = () => {
         return
       }
 
-      await updateControl({
-        updateControlId: id ?? '',
+      const isSaved = await saveWithSync({
+        controlId: id,
         input,
+        save: async () => {
+          await updateControl({ updateControlId: id, input })
+        },
       })
+      if (!isSaved) return
 
       form.reset(values)
 
@@ -199,6 +206,7 @@ const ControlDetailsPage: React.FC = () => {
 
   const handleCancel = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
+    if (isSavingWithSync) return
     form.reset()
     setIsEditing(false)
   }
@@ -396,6 +404,7 @@ const ControlDetailsPage: React.FC = () => {
         </form>
       </FormProvider>
 
+      {syncDialog}
       <CancelDialog isOpen={navGuard.active} onConfirm={navGuard.accept} onCancel={navGuard.reject} />
 
       <AIChat

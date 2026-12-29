@@ -1,6 +1,7 @@
 import { ControlControlStatus } from '@repo/codegen/src/schema'
 import { getOrgCoverageSeverityRank } from '@/components/shared/enum-mapper/control-enum'
 import { type ControlReportItem } from '@/lib/graphql-hooks/control'
+import { excludeTrustCenterControls } from '@/constants/system-standards'
 import { type OrgCoverageData } from './org-coverage-cell'
 
 export type RelatedControlItem = NonNullable<ControlReportItem['relatedControls']>[number]
@@ -11,7 +12,7 @@ const isOrgRelated = (related: RelatedControlItem): boolean => !related.referenc
 
 export const getOrgRelatedControls = (related?: RelatedControlItem[] | null): RelatedControlItem[] => (related ?? []).filter((r) => isOrgRelated(r))
 
-export const getFrameworkRelatedControls = (related?: RelatedControlItem[] | null): RelatedControlItem[] => (related ?? []).filter((r) => !isOrgRelated(r))
+export const getFrameworkRelatedControls = (related?: RelatedControlItem[] | null): RelatedControlItem[] => excludeTrustCenterControls(related).filter((r) => !isOrgRelated(r))
 
 export const deriveOrgCoverage = (related?: RelatedControlItem[] | null): OrgCoverageData | null => {
   const orgRefs = getOrgRelatedControls(related)

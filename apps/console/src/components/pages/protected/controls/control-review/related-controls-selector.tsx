@@ -7,7 +7,6 @@ import { Checkbox } from '@theopenlane/ui/checkbox'
 import { useGetControlRelatedControls, useGetControlSubcontrols } from '@/lib/graphql-hooks/control'
 import { getEdgeNodes } from '@/components/shared/object-association/utils'
 import StandardChip from '@/components/pages/protected/standards/shared/standard-chip'
-import { OPENLANE_TRUST_CENTER_STANDARD } from '@/constants/system-standards'
 import { type ControlReviewFormData } from './use-control-review-form-schema'
 
 type TRelatedItem = { id: string; refCode: string; field: 'linkedControlIDs' | 'linkedSubcontrolIDs' }
@@ -38,12 +37,10 @@ const RelatedControlsSelector: React.FC<TRelatedControlsSelectorProps> = ({ form
 
     getEdgeNodes(subcontrolsData?.control.subcontrols.edges).forEach((sub) => add({ key: 'subcontrols', label: 'Subcontrols' }, { id: sub.id, refCode: sub.refCode, field: 'linkedSubcontrolIDs' }))
 
-    ;(relatedData?.control?.relatedControls ?? [])
-      .filter((related) => related.referenceFramework !== OPENLANE_TRUST_CENTER_STANDARD.shortName)
-      .forEach((related) => {
-        const framework = related.referenceFramework ?? undefined
-        add({ key: framework ?? 'custom', framework }, { id: related.id, refCode: related.refCode, field: related.isSubcontrol ? 'linkedSubcontrolIDs' : 'linkedControlIDs' })
-      })
+    relatedData?.control?.relatedControls?.forEach((related) => {
+      const framework = related.referenceFramework ?? undefined
+      add({ key: framework ?? 'custom', framework }, { id: related.id, refCode: related.refCode, field: related.isSubcontrol ? 'linkedSubcontrolIDs' : 'linkedControlIDs' })
+    })
 
     return Array.from(byKey.values())
   }, [subcontrolsData, relatedData])

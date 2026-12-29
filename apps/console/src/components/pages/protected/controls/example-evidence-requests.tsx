@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { docsHelpAvailable } from '@repo/dally/ai'
 import { ControlControlSource } from '@repo/codegen/src/schema'
 import { useDocsSection } from '@/hooks/useDocsHelp'
+import { isTrustCenterFramework } from '@/constants/system-standards'
 import { useGetAllMappedControlsGrouped } from '@/lib/graphql-hooks/mapped-control'
 import { DocsMarkdown, DocsSourceLink, EvidenceExamplesDisclaimer, SuggestionCard } from '@/components/shared/docs-help/suggestion-card'
 
@@ -30,7 +31,7 @@ function findMappedTarget(mappedControlEdges: TMappedControlEdges, controlId?: s
     for (const side of sides) {
       for (const controlEdge of side?.edges ?? []) {
         const node = controlEdge?.node
-        if (node && node.id !== controlId && node.referenceFramework && node.refCode) {
+        if (node && node.id !== controlId && node.referenceFramework && node.refCode && !isTrustCenterFramework(node.referenceFramework)) {
           return { refCode: node.refCode, framework: node.referenceFramework }
         }
       }

@@ -1,5 +1,6 @@
 import { type InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { excludeTrustCenterControls } from '@/constants/system-standards'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import {
   BULK_EDIT_SUBCONTROL,
@@ -315,12 +316,18 @@ export const useGetSubcontrolsByRefCode = ({ refCodeIn, enabled = true }: UseGet
   })
 }
 
+const withoutTrustCenterRelatedControls = (data: GetSubcontrolRelatedControlsQuery): GetSubcontrolRelatedControlsQuery => ({
+  ...data,
+  subcontrol: { ...data.subcontrol, relatedControls: excludeTrustCenterControls(data.subcontrol.relatedControls) },
+})
+
 export const useGetSubcontrolRelatedControls = (subcontrolId?: string | null, enabled = true) => {
   const { client } = useGraphQLClient()
 
   return useQuery<GetSubcontrolRelatedControlsQuery, unknown>({
     queryKey: ['subcontrols', subcontrolId, 'relatedControls'],
     queryFn: async () => client.request(GET_SUBCONTROL_RELATED_CONTROLS, { subcontrolId }),
+    select: withoutTrustCenterRelatedControls,
     enabled: !!subcontrolId && enabled,
   })
 }

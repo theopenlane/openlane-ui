@@ -45,6 +45,8 @@ const categoryIconMap: Record<string, LucideIcon> = {
   'Vulnerability Management': ShieldCheck,
 }
 
+export const KNOWN_CONTROL_CATEGORIES = Object.keys(categoryIconMap)
+
 const DEFAULT_ICON: LucideIcon = ShieldCheck
 
 export const getControlCategoryIcon = (category: string): LucideIcon => categoryIconMap[category] || DEFAULT_ICON
