@@ -1,6 +1,7 @@
 import 'server-only'
 import { storageBindings } from '#storage-bindings'
-import type { ImagesBinding, R2Bucket, R2ObjectBody } from '@cloudflare/workers-types'
+import type { TReadOnlyBucket } from './bindings'
+import type { ImagesBinding, R2ObjectBody } from '@cloudflare/workers-types'
 
 const DISPLAY_MAX_SIZE_PX = 256
 
@@ -34,7 +35,7 @@ const resizeForDisplay = async (images: ImagesBinding, object: R2ObjectBody): Pr
   }
 }
 
-const createImageBucket = (files: R2Bucket, images?: ImagesBinding) => ({
+const createImageBucket = (files: TReadOnlyBucket, images?: ImagesBinding) => ({
   read: async (storagePath: string, { allowResize }: { allowResize: boolean }): Promise<TBucketImage | null> => {
     const object = await files.get(storagePath)
     if (!object) return null

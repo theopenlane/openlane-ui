@@ -1,3 +1,4 @@
 import { env } from 'cloudflare:workers'
+import type { TStorageBindings } from './bindings'
 
-export const storageBindings = { files: env.FILES, images: env.IMAGES }
+export const storageBindings: TStorageBindings = { files: env.FILES, images: env.IMAGES }

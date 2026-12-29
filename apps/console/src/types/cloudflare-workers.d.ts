@@ -1,5 +1,6 @@
 declare module 'cloudflare:workers' {
-  import type { ImagesBinding, R2Bucket } from '@cloudflare/workers-types'
+  import type { ImagesBinding } from '@cloudflare/workers-types'
+  import type { TReadOnlyBucket } from '@/lib/server/storage/bindings'
 
-  export const env: { FILES?: R2Bucket; IMAGES?: ImagesBinding }
+  export const env: { FILES?: TReadOnlyBucket; IMAGES?: ImagesBinding }
 }
