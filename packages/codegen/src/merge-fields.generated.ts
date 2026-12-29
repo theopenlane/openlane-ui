@@ -115,7 +115,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'isActive', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
     { name: 'lastUsedAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
     { name: 'name', kind: 'string', list: false, nonNull: true, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'revokedAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
     { name: 'revokedBy', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'revokedReason', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -186,10 +185,7 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'uischema', kind: 'json', list: false, nonNull: false, listItemNonNull: false },
     { name: 'workflowEligibleMarker', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
   ],
-  AssessmentPolicy: [
-    { name: 'externalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
-  ],
+  AssessmentPolicy: [{ name: 'externalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false }],
   Asset: [
     { name: 'accessModelID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'accessModelName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -303,7 +299,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'fullName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'integrationID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'observedAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'phoneNumber', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'status', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'ContactUserStatus' },
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
@@ -394,7 +389,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
   CustomDomain: [
     { name: 'dnsVerificationID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'internalNotes', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'systemInternalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
     { name: 'trustCenterID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -405,7 +399,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'externalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'icon', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'internalNotes', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'systemInternalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
   ],
   DNSVerification: [
@@ -417,7 +410,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'dnsVerificationStatus', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'DnsVerificationDnsVerificationStatus' },
     { name: 'dnsVerificationStatusReason', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'expectedAcmeChallengeValue', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
   ],
   DirectoryAccount: [
@@ -465,7 +457,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'integrationID', kind: 'id', list: false, nonNull: true, listItemNonNull: false },
     { name: 'memberCount', kind: 'number', list: false, nonNull: false, listItemNonNull: false },
     { name: 'metadata', kind: 'json', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'profile', kind: 'json', list: false, nonNull: false, listItemNonNull: false },
     { name: 'removedAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
     { name: 'scopeID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
@@ -481,7 +472,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'environmentName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'integrationID', kind: 'id', list: false, nonNull: true, listItemNonNull: false },
     { name: 'metadata', kind: 'json', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'removedAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
     { name: 'role', kind: 'enum', list: false, nonNull: false, listItemNonNull: false, enumName: 'DirectoryMembershipDirectoryMembershipRole' },
     { name: 'scopeID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
@@ -590,7 +580,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
   EntityType: [
     { name: 'internalNotes', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'name', kind: 'string', list: false, nonNull: true, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'systemInternalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
   ],
@@ -625,7 +614,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
   Export: [
     { name: 'errorMessage', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'exportMetadata', kind: 'json', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'status', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'ExportExportStatus' },
   ],
   File: [
@@ -722,7 +710,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'externalStandard', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'externalStandardVersion', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'metadata', kind: 'json', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'source', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
   ],
   Group: [
@@ -734,7 +721,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'oscalContactUuids', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
     { name: 'oscalPartyUUID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'oscalRole', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'scimActive', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
     { name: 'scimDisplayName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'scimExternalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -743,7 +729,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
   ],
   GroupMembership: [{ name: 'role', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'GroupMembershipRole' }],
   GroupSetting: [
-    { name: 'groupID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'joinPolicy', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'GroupSettingJoinPolicy' },
     { name: 'syncToGithub', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
     { name: 'syncToSlack', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
@@ -757,7 +742,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'lastUsedAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
     { name: 'metadata', kind: 'json', list: false, nonNull: false, listItemNonNull: false },
     { name: 'name', kind: 'string', list: false, nonNull: true, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'systemInternalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
   ],
   IdentityHolder: [
@@ -814,7 +798,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'internalPolicyKindName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'managementMode', kind: 'enum', list: false, nonNull: false, listItemNonNull: false, enumName: 'InternalPolicyDocumentManagementMode' },
     { name: 'name', kind: 'string', list: false, nonNull: true, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'reviewDue', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
     { name: 'reviewFrequency', kind: 'enum', list: false, nonNull: false, listItemNonNull: false, enumName: 'InternalPolicyFrequency' },
     { name: 'revision', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -829,7 +812,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
   ],
   Invite: [
     { name: 'expires', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'ownershipTransfer', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
     { name: 'role', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'InviteRole' },
     { name: 'sendAttempts', kind: 'number', list: false, nonNull: true, listItemNonNull: false },
@@ -842,7 +824,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'externalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'internalNotes', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'mappingType', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'MappedControlMappingType' },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'relation', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'source', kind: 'enum', list: false, nonNull: false, listItemNonNull: false, enumName: 'MappedControlMappingSource' },
     { name: 'systemInternalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -867,7 +848,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'trustCenterID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
   ],
   Notification: [
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'readAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
   ],
@@ -882,7 +862,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'lastUsedAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
     { name: 'metadata', kind: 'json', list: false, nonNull: false, listItemNonNull: false },
     { name: 'muteUntil', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'priority', kind: 'enum', list: false, nonNull: false, listItemNonNull: false, enumName: 'NotificationPreferencePriority' },
     { name: 'provider', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'quietHoursEnd', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -922,7 +901,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
   ],
   OauthGrant: [
     { name: 'isActive', kind: 'boolean', list: false, nonNull: true, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'revokedReason', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
   ],
@@ -943,7 +921,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
   OrganizationBrandingSetting: [
     { name: 'backgroundColor', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'fontFamily', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'organizationID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'primaryColor', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'secondaryColor', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
@@ -970,7 +947,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'jitAllowedEmailDomains', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
     { name: 'multifactorAuthEnforced', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
     { name: 'oidcDiscoveryEndpoint', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'organizationID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'pendingDeletionAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
     { name: 'samlCert', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'samlIssuer', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -1064,7 +1040,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'internalNotes', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'managementMode', kind: 'enum', list: false, nonNull: false, listItemNonNull: false, enumName: 'ProcedureDocumentManagementMode' },
     { name: 'name', kind: 'string', list: false, nonNull: true, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'procedureKindID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'procedureKindName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'reviewDue', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
@@ -1096,7 +1071,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'name', kind: 'string', list: false, nonNull: true, listItemNonNull: false },
     { name: 'observationPeriodEndDate', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
     { name: 'observationPeriodStartDate', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'programKindID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'programKindName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'programOwnerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
@@ -1137,7 +1111,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
   ],
   Report: [
     { name: 'name', kind: 'string', list: false, nonNull: true, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'query', kind: 'string', list: false, nonNull: true, listItemNonNull: false },
     { name: 'reportKindID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'reportKindName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -1235,7 +1208,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'workflowEligibleMarker', kind: 'boolean', list: false, nonNull: false, listItemNonNull: false },
   ],
   SLADefinition: [
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'slaDays', kind: 'number', list: false, nonNull: true, listItemNonNull: false },
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
   ],
@@ -1273,7 +1245,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'maxUses', kind: 'number', list: false, nonNull: false, listItemNonNull: false },
     { name: 'message', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'name', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'revokedAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
   ],
   Standard: [
@@ -1288,7 +1259,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'link', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'logoFileID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'name', kind: 'string', list: false, nonNull: true, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'revision', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'shortName', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'standardType', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -1350,7 +1320,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
   Subscriber: [
     { name: 'contactID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'email', kind: 'string', list: false, nonNull: true, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'phoneNumber', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
     { name: 'unsubscribed', kind: 'boolean', list: false, nonNull: true, listItemNonNull: false },
@@ -1378,7 +1347,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'description', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'externalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'internalNotes', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'systemInternalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
   ],
   Task: [
@@ -1428,7 +1396,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
   ],
   TrustCenter: [
     { name: 'customDomainID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'pirschAccessLink', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'pirschDomainID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'pirschIdentificationCode', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -1552,7 +1519,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'status', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'UserSettingUserStatus' },
     { name: 'suspendedAt', kind: 'date', list: false, nonNull: false, listItemNonNull: false },
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
-    { name: 'userID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
   ],
   VendorRiskScore: [
     { name: 'answer', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
@@ -1570,7 +1536,6 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'vendorScoringConfigID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
   ],
   VendorScoringConfig: [
-    { name: 'ownerID', kind: 'id', list: false, nonNull: false, listItemNonNull: false },
     { name: 'questions', kind: 'json', list: false, nonNull: true, listItemNonNull: false },
     { name: 'riskThresholds', kind: 'json', list: false, nonNull: true, listItemNonNull: false },
     { name: 'scoringMode', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'VendorScoringConfigVendorScoringMode' },

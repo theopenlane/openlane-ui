@@ -8,6 +8,7 @@ import { Eye } from 'lucide-react'
 import { type TUploadedFile } from '../../../evidence/upload/types/TUploadedFile'
 import { InputTypeEnum } from './branding-assets-section'
 import { Callout } from '@/components/shared/callout/callout'
+import { type TImageSource, useImageFallback } from '@/hooks/useImageFallback'
 import { ImageCropDialog } from '@/components/shared/image-crop-dialog/image-crop-dialog'
 
 interface FileConfigs {
@@ -21,20 +22,20 @@ const SKIP_CROP_TYPES = ['image/svg+xml', 'image/x-icon', 'image/vnd.microsoft.i
 
 interface AssetInputGroupProps {
   label: string
-  preview: string | null
+  previewSources: readonly TImageSource[]
   link: string
   setLink: (val: string) => void
   onUpload: (uploadedFile: TUploadedFile) => void
   inputType: InputTypeEnum
   setInputType: (type: InputTypeEnum) => void
   isReadOnly: boolean
-  normalizeUrl: (url?: string | null) => string | null
   fileConfigs: FileConfigs
   isImageValidSize?: boolean | null
   enableCrop?: boolean
 }
 
-export const AssetInputGroup = ({ label, preview, link, setLink, onUpload, inputType, setInputType, isReadOnly, normalizeUrl, fileConfigs, isImageValidSize, enableCrop }: AssetInputGroupProps) => {
+export const AssetInputGroup = ({ label, previewSources, link, setLink, onUpload, inputType, setInputType, isReadOnly, fileConfigs, isImageValidSize, enableCrop }: AssetInputGroupProps) => {
+  const preview = useImageFallback(previewSources)
   const [cropDialogOpen, setCropDialogOpen] = useState(false)
   const [imageToCrop, setImageToCrop] = useState<string | null>(null)
   const [pendingUpload, setPendingUpload] = useState<TUploadedFile | null>(null)
@@ -85,9 +86,9 @@ export const AssetInputGroup = ({ label, preview, link, setLink, onUpload, input
         <div>
           <Label className="mb-2 block text-sm">Preview</Label>
           <div className="flex h-[150px] w-[150px] items-center justify-center rounded-md border bg-muted/10">
-            {preview ? (
+            {preview.src ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={normalizeUrl(preview) ?? ''} alt={`${label} preview`} className="max-h-28 max-w-[130px] object-contain" />
+              <img src={preview.src} onError={preview.onError} alt={`${label} preview`} className="max-h-28 max-w-[130px] object-contain" />
             ) : (
               <Eye className="h-6 w-6 text-muted-foreground" />
             )}

@@ -3,13 +3,14 @@
 import React, { useEffect, useState } from 'react'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@theopenlane/ui/dialog'
 import { Button } from '@theopenlane/ui/button'
-import { Check, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import FileUpload from '@/components/shared/file-upload/file-upload'
 import { type TUploadedFile } from '@/components/pages/protected/evidence/upload/types/TUploadedFile'
-import { cn } from '@theopenlane/ui/lib/utils'
+import { useImageFallback } from '@/hooks/useImageFallback'
 import { useNotification } from '@/hooks/useNotification'
-import { useSuggestedVendorLogos } from './hooks/use-suggested-vendor-logos'
-import { fetchLogoAsFile } from '@/lib/vendor-logo'
+import { type SuggestedLogo, useSuggestedVendorLogos } from './hooks/use-suggested-vendor-logos'
+import { SuggestedLogoGrid } from './suggested-logo-grid'
+import { fetchFirstLogo } from '@/lib/vendor-logo'
 
 interface VendorLogoDialogProps {
   open: boolean
@@ -23,9 +24,9 @@ interface VendorLogoDialogProps {
 
 export const VendorLogoDialog: React.FC<VendorLogoDialogProps> = ({ open, onOpenChange, vendorName, vendorDisplayName, domains, onLogoSelect, isLoading }) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const [preview, setPreview] = useState<string | null>(null)
-  const [selectedSuggestionId, setSelectedSuggestionId] = useState<string | null>(null)
-  const [selectedSuggestionUrl, setSelectedSuggestionUrl] = useState<string | null>(null)
+  const [uploadPreview, setUploadPreview] = useState<string | null>(null)
+  const [selectedSuggestion, setSelectedSuggestion] = useState<SuggestedLogo | null>(null)
+  const preview = useImageFallback(selectedSuggestion?.previewUrls ?? [uploadPreview])
   const [saving, setSaving] = useState(false)
   const { errorNotification } = useNotification()
 
@@ -34,35 +35,31 @@ export const VendorLogoDialog: React.FC<VendorLogoDialogProps> = ({ open, onOpen
   useEffect(() => {
     if (!open) {
       setSelectedFile(null)
-      setPreview(null)
-      setSelectedSuggestionId(null)
-      setSelectedSuggestionUrl(null)
+      setUploadPreview(null)
+      setSelectedSuggestion(null)
     }
   }, [open])
 
   const handleFileUpload = (uploaded: TUploadedFile) => {
     setSelectedFile(uploaded.file ?? null)
-    setPreview(uploaded.url ?? null)
-    setSelectedSuggestionId(null)
-    setSelectedSuggestionUrl(null)
+    setUploadPreview(uploaded.url ?? null)
+    setSelectedSuggestion(null)
   }
 
-  const handleSuggestionSelect = (logo: { id: string; logoUrl: string }) => {
-    setSelectedSuggestionId(logo.id)
-    setSelectedSuggestionUrl(logo.logoUrl)
-    setPreview(logo.logoUrl)
+  const handleSuggestionSelect = (logo: SuggestedLogo) => {
+    setSelectedSuggestion(logo)
     setSelectedFile(null)
   }
 
-  const hasSelection = selectedFile !== null || selectedSuggestionId !== null
+  const hasSelection = selectedFile !== null || selectedSuggestion !== null
 
   const handleSave = async () => {
     setSaving(true)
     try {
       let file = selectedFile
-      if (!file && selectedSuggestionUrl) {
+      if (!file && selectedSuggestion) {
         try {
-          file = await fetchLogoAsFile(selectedSuggestionUrl)
+          file = await fetchFirstLogo(selectedSuggestion.originalUrls)
         } catch {
           errorNotification({ title: 'Failed to add logo', description: 'The selected logo could not be loaded. Please try another logo or upload a file.' })
           return
@@ -87,11 +84,11 @@ export const VendorLogoDialog: React.FC<VendorLogoDialogProps> = ({ open, onOpen
         </DialogHeader>
 
         <div className="space-y-5">
-          {preview && (
+          {preview.src && (
             <div className="flex">
               <div className="flex h-20 w-20 items-center justify-center rounded-lg border border-border bg-background overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={preview} alt="Logo preview" className="max-h-full max-w-full object-contain p-1" />
+                <img src={preview.src} onError={preview.onError} alt="Logo preview" className="max-h-full max-w-full object-contain p-1" />
               </div>
             </div>
           )}
@@ -107,35 +104,7 @@ export const VendorLogoDialog: React.FC<VendorLogoDialogProps> = ({ open, onOpen
             />
           </div>
 
-          {suggestedLogos.length > 0 && (
-            <div>
-              <p className="text-sm font-medium mb-2">Suggested Logos</p>
-              <div className="grid grid-cols-4 gap-3">
-                {suggestedLogos.map((logo) => (
-                  <button
-                    key={logo.id}
-                    type="button"
-                    onClick={() => handleSuggestionSelect(logo)}
-                    className={cn(
-                      'relative flex flex-col items-center gap-1.5 rounded-lg border p-3 cursor-pointer transition-all bg-transparent hover:bg-muted/50',
-                      selectedSuggestionId === logo.id ? 'border-primary ring-1 ring-primary/30' : 'border-border',
-                    )}
-                  >
-                    {selectedSuggestionId === logo.id && (
-                      <div className="absolute top-1 right-1">
-                        <Check size={14} className="text-primary" />
-                      </div>
-                    )}
-                    <div className="flex h-12 w-12 items-center justify-center overflow-hidden">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={logo.logoUrl} alt={logo.name} className="max-h-full max-w-full object-contain" />
-                    </div>
-                    <span className="text-xs text-muted-foreground truncate w-full text-center">{logo.name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          <SuggestedLogoGrid logos={suggestedLogos} selectedId={selectedSuggestion?.id ?? null} onSelect={handleSuggestionSelect} />
         </div>
 
         <DialogFooter>

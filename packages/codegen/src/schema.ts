@@ -4904,23 +4904,38 @@ export interface GetExportsQuery {
   }
 }
 
-export type GetFileContentsQueryVariables = Exact<{
-  where?: Types.FileWhereInput | null | undefined
-  first?: number | null | undefined
+export type StoredImageLocationFragment = { id: string; storagePath: string | null; detectedMimeType: string | null; detectedContentType: string; presignedURL?: string | null }
+
+export type GetStoredFileLocationQueryVariables = Exact<{
+  fileId: string
+  withPresignedURL: boolean
 }>
 
-export interface GetFileContentsQuery {
-  files: { edges: Array<{ node: { id: string; base64: string | null } | null } | null> | null }
+export interface GetStoredFileLocationQuery {
+  files: { edges: Array<{ node: { id: string; storagePath: string | null; detectedMimeType: string | null; detectedContentType: string; presignedURL?: string | null } | null } | null> | null }
 }
 
-export type GetAvatarFileContentsQueryVariables = Exact<{
-  fileIds: Array<string> | string
-  first: number
+export type GetStoredAvatarLocationQueryVariables = Exact<{
+  fileId: string
+  withPresignedURL: boolean
 }>
 
-export interface GetAvatarFileContentsQuery {
-  orgMemberships: { edges: Array<{ node: { user: { avatarFile: { id: string; base64: string | null } | null } } | null } | null> | null }
-  groups: { edges: Array<{ node: { avatarFile: { id: string; base64: string | null } | null } | null } | null> | null }
+export interface GetStoredAvatarLocationQuery {
+  orgMemberships: {
+    edges: Array<{
+      node: { user: { avatarFile: { id: string; storagePath: string | null; detectedMimeType: string | null; detectedContentType: string; presignedURL?: string | null } | null } } | null
+    } | null> | null
+  }
+  organizations: {
+    edges: Array<{
+      node: { avatarFile: { id: string; storagePath: string | null; detectedMimeType: string | null; detectedContentType: string; presignedURL?: string | null } | null } | null
+    } | null> | null
+  }
+  groups: {
+    edges: Array<{
+      node: { avatarFile: { id: string; storagePath: string | null; detectedMimeType: string | null; detectedContentType: string; presignedURL?: string | null } | null } | null
+    } | null> | null
+  }
 }
 
 export type GetFileDownloadUrlQueryVariables = Exact<{
@@ -7704,7 +7719,7 @@ export interface GetAllOrganizationsQuery {
         displayName: string
         avatarRemoteURL: string | null
         personalOrg: boolean | null
-        avatarFile: { id: string; base64: string | null } | null
+        avatarLocalFileID: string | null
         setting: { identityProviderLoginEnforced: boolean; ssoExemptDomains: Array<string> | null } | null
         members: { edges: Array<{ node: { id: string; role: Types.OrgMembershipRole; ssoExempt: boolean | null } | null } | null> | null }
       } | null
@@ -7753,7 +7768,7 @@ export interface GetSingleOrganizationMembersQuery {
             email: string
             role: Types.UserRole | null
             createdAt: any
-            avatarFile: { id: string; base64: string | null } | null
+            avatarLocalFileID: string | null
           }
         } | null
       } | null> | null
@@ -12481,7 +12496,7 @@ export interface GetUserProfileQuery {
     displayName: string
     email: string
     avatarRemoteURL: string | null
-    avatarFile: { base64: string | null } | null
+    avatarLocalFileID: string | null
     setting: {
       id: string
       emailConfirmed: boolean
@@ -12500,7 +12515,7 @@ export type UpdateUserMutationVariables = Exact<{
 }>
 
 export interface UpdateUserMutation {
-  updateUser: { user: { id: string; avatarFile: { base64: string | null } | null } }
+  updateUser: { user: { id: string; avatarLocalFileID: string | null } }
 }
 
 export type UpdateUserSettingMutationVariables = Exact<{

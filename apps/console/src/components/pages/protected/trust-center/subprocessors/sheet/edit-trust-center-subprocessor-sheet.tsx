@@ -10,7 +10,7 @@ import { Sheet, SheetContent } from '@theopenlane/ui/sheet'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
-import { useStoredFileUrl } from '@/lib/graphql-hooks/stored-image'
+import { storedLogoUrl } from '@/lib/stored-image'
 
 import { useGetTrustCenterSubprocessorByID, useUpdateTrustCenterSubprocessor } from '@/lib/graphql-hooks/trust-center-subprocessor'
 import { useUpdateSubprocessor } from '@/lib/graphql-hooks/subprocessor'
@@ -129,7 +129,6 @@ export const EditTrustCenterSubprocessorSheet: React.FC = () => {
   const isEditable = canEditOrg && !record?.subprocessor?.systemOwned
   const isSeeded = !!record && seededId === record.id
   const isNotFound = !record && !isFetching
-  const existingLogoFileUrl = useStoredFileUrl(record?.subprocessor?.logoFileID)
 
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen)
@@ -241,7 +240,7 @@ export const EditTrustCenterSubprocessorSheet: React.FC = () => {
               <DescriptionField isEditing={isEditable} />
               <CountriesField isEditing />
               <CategoryField objectType={ObjectTypes.TRUST_CENTER_SUBPROCESSOR} isEditing canCreate={canCreateCategory} />
-              <LogoField onFileUpload={handleLogoUpload} isEditing={isEditable} fallbackPreviewSrc={existingLogoFileUrl} />
+              <LogoField onFileUpload={handleLogoUpload} isEditing={isEditable} storedLogoSrc={storedLogoUrl(record?.subprocessor?.logoFileID)} />
             </form>
           </FormProvider>
         ) : isNotFound ? (

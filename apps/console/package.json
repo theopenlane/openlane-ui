@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#storage-bindings": {
+      "workerd": "./src/lib/server/storage/bindings.workerd.ts",
+      "default": "./src/lib/server/storage/bindings.ts"
+    }
+  },
   "scripts": {
     "dev": "next dev -p 3001 --turbopack",
     "build": "node -e \"console.log('[build] Node.js version:', process.version)\" && next build",
@@ -96,6 +102,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261208.1",
     "@axe-core/playwright": "^4.14.0",
     "@cloudflare/vite-plugin": "2.0.3",
     "@headlessui/react": "^2.2.10",

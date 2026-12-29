@@ -4043,6 +4043,7 @@ export interface GetDocumentationTasksQuery {
         status: Types.TaskTaskStatus
         due: string | null
         updatedAt: any
+        assigneeID: string | null
         assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
       } | null
     } | null> | null
@@ -5089,23 +5090,38 @@ export interface GetExportsQuery {
   }
 }
 
-export type GetFileContentsQueryVariables = Exact<{
-  where?: Types.FileWhereInput | null | undefined
-  first?: number | null | undefined
+export type StoredImageLocationFragment = { id: string; storagePath: string | null; detectedMimeType: string | null; detectedContentType: string; presignedURL?: string | null }
+
+export type GetStoredFileLocationQueryVariables = Exact<{
+  fileId: string
+  withPresignedURL: boolean
 }>
 
-export interface GetFileContentsQuery {
-  files: { edges: Array<{ node: { id: string; base64: string | null } | null } | null> | null }
+export interface GetStoredFileLocationQuery {
+  files: { edges: Array<{ node: { id: string; storagePath: string | null; detectedMimeType: string | null; detectedContentType: string; presignedURL?: string | null } | null } | null> | null }
 }
 
-export type GetAvatarFileContentsQueryVariables = Exact<{
-  fileIds: Array<string> | string
-  first: number
+export type GetStoredAvatarLocationQueryVariables = Exact<{
+  fileId: string
+  withPresignedURL: boolean
 }>
 
-export interface GetAvatarFileContentsQuery {
-  orgMemberships: { edges: Array<{ node: { user: { avatarFile: { id: string; base64: string | null } | null } } | null } | null> | null }
-  groups: { edges: Array<{ node: { avatarFile: { id: string; base64: string | null } | null } | null } | null> | null }
+export interface GetStoredAvatarLocationQuery {
+  orgMemberships: {
+    edges: Array<{
+      node: { user: { avatarFile: { id: string; storagePath: string | null; detectedMimeType: string | null; detectedContentType: string; presignedURL?: string | null } | null } } | null
+    } | null> | null
+  }
+  organizations: {
+    edges: Array<{
+      node: { avatarFile: { id: string; storagePath: string | null; detectedMimeType: string | null; detectedContentType: string; presignedURL?: string | null } | null } | null
+    } | null> | null
+  }
+  groups: {
+    edges: Array<{
+      node: { avatarFile: { id: string; storagePath: string | null; detectedMimeType: string | null; detectedContentType: string; presignedURL?: string | null } | null } | null
+    } | null> | null
+  }
 }
 
 export type GetFileDownloadUrlQueryVariables = Exact<{
@@ -5532,7 +5548,7 @@ export interface GetFindingRemediationWorkQuery {
     tasks: {
       totalCount: number
       edges: Array<{
-        node: { id: string; displayID: string; title: string; status: Types.TaskTaskStatus; due: string | null; assignee: { id: string; displayName: string } | null } | null
+        node: { id: string; displayID: string; title: string; status: Types.TaskTaskStatus; due: string | null; assigneeID: string | null; assignee: { id: string; displayName: string } | null } | null
       } | null> | null
     }
     actionPlans: {
@@ -7380,7 +7396,9 @@ export type OrgMembershipsByIdsQueryVariables = Exact<{
 }>
 
 export interface OrgMembershipsByIdsQuery {
-  orgMemberships: { edges: Array<{ node: { user: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } } | null } | null> | null }
+  orgMemberships: {
+    edges: Array<{ node: { isDeleted: boolean | null; user: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } } | null } | null> | null
+  }
 }
 
 export type OrgMembershipsExportQueryVariables = Exact<{
@@ -7887,7 +7905,7 @@ export interface GetAllOrganizationsQuery {
         displayName: string
         avatarRemoteURL: string | null
         personalOrg: boolean | null
-        avatarFile: { id: string; base64: string | null } | null
+        avatarLocalFileID: string | null
         setting: { identityProviderLoginEnforced: boolean; ssoExemptDomains: Array<string> | null } | null
         members: { edges: Array<{ node: { id: string; role: Types.OrgMembershipRole; ssoExempt: boolean | null } | null } | null> | null }
       } | null
@@ -7936,7 +7954,7 @@ export interface GetSingleOrganizationMembersQuery {
             email: string
             role: Types.UserRole | null
             createdAt: any
-            avatarFile: { id: string; base64: string | null } | null
+            avatarLocalFileID: string | null
           }
         } | null
       } | null> | null
@@ -8154,7 +8172,9 @@ export interface PlatformsWithFilterQuery {
         updatedBy: string | null
         platformOwnerID: string | null
         businessOwner: string | null
+        businessOwnerUserID: string | null
         technicalOwner: string | null
+        technicalOwnerUserID: string | null
         platformOwner: { id: string; displayName: string; email: string } | null
         businessOwnerUser: { id: string; displayName: string; email: string } | null
         businessOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
@@ -8219,10 +8239,14 @@ export interface PlatformQuery {
     dataFlowSummary: string | null
     trustBoundaryDescription: string | null
     businessOwner: string | null
+    businessOwnerUserID: string | null
     technicalOwner: string | null
+    technicalOwnerUserID: string | null
     platformOwnerID: string | null
     internalOwner: string | null
+    internalOwnerUserID: string | null
     securityOwner: string | null
+    securityOwnerUserID: string | null
     businessOwnerUser: { id: string; displayName: string; email: string } | null
     businessOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
     businessOwnerGroup: { id: string; name: string } | null
@@ -8713,6 +8737,7 @@ export interface GetProgramWorkTasksQuery {
         status: Types.TaskTaskStatus
         due: string | null
         createdAt: any
+        assigneeID: string | null
         assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
         controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
         internalPolicies: { edges: Array<{ node: { id: string; name: string } | null } | null> | null }
@@ -11598,6 +11623,8 @@ export interface TasksWithFilterQuery {
         source: string | null
         sourceKey: string | null
         metadata: any
+        assignerID: string | null
+        assigneeID: string | null
         assigner: { displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
         assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
       } | null
@@ -11638,6 +11665,7 @@ export type TaskQueryVariables = Exact<{
 export interface TaskQuery {
   task: {
     tags: Array<string> | null
+    assigneeID: string | null
     id: string
     taskKindName: string | null
     title: string
@@ -12654,7 +12682,7 @@ export interface GetUserProfileQuery {
     displayName: string
     email: string
     avatarRemoteURL: string | null
-    avatarFile: { base64: string | null } | null
+    avatarLocalFileID: string | null
     setting: {
       id: string
       emailConfirmed: boolean
@@ -12673,7 +12701,7 @@ export type UpdateUserMutationVariables = Exact<{
 }>
 
 export interface UpdateUserMutation {
-  updateUser: { user: { id: string; avatarFile: { base64: string | null } | null } }
+  updateUser: { user: { id: string; avatarLocalFileID: string | null } }
 }
 
 export type UpdateUserSettingMutationVariables = Exact<{
@@ -13291,7 +13319,7 @@ export interface GetVulnerabilityRemediationWorkQuery {
     tasks: {
       totalCount: number
       edges: Array<{
-        node: { id: string; displayID: string; title: string; status: Types.TaskTaskStatus; due: string | null; assignee: { id: string; displayName: string } | null } | null
+        node: { id: string; displayID: string; title: string; status: Types.TaskTaskStatus; due: string | null; assigneeID: string | null; assignee: { id: string; displayName: string } | null } | null
       } | null> | null
     }
     actionPlans: {

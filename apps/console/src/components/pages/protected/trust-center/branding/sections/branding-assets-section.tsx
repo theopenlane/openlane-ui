@@ -8,7 +8,7 @@ import { useMemo, useState, useEffect } from 'react'
 import { type TUploadedFile } from '../../../evidence/upload/types/TUploadedFile'
 import { useGetTrustCenter } from '@/lib/graphql-hooks/trust-center'
 import { normalizeUrl } from '@/utils/normalizeUrl'
-import { useStoredImageSrc } from '@/lib/graphql-hooks/stored-image'
+import { storedLogoUrl } from '@/lib/stored-image'
 
 export enum InputTypeEnum {
   URL = 'url',
@@ -33,13 +33,13 @@ export const BrandingAssetsSection = ({ isReadOnly, warning }: BrandingAssetsSec
 
   const formValues = watch()
   const shownSetting = isReadOnly ? setting : previewSetting
-  const storedLogoUrl = useStoredImageSrc('file', shownSetting?.logoFile?.id, isReadOnly ? setting?.logoRemoteURL : formValues.logoRemoteURL)
-  const storedFaviconUrl = useStoredImageSrc('file', shownSetting?.faviconFile?.id, isReadOnly ? setting?.faviconRemoteURL : formValues.faviconRemoteURL)
+  const logoRemoteURL = isReadOnly ? setting?.logoRemoteURL : formValues.logoRemoteURL
+  const faviconRemoteURL = isReadOnly ? setting?.faviconRemoteURL : formValues.faviconRemoteURL
 
   const stagedLogoUrl = useMemo(() => (!isReadOnly && formValues.logoFile ? URL.createObjectURL(formValues.logoFile) : null), [isReadOnly, formValues.logoFile])
   const stagedFaviconUrl = useMemo(() => (!isReadOnly && formValues.faviconFile ? URL.createObjectURL(formValues.faviconFile) : null), [isReadOnly, formValues.faviconFile])
-  const logoPreview = stagedLogoUrl ?? storedLogoUrl ?? null
-  const faviconPreview = stagedFaviconUrl ?? storedFaviconUrl ?? null
+  const logoPreviews = stagedLogoUrl ? [stagedLogoUrl] : [storedLogoUrl(shownSetting?.logoFile?.id, 'original'), normalizeUrl(logoRemoteURL)]
+  const faviconPreviews = stagedFaviconUrl ? [stagedFaviconUrl] : [storedLogoUrl(shownSetting?.faviconFile?.id, 'original'), normalizeUrl(faviconRemoteURL)]
 
   useEffect(
     () => () => {
@@ -83,8 +83,8 @@ export const BrandingAssetsSection = ({ isReadOnly, warning }: BrandingAssetsSec
 
           <AssetInputGroup
             label="Logo"
-            preview={logoPreview}
-            link={isReadOnly ? (setting?.logoRemoteURL ?? '') : (formValues.logoRemoteURL ?? '')}
+            previewSources={logoPreviews}
+            link={logoRemoteURL ?? ''}
             setLink={(v) => {
               if (isReadOnly) return
               setValue('logoRemoteURL', v, { shouldDirty: true })
@@ -93,7 +93,6 @@ export const BrandingAssetsSection = ({ isReadOnly, warning }: BrandingAssetsSec
             inputType={logoInputType}
             setInputType={isReadOnly ? () => {} : setLogoInputType}
             isReadOnly={isReadOnly}
-            normalizeUrl={normalizeUrl}
             fileConfigs={{
               types: ['image/jpeg', 'image/png', 'image/svg+xml'],
               shortTypes: ['PNG', 'JPG', 'SVG'],
@@ -106,8 +105,8 @@ export const BrandingAssetsSection = ({ isReadOnly, warning }: BrandingAssetsSec
 
           <AssetInputGroup
             label="Favicon"
-            preview={faviconPreview}
-            link={isReadOnly ? (setting?.faviconRemoteURL ?? '') : (formValues.faviconRemoteURL ?? '')}
+            previewSources={faviconPreviews}
+            link={faviconRemoteURL ?? ''}
             setLink={(v) => {
               if (isReadOnly) return
               setValue('faviconRemoteURL', v, { shouldDirty: true })
@@ -116,7 +115,6 @@ export const BrandingAssetsSection = ({ isReadOnly, warning }: BrandingAssetsSec
             inputType={faviconInputType}
             setInputType={isReadOnly ? () => {} : setFaviconInputType}
             isReadOnly={isReadOnly}
-            normalizeUrl={normalizeUrl}
             fileConfigs={{
               types: ['image/x-icon', 'image/png', 'image/jpeg', 'image/vnd.microsoft.icon'],
               shortTypes: ['ICO', 'PNG', 'JPG'],

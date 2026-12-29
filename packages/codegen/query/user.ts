@@ -15,9 +15,7 @@ export const GET_USER_PROFILE = gql`
       lastName
       email
       avatarRemoteURL
-      avatarFile {
-        base64
-      }
+      avatarLocalFileID
       setting {
         id
         emailConfirmed
@@ -38,9 +36,7 @@ export const UPDATE_USER = gql`
     updateUser(id: $updateUserId, input: $input, avatarFile: $avatarFile) {
       user {
         id
-        avatarFile {
-          base64
-        }
+        avatarLocalFileID
       }
     }
   }

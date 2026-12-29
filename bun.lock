@@ -112,6 +112,7 @@
       "devDependencies": {
         "@axe-core/playwright": "^4.14.0",
         "@cloudflare/vite-plugin": "2.0.3",
+        "@cloudflare/workers-types": "5.20261208.1",
         "@headlessui/react": "^2.2.10",
         "@next/eslint-plugin-next": "16.5.2",
         "@playwright/test": "^1.65.0",

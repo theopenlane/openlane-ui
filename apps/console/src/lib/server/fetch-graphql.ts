@@ -1,7 +1,7 @@
 import 'server-only'
-import { sessionCookieName } from '@repo/dally/auth'
 import { jsonContentType } from '@/lib/auth/utils/secure-fetch'
 import { coreFetch } from '@/lib/server/core-fetch'
+import { coreCredentialHeaders } from '@/lib/server/server-credentials'
 import { isModuleAccessError } from '@/utils/graphQlErrorMatcher'
 
 interface GraphQLResponse<T> {
@@ -20,8 +20,7 @@ export const queryGraphqlServer = async <T>(query: string, variables: Record<str
     const response = await coreFetch(process.env.NEXT_PUBLIC_API_GQL_URL ?? '', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${accessToken}`,
-        Cookie: `${sessionCookieName}=${sessionCookie}`,
+        ...coreCredentialHeaders({ accessToken, sessionCookie }),
         'Content-Type': jsonContentType,
       },
       body: JSON.stringify({ query, variables }),

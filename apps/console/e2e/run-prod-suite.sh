@@ -40,20 +40,20 @@ if ! curl -sf --max-time 5 http://localhost:17608/livez >/dev/null; then
   exit 1
 fi
 
+export COOKIE_PLAYWRIGHT_INSECURE=true AUTH_TRUST_HOST=true
+
 if [[ -z "${E2E_SKIP_BUILD:-}" ]]; then
   echo "==> building console (this needs several GB of RAM and a few minutes)"
-  COOKIE_PLAYWRIGHT_INSECURE=true AUTH_TRUST_HOST=true bun run build:vinext
+  bun run build:vinext
 else
   echo "==> E2E_SKIP_BUILD set — reusing the existing build"
 fi
 
-for flag in COOKIE_PLAYWRIGHT_INSECURE AUTH_TRUST_HOST; do
-  if ! grep -qs "\"${flag}\":{\"type\":\"text\",\"value\":\"true\"}" "$WORKER_CONFIG"; then
-    echo "ERROR: ${flag}=true is missing from ${WORKER_CONFIG}. It is fixed at build time," >&2
-    echo "       so run this script without E2E_SKIP_BUILD to make an e2e build." >&2
-    exit 1
-  fi
-done
+if ! grep -qs '"COOKIE_PLAYWRIGHT_INSECURE":{"type":"secret"}' "$WORKER_CONFIG"; then
+  echo "ERROR: ${WORKER_CONFIG} does not declare COOKIE_PLAYWRIGHT_INSECURE. Optional settings are" >&2
+  echo "       declared at build time, so run this script without E2E_SKIP_BUILD to make an e2e build." >&2
+  exit 1
+fi
 
 echo "==> starting the built worker on ${BASE_URL}"
 bun run start:vinext --port "$PORT" --strictPort >"$SERVER_LOG" 2>&1 &

@@ -16,7 +16,7 @@ import { CustomerLogoTile } from './customer-logo-tile'
 import { useEditCustomerLogoForm, type TEditCustomerLogoFormValues } from './hooks/use-customer-logo-form-schema'
 import { orClear, useDirtyInput, type TFieldMappers } from '@/hooks/useDirtyInput'
 import { type UpdateTrustCenterEntityInput } from '@repo/codegen/src/schema'
-import { useStoredFileUrl } from '@/lib/graphql-hooks/stored-image'
+import { storedLogoUrl } from '@/lib/stored-image'
 
 const ENTITY_UPDATE_FIELDS = {
   url: orClear('clearURL'),
@@ -36,7 +36,7 @@ type CustomerLogoCardProps = {
 }
 
 export default function CustomerLogoCard({ id, name, url, logoFileId, logoBackground, onUpdate, onDelete, isUpdating, isDeleting, canEdit }: CustomerLogoCardProps) {
-  const logoUrl = useStoredFileUrl(logoFileId)
+  const logoUrl = storedLogoUrl(logoFileId)
   const [isEditing, setIsEditing] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)

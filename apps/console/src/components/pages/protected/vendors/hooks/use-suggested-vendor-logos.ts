@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useGetSubprocessors } from '@/lib/graphql-hooks/subprocessor'
-import { useStoredImages } from '@/lib/graphql-hooks/stored-image'
+import { storedLogoUrl } from '@/lib/stored-image'
 import { buildVendorLogoProxyUrl, toVendorLogoHost } from '@/lib/vendor-logo'
 
 export type SuggestedLogoSource = 'subprocessor' | 'favicon'
@@ -8,9 +8,12 @@ export type SuggestedLogoSource = 'subprocessor' | 'favicon'
 export interface SuggestedLogo {
   id: string
   name: string
-  logoUrl: string
+  previewUrls: string[]
+  originalUrls: string[]
   source: SuggestedLogoSource
 }
+
+const isUrl = (url?: string | null): url is string => !!url
 
 export const deriveVendorNameFromDomain = (domain: string): string | null => {
   const host = toVendorLogoHost(domain)
@@ -47,28 +50,27 @@ export const useSuggestedVendorLogos = ({ vendorName, vendorDisplayName, domains
   })
 
   const subprocessors = useMemo(() => [...(nameResults ?? []), ...(displayNameResults ?? [])], [nameResults, displayNameResults])
-  const logoFileIds = useMemo(() => Array.from(new Set(subprocessors.flatMap((sp) => (sp?.logoFileID ? [sp.logoFileID] : [])))), [subprocessors])
-  const storedLogos = useStoredImages('file', logoFileIds)
 
   return useMemo(() => {
     const seen = new Set<string>()
     const results: SuggestedLogo[] = []
 
-    for (const sp of storedLogos.isLoading ? [] : subprocessors) {
+    for (const sp of subprocessors) {
       if (!sp || seen.has(sp.id)) continue
-      const logoUrl = (sp.logoFileID ? storedLogos.urls[sp.logoFileID] : undefined) || sp.logoRemoteURL
-      if (!logoUrl) continue
+      const previewUrls = [storedLogoUrl(sp.logoFileID), sp.logoRemoteURL].filter(isUrl)
+      if (previewUrls.length === 0) continue
       seen.add(sp.id)
-      results.push({ id: sp.id, name: sp.name, logoUrl, source: 'subprocessor' })
+      results.push({ id: sp.id, name: sp.name, previewUrls, originalUrls: [storedLogoUrl(sp.logoFileID, 'original'), sp.logoRemoteURL].filter(isUrl), source: 'subprocessor' })
     }
 
     for (const domain of domains ?? []) {
       const host = toVendorLogoHost(domain)
       if (!host || seen.has(host)) continue
       seen.add(host)
-      results.push({ id: `favicon:${host}`, name: host, logoUrl: buildVendorLogoProxyUrl(host), source: 'favicon' })
+      const faviconUrls = [buildVendorLogoProxyUrl(host)]
+      results.push({ id: `favicon:${host}`, name: host, previewUrls: faviconUrls, originalUrls: faviconUrls, source: 'favicon' })
     }
 
     return results
-  }, [domains, subprocessors, storedLogos])
+  }, [domains, subprocessors])
 }
