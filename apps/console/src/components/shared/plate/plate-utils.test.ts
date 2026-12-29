@@ -1,5 +1,7 @@
-import { type Value } from 'platejs'
-import { canonicalizeDetails, isPlateValueEmpty, trimPlateValue } from './plate-utils'
+import { createSlateEditor, type Value } from 'platejs'
+import { BaseEditorKit } from '@theopenlane/ui/components/editor/editor-base-kit.tsx'
+import { plateValueToHtml, trimPlateValue } from './plate-convert'
+import { canonicalizeDetails, isPlateValueEmpty, VOID_NODE_TYPES } from './plate-utils'
 
 /**
  * Trust center values were saved with the blank leading and trailing paragraphs the editor produces freely.
@@ -37,6 +39,38 @@ describe('isPlateValueEmpty', () => {
   test('treats any real text as non-empty', () => {
     expect(isPlateValueEmpty([p('hello')])).toBe(false)
     expect(isPlateValueEmpty([p(''), p('hello')])).toBe(false)
+  })
+
+  test('treats nested blocks and nodes without text as content', () => {
+    expect(isPlateValueEmpty([{ type: 'blockquote', children: [p('')] }])).toBe(false)
+    expect(isPlateValueEmpty([{ type: 'p', children: [{ text: '' }, { type: 'mention', value: 'Ada', children: [{ text: '' }] }, { text: '' }] }])).toBe(false)
+    expect(isPlateValueEmpty([{ type: 'hr', children: [{ text: '' }] }])).toBe(false)
+  })
+
+  // The list is written by hand so checking for empty text does not load the editor
+  test('knows every node type the editor treats as having no text', () => {
+    const editor = createSlateEditor({ plugins: BaseEditorKit })
+    const editorVoidTypes = editor.meta.pluginList.filter((plugin) => plugin.node.isVoid).map((plugin) => plugin.node.type)
+
+    expect([...VOID_NODE_TYPES].sort()).toEqual(editorVoidTypes.sort())
+  })
+
+  test.each(['<p></p>', '<p> &nbsp;</p>', '<p><br/></p>', '<div><p><strong></strong></p></div>', '<h1></h1><p></p>', '<ul><li></li></ul>'])('treats blank html as empty: %s', (html) => {
+    expect(isPlateValueEmpty(html)).toBe(true)
+  })
+
+  test.each(['<p>hi</p>', '<p>&lt;</p>', '<p><img src="a.png"/></p>', '<hr/>', '<table><tr><td></td></tr></table>', '<iframe src="https://a.co"></iframe>'])(
+    'treats html with content as non-empty: %s',
+    (html) => {
+      expect(isPlateValueEmpty(html)).toBe(false)
+    },
+  )
+
+  test('keeps blank columns as content once saved as html', async () => {
+    const column = { type: 'column', width: '50%', children: [p('')] }
+    const html = await plateValueToHtml([{ type: 'column_group', children: [column, column] }])
+
+    expect(isPlateValueEmpty(html)).toBe(false)
   })
 })
 
