@@ -27,66 +27,24 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": [
-        "NODE_ENV",
-        "API_REST_URL",
-        "API_GQL_URL",
+      "env": ["NODE_ENV", "NEXT_PUBLIC_*"],
+      "passThroughEnv": [
         "API_FORWARDER_SECRET",
-        "CLOUDFLARE_INGRESS_SECRET",
-        "NEXT_PUBLIC_OPENLANE_URL",
-
-        // Auth Settings
+        "API_REST_URL",
         "AUTH_GITHUB_ID",
         "AUTH_GITHUB_SECRET",
         "AUTH_GOOGLE_ID",
         "AUTH_GOOGLE_SECRET",
         "AUTH_SECRET",
-        "NEXTAUTH_SECRET",
-        "SESSION_COOKIE_NAME",
-        "SESSION_COOKIE_DOMAIN",
-        "SESSION_COOKIE_EXPIRATION_MINUTES",
-        "COOKIE_DOMAIN",
-        "NEXT_PUBLIC_ALLOWED_LOGIN_DOMAINS",
-        "SESSION_NEXAUTH_MAX_AGE",
-
-        // reCAPTCHA
-        "RECAPTCHA_SECRET_KEY",
-
-        // for customer support chat
-        "DEVREV_AAT",
-
-        // Chrome extension OAuth client metadata
         "CHROME_EXTENSION_ID",
-
-        // Billing Settings
-        "STRIPE_SECRET_KEY",
-        "NEXT_PUBLIC_PAYMENT_METHOD_BYPASS_EMAIL_DOMAINS",
-
-        // Pirsch Analytics for trust center
-        "PIRSCH_SECRET",
-        "PIRSCH_CLIENT_ID",
-
-        // Hubspot tracking
-        "NEXT_PUBLIC_HUBSPOT_PORTAL_ID",
-
-        // AI Settings
-        "GOOGLE_AI_PROJECT_ID",
-        "GOOGLE_AI_REGION",
-        "GOOGLE_SERVICE_ACCOUNT_KEY_B64",
-        "GOOGLE_RAG_CORPUS_ID",
-        "NEXT_PUBLIC_AI_SUGGESTIONS_ENABLED",
-        "NEXT_PUBLIC_AI_POLICY_PROMPT",
-        "GOOGLE_AI_MODEL_NAME",
+        "CLOUDFLARE_INGRESS_SECRET",
+        "DEVREV_AAT",
         "GOOGLE_GENERATIVE_AI_API_KEY",
-        "GCS_LOG_BUCKET",
-        "MAX_OUTPUT_TOKENS",
-        "AI_SYSTEM_INSTRUCTION",
-        "POLICY_SYSTEM_INSTRUCTION",
-        "CONTROL_FRAMEWORK_INSTRUCTION",
-        "CONTROL_SUGGESTIONS_INSTRUCTION",
-        "FLAGS",
-        "FLAGS_SECRET",
-        "NEXT_PUBLIC_DOCS_HELP_DEMO"
+        "PIRSCH_CLIENT_ID",
+        "PIRSCH_SECRET",
+        "RECAPTCHA_SECRET_KEY",
+        "SESSION_COOKIE_NAME",
+        "SESSION_NEXAUTH_MAX_AGE"
       ],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
