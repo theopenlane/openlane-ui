@@ -1,3 +1,6 @@
+import { extensionForMimeType } from '@/components/shared/file-preview/preview-mime'
+import { storedLogoUrl } from '@/lib/stored-image'
+
 export const VENDOR_LOGO_DOMAIN_REGEX = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/
 
 export const VENDOR_LOGO_SIZE = {
@@ -19,21 +22,26 @@ export const toVendorLogoHost = (domain: string): string | null => {
 
 export const buildVendorLogoProxyUrl = (host: string, size: number = VENDOR_LOGO_SIZE.default): string => `/api/vendor-logo?domain=${encodeURIComponent(host)}&sz=${size}`
 
-export const fetchLogoAsFile = async (logoUrl: string): Promise<File> => {
-  if (logoUrl.startsWith('data:')) {
-    const [header, data] = logoUrl.split(',')
-    const mimeType = header.split(':')[1].split(';')[0]
-    const binaryString = atob(data)
-    const bytes = new Uint8Array(binaryString.length)
-    for (let i = 0; i < binaryString.length; i++) {
-      bytes[i] = binaryString.charCodeAt(i)
-    }
-    const extension = mimeType.includes('png') ? '.png' : mimeType.includes('svg') ? '.svg' : '.jpg'
-    return new File([bytes], `logo${extension}`, { type: mimeType })
-  }
-  const response = await fetch(logoUrl)
+const toLogoFile = async (response: Response): Promise<File> => {
   if (!response.ok) throw new Error('Failed to fetch logo')
   const blob = await response.blob()
-  const extension = blob.type.includes('png') ? '.png' : blob.type.includes('svg') ? '.svg' : '.jpg'
-  return new File([blob], `logo${extension}`, { type: blob.type })
+  return new File([blob], `logo${extensionForMimeType(blob.type) ?? '.jpg'}`, { type: blob.type })
+}
+
+const fetchLogoAsFile = async (logoUrl: string): Promise<File> => toLogoFile(await fetch(logoUrl))
+
+export const fetchFirstLogo = async ([logoUrl, ...remainingUrls]: readonly string[]): Promise<File> => {
+  try {
+    return await fetchLogoAsFile(logoUrl)
+  } catch (error) {
+    if (remainingUrls.length === 0) throw error
+    return fetchFirstLogo(remainingUrls)
+  }
+}
+
+export const fetchStoredLogo = async (fileId?: string | null): Promise<File | undefined> => {
+  const logoUrl = storedLogoUrl(fileId, 'original')
+  if (!logoUrl) return undefined
+  const response = await fetch(logoUrl)
+  return response.status === 404 ? undefined : toLogoFile(response)
 }

@@ -57399,7 +57399,6 @@ export interface UpdateApiTokenInput {
   clearExpiresAt?: InputMaybe<Scalars['Boolean']['input']>
   clearIsActive?: InputMaybe<Scalars['Boolean']['input']>
   clearLastUsedAt?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearRevokedAt?: InputMaybe<Scalars['Boolean']['input']>
   clearRevokedBy?: InputMaybe<Scalars['Boolean']['input']>
   clearRevokedReason?: InputMaybe<Scalars['Boolean']['input']>
@@ -57414,7 +57413,6 @@ export interface UpdateApiTokenInput {
   lastUsedAt?: InputMaybe<Scalars['Time']['input']>
   /** the name associated with the token */
   name?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** when the token was revoked */
   revokedAt?: InputMaybe<Scalars['Time']['input']>
   /** the user who revoked the token */
@@ -57699,10 +57697,8 @@ export interface UpdateAssessmentPolicyInput {
   addIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   clearExternalID?: InputMaybe<Scalars['Boolean']['input']>
   clearIntegrationRuns?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   /** identifier of the record in an external system */
   externalID?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   removeIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
 }
 
@@ -58129,7 +58125,6 @@ export interface UpdateContactInput {
   clearIntegrationID?: InputMaybe<Scalars['Boolean']['input']>
   clearIntegrationRuns?: InputMaybe<Scalars['Boolean']['input']>
   clearObservedAt?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearPhoneNumber?: InputMaybe<Scalars['Boolean']['input']>
   clearSubscribers?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
@@ -58146,7 +58141,6 @@ export interface UpdateContactInput {
   integrationID?: InputMaybe<Scalars['String']['input']>
   /** time when this contact was last observed by the source integration */
   observedAt?: InputMaybe<Scalars['DateTime']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** the phone number of the contact */
   phoneNumber?: InputMaybe<Scalars['String']['input']>
   removeCampaignIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -58581,14 +58575,12 @@ export interface UpdateCustomDomainInput {
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
   clearDNSVerification?: InputMaybe<Scalars['Boolean']['input']>
   clearInternalNotes?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearSystemInternalID?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
   clearTrustCenterID?: InputMaybe<Scalars['Boolean']['input']>
   dnsVerificationID?: InputMaybe<Scalars['ID']['input']>
   /** internal notes about the object creation, this field is only available to system admins */
   internalNotes?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** an internal identifier for the mapping, this field is only available to system admins */
   systemInternalID?: InputMaybe<Scalars['String']['input']>
   /** tags associated with the object */
@@ -58622,7 +58614,6 @@ export interface UpdateCustomTypeEnumInput {
   clearIntegrationRuns?: InputMaybe<Scalars['Boolean']['input']>
   clearInternalNotes?: InputMaybe<Scalars['Boolean']['input']>
   clearInternalPolicies?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearPlatforms?: InputMaybe<Scalars['Boolean']['input']>
   clearProcedures?: InputMaybe<Scalars['Boolean']['input']>
   clearPrograms?: InputMaybe<Scalars['Boolean']['input']>
@@ -58641,7 +58632,6 @@ export interface UpdateCustomTypeEnumInput {
   icon?: InputMaybe<Scalars['String']['input']>
   /** internal notes about the object creation, this field is only available to system admins */
   internalNotes?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   removeActionPlanIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeControlIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -58675,7 +58665,6 @@ export interface UpdateDnsVerificationInput {
   clearCustomDomains?: InputMaybe<Scalars['Boolean']['input']>
   clearDNSVerificationStatusReason?: InputMaybe<Scalars['Boolean']['input']>
   clearExpectedAcmeChallengeValue?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
   /** the name of the dns txt record */
   dnsTxtRecord?: InputMaybe<Scalars['String']['input']>
@@ -58687,7 +58676,6 @@ export interface UpdateDnsVerificationInput {
   dnsVerificationStatusReason?: InputMaybe<Scalars['String']['input']>
   /** the expected value of the acme challenge record */
   expectedAcmeChallengeValue?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   removeCustomDomainIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** tags associated with the object */
   tags?: InputMaybe<Array<Scalars['String']['input']>>
@@ -58819,7 +58807,6 @@ export interface UpdateDirectoryGroupInput {
   clearIntegrationRuns?: InputMaybe<Scalars['Boolean']['input']>
   clearMemberCount?: InputMaybe<Scalars['Boolean']['input']>
   clearMetadata?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearProfile?: InputMaybe<Scalars['Boolean']['input']>
   clearRemovedAt?: InputMaybe<Scalars['Boolean']['input']>
   clearScope?: InputMaybe<Scalars['Boolean']['input']>
@@ -58845,7 +58832,6 @@ export interface UpdateDirectoryGroupInput {
   memberCount?: InputMaybe<Scalars['Int']['input']>
   /** provider-specific metadata captured alongside the normalized profile to preserve directory quirks without schema sprawl */
   metadata?: InputMaybe<Scalars['Map']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** flattened attribute bag used for filtering/diffing */
   profile?: InputMaybe<Scalars['Map']['input']>
   removeIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -58880,7 +58866,6 @@ export interface UpdateDirectoryMembershipInput {
   clearEvents?: InputMaybe<Scalars['Boolean']['input']>
   clearIntegrationRuns?: InputMaybe<Scalars['Boolean']['input']>
   clearMetadata?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearRemovedAt?: InputMaybe<Scalars['Boolean']['input']>
   clearRole?: InputMaybe<Scalars['Boolean']['input']>
   clearScope?: InputMaybe<Scalars['Boolean']['input']>
@@ -58895,7 +58880,6 @@ export interface UpdateDirectoryMembershipInput {
   integrationID?: InputMaybe<Scalars['ID']['input']>
   /** raw metadata associated with this membership from the provider */
   metadata?: InputMaybe<Scalars['Map']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   removeEventIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeWorkflowObjectRefIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -59354,14 +59338,12 @@ export interface UpdateEntityTypeInput {
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
   clearEntities?: InputMaybe<Scalars['Boolean']['input']>
   clearInternalNotes?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearSystemInternalID?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
   /** internal notes about the object creation, this field is only available to system admins */
   internalNotes?: InputMaybe<Scalars['String']['input']>
   /** the name of the entity */
   name?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   removeEntityIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** an internal identifier for the mapping, this field is only available to system admins */
   systemInternalID?: InputMaybe<Scalars['String']['input']>
@@ -59530,12 +59512,10 @@ export interface UpdateExportInput {
   clearEvents?: InputMaybe<Scalars['Boolean']['input']>
   clearExportMetadata?: InputMaybe<Scalars['Boolean']['input']>
   clearFiles?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   /** if we try to export and it fails, the error message will be stored here */
   errorMessage?: InputMaybe<Scalars['String']['input']>
   /** metadata for the export record */
   exportMetadata?: InputMaybe<Scalars['ExportMetadata']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   removeEventIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeFileIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** the status of the export, e.g., pending, ready, failed */
@@ -59681,7 +59661,6 @@ export interface UpdateFindingControlInput {
   clearExternalStandard?: InputMaybe<Scalars['Boolean']['input']>
   clearExternalStandardVersion?: InputMaybe<Scalars['Boolean']['input']>
   clearMetadata?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearSource?: InputMaybe<Scalars['Boolean']['input']>
   /** timestamp when the mapping was first observed */
   discoveredAt?: InputMaybe<Scalars['DateTime']['input']>
@@ -59693,7 +59672,6 @@ export interface UpdateFindingControlInput {
   externalStandardVersion?: InputMaybe<Scalars['String']['input']>
   /** additional metadata about the control mapping from the source system */
   metadata?: InputMaybe<Scalars['Map']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** the integration source that provided the mapping */
   source?: InputMaybe<Scalars['String']['input']>
 }
@@ -60036,7 +60014,6 @@ export interface UpdateGroupInput {
   clearOscalContactUuids?: InputMaybe<Scalars['Boolean']['input']>
   clearOscalPartyUUID?: InputMaybe<Scalars['Boolean']['input']>
   clearOscalRole?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearPlatformBlockedGroups?: InputMaybe<Scalars['Boolean']['input']>
   clearPlatformEditors?: InputMaybe<Scalars['Boolean']['input']>
   clearPlatformViewers?: InputMaybe<Scalars['Boolean']['input']>
@@ -60061,7 +60038,6 @@ export interface UpdateGroupInput {
   clearScimDisplayName?: InputMaybe<Scalars['Boolean']['input']>
   clearScimExternalID?: InputMaybe<Scalars['Boolean']['input']>
   clearScimGroupMailing?: InputMaybe<Scalars['Boolean']['input']>
-  clearSetting?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
   clearTasks?: InputMaybe<Scalars['Boolean']['input']>
   /** the groups description */
@@ -60085,7 +60061,6 @@ export interface UpdateGroupInput {
   oscalPartyUUID?: InputMaybe<Scalars['String']['input']>
   /** OSCAL role identifier used for role-based responsibility mapping */
   oscalRole?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   removeActionPlanBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeActionPlanEditorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeActionPlanViewerIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -60147,7 +60122,6 @@ export interface UpdateGroupInput {
   scimExternalID?: InputMaybe<Scalars['String']['input']>
   /** the SCIM group mailing list email */
   scimGroupMailing?: InputMaybe<Scalars['String']['input']>
-  settingID?: InputMaybe<Scalars['ID']['input']>
   /** tags associated with the object */
   tags?: InputMaybe<Array<Scalars['String']['input']>>
   updateGroupSettings?: InputMaybe<UpdateGroupSettingInput>
@@ -60169,10 +60143,8 @@ export interface UpdateGroupMembershipInput {
  * Input was generated by ent.
  */
 export interface UpdateGroupSettingInput {
-  clearGroup?: InputMaybe<Scalars['Boolean']['input']>
   clearSyncToGithub?: InputMaybe<Scalars['Boolean']['input']>
   clearSyncToSlack?: InputMaybe<Scalars['Boolean']['input']>
-  groupID?: InputMaybe<Scalars['ID']['input']>
   /** the policy governing ability to freely join a group, whether it requires an invitation, application, or either */
   joinPolicy?: InputMaybe<GroupSettingJoinPolicy>
   /** whether to sync group members to github groups */
@@ -60200,7 +60172,6 @@ export interface UpdateHushInput {
   clearKind?: InputMaybe<Scalars['Boolean']['input']>
   clearLastUsedAt?: InputMaybe<Scalars['Boolean']['input']>
   clearMetadata?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearSystemInternalID?: InputMaybe<Scalars['Boolean']['input']>
   /** a description of the hush value or purpose, such as github PAT */
   description?: InputMaybe<Scalars['String']['input']>
@@ -60215,7 +60186,6 @@ export interface UpdateHushInput {
   metadata?: InputMaybe<Scalars['Map']['input']>
   /** the logical name of the corresponding hush secret or it's general grouping */
   name?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   removeEventIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeFileIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeIntegrationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -60443,7 +60413,6 @@ export interface UpdateInternalPolicyInput {
   clearInternalPolicyKindName?: InputMaybe<Scalars['Boolean']['input']>
   clearManagementMode?: InputMaybe<Scalars['Boolean']['input']>
   clearNarratives?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearProcedures?: InputMaybe<Scalars['Boolean']['input']>
   clearPrograms?: InputMaybe<Scalars['Boolean']['input']>
   clearReviewDue?: InputMaybe<Scalars['Boolean']['input']>
@@ -60500,7 +60469,6 @@ export interface UpdateInternalPolicyInput {
   managementMode?: InputMaybe<InternalPolicyDocumentManagementMode>
   /** the name of the policy */
   name?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   removeAssetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeCommentIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -60555,12 +60523,10 @@ export interface UpdateInviteInput {
   clearEvents?: InputMaybe<Scalars['Boolean']['input']>
   clearExpires?: InputMaybe<Scalars['Boolean']['input']>
   clearGroups?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearOwnershipTransfer?: InputMaybe<Scalars['Boolean']['input']>
   clearSSOExempt?: InputMaybe<Scalars['Boolean']['input']>
   /** the expiration date of the invitation token which defaults to 14 days in the future from creation */
   expires?: InputMaybe<Scalars['Time']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** indicates if this invitation is for transferring organization ownership - when accepted, current owner becomes super admin and invitee becomes owner */
   ownershipTransfer?: InputMaybe<Scalars['Boolean']['input']>
   removeEventIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -60609,7 +60575,6 @@ export interface UpdateMappedControlInput {
   clearFromSubcontrols?: InputMaybe<Scalars['Boolean']['input']>
   clearIntegrationRuns?: InputMaybe<Scalars['Boolean']['input']>
   clearInternalNotes?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearRelation?: InputMaybe<Scalars['Boolean']['input']>
   clearSource?: InputMaybe<Scalars['Boolean']['input']>
   clearSystemInternalID?: InputMaybe<Scalars['Boolean']['input']>
@@ -60624,7 +60589,6 @@ export interface UpdateMappedControlInput {
   internalNotes?: InputMaybe<Scalars['String']['input']>
   /** the type of mapping between the two controls, e.g. subset, intersect, equal, superset */
   mappingType?: InputMaybe<MappedControlMappingType>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** description of how the two controls are related */
   relation?: InputMaybe<Scalars['String']['input']>
   removeBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -60753,10 +60717,8 @@ export interface UpdateNoteInput {
  */
 export interface UpdateNotificationInput {
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearReadAt?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** the time the notification was read */
   readAt?: InputMaybe<Scalars['DateTime']['input']>
   /** tags associated with the object */
@@ -60780,7 +60742,6 @@ export interface UpdateNotificationPreferenceInput {
   clearMetadata?: InputMaybe<Scalars['Boolean']['input']>
   clearMuteUntil?: InputMaybe<Scalars['Boolean']['input']>
   clearNotificationTemplate?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearPriority?: InputMaybe<Scalars['Boolean']['input']>
   clearProvider?: InputMaybe<Scalars['Boolean']['input']>
   clearQuietHoursEnd?: InputMaybe<Scalars['Boolean']['input']>
@@ -60806,7 +60767,6 @@ export interface UpdateNotificationPreferenceInput {
   /** mute notifications until this time */
   muteUntil?: InputMaybe<Scalars['Time']['input']>
   notificationTemplateID?: InputMaybe<Scalars['ID']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** optional priority override for this preference */
   priority?: InputMaybe<NotificationPreferencePriority>
   /** provider service for the channel, e.g. sendgrid, mailgun for email or workspace name for slack */
@@ -60909,12 +60869,10 @@ export interface UpdateNotificationTemplateInput {
  */
 export interface UpdateOauthGrantInput {
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearRevokedReason?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
   /** whether the grant is active, set to false to revoke the application's access */
   isActive?: InputMaybe<Scalars['Boolean']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** the reason the grant was revoked */
   revokedReason?: InputMaybe<Scalars['String']['input']>
   /** tags associated with the object */
@@ -60954,14 +60912,12 @@ export interface UpdateOrganizationBrandingSettingInput {
   backgroundColor?: InputMaybe<Scalars['String']['input']>
   clearBackgroundColor?: InputMaybe<Scalars['Boolean']['input']>
   clearFontFamily?: InputMaybe<Scalars['Boolean']['input']>
-  clearOrganization?: InputMaybe<Scalars['Boolean']['input']>
   clearPrimaryColor?: InputMaybe<Scalars['Boolean']['input']>
   clearSecondaryColor?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
   clearTextColor?: InputMaybe<Scalars['Boolean']['input']>
   /** the font family of the Organization */
   fontFamily?: InputMaybe<Scalars['String']['input']>
-  organizationID?: InputMaybe<Scalars['ID']['input']>
   /** the primary brand color of the Organization */
   primaryColor?: InputMaybe<Scalars['String']['input']>
   /** the secondary brand color of the Organization */
@@ -61072,7 +61028,6 @@ export interface UpdateOrganizationInput {
   avatarRemoteURL?: InputMaybe<Scalars['String']['input']>
   /** The time the user's (local) avatar was last updated */
   avatarUpdatedAt?: InputMaybe<Scalars['Time']['input']>
-  brandingSettingID?: InputMaybe<Scalars['ID']['input']>
   clearAPITokenCreators?: InputMaybe<Scalars['Boolean']['input']>
   clearAccessGrantCreators?: InputMaybe<Scalars['Boolean']['input']>
   clearActionPlanCreators?: InputMaybe<Scalars['Boolean']['input']>
@@ -61082,7 +61037,6 @@ export interface UpdateOrganizationInput {
   clearAvatarFile?: InputMaybe<Scalars['Boolean']['input']>
   clearAvatarRemoteURL?: InputMaybe<Scalars['Boolean']['input']>
   clearAvatarUpdatedAt?: InputMaybe<Scalars['Boolean']['input']>
-  clearBrandingSetting?: InputMaybe<Scalars['Boolean']['input']>
   clearCampaignCreators?: InputMaybe<Scalars['Boolean']['input']>
   clearCampaignManager?: InputMaybe<Scalars['Boolean']['input']>
   clearCampaignTargetCreators?: InputMaybe<Scalars['Boolean']['input']>
@@ -61142,7 +61096,6 @@ export interface UpdateOrganizationInput {
   clearRiskManager?: InputMaybe<Scalars['Boolean']['input']>
   clearSLADefinitionCreators?: InputMaybe<Scalars['Boolean']['input']>
   clearScanCreators?: InputMaybe<Scalars['Boolean']['input']>
-  clearSetting?: InputMaybe<Scalars['Boolean']['input']>
   clearShareLinkCreators?: InputMaybe<Scalars['Boolean']['input']>
   clearShareLinkManager?: InputMaybe<Scalars['Boolean']['input']>
   clearStandardCreators?: InputMaybe<Scalars['Boolean']['input']>
@@ -61261,7 +61214,6 @@ export interface UpdateOrganizationInput {
   removeVulnerabilityCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeWorkflowDefinitionCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeWorkflowManagerIDs?: InputMaybe<Array<Scalars['ID']['input']>>
-  settingID?: InputMaybe<Scalars['ID']['input']>
   /** tags associated with the object */
   tags?: InputMaybe<Array<Scalars['String']['input']>>
   updateOrgSettings?: InputMaybe<UpdateOrganizationSettingInput>
@@ -61313,7 +61265,6 @@ export interface UpdateOrganizationSettingInput {
   clearJitAllowedEmailDomains?: InputMaybe<Scalars['Boolean']['input']>
   clearMultifactorAuthEnforced?: InputMaybe<Scalars['Boolean']['input']>
   clearOidcDiscoveryEndpoint?: InputMaybe<Scalars['Boolean']['input']>
-  clearOrganization?: InputMaybe<Scalars['Boolean']['input']>
   clearPendingDeletionAt?: InputMaybe<Scalars['Boolean']['input']>
   clearSSOExemptDomains?: InputMaybe<Scalars['Boolean']['input']>
   clearSamlCert?: InputMaybe<Scalars['Boolean']['input']>
@@ -61347,7 +61298,6 @@ export interface UpdateOrganizationSettingInput {
   multifactorAuthEnforced?: InputMaybe<Scalars['Boolean']['input']>
   /** OIDC discovery URL for the SSO provider */
   oidcDiscoveryEndpoint?: InputMaybe<Scalars['String']['input']>
-  organizationID?: InputMaybe<Scalars['ID']['input']>
   /** when will this organization be deleted? usually this is after org has not added a payment method after n period */
   pendingDeletionAt?: InputMaybe<Scalars['DateTime']['input']>
   removeFileIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -61692,7 +61642,6 @@ export interface UpdateProcedureInput {
   clearInternalPolicies?: InputMaybe<Scalars['Boolean']['input']>
   clearManagementMode?: InputMaybe<Scalars['Boolean']['input']>
   clearNarratives?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearProcedureKind?: InputMaybe<Scalars['Boolean']['input']>
   clearProcedureKindName?: InputMaybe<Scalars['Boolean']['input']>
   clearPrograms?: InputMaybe<Scalars['Boolean']['input']>
@@ -61744,7 +61693,6 @@ export interface UpdateProcedureInput {
   managementMode?: InputMaybe<ProcedureDocumentManagementMode>
   /** the name of the procedure */
   name?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   procedureKindID?: InputMaybe<Scalars['ID']['input']>
   /** the kind of the procedure */
   procedureKindName?: InputMaybe<Scalars['String']['input']>
@@ -61849,7 +61797,6 @@ export interface UpdateProgramInput {
   clearNotes?: InputMaybe<Scalars['Boolean']['input']>
   clearObservationPeriodEndDate?: InputMaybe<Scalars['Boolean']['input']>
   clearObservationPeriodStartDate?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearProcedures?: InputMaybe<Scalars['Boolean']['input']>
   clearProgramKind?: InputMaybe<Scalars['Boolean']['input']>
   clearProgramKindName?: InputMaybe<Scalars['Boolean']['input']>
@@ -61884,7 +61831,6 @@ export interface UpdateProgramInput {
   observationPeriodEndDate?: InputMaybe<Scalars['Time']['input']>
   /** the start date of the observation period */
   observationPeriodStartDate?: InputMaybe<Scalars['Time']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   programKindID?: InputMaybe<Scalars['ID']['input']>
   /** the kind of the program */
   programKindName?: InputMaybe<Scalars['String']['input']>
@@ -62085,7 +62031,6 @@ export interface UpdateReportInput {
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
   clearBlockedGroups?: InputMaybe<Scalars['Boolean']['input']>
   clearEditors?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearReportKind?: InputMaybe<Scalars['Boolean']['input']>
   clearReportKindName?: InputMaybe<Scalars['Boolean']['input']>
   clearReportOwner?: InputMaybe<Scalars['Boolean']['input']>
@@ -62095,7 +62040,6 @@ export interface UpdateReportInput {
   clearVisibility?: InputMaybe<Scalars['Boolean']['input']>
   /** Name of this report */
   name?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** the saved query to be re-executed or shared */
   query?: InputMaybe<Scalars['String']['input']>
   removeBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -62502,9 +62446,7 @@ export interface UpdateSlaDefinitionInput {
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
   clearBlockedGroups?: InputMaybe<Scalars['Boolean']['input']>
   clearEditors?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   removeBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeEditorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** remediation service level agreement in days for the severity level */
@@ -62645,7 +62587,6 @@ export interface UpdateShareLinkInput {
   clearMaxUses?: InputMaybe<Scalars['Boolean']['input']>
   clearMessage?: InputMaybe<Scalars['Boolean']['input']>
   clearName?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearRevokedAt?: InputMaybe<Scalars['Boolean']['input']>
   /** the number of downloads the share link allows, zero for unlimited */
   maxUses?: InputMaybe<Scalars['Int']['input']>
@@ -62653,7 +62594,6 @@ export interface UpdateShareLinkInput {
   message?: InputMaybe<Scalars['String']['input']>
   /** a display name for the share link */
   name?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** when the share link was revoked */
   revokedAt?: InputMaybe<Scalars['Time']['input']>
 }
@@ -62682,7 +62622,6 @@ export interface UpdateStandardInput {
   clearIsPublic?: InputMaybe<Scalars['Boolean']['input']>
   clearLink?: InputMaybe<Scalars['Boolean']['input']>
   clearLogoFile?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearRevision?: InputMaybe<Scalars['Boolean']['input']>
   clearShortName?: InputMaybe<Scalars['Boolean']['input']>
   clearStandardType?: InputMaybe<Scalars['Boolean']['input']>
@@ -62713,7 +62652,6 @@ export interface UpdateStandardInput {
   logoFileID?: InputMaybe<Scalars['ID']['input']>
   /** the long name of the standard body */
   name?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   removeApplicablePlatformIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeControlIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeTrustCenterComplianceIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -62974,14 +62912,12 @@ export interface UpdateSubscriberInput {
   clearCampaignTargets?: InputMaybe<Scalars['Boolean']['input']>
   clearContact?: InputMaybe<Scalars['Boolean']['input']>
   clearEvents?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearPhoneNumber?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
   clearUser?: InputMaybe<Scalars['Boolean']['input']>
   contactID?: InputMaybe<Scalars['ID']['input']>
   /** email address of the subscriber */
   email?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** phone number of the subscriber */
   phoneNumber?: InputMaybe<Scalars['String']['input']>
   removeCampaignTargetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -63081,7 +63017,6 @@ export interface UpdateTagDefinitionInput {
   clearExternalID?: InputMaybe<Scalars['Boolean']['input']>
   clearIntegrationRuns?: InputMaybe<Scalars['Boolean']['input']>
   clearInternalNotes?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearSystemInternalID?: InputMaybe<Scalars['Boolean']['input']>
   /** The color of the tag definition in hex format */
   color?: InputMaybe<Scalars['String']['input']>
@@ -63091,7 +63026,6 @@ export interface UpdateTagDefinitionInput {
   externalID?: InputMaybe<Scalars['String']['input']>
   /** internal notes about the object creation, this field is only available to system admins */
   internalNotes?: InputMaybe<Scalars['String']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   removeIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** an internal identifier for the mapping, this field is only available to system admins */
   systemInternalID?: InputMaybe<Scalars['String']['input']>
@@ -63434,7 +63368,6 @@ export interface UpdateTrustCenterInput {
   clearCustomDomain?: InputMaybe<Scalars['Boolean']['input']>
   clearEditors?: InputMaybe<Scalars['Boolean']['input']>
   clearEmailTemplates?: InputMaybe<Scalars['Boolean']['input']>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearPirschAccessLink?: InputMaybe<Scalars['Boolean']['input']>
   clearPirschDomainID?: InputMaybe<Scalars['Boolean']['input']>
   clearPirschIdentificationCode?: InputMaybe<Scalars['Boolean']['input']>
@@ -63455,7 +63388,6 @@ export interface UpdateTrustCenterInput {
   customDomainID?: InputMaybe<Scalars['ID']['input']>
   /** delete a post from the trust center feed */
   deletePost?: InputMaybe<Scalars['ID']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** Pirsch access link */
   pirschAccessLink?: InputMaybe<Scalars['String']['input']>
   /** Pirsch domain ID */
@@ -63810,7 +63742,6 @@ export interface UpdateUserInput {
   scimPreferredLanguage?: InputMaybe<Scalars['String']['input']>
   /** the SCIM username for the user */
   scimUsername?: InputMaybe<Scalars['String']['input']>
-  settingID?: InputMaybe<Scalars['ID']['input']>
   /** the Subject of the user JWT */
   sub?: InputMaybe<Scalars['String']['input']>
   /** tags associated with the object */
@@ -63831,7 +63762,6 @@ export interface UpdateUserSettingInput {
   clearSilencedAt?: InputMaybe<Scalars['Boolean']['input']>
   clearSuspendedAt?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
-  clearUser?: InputMaybe<Scalars['Boolean']['input']>
   defaultOrgID?: InputMaybe<Scalars['ID']['input']>
   /** when delegation ends */
   delegateEndAt?: InputMaybe<Scalars['Time']['input']>
@@ -63853,7 +63783,6 @@ export interface UpdateUserSettingInput {
   suspendedAt?: InputMaybe<Scalars['Time']['input']>
   /** tags associated with the object */
   tags?: InputMaybe<Array<Scalars['String']['input']>>
-  userID?: InputMaybe<Scalars['ID']['input']>
 }
 
 /**
@@ -63904,10 +63833,8 @@ export interface UpdateVendorRiskScoreInput {
 export interface UpdateVendorScoringConfigInput {
   addVendorRiskScoreIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
-  clearOwner?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
   clearVendorRiskScores?: InputMaybe<Scalars['Boolean']['input']>
-  ownerID?: InputMaybe<Scalars['ID']['input']>
   /** org-custom question overrides and additions; system defaults from models.DefaultVendorScoringQuestions are merged at read time via VendorScoringQuestionsConfig.All() */
   questions?: InputMaybe<Scalars['VendorScoringQuestionsConfig']['input']>
   removeVendorRiskScoreIDs?: InputMaybe<Array<Scalars['ID']['input']>>

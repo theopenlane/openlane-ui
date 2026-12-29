@@ -15,7 +15,8 @@ import { riskRatingFromScore } from '@/lib/vendor-risk-rating'
 import { useVendorRiskThresholds } from '@/lib/graphql-hooks/vendor-scoring-config'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
-import { useStoredFileUrl } from '@/lib/graphql-hooks/stored-image'
+import { useImageFallback } from '@/hooks/useImageFallback'
+import { storedLogoUrl } from '@/lib/stored-image'
 import { vendorDisplayName } from '@/lib/graphql-hooks/entity'
 import { type VendorReviewFormData } from './use-vendor-review-form-schema'
 
@@ -27,7 +28,7 @@ type TVendorReviewContextPanelProps = {
 
 const VendorReviewContextPanel: React.FC<TVendorReviewContextPanelProps> = ({ vendor, form, isEditing }) => {
   const { convertToReadOnly } = usePlateEditor()
-  const logoUrl = useStoredFileUrl(vendor.logoFileID)
+  const logo = useImageFallback([storedLogoUrl(vendor.logoFileID)])
   const description = useMemo(() => (vendor.description ? convertToReadOnly(vendor.description) : null), [vendor.description, convertToReadOnly])
   const vendorName = vendorDisplayName(vendor)
   const draftRiskScore = form.watch('riskScore')
@@ -39,8 +40,8 @@ const VendorReviewContextPanel: React.FC<TVendorReviewContextPanelProps> = ({ ve
       <p className="text-lg font-medium">Context</p>
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
-          {logoUrl ? (
-            <Image src={logoUrl} alt={`${vendorName} logo`} width={40} height={40} unoptimized className="h-full w-full object-contain p-1" />
+          {logo.src ? (
+            <Image src={logo.src} onError={logo.onError} alt={`${vendorName} logo`} width={40} height={40} unoptimized className="h-full w-full object-contain p-1" />
           ) : (
             <Building2 size={20} className="text-muted-foreground" />
           )}

@@ -10,10 +10,9 @@ import {
 import { type TDiscussion, type TDiscussionUser } from '@theopenlane/ui/components/editor/plugins/discussion-kit.tsx'
 import { type TComment } from '@theopenlane/ui/components/ui/comment.tsx'
 import { parseCommentTextToChildren } from '@theopenlane/ui/components/editor/plugins/mention-serialize.ts'
-import { getAvatarImageSrc } from '@/components/shared/avatar/avatar'
+import { type AvatarEntityLike, avatarImageSources } from '@/components/shared/avatar/avatar'
 import { EMPTY_DISPLAY_NAME, resolveAuthor, UNKNOWN_AUTHOR_ID } from '@/lib/authors'
 import { useAuthorMaps } from '@/lib/graphql-hooks/authors'
-import { useStoredImages } from '@/lib/graphql-hooks/stored-image'
 import { getNodes } from '@/lib/graphql-hooks/connection'
 
 export type TDiscussionEntity = PolicyDiscussionFieldsFragment | ProcedureDiscussionFieldsFragment | RiskDiscussionFieldsFragment | SubcontrolDiscussionFieldsFragment | ControlDiscussionFieldsFragment
@@ -60,24 +59,12 @@ export const mapEntityDiscussions = (entity: TDiscussionEntity): TDiscussion[] =
     })
     .filter((d): d is TDiscussion => d !== null) ?? []
 
+const avatarUrlOf = (user: AvatarEntityLike): string | undefined => avatarImageSources(user).find(Boolean) ?? undefined
+
 export const useDiscussionUsers = (discussions: TDiscussion[], currentUser?: TCurrentUser): Record<string, TDiscussionUser> => {
   const authorIds = useMemo(() => Array.from(new Set(discussions.flatMap((discussion) => discussion.comments.map((comment) => comment.userId)))), [discussions])
 
   const { authorMaps } = useAuthorMaps(authorIds)
-
-  const authorAvatarFileIds = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          authorIds.flatMap((id) => {
-            const author = resolveAuthor(id, authorMaps)
-            return author.kind === 'user' && author.user.avatarLocalFileID ? [author.user.avatarLocalFileID] : []
-          }),
-        ),
-      ),
-    [authorIds, authorMaps],
-  )
-  const storedAvatars = useStoredImages('avatar', authorAvatarFileIds)
 
   return useMemo(() => {
     const users: Record<string, TDiscussionUser> = {}
@@ -86,7 +73,7 @@ export const useDiscussionUsers = (discussions: TDiscussion[], currentUser?: TCu
       users[currentUser.id] = {
         id: currentUser.id,
         name: currentUser.displayName || EMPTY_DISPLAY_NAME,
-        avatarUrl: getAvatarImageSrc(currentUser),
+        avatarUrl: avatarUrlOf(currentUser),
       }
     }
 
@@ -99,12 +86,12 @@ export const useDiscussionUsers = (discussions: TDiscussion[], currentUser?: TCu
       users[id] = {
         id,
         name: author.displayName,
-        avatarUrl: author.kind === 'user' ? (author.user.avatarLocalFileID && storedAvatars.urls[author.user.avatarLocalFileID]) || getAvatarImageSrc(author.user) : undefined,
+        avatarUrl: author.kind === 'user' ? avatarUrlOf(author.user) : undefined,
       }
     })
 
     return users
-  }, [authorIds, currentUser, authorMaps, storedAvatars])
+  }, [authorIds, currentUser, authorMaps])
 }
 
 export const getCommentedDiscussions = (entity: TDiscussionEntity | undefined) => getNodes(entity?.discussions).filter((discussion) => getNodes(discussion.comments).length > 0)

@@ -1,38 +1,56 @@
 import { gql } from 'graphql-request'
 
-export const GET_FILE_CONTENTS = gql`
-  query GetFileContents($where: FileWhereInput, $first: Int) {
-    files(where: $where, first: $first) {
+const STORED_IMAGE_LOCATION_FRAGMENT = gql`
+  fragment StoredImageLocation on File {
+    id
+    storagePath
+    detectedMimeType
+    detectedContentType
+    presignedURL @include(if: $withPresignedURL)
+  }
+`
+
+export const GET_STORED_FILE_LOCATION = gql`
+  ${STORED_IMAGE_LOCATION_FRAGMENT}
+  query GetStoredFileLocation($fileId: ID!, $withPresignedURL: Boolean!) {
+    files(where: { id: $fileId }, first: 1) {
       edges {
         node {
-          id
-          base64
+          ...StoredImageLocation
         }
       }
     }
   }
 `
 
-export const GET_AVATAR_FILE_CONTENTS = gql`
-  query GetAvatarFileContents($fileIds: [ID!]!, $first: Int!) {
-    orgMemberships(where: { hasUserWith: [{ avatarLocalFileIDIn: $fileIds }] }, first: $first) {
+export const GET_STORED_AVATAR_LOCATION = gql`
+  ${STORED_IMAGE_LOCATION_FRAGMENT}
+  query GetStoredAvatarLocation($fileId: ID!, $withPresignedURL: Boolean!) {
+    orgMemberships(where: { hasUserWith: [{ avatarLocalFileID: $fileId }] }, first: 1) {
       edges {
         node {
           user {
             avatarFile {
-              id
-              base64
+              ...StoredImageLocation
             }
           }
         }
       }
     }
-    groups(where: { avatarLocalFileIDIn: $fileIds, isManaged: false }, first: $first) {
+    organizations(where: { avatarLocalFileID: $fileId }, first: 1) {
       edges {
         node {
           avatarFile {
-            id
-            base64
+            ...StoredImageLocation
+          }
+        }
+      }
+    }
+    groups(where: { avatarLocalFileID: $fileId, isManaged: false }, first: 1) {
+      edges {
+        node {
+          avatarFile {
+            ...StoredImageLocation
           }
         }
       }

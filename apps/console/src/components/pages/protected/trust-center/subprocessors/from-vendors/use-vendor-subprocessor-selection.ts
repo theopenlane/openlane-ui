@@ -10,7 +10,6 @@ import { toVendorSubprocessorVariables, vendorSubprocessorName } from '@/compone
 import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { type TVendorSubprocessorCandidate, useCreateSubprocessor, useSubprocessorCatalog, useUpdateSubprocessor } from '@/lib/graphql-hooks/subprocessor'
 import { invalidateSubprocessorQueries, useCreateBulkTrustCenterSubprocessor, useTrustCenterSubprocessorLinks } from '@/lib/graphql-hooks/trust-center-subprocessor'
-import { useLoadStoredFileUrl } from '@/lib/graphql-hooks/stored-image'
 import { useAccountRolesMany, useOrganizationRoles } from '@/lib/query-hooks/permissions'
 import { canEdit, hasPermission } from '@/lib/authz/utils'
 import { AccessEnum } from '@/lib/authz/enums/access-enum'
@@ -73,7 +72,6 @@ export const useVendorSubprocessorSelection = () => {
   const selectedIds = useMemo(() => [...selected.keys()], [selected])
   const roleIds = useMemo(() => [...visibleIds, ...selectedIds], [visibleIds, selectedIds])
   const vendorRolesQuery = useAccountRolesMany({ objectType: ObjectTypes.ENTITY, ids: roleIds, enabled: !isAdding })
-  const loadLogoUrl = useLoadStoredFileUrl()
   const { mutateAsync: createSubprocessor } = useCreateSubprocessor()
   const { mutateAsync: updateSubprocessor } = useUpdateSubprocessor()
   const { mutateAsync: createBulkTrustCenterSubprocessor } = useCreateBulkTrustCenterSubprocessor()
@@ -163,7 +161,7 @@ export const useVendorSubprocessorSelection = () => {
       WRITE_CONCURRENCY,
       async (row) => {
         try {
-          const variables = await toVendorSubprocessorVariables(row.vendor, { linkVendor: row.linkVendor, logoUrl: await loadLogoUrl(row.vendor.logoFileID) })
+          const variables = await toVendorSubprocessorVariables(row.vendor, { linkVendor: row.linkVendor })
           const { id } = (await createSubprocessor(variables)).createSubprocessor.subprocessor
           nextResults.set(row.vendor.id, { id, name: vendorSubprocessorName(row.vendor), linked: row.linkVendor })
         } catch (error) {
