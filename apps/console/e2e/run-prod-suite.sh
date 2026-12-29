@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 PORT="${E2E_PORT:-3004}"
 BASE_URL="http://localhost:${PORT}"
 SERVER_LOG="${E2E_SERVER_LOG:-${TMPDIR:-/tmp}/openlane-e2e-prod-server.log}"
+WORKER_CONFIG=".cloudflare/output/v1/workers/default/worker.config.json"
 SERVER_PID=""
 
 cleanup() {
@@ -41,13 +42,21 @@ fi
 
 if [[ -z "${E2E_SKIP_BUILD:-}" ]]; then
   echo "==> building console (this needs several GB of RAM and a few minutes)"
-  COOKIE_PLAYWRIGHT_INSECURE=true bun run build
+  COOKIE_PLAYWRIGHT_INSECURE=true AUTH_TRUST_HOST=true bun run build:vinext
 else
   echo "==> E2E_SKIP_BUILD set — reusing the existing build"
 fi
 
-echo "==> starting production server on ${BASE_URL}"
-COOKIE_PLAYWRIGHT_INSECURE=true AUTH_TRUST_HOST=true bunx next start -p "$PORT" >"$SERVER_LOG" 2>&1 &
+for flag in COOKIE_PLAYWRIGHT_INSECURE AUTH_TRUST_HOST; do
+  if ! grep -qs "\"${flag}\":{\"type\":\"text\",\"value\":\"true\"}" "$WORKER_CONFIG"; then
+    echo "ERROR: ${flag}=true is missing from ${WORKER_CONFIG}. It is fixed at build time," >&2
+    echo "       so run this script without E2E_SKIP_BUILD to make an e2e build." >&2
+    exit 1
+  fi
+done
+
+echo "==> starting the built worker on ${BASE_URL}"
+bun run start:vinext --port "$PORT" --strictPort >"$SERVER_LOG" 2>&1 &
 SERVER_PID=$!
 
 for _ in $(seq 1 60); do

@@ -27,8 +27,9 @@ tasks:
     cmd: curl -fsSL https://bun.sh/install | bash
 
   build:
-    desc: build all apps and package
-    cmd: bun run build
+    dir: apps/console
+    desc: build the console for Cloudflare Workers with vinext
+    cmd: bun run build:vinext
 
   build:dev:
     dir: apps/console

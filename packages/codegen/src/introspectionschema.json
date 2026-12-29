@@ -90392,7 +90392,7 @@
           },
           {
             "name": "trustCenterDocIDs",
-            "description": null,
+            "description": "IDs of the trust center documents the accessGrant gives access to",
             "type": {
               "kind": "LIST",
               "name": null,
@@ -533961,7 +533961,7 @@
         "inputFields": [
           {
             "name": "addTrustCenterDocIDs",
-            "description": null,
+            "description": "IDs of the trust center documents to add to the accessGrant",
             "type": {
               "kind": "LIST",
               "name": null,
@@ -534016,18 +534016,6 @@
             "deprecationReason": null
           },
           {
-            "name": "clearTrustCenterDocs",
-            "description": null,
-            "type": {
-              "kind": "SCALAR",
-              "name": "Boolean",
-              "ofType": null
-            },
-            "defaultValue": null,
-            "isDeprecated": false,
-            "deprecationReason": null
-          },
-          {
             "name": "companyName",
             "description": "company of the person the grant is for",
             "type": {
@@ -534065,7 +534053,7 @@
           },
           {
             "name": "removeTrustCenterDocIDs",
-            "description": null,
+            "description": "IDs of the trust center documents to remove from the accessGrant",
             "type": {
               "kind": "LIST",
               "name": null,

@@ -78,6 +78,7 @@ const ROUTE_SCANS: Readonly<Record<string, RouteScan>> = {
   '/password-reset': { ready: (page) => page.getByText(/^Choose a new password$/) },
   '/verify': { ready: (page) => page.getByText(/Thank you for signing up/) },
   '/questionnaire': { ready: (page) => page.getByText(/unable to load questionnaire/i) },
+  '/questionnaire/[...slug]': { params: { slug: 'e2e-a11y' }, ready: heading(/^Questionnaire not found$/) },
   '/orgs/[slug]/sso': { params: { slug: 'e2e-a11y' } },
   '/oauth/consent': { ready: (page) => page.getByText(/^This link is missing its authorization request/) },
   '/oauth/complete': { ready: (page) => page.getByText(/^This authorization link expired or was already used/) },

@@ -36,6 +36,11 @@ itself. The stack is core's own compose files, this directory only adds the cons
    `localhost:3001` is the console, as on a laptop. Playwright's `--shard` splits the suite
    across the jobs; each writes a blob report and JUnit results as artifacts.
 
+   A retry of a `console e2e` job (automatic or by hand) reruns only the tests its previous
+   attempt failed or never reached. `apps/console/e2e/failed-tests-reporter.ts` writes that list
+   as an artifact, `../plugins/previous-failures` downloads it, and `run-shard.sh` passes it to
+   `--last-failed`. A spec file with serial tests reruns whole. With no list, the whole shard runs.
+
 4. **`billing e2e`** runs `billing-stripe-sandbox.spec.ts` and `billing-stripe-lifecycle.spec.ts` once, against the Stripe sandbox,
    in its own stack: the same plugins as `console e2e`, plus `docker-compose.billing.yml`.
    That file sets `CORE_SUBSCRIPTION_ENABLED`, `CORE_SUBSCRIPTION_PRIVATESTRIPEKEY` and
@@ -52,6 +57,8 @@ itself. The stack is core's own compose files, this directory only adds the cons
 
 5. **`HTML report`** merges the shards' blob reports into one Playwright report
    (`playwright-report/index.html` in the build artifacts, with traces for failures).
+   It includes every attempt, so a test that passed on a job retry is listed once per attempt.
+   The summary counts only its last result.
 6. **`test summary`** (`summarize.py`) adds one annotation per suite to every build: the
    title, then passed / failed / skipped counts, a link to the HTML report (e2e),
    and the failed test names in a collapsed list.

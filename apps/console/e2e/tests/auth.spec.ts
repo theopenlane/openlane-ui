@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { waitForHydration } from '../utils/hydration'
 import { CONFIRM_PASSWORD_INPUT, emailFor, LOGIN_EMAIL_INPUT, PASSWORD, PASSWORD_INPUT, SIGNUP_EMAIL_INPUT } from '../utils/constants'
 import { loginViaForm, waitForLoginMethodCheck } from '../utils/login'
 import { installRecaptchaShim } from '../utils/recaptcha'
@@ -205,7 +206,9 @@ test.describe('auth — supplemental form pages', () => {
     await page.goto('/forgot-password')
 
     const unknownEmail = `nobody-${Date.now().toString(36)}@example.invalid`
-    await page.getByPlaceholder(/email@domain\.com/i).fill(unknownEmail)
+    const email = page.getByPlaceholder(/email@domain\.com/i)
+    await waitForHydration(email)
+    await email.fill(unknownEmail)
     await page.getByRole('button', { name: /^send reset link$/i }).click()
 
     await expect(page.getByText(/Check your email for the reset link/i).first()).toBeVisible({ timeout: 15_000 })
@@ -217,7 +220,9 @@ test.describe('auth — supplemental form pages', () => {
     await installRecaptchaShim(page)
     await page.goto('/forgot-password')
 
-    await page.getByPlaceholder(/email@domain\.com/i).fill(`forgot-${Date.now().toString(36)}@example.com`)
+    const email = page.getByPlaceholder(/email@domain\.com/i)
+    await waitForHydration(email)
+    await email.fill(`forgot-${Date.now().toString(36)}@example.com`)
     await page.getByRole('button', { name: /^send reset link$/i }).click()
 
     await expect(page.getByText(/Check your email for the reset link/i).first()).toBeVisible({ timeout: 15_000 })
@@ -234,7 +239,9 @@ test.describe('auth — supplemental form pages', () => {
   test('/resend-verify submission redirects to /verify', async ({ page }) => {
     await page.goto('/resend-verify')
 
-    await page.getByPlaceholder(/jane\.doe@example\.com/i).fill(`resend-${Date.now().toString(36)}@example.com`)
+    const email = page.getByPlaceholder(/jane\.doe@example\.com/i)
+    await waitForHydration(email)
+    await email.fill(`resend-${Date.now().toString(36)}@example.com`)
     await page.getByRole('button', { name: /^resend verification$/i }).click()
 
     await expect(page).toHaveURL(/\/verify(\?|$)/, { timeout: 15_000 })
@@ -269,7 +276,9 @@ test.describe('auth — supplemental form pages', () => {
   test('/verify "Click here to resend" button navigates to /resend-verify', async ({ page }) => {
     await page.goto('/verify')
 
-    await page.getByRole('button', { name: /click here to resend/i }).click()
+    const resend = page.getByRole('button', { name: /click here to resend/i })
+    await waitForHydration(resend)
+    await resend.click()
 
     await expect(page).toHaveURL(/\/resend-verify(\?|$)/, { timeout: 10_000 })
   })

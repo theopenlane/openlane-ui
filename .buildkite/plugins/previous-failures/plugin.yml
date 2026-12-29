@@ -1,0 +1,7 @@
+name: previous-failures
+description: On a job retry, fetches the list of tests the previous attempt of this shard failed, so run-shard.sh can rerun only those
+author: https://github.com/theopenlane
+requirements: []
+configuration:
+  properties: {}
+  additionalProperties: false
