@@ -58,7 +58,6 @@ export const MembersTable = () => {
   const [searchTerm, setSearchTerm] = useState('')
   const [, copyToClipboard] = useCopyToClipboard()
   const { successNotification } = useNotification()
-  const [pagination, setPagination, resetPagination] = useOrgTablePagination(DEFAULT_PAGINATION, TableKeyEnum.MEMBER)
   const debouncedSearch = useDebounce(searchTerm, 300)
   const [orderBy, setOrderBy] = useOrgTableSort(TableKeyEnum.MEMBER, OrgMembershipOrderField, [
     {
@@ -100,11 +99,16 @@ export const MembersTable = () => {
     return result
   }, [filters, debouncedSearch, includeDeleted, searchingHistory, historyNames.data])
 
+  const isEnabled = filters !== null && (!searchingHistory || !historyNames.isPending)
+  const [pagination, setPagination] = useOrgTablePagination(DEFAULT_PAGINATION, TableKeyEnum.MEMBER, {
+    restorePage: { where: whereFilters, orderBy, ready: isEnabled },
+  })
+
   const { members, error, isLoading, paginationMeta } = useGetOrgMemberships({
     where: whereFilters,
     orderBy: orderBy,
     pagination,
-    enabled: !!filters && (!searchingHistory || !historyNames.isPending),
+    enabled: isEnabled,
   })
 
   const { exportMembers, isExporting } = useMembersExport({ where: whereFilters, orderBy, ssoEnforced, exemptDomains })
@@ -296,29 +300,16 @@ export const MembersTable = () => {
     ...(canManageMembers ? [actionsColumn] : []),
   ]
 
-  const handleSearchChange = (value: string) => {
-    setSearchTerm(value)
-    resetPagination()
-  }
-
-  const handleFilterChange = useCallback(
-    (nextFilters: ExtendedOrgMembershipWhereInput) => {
-      setFilters(nextFilters)
-      resetPagination()
-    },
-    [resetPagination],
-  )
-
   return (
     <div>
-      <TableEmptyStateProvider noun="member" searchTerm={searchTerm} onSearchChange={handleSearchChange}>
+      <TableEmptyStateProvider noun="member" searchTerm={searchTerm} onSearchChange={setSearchTerm}>
         <div className="flex items-center gap-2">
           <div className="grow">
             <MembersTableToolbar
               searching={isLoading}
-              setFilters={handleFilterChange}
+              setFilters={setFilters}
               searchTerm={searchTerm}
-              setSearchTerm={handleSearchChange}
+              setSearchTerm={setSearchTerm}
               hideFilter={canManageMembers && selectedMembers.length > 0}
               onExport={exportMembers}
               isExporting={isExporting}
