@@ -130,7 +130,7 @@ const handleRequest = async (req: NextAuthRequest) => {
   }
 
   if (isPublicPage) {
-    if (req.cookies.get('user_sso')) {
+    if (path === '/verify' || req.cookies.get('user_sso')) {
       return NextResponse.next()
     }
 
