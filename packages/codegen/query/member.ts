@@ -122,3 +122,30 @@ export const GET_ORG_MEMBER_NAMES = gql`
     }
   }
 `
+
+export const GET_ORG_MEMBER_GROUPS = gql`
+  query GetOrgMemberGroups($where: OrgMembershipWhereInput, $groupWhere: GroupWhereInput, $first: Int, $after: Cursor) {
+    orgMemberships(where: $where, first: $first, after: $after) {
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+      edges {
+        node {
+          id
+          user {
+            id
+            displayName
+            groups(where: $groupWhere, first: $first) {
+              edges {
+                node {
+                  id
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`

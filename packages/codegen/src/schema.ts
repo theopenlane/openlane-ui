@@ -7231,6 +7231,20 @@ export interface GetOrgMemberNamesQuery {
   orgMemberships: { edges: Array<{ node: { id: string; user: { id: string; displayName: string } } | null } | null> | null }
 }
 
+export type GetOrgMemberGroupsQueryVariables = Exact<{
+  where?: Types.OrgMembershipWhereInput | null | undefined
+  groupWhere?: Types.GroupWhereInput | null | undefined
+  first?: number | null | undefined
+  after?: any
+}>
+
+export interface GetOrgMemberGroupsQuery {
+  orgMemberships: {
+    pageInfo: { endCursor: any; hasNextPage: boolean }
+    edges: Array<{ node: { id: string; user: { id: string; displayName: string; groups: { edges: Array<{ node: { id: string } | null } | null> | null } } } | null } | null> | null
+  }
+}
+
 export type NarrativesWithFilterQueryVariables = Exact<{
   where?: Types.NarrativeWhereInput | null | undefined
   orderBy?: Array<Types.NarrativeOrder> | Types.NarrativeOrder | null | undefined
