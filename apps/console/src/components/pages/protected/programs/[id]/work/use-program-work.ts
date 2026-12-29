@@ -1,5 +1,6 @@
 'use client'
 
+import { useOrgMemberMap } from '@/lib/graphql-hooks/member'
 import { useMemo } from 'react'
 import {
   ControlOrderField,
@@ -189,7 +190,9 @@ export const useProgramWork = ({ programId, filters, search }: TUseProgramWorkAr
   const policyData = policiesEnabled ? policiesQuery.data : undefined
   const procedureData = proceduresEnabled ? proceduresQuery.data : undefined
 
-  const taskItems = useMemo(() => edgeNodes(taskData?.tasks).map((node) => toTaskWorkItem(node, new Date(overdueBefore).getTime())), [taskData, overdueBefore])
+  const tasks = useMemo(() => edgeNodes(taskData?.tasks), [taskData])
+  const { userMap } = useOrgMemberMap(tasks.map((task) => task.assigneeID))
+  const taskItems = useMemo(() => tasks.map((task) => toTaskWorkItem(task, new Date(overdueBefore).getTime(), userMap[task.assigneeID ?? ''] ?? task.assignee)), [tasks, overdueBefore, userMap])
   const controlItems = useMemo(() => edgeNodes(controlData?.controls).map(toControlWorkItem), [controlData])
   const evidenceItems = useMemo(() => edgeNodes(evidenceData?.evidences).map(toEvidenceWorkItem), [evidenceData])
   const policyItems = useMemo(() => edgeNodes(policyData?.internalPolicies).map(toPolicyWorkItem), [policyData])

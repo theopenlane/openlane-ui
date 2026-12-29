@@ -1,6 +1,6 @@
 import { type ColumnDef } from '@theopenlane/ui/table-types'
-import { type RiskRiskImpact, type RiskRiskLikelihood, type RiskRiskStatus, type RiskTableFieldsFragment, type User } from '@repo/codegen/src/schema.ts'
-import { type AuthorToken } from '@/lib/authors'
+import { type RiskRiskImpact, type RiskRiskLikelihood, type RiskRiskStatus, type RiskTableFieldsFragment } from '@repo/codegen/src/schema.ts'
+import { type AuthorToken, type AuthorUser } from '@/lib/authors'
 import React from 'react'
 import RiskLabel, { riskLikelihoodStyle } from '@/components/pages/protected/risks/risk-label.tsx'
 import { RiskScoreOfKind } from '../scoring/preferred-risk-score'
@@ -14,7 +14,7 @@ import { type RiskIncludeVars } from '@/lib/graphql-hooks/risk'
 import RiskResponsibilityCell from './risk-responsibility-cell'
 
 type Params = {
-  userMap: Record<string, User>
+  userMap: Record<string, AuthorUser>
   tokenMap?: Record<string, AuthorToken>
   convertToReadOnly?: (value: string, depth: number) => React.ReactNode
   selectedRisks: { id: string }[]

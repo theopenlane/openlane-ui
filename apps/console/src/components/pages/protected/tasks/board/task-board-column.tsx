@@ -1,5 +1,6 @@
 'use client'
 
+import { useOrgMemberMap } from '@/lib/graphql-hooks/member'
 import React, { useCallback, useEffect, useMemo } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import InfiniteScroll from '@theopenlane/ui/infinite-scroll'
@@ -33,6 +34,8 @@ const TaskBoardColumn = ({ status, whereFilter, orderByFilter, onHasTasksChange 
   const isDropTarget = isOver && !!draggedTask && canMoveTaskTo(draggedTask, status)
 
   const { tasks, isError, isLoading, paginationMeta, fetchNextPage } = useTasksWithFilterInfinite(columnArgs)
+  const { userMap } = useOrgMemberMap(tasks.map((task) => task.assigneeID))
+  const boardTasks = useMemo(() => tasks.map((task) => ({ ...task, assignee: userMap[task.assigneeID ?? ''] ?? task.assignee })), [tasks, userMap])
 
   const canEditTask = useCanEditObjects(
     ObjectTypes.TASK,
@@ -63,7 +66,7 @@ const TaskBoardColumn = ({ status, whereFilter, orderByFilter, onHasTasksChange 
         {!isError && !isLoading && tasks.length > 0 && (
           <InfiniteScroll pagination={CARD_DEFAULT_PAGINATION} onPaginationChange={handleLoadMore} paginationMeta={paginationMeta} pageSize={CARD_DEFAULT_PAGINATION.pageSize}>
             <div className="flex flex-col gap-3">
-              {tasks.map((task) => (
+              {boardTasks.map((task) => (
                 <DraggableTaskBoardCard key={task.id} task={task} disabled={!canEditTask(task.id)} />
               ))}
             </div>
