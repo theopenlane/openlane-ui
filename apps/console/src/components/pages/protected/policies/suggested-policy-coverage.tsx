@@ -16,7 +16,7 @@ const frameworkMatches = (docsFramework: string, orgFramework: string) => {
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, BookText, Lightbulb, X } from 'lucide-react'
-import { Card } from '@theopenlane/ui/cardpanel'
+import { Card, CardTitle } from '@theopenlane/ui/cardpanel'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@theopenlane/ui/dropdown-menu'
 import { useSuggestionsEnabled } from '@/hooks/useSuggestionsEnabled'
 import { useProgramFrameworkNames } from '@/lib/graphql-hooks/program'
@@ -134,7 +134,9 @@ export function SuggestedPolicyCoverage() {
               <Lightbulb size={18} className="text-[var(--color-warning)]" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold">Suggested policy coverage</h3>
+              <CardTitle as="h3" className="p-0">
+                Suggested policy coverage
+              </CardTitle>
               <p className="text-sm text-muted-foreground">
                 Based on your {orgFrameworks?.length ? <>frameworks ({orgFrameworks.join(', ')})</> : 'compliance program'}, we recommend coverage for the following policy topics. You don’t need a
                 separate policy for each topic. Policies can be combined as long as the required areas are covered.

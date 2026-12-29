@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import { Link } from '@/components/shared/link/link'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@radix-ui/react-collapsible'
 import { ChevronDown } from 'lucide-react'
-import { Card } from '@theopenlane/ui/cardpanel'
+import { Card, CardTitle } from '@theopenlane/ui/cardpanel'
 import { useGetControlById } from '@/lib/graphql-hooks/control'
 import { ControlIconMapper16 } from '@/components/shared/enum-mapper/control-enum'
 import { type ControlControlStatus } from '@repo/codegen/src/schema'
@@ -28,7 +28,9 @@ const ParentControlCard: React.FC<Props> = ({ controlId }) => {
     <Collapsible open={open} onOpenChange={setOpen}>
       <Card className="p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Parent control</h2>
+          <CardTitle as="h2" className="p-0">
+            Parent control
+          </CardTitle>
           <CollapsibleTrigger asChild>
             <button className="text-muted-foreground hover:text-foreground transition-colors" aria-label={open ? 'Collapse' : 'Expand'}>
               <ChevronDown size={18} className={`transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />

@@ -100,9 +100,7 @@ const TriageListRail: React.FC<Props> = ({
         </div>
         <div className="flex items-center gap-2">
           <Switch id="triage-group-by-cve" checked={groupByCve} onCheckedChange={onGroupByCveChange} />
-          <Label htmlFor="triage-group-by-cve" className="text-sm">
-            Group by CVE
-          </Label>
+          <Label htmlFor="triage-group-by-cve">Group by CVE</Label>
         </div>
       </div>
 

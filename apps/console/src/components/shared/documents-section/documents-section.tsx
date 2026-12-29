@@ -108,7 +108,7 @@ const DocumentsSection: React.FC<DocumentsSectionProps> = ({
   return (
     <div className="mt-5">
       <div className="flex items-center justify-between mb-3">
-        <p className="text-lg">Documents</p>
+        <p className="text-lg font-medium">Documents</p>
         <div className="flex items-center gap-2">
           {editAllowed && upload && <DocumentsUploadDialog {...upload} />}
           <Button

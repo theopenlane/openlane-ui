@@ -17,7 +17,7 @@ const ManagementRow = ({ icon, iconClassName, title, description, descriptionCla
       <div className="flex min-w-0 flex-1 items-start gap-4">
         <div className={cn('flex size-10 shrink-0 items-center justify-center rounded-full', iconClassName)}>{icon}</div>
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="text-base font-semibold">{title}</h3>
+          <h3 className="text-sm font-medium">{title}</h3>
           <p className={cn('text-sm text-muted-foreground', descriptionClassName)}>{description}</p>
         </div>
       </div>

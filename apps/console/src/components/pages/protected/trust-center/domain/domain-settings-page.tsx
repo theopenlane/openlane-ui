@@ -4,7 +4,7 @@ import Loading from '@/app/(protected)/trust-center/domain/loading'
 import { useCreateCustomDomain, useDeleteCustomDomain, useGetTrustCenter, useUpdateTrustCenterSetting, useValidateCustomDomain } from '@/lib/graphql-hooks/trust-center'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import { use, useEffect, useState } from 'react'
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import { Button } from '@theopenlane/ui/button'
 import { Switch } from '@theopenlane/ui/switch'
 import { Label } from '@theopenlane/ui/label'
@@ -334,7 +334,7 @@ const DomainSettingsPage = () => {
         <CardContent>
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-1">
-              <p className="text-base font-medium leading-6">Configure URL</p>
+              <CardTitle className="p-0">Configure URL</CardTitle>
               <p className="text-sm text-inverted-muted-foreground font-medium leading-6">
                 This is the link you&apos;ll send to customers so they can verify your security and compliance in real time
               </p>
@@ -360,7 +360,7 @@ const DomainSettingsPage = () => {
             <div className="flex items-start justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <span className="flex items-center gap-1.5">
-                  <Label htmlFor="hide-from-search-engines" className="text-base font-medium leading-6">
+                  <Label htmlFor="hide-from-search-engines" className="font-medium leading-6">
                     Hide from search engines
                   </Label>
                   <SystemTooltip
@@ -405,7 +405,7 @@ const DomainSettingsPage = () => {
               </div>
             )}
             <div className="flex flex-col gap-3">
-              <p className="text-base font-medium leading-6">Vanity Domain</p>
+              <p className="text-sm font-medium leading-6">Vanity Domain</p>
               {renderContent()}
               <p className="text-sm text-inverted-muted-foreground font-medium leading-6">
                 Enter a domain you own (e.g. trust.yourcompany.com). Once set, you&apos;ll need to configure DNS records with your domain provider to complete the setup.

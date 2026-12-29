@@ -1,7 +1,7 @@
 import { useGetControlCountsByStatus } from '@/lib/graphql-hooks/control'
 import { Badge } from '@theopenlane/ui/badge'
 import { Button } from '@theopenlane/ui/button'
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import { DonutChart } from '@theopenlane/ui/donut-chart'
 import { Settings2 } from 'lucide-react'
 import Link from 'next/link'
@@ -52,7 +52,7 @@ export const ControlsSummaryCard = () => {
   return (
     <Card className="p-6">
       <div className="flex justify-between items-center">
-        <p className="text-lg">Control status</p>
+        <CardTitle className="p-0">Control status</CardTitle>
         <Link href={`/controls?tab=table`} onClick={handleClick}>
           <Button variant="secondary" iconPosition="left" icon={<Settings2 size={16} />}>
             Go to controls

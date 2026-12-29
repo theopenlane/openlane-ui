@@ -117,10 +117,10 @@ export const PolicyEmptyActions = () => {
               <Icon className={`h-6 w-6 shrink-0 ${iconClassName}`} />
               <div className="flex-1">
                 <div className="flex items-center mb-2">
-                  <CardTitle className="text-base font-semibold p-0">{title}</CardTitle>
+                  <CardTitle className="p-0">{title}</CardTitle>
                   {badge}
                 </div>
-                <CardDescription className="text-sm text-muted-foreground p-0">{desc}</CardDescription>
+                <CardDescription className="p-0">{desc}</CardDescription>
               </div>
             </div>
             <div className="flex justify-end mt-4">

@@ -28,7 +28,7 @@ const UrlDisplay = ({ label, url, emptyText = 'Not available yet', className }: 
   return (
     <div className={cn('flex items-center gap-2', className)}>
       <div className="flex items-center gap-2 border rounded-md py-1 px-3 h-10 w-full min-w-0">
-        <Label className="text-sm text-inverted-muted-foreground font-medium leading-6 shrink-0">{label}</Label>
+        <Label className="text-inverted-muted-foreground font-medium leading-6 shrink-0">{label}</Label>
         <span className={cn('text-sm truncate', !url && 'text-inverted-muted-foreground')}>{url || emptyText}</span>
       </div>
       <Button type="button" onClick={handleCopy} variant="secondary" disabled={!url} aria-label={`Copy ${label}`} icon={<Copy size={14} />} iconPosition="center" />

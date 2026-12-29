@@ -125,7 +125,7 @@ const SubscribersPage = () => {
         <CardContent className="pt-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <Label htmlFor={allowSubscribersId} className="text-sm font-medium">
+              <Label htmlFor={allowSubscribersId} className="font-medium">
                 Allow new subscribers
               </Label>
               <p className="mt-1 text-sm text-muted-foreground">When enabled, visitors can subscribe from your trust center to receive update emails.</p>

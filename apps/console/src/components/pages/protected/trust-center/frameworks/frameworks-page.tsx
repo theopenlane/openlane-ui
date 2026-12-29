@@ -311,9 +311,7 @@ export default function FrameworksPage() {
                 resetPagination()
               }}
             />
-            <Label className="text-sm" htmlFor="hide-unselected">
-              Hide unselected
-            </Label>
+            <Label htmlFor="hide-unselected">Hide unselected</Label>
           </div>
 
           <div className="flex gap-2">

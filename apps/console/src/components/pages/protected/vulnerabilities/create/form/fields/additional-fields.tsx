@@ -138,7 +138,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
     <div className="space-y-6">
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Details</CardTitle>
+          <CardTitle className="p-0">Details</CardTitle>
           <CardDescription className="p-0">Identifiers and classification for the vulnerability</CardDescription>
         </CardHeader>
         <CardContent>
@@ -165,7 +165,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {hasPackageDetails && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-md p-0">Package Details</CardTitle>
+            <CardTitle className="p-0">Package Details</CardTitle>
             <CardDescription className="p-0">Affected package and patched version information</CardDescription>
           </CardHeader>
           <CardContent>
@@ -192,7 +192,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
         <CardHeader className="pb-2">
           <div className="flex items-start justify-between">
             <div>
-              <CardTitle className="text-md p-0">Risk Scores</CardTitle>
+              <CardTitle className="p-0">Risk Scores</CardTitle>
               <CardDescription className="p-0">Severity, scoring, and remediation timeline</CardDescription>
             </div>
             {riskScoresAction}
@@ -224,7 +224,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Scope</CardTitle>
+          <CardTitle className="p-0">Scope</CardTitle>
           <CardDescription className="p-0">Environment and audit scope for this vulnerability</CardDescription>
         </CardHeader>
         <CardContent>
@@ -241,7 +241,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Assignment</CardTitle>
+          <CardTitle className="p-0">Assignment</CardTitle>
           <CardDescription className="p-0">People responsible for triaging and reviewing this vulnerability</CardDescription>
         </CardHeader>
         <CardContent>
@@ -288,7 +288,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">External Reference</CardTitle>
+          <CardTitle className="p-0">External Reference</CardTitle>
           <CardDescription className="p-0">Links and ownership from the source system</CardDescription>
         </CardHeader>
         <CardContent>
@@ -304,7 +304,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Flags</CardTitle>
+          <CardTitle className="p-0">Flags</CardTitle>
           <CardDescription className="p-0">Lifecycle and disclosure state</CardDescription>
         </CardHeader>
         <CardContent>
@@ -319,7 +319,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {isDismissed && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-md p-0">Dismissal</CardTitle>
+            <CardTitle className="p-0">Dismissal</CardTitle>
             <CardDescription className="p-0">Why this vulnerability was dismissed</CardDescription>
           </CardHeader>
           <CardContent>

@@ -22,7 +22,7 @@ const ProgramTypeSelect = ({ autoName = true }: { autoName?: boolean }) => {
       rules={{ required: 'Program type is required' }}
       render={({ field }) => (
         <FormItem>
-          <FormLabel className="mb-1.5 block text-sm">
+          <FormLabel className="mb-1.5 block">
             Program Type<span className="text-red-500"> *</span>
           </FormLabel>
 

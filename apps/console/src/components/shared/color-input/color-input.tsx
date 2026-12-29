@@ -67,9 +67,7 @@ export const ColorInput = memo(({ label, value, onChange, disabled, emptyLabel }
 
   return (
     <div className="flex flex-col gap-1 w-full">
-      <Label htmlFor={textInputId} className="text-sm">
-        {label}
-      </Label>
+      <Label htmlFor={textInputId}>{label}</Label>
       <div className="flex items-center gap-2 w-full border rounded-md px-2 bg-input">
         <div className="group relative size-6 shrink-0">
           <Input

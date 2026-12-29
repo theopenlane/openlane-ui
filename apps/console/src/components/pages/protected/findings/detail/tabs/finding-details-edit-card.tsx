@@ -33,7 +33,7 @@ const FindingDetailsEditCard: React.FC<{ finding: FindingDetailNode }> = ({ find
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-base p-0">Details</CardTitle>
+        <CardTitle className="p-0">Details</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

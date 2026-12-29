@@ -2,7 +2,7 @@
 import { useGetTrustCenter, useGetTrustCenterLastUpdated, useGetTrustCenterPosts } from '@/lib/graphql-hooks/trust-center'
 import { useGetTrustCenterDocs } from '@/lib/graphql-hooks/trust-center-doc'
 import { formatDate } from '@/utils/date'
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import { PageHeading } from '@theopenlane/ui/page-heading'
 import { Brush, Globe, Megaphone, Server, Upload } from 'lucide-react'
 import { LivePreview, OVERVIEW_URL_CARD_WIDTH } from './live-preview'
@@ -70,7 +70,7 @@ const OverviewPage: React.FC = () => {
               ) : (
                 <Card>
                   <CardContent className="flex flex-col gap-2">
-                    <p className="text-xl font-medium leading-7">Latest Updates</p>
+                    <CardTitle className="p-0">Latest Updates</CardTitle>
                     {isLoadingPosts ? (
                       <div role="status" aria-live="polite" aria-label="Loading updates" className="flex flex-col gap-3 py-1">
                         <SkeletonRows count={3} height={56} />
@@ -96,7 +96,7 @@ const OverviewPage: React.FC = () => {
 
             <Card>
               <CardContent className="flex flex-col gap-2">
-                <p className="text-xl font-medium leading-7">Suggested Actions</p>
+                <CardTitle className="p-0">Suggested Actions</CardTitle>
                 <div className="flex flex-row gap-3 flex-wrap">
                   {!trustCenter?.customDomain && (
                     <SuggestedActionCard

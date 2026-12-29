@@ -22,9 +22,7 @@ export const DomainSelectField = ({ id, domains, value, onValueChange, disabled 
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} className="text-sm">
-        Domain
-      </Label>
+      <Label htmlFor={id}>Domain</Label>
       <Select value={value} onValueChange={onValueChange} disabled={disabled || hasSingleDomain}>
         <SelectTrigger id={id}>
           <SelectValue placeholder="Select a domain" />

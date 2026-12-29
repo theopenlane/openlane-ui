@@ -31,7 +31,7 @@ export const ScanFoundSummary = ({ hostname, systemsCount, assetsCount, vendorsC
 
   return (
     <Card className="mt-6 mb-6">
-      <CardTitle className="text-xl py-3">Here&apos;s what we found</CardTitle>
+      <CardTitle className="py-3">Here&apos;s what we found</CardTitle>
       <CardDescription className="pb-3">We scanned {hostname} and found the following. Review and edit each section as you go.</CardDescription>
       <Separator separatorClass="bg-border" />
       <CardContent className="grid grid-cols-2 gap-2 p-4 sm:grid-cols-4">

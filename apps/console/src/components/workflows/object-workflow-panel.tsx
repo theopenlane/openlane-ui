@@ -162,7 +162,7 @@ export const ObjectWorkflowPanel = ({ objectId, objectType, objectLabel }: Objec
       <CardHeader className="pb-0">
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="p-0 text-lg flex items-center gap-2">
+            <CardTitle className="p-0 flex items-center gap-2">
               <Clock className="h-5 w-5 text-amber-500" />
               {headerTitle}
             </CardTitle>

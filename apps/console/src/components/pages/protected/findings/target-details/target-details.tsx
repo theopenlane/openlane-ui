@@ -9,7 +9,7 @@ import { isOneOf } from '@/utils/type-guards'
 export const CardSectionHeader: React.FC<{ title: string; description: string; action?: React.ReactNode }> = ({ title, description, action }) => (
   <div className="flex items-start justify-between gap-3">
     <div>
-      <CardTitle className="p-0 text-base">{title}</CardTitle>
+      <CardTitle className="p-0">{title}</CardTitle>
       <CardDescription className="p-0">{description}</CardDescription>
     </div>
     {action}

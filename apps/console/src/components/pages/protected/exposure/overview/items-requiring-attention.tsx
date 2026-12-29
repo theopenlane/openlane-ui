@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import { DataTable } from '@theopenlane/ui/data-table'
 import { TableKeyEnum } from '@theopenlane/ui/table-key'
 import { AlertTriangle } from 'lucide-react'
@@ -139,7 +139,7 @@ const ItemsRequiringAttention = ({ items, isLoading }: Props) => {
     <Card>
       <CardContent className="pt-6">
         <div className="flex items-center justify-between mb-4">
-          <p className="text-xl font-medium leading-7">Items Requiring Attention</p>
+          <CardTitle className="p-0">Items Requiring Attention</CardTitle>
         </div>
         {isLoading ? (
           <div className="space-y-2">

@@ -38,7 +38,7 @@ export const NdaApprovalGroupCard = ({ selectedGroup, canEdit, disabled, onSelec
     <Card className="mt-3">
       <CardContent className="space-y-4">
         <div>
-          <Label className="text-sm font-medium">
+          <Label className="font-medium">
             Approval Group <span className="text-muted-foreground font-normal">(Optional)</span>
           </Label>
           <p className="mt-1 text-sm text-muted-foreground">If no group is selected, approval request emails will be sent to all Owners, Super Admins, and Admins in the organization.</p>

@@ -45,7 +45,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({ isEditing, i
     <div className="space-y-6">
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Details</CardTitle>
+          <CardTitle className="p-0">Details</CardTitle>
           <CardDescription className="p-0">Title, status, priority, and owner of the action plan</CardDescription>
         </CardHeader>
         <CardContent>
@@ -64,7 +64,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({ isEditing, i
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Content</CardTitle>
+          <CardTitle className="p-0">Content</CardTitle>
           <CardDescription className="p-0">Description of the action plan</CardDescription>
         </CardHeader>
         <CardContent>
@@ -87,7 +87,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({ isEditing, i
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Schedule</CardTitle>
+          <CardTitle className="p-0">Schedule</CardTitle>
           <CardDescription className="p-0">Due dates and review frequency</CardDescription>
         </CardHeader>
         <CardContent>

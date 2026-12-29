@@ -712,7 +712,7 @@ const SSOPage = () => {
                         render={({ field }) => (
                           <FormItem className="flex flex-col pt-2">
                             <div className="flex items-center space-x-2">
-                              <Label htmlFor="identityProvider" className="text-sm font-medium w-48 shrink-0">
+                              <Label htmlFor="identityProvider" className="font-medium w-48 shrink-0">
                                 Identity Provider
                               </Label>
                               <Select onValueChange={setDefaultProviderEndpoint} value={field.value}>
@@ -747,7 +747,7 @@ const SSOPage = () => {
                         render={({ field }) => (
                           <FormItem className="flex flex-col">
                             <div className="flex items-center space-x-2">
-                              <Label htmlFor="identityProviderClientID" className="text-sm font-medium w-48 shrink-0">
+                              <Label htmlFor="identityProviderClientID" className="font-medium w-48 shrink-0">
                                 Client ID
                               </Label>
                               <FormControl className="flex-1">
@@ -765,7 +765,7 @@ const SSOPage = () => {
                         render={({ field }) => (
                           <FormItem className="flex flex-col space-y-1">
                             <div className="flex items-center space-x-2">
-                              <Label htmlFor="identityProviderClientSecret" className="text-sm font-medium w-48 shrink-0">
+                              <Label htmlFor="identityProviderClientSecret" className="font-medium w-48 shrink-0">
                                 Client Secret
                               </Label>
                               <FormControl className="flex-1">
@@ -790,7 +790,7 @@ const SSOPage = () => {
                         render={({ field }) => (
                           <FormItem className="flex flex-col space-y-1">
                             <div className="flex items-center space-x-2">
-                              <Label htmlFor="oidcDiscoveryEndpoint" className="text-sm font-medium w-48 shrink-0">
+                              <Label htmlFor="oidcDiscoveryEndpoint" className="font-medium w-48 shrink-0">
                                 OIDC Discovery Endpoint
                               </Label>
                               <FormControl className="flex-1">
@@ -852,7 +852,7 @@ const SSOPage = () => {
               {isSSOConfigured && (
                 <div className="border-t mt-4 pt-4 space-y-3">
                   <div className="space-y-0.5">
-                    <Label className="text-sm font-medium">Exempt Domains</Label>
+                    <Label className="font-medium">Exempt Domains</Label>
                     <p className="text-xs text-muted-foreground">Users with email addresses matching these domains are exempt from SSO enforcement. Changes are saved immediately.</p>
                   </div>
                   <DomainListEditor

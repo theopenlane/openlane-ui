@@ -10,9 +10,9 @@ const CardHeader = ({ className, ref, ...props }: React.HTMLAttributes<HTMLDivEl
   <div ref={ref} className={cn('flex flex-col space-y-1.5 p-6', className)} {...props} />
 )
 
-const CardTitle = ({ className, ref, ...props }: React.HTMLAttributes<HTMLDivElement> & { ref?: React.Ref<HTMLDivElement> }) => (
-  <div ref={ref} className={cn('text-2xl font-semibold leading-none tracking-tight px-6 py-5', className)} {...props} />
-)
+type CardTitleProps = React.ComponentProps<'div'> & { as?: 'div' | 'h2' | 'h3' | 'p' }
+
+const CardTitle = ({ as: Component = 'div', className, ...props }: CardTitleProps) => <Component className={cn('text-lg font-medium px-6 py-5', className)} {...props} />
 
 const CardDescription = ({ className, ref, ...props }: React.HTMLAttributes<HTMLDivElement> & { ref?: React.Ref<HTMLDivElement> }) => (
   <div ref={ref} className={cn('text-sm text-muted-foreground px-6', className)} {...props} />

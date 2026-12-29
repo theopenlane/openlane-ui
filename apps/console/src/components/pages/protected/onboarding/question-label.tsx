@@ -21,7 +21,7 @@ export const QuestionLabel: React.FC<{ question: OnboardingQuestion; htmlFor?: s
   if (!question.label) return null
 
   return (
-    <Label htmlFor={htmlFor} className="font-semibold text-sm">
+    <Label htmlFor={htmlFor} className="font-semibold">
       <span className="inline-flex items-center gap-1.5">
         {question.label}
         {question.required && <span className="text-red-500">*</span>}

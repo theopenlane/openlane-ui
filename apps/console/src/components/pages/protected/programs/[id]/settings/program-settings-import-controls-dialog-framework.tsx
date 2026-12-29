@@ -116,15 +116,13 @@ const ImportControlsDialogFramework = ({ setSelectedItems, selectedItems, select
                 {frameworks.map((framework) => (
                   <div key={framework.id} className="flex items-center space-x-2">
                     <Checkbox id={framework.id} checked={selectedFrameworkIds.includes(framework.id)} onCheckedChange={() => handleToggle(framework.id)} />
-                    <Label htmlFor={framework.id} className="text-sm">
-                      {framework.shortName}
-                    </Label>
+                    <Label htmlFor={framework.id}>{framework.shortName}</Label>
                   </div>
                 ))}
                 {!!customControls.length && (
                   <div className="flex items-center space-x-2">
                     <Checkbox checked={customSelected} onCheckedChange={() => setCustomSelected((prev) => !prev)} />
-                    <Label className="text-sm">{'CUSTOM'}</Label>
+                    <Label>{'CUSTOM'}</Label>
                   </div>
                 )}
               </div>

@@ -268,7 +268,7 @@ const ApplyWatermarkSheet = ({ watermarkConfig }: ApplyWatermarkSheetProps) => {
               {selected === WatermarkTypeEnum.TEXT && (
                 <div className="flex gap-7">
                   <div className="flex flex-col gap-3 w-full">
-                    <Label className="text-sm">Text watermark</Label>
+                    <Label>Text watermark</Label>
                     <Input {...register('text')} placeholder="Enter watermark text…" />
                   </div>
                 </div>
@@ -286,11 +286,11 @@ const ApplyWatermarkSheet = ({ watermarkConfig }: ApplyWatermarkSheetProps) => {
 
                     <AccordionContent className="mt-4 grid grid-cols-2 gap-4">
                       <div className="flex flex-col gap-1">
-                        <Label className="text-sm">Font size</Label>
+                        <Label>Font size</Label>
                         <Input type="number" {...register('fontSize', { setValueAs: toOptionalNumber })} />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <Label className="text-sm">Font family</Label>
+                        <Label>Font family</Label>
                         <Controller
                           control={control}
                           name="font"
@@ -315,12 +315,12 @@ const ApplyWatermarkSheet = ({ watermarkConfig }: ApplyWatermarkSheetProps) => {
                       </div>
 
                       <div className="flex flex-col gap-1">
-                        <Label className="text-sm">Opacity</Label>
+                        <Label>Opacity</Label>
                         <Input type="number" step="0.05" min={0} max={1} {...register('opacity', { setValueAs: toOptionalNumber })} />
                       </div>
 
                       <div className="flex flex-col gap-1">
-                        <Label className="text-sm">Rotation (°)</Label>
+                        <Label>Rotation (°)</Label>
                         <Input type="number" {...register('rotation', { setValueAs: toOptionalNumber })} />
                       </div>
                     </AccordionContent>

@@ -41,7 +41,7 @@ export const UploadField = ({ initialUrl }: { initialUrl?: string | null }) => {
 
   return (
     <div>
-      <Label className="mb-2 block text-sm">Logo</Label>
+      <Label className="mb-2 block">Logo</Label>
 
       <div className="flex gap-4">
         <div className="mb-3 flex h-[150px] w-[150px] items-center justify-center rounded-md border">

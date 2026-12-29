@@ -62,7 +62,7 @@ const PasskeySection = ({ userData }: { userData: GetUserProfileQuery | undefine
             <div className="flex flex-col">
               <div className="p-3 border-b">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-lg">Passkeys {passKeyConfig?.badge}</h2>
+                  <h2 className="text-sm font-medium">Passkeys {passKeyConfig?.badge}</h2>
                 </div>
                 <div className="flex items-center justify-between">
                   <span>{passKeyConfig?.text}</span>

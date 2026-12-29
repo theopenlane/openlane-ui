@@ -68,7 +68,7 @@ export const LogoField = ({ onFileUpload, isEditing, fallbackPreviewSrc }: Props
 
       <div className="flex gap-7 pt-2">
         <div>
-          <Label className="mb-2 block text-sm"> {isEditing ? 'Preview' : 'Logo'}</Label>
+          <Label className="mb-2 block"> {isEditing ? 'Preview' : 'Logo'}</Label>
           <div className="flex h-[110px] w-[110px] items-center justify-center rounded-md border border-muted bg-background overflow-hidden">
             {previewSrc ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -86,7 +86,7 @@ export const LogoField = ({ onFileUpload, isEditing, fallbackPreviewSrc }: Props
           <div className="flex-1">
             {uploadMode === 'file' ? (
               <>
-                <Label className="mb-2 block text-sm">Upload Logo</Label>
+                <Label className="mb-2 block">Upload Logo</Label>
                 <FileUpload
                   onFileUpload={onFileUpload}
                   acceptedFileTypes={['image/jpeg', 'image/png', 'image/svg+xml']}
@@ -98,7 +98,7 @@ export const LogoField = ({ onFileUpload, isEditing, fallbackPreviewSrc }: Props
               </>
             ) : (
               <>
-                <Label className="mb-2 block text-sm">Logo URL</Label>
+                <Label className="mb-2 block">Logo URL</Label>
                 <Input {...register('logoUrl')} placeholder="https://example.com/logo.png" className="w-full" />
                 <FormMessage error={errors.logoUrl} />
               </>

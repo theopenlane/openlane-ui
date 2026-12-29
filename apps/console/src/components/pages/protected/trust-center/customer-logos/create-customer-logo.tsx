@@ -6,7 +6,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Button } from '@theopenlane/ui/button'
 import { Input } from '@theopenlane/ui/input'
 import { Label } from '@theopenlane/ui/label'
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import FileUpload from '@/components/shared/file-upload/file-upload'
 import { useNotification } from '@/hooks/useNotification'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
@@ -56,7 +56,9 @@ const CreateCustomerLogo = ({ trustCenterID, logoBackground, onCreated }: Create
     <Card>
       <CardContent className="pt-6">
         <div className="mb-6">
-          <h2 className="text-lg font-semibold">Add Customer</h2>
+          <CardTitle as="h2" className="p-0">
+            Add Customer
+          </CardTitle>
           <p className="text-sm text-muted-foreground">Add customer logos and links to your Trust Center.</p>
         </div>
 
@@ -92,12 +94,12 @@ const CreateCustomerLogo = ({ trustCenterID, logoBackground, onCreated }: Create
 
             <div className="flex gap-7 pt-2">
               <div>
-                <Label className="mb-2 block text-sm">Preview</Label>
+                <Label className="mb-2 block">Preview</Label>
                 <CustomerLogoTile background={logoBackground} src={uploadedLogo?.url} alt="Logo preview" placeholder={<Eye className="h-6 w-6" />} className="size-[110px]" />
               </div>
 
               <div className="flex-1">
-                <Label className="mb-2 block text-sm">Upload Logo</Label>
+                <Label className="mb-2 block">Upload Logo</Label>
                 <FileUpload
                   key={uploadResetKey}
                   acceptedFileTypes={['image/jpeg', 'image/png', 'image/svg+xml']}

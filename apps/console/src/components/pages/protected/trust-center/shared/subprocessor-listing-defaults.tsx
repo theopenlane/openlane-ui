@@ -34,7 +34,7 @@ export const SubprocessorListingDefaults: React.FC<TSubprocessorListingDefaultsP
           <CountryDropdown ariaLabel="Default countries" value={defaults.countries} onChange={(countries) => onChange((current) => ({ ...current, countries }))} placeholder="Select countries" />
         </div>
         <div className="flex min-w-0 flex-col gap-2">
-          <Label htmlFor={categoryId} className="text-sm font-medium">
+          <Label htmlFor={categoryId} className="font-medium">
             Category
           </Label>
           <CreatableCustomTypeEnumSelect

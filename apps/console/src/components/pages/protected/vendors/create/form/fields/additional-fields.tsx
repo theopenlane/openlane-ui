@@ -55,7 +55,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* General Information */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">General Information</CardTitle>
+          <CardTitle className="p-0">General Information</CardTitle>
           <CardDescription className="p-0">Basic details of the vendor including the display name and relevant links</CardDescription>
         </CardHeader>
         <CardContent>
@@ -93,7 +93,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* Status & Relationship */}
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-md p-0">Status</CardTitle>
+          <CardTitle className="p-0">Status</CardTitle>
           <CardDescription className="p-0">Status and relationship details</CardDescription>
         </CardHeader>
         <CardContent>
@@ -115,7 +115,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* Audit Scope */}
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-md p-0">Audit Scope</CardTitle>
+          <CardTitle className="p-0">Audit Scope</CardTitle>
           <CardDescription className="p-0">Where and how the vendor is used for audit purposes</CardDescription>
         </CardHeader>
         <CardContent>
@@ -143,7 +143,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* Review & Ownership */}
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-md p-0">Review & Ownership</CardTitle>
+          <CardTitle className="p-0">Review & Ownership</CardTitle>
           <CardDescription className="p-0">Review and ownership details</CardDescription>
         </CardHeader>
         <CardContent>
@@ -188,7 +188,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* Billing & Contract */}
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-md p-0">Billing and Contract</CardTitle>
+          <CardTitle className="p-0">Billing and Contract</CardTitle>
           <CardDescription className="p-0">Financial and contract details for the vendor</CardDescription>
         </CardHeader>
         <CardContent>
@@ -219,7 +219,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* Security */}
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-md p-0">Security</CardTitle>
+          <CardTitle className="p-0">Security</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="mb-2 grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -254,7 +254,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* Risk & Tier */}
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-md p-0">Risk Review</CardTitle>
+          <CardTitle className="p-0">Risk Review</CardTitle>
           <CardDescription className="p-0">Risk review details including tier, rating, and score</CardDescription>
         </CardHeader>
         <CardContent>

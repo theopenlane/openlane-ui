@@ -63,7 +63,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
     <div className="space-y-6">
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Details</CardTitle>
+          <CardTitle className="p-0">Details</CardTitle>
           <CardDescription className="p-0">Type, status, and schedule for the scan</CardDescription>
         </CardHeader>
         <CardContent>
@@ -95,7 +95,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Scope</CardTitle>
+          <CardTitle className="p-0">Scope</CardTitle>
           <CardDescription className="p-0">Environment and audit scope for this scan</CardDescription>
         </CardHeader>
         <CardContent>
@@ -108,7 +108,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Assignment</CardTitle>
+          <CardTitle className="p-0">Assignment</CardTitle>
           <CardDescription className="p-0">People responsible for this scan</CardDescription>
         </CardHeader>
         <CardContent>

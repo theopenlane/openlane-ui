@@ -23,7 +23,7 @@ import { SubcontrolControlSource, SubcontrolControlStatus, type SubcontrolWhereI
 import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { objectToSnakeCase } from '@/utils/strings'
-import { Card } from '@theopenlane/ui/cardpanel'
+import { Card, CardTitle } from '@theopenlane/ui/cardpanel'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@radix-ui/react-collapsible'
 import { ChevronDown } from 'lucide-react'
 import { useSession } from 'next-auth/react'
@@ -131,7 +131,9 @@ const SubcontrolsTable: React.FC = () => {
       <Card className="p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <h2 className="text-lg font-semibold">Subcontrols</h2>
+            <CardTitle as="h2" className="p-0">
+              Subcontrols
+            </CardTitle>
             <span className="text-sm text-muted-foreground">({totalCount} total)</span>
             {(hasPermission(orgPermission?.roles, AccessEnum.CanCreateSubcontrol) || canEdit(permission?.roles, session)) && (
               <CreateButton type="subcontrol" href={`/controls/${id}/create-subcontrol`} />

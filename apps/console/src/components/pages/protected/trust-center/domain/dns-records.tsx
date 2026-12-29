@@ -1,6 +1,6 @@
 import { DnsVerificationDnsVerificationStatus } from '@repo/codegen/src/schema'
 import { Button } from '@theopenlane/ui/button'
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import { useQueryClient } from '@tanstack/react-query'
 import { Check, Copy, RefreshCcw } from 'lucide-react'
 import React from 'react'
@@ -37,7 +37,7 @@ export const DnsRecords: React.FC<TDnsRecordsProps> = ({ cnameName, dnsVerificat
       <Card>
         <CardContent>
           <div className="flex items-center justify-between">
-            <p className="text-base font-medium leading-6">Add a CNAME record</p>
+            <CardTitle className="p-0">Add a CNAME record</CardTitle>
             {dnsVerification && dnsVerification.dnsVerificationStatus === DnsVerificationDnsVerificationStatus.PENDING && (
               <>
                 <div className="flex items-center gap-2">
@@ -92,7 +92,7 @@ export const DnsRecords: React.FC<TDnsRecordsProps> = ({ cnameName, dnsVerificat
 
       <Card>
         <CardContent>
-          <p className="text-base font-medium leading-6">Add a TXT record</p>
+          <CardTitle className="p-0">Add a TXT record</CardTitle>
           <div className="grid grid-cols-2 text-sm font-normal leading-5 mt-6">
             <div>
               <ol className="list-decimal list-inside space-y-5">

@@ -6,7 +6,7 @@ import { useState, type ReactNode } from 'react'
 import { BookText, ChevronDown, X } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { Card } from '@theopenlane/ui/cardpanel'
+import { Card, CardTitle } from '@theopenlane/ui/cardpanel'
 import { Checkbox } from '@theopenlane/ui/checkbox'
 import { createDocsMarkdownComponents } from '@/components/shared/docs-help/docs-help-content'
 import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
@@ -135,7 +135,9 @@ export function SuggestionCard({ title, icon, count, defaultOpen = true, open: c
         <button type="button" onClick={() => setExpanded(!expanded)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
           <ChevronDown size={14} className={`shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`} />
           {icon}
-          <h3 className="text-base font-semibold">{title}</h3>
+          <CardTitle as="h3" className="p-0">
+            {title}
+          </CardTitle>
           {count !== undefined && count > 0 && <CountBadge count={count} />}
         </button>
         {actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>}

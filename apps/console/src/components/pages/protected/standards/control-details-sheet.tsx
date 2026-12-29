@@ -175,7 +175,7 @@ const ControlDetailsSheet = () => {
           {data?.control.description && <SanitizedHtml className="mt-5 rich-text pl-0!" value={data.control.description} />}
 
           <div className="flex flex-col gap-2.5">
-            <p className="mb-1.5 text-xl">Properties</p>
+            <h2 className="mb-1.5 text-lg font-medium">Properties</h2>
             <Property label="Framework" value={data?.control.referenceFramework} />
             <Property label="Category" value={data?.control.category} />
             <Property label="Subcategory" value={data?.control.subcategory} />
@@ -183,7 +183,7 @@ const ControlDetailsSheet = () => {
             <Property label="Type" value={<CustomTypeEnumValue value={data?.control.controlKindName ?? ''} options={enumOptions} placeholder="-" />} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <p className="mb-1.5 text-xl">Subcontrols</p>
+            <h2 className="mb-1.5 text-lg font-medium">Subcontrols</h2>
             {isSubcontrolsLoading ? (
               <SkeletonRows count={1} height={24} className="max-w-[220px]" />
             ) : subcontrolEdges?.length ? (
@@ -201,7 +201,7 @@ const ControlDetailsSheet = () => {
           </div>
 
           <div>
-            <p className="mb-5 text-xl">Related Controls</p>
+            <h2 className="mb-5 text-lg font-medium">Related Controls</h2>
 
             {Object.keys(grouped).length ? (
               Object.entries(grouped).map(([framework, nodes], index, array) => (

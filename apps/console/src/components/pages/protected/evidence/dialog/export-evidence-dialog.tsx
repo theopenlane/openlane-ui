@@ -79,7 +79,7 @@ const ExportEvidenceDialog: React.FC<ExportEvidenceDialogProps> = ({ trigger, fi
         </DialogHeader>
         <div className="flex flex-col gap-4">
           <div>
-            <Label className="text-sm font-medium mb-2 block">Export Mode</Label>
+            <Label className="font-medium mb-2 block">Export Mode</Label>
             <RadioGroup value={mode} className="flex flex-col gap-3" onValueChange={(val) => setMode(val as ExportExportMode)}>
               <div className="flex items-start space-x-2">
                 <RadioGroupItem value={ExportExportMode.FOLDER} id="export-folder" className="mt-0.5" />

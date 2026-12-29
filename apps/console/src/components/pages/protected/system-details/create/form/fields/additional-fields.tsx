@@ -40,7 +40,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({ isEditing, i
     <div className="space-y-6">
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Description</CardTitle>
+          <CardTitle className="p-0">Description</CardTitle>
           <CardDescription className="p-0">Overview of the system detail record</CardDescription>
         </CardHeader>
         <CardContent>
@@ -58,7 +58,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({ isEditing, i
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Authorization Boundary</CardTitle>
+          <CardTitle className="p-0">Authorization Boundary</CardTitle>
           <CardDescription className="p-0">Boundary definition for the system</CardDescription>
         </CardHeader>
         <CardContent>
@@ -68,7 +68,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({ isEditing, i
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Revision History</CardTitle>
+          <CardTitle className="p-0">Revision History</CardTitle>
           <CardDescription className="p-0">Revision history for this system</CardDescription>
         </CardHeader>
         <CardContent>
@@ -86,7 +86,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({ isEditing, i
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Classification</CardTitle>
+          <CardTitle className="p-0">Classification</CardTitle>
           <CardDescription className="p-0">Sensitivity and review lifecycle for this system detail</CardDescription>
         </CardHeader>
         <CardContent>
@@ -106,7 +106,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({ isEditing, i
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Associations</CardTitle>
+          <CardTitle className="p-0">Associations</CardTitle>
           <CardDescription className="p-0">Optional platform and program anchors for this system detail</CardDescription>
         </CardHeader>
         <CardContent>

@@ -13,8 +13,6 @@ import { assetFieldProps, type TAssetSectionProps } from '../../asset-field-prop
 import AuditReadinessCard from './audit-readiness-card'
 import { type TReadinessAction, type TReadinessCheck } from './readiness-checks'
 
-const ASSET_ROW_LABEL_CLASS = 'text-sm text-muted-foreground'
-
 type TAssetOverviewTabProps = TAssetSectionProps & {
   enumOpts: EnumOptions
   enumCreateHandlers: EnumCreateHandlers
@@ -26,7 +24,7 @@ type TAssetOverviewTabProps = TAssetSectionProps & {
 
 const AssetOverviewTab: React.FC<TAssetOverviewTabProps> = ({ enumOpts, enumCreateHandlers, checks, isReadinessLoading, availableActions, onReadinessAction, ...sectionProps }) => {
   const { asset, isEditing } = sectionProps
-  const fieldProps = { ...assetFieldProps(sectionProps), layout: 'horizontal' as const, labelClassName: ASSET_ROW_LABEL_CLASS }
+  const fieldProps = { ...assetFieldProps(sectionProps), layout: 'horizontal' as const, labelClassName: 'text-muted-foreground' }
 
   return (
     <div className="space-y-5">
@@ -52,13 +50,7 @@ const AssetOverviewTab: React.FC<TAssetOverviewTabProps> = ({ enumOpts, enumCrea
             <SelectField name="securityTierName" label="Security tier" options={enumOpts.securityTierOptions} onCreateOption={enumCreateHandlers.securityTierName} {...fieldProps} />
             <SelectField name="encryptionStatusName" label="Encryption status" options={enumOpts.encryptionStatusOptions} onCreateOption={enumCreateHandlers.encryptionStatusName} {...fieldProps} />
             <SelectField name="accessModelName" label="Access model" options={enumOpts.accessModelOptions} onCreateOption={enumCreateHandlers.accessModelName} {...fieldProps} />
-            {isEditing ? (
-              <CheckboxField name="containsPii" label="Contains PII" {...fieldProps} />
-            ) : (
-              <ReadOnlyRow labelClassName={ASSET_ROW_LABEL_CLASS} label="Contains PII">
-                {asset.containsPii ? 'Yes' : 'No'}
-              </ReadOnlyRow>
-            )}
+            {isEditing ? <CheckboxField name="containsPii" label="Contains PII" {...fieldProps} /> : <ReadOnlyRow label="Contains PII">{asset.containsPii ? 'Yes' : 'No'}</ReadOnlyRow>}
           </div>
         </Card>
         <Card className="rounded-xl p-4">

@@ -20,7 +20,7 @@ const FIELD_MESSAGE_LAYOUT_CLASS_NAMES: Record<TFieldLayout, string | undefined>
 const FIELD_LABEL_LAYOUT_CLASS_NAMES: Record<TFieldLayout, string | undefined> = {
   vertical: undefined,
   horizontal: 'mb-0!',
-  'property-row': 'mb-0! text-sm font-normal',
+  'property-row': 'mb-0! font-normal',
   cell: 'mb-0!',
 }
 

@@ -5,7 +5,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import { Controller, useFormContext } from 'react-hook-form'
 import { SystemTooltip } from '@theopenlane/ui/system-tooltip'
 import { InfoIcon, X } from 'lucide-react'
-import { cn } from '@theopenlane/ui/lib/utils'
+import { Label } from '@theopenlane/ui/label'
 import { type UpdateIdentityHolderInput } from '@repo/codegen/src/schema'
 import { type EditPersonnelFormData } from './hooks/use-form-schema'
 import { EmptyValue } from '@/components/shared/empty-value/empty-value'
@@ -59,9 +59,9 @@ export const EmailAliasesField: React.FC<EmailAliasesFieldProps> = ({
   return (
     <div className="flex flex-col space-y-2" ref={containerRef}>
       <div className="flex items-center gap-1">
-        <label id={labelId} className={cn('text-base font-sans leading-none', labelClassName)}>
+        <Label id={labelId} className={labelClassName}>
           {label}
-        </label>
+        </Label>
         <SystemTooltip icon={<InfoIcon size={14} className="mx-1 mt-1" />} content={tooltipContent} />
       </div>
       <Controller

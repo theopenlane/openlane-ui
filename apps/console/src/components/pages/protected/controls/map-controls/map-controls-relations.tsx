@@ -39,7 +39,7 @@ const MapControlsRelations = ({ onDelete, deleteLoading }: Props) => {
     <div className="flex flex-col space-y-6">
       <div className="space-y-2">
         <div className="flex items-center gap-1">
-          <Label htmlFor={relationTypeId} className="block text-sm font-medium">
+          <Label htmlFor={relationTypeId} className="block font-medium">
             Relation type
           </Label>
           <TooltipProvider>
@@ -83,7 +83,7 @@ const MapControlsRelations = ({ onDelete, deleteLoading }: Props) => {
 
       <div className="space-y-2">
         <div className="flex items-center gap-1">
-          <Label className="block text-sm font-medium">Confidence (0–100%)</Label>
+          <Label className="block font-medium">Confidence (0–100%)</Label>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -123,7 +123,7 @@ const MapControlsRelations = ({ onDelete, deleteLoading }: Props) => {
 
       <div className="space-y-2">
         <div className="flex items-center gap-1">
-          <Label htmlFor={relationId} className="block text-sm font-medium">
+          <Label htmlFor={relationId} className="block font-medium">
             Relation
           </Label>
           <TooltipProvider>

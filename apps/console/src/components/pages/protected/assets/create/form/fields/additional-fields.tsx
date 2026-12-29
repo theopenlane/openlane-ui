@@ -49,7 +49,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* General Information */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">General Information</CardTitle>
+          <CardTitle className="p-0">General Information</CardTitle>
           <CardDescription className="p-0">Display name, identifier, and website for the asset</CardDescription>
         </CardHeader>
         <CardContent>
@@ -66,7 +66,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* Type & Subtype */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Type</CardTitle>
+          <CardTitle className="p-0">Type</CardTitle>
           <CardDescription className="p-0">Asset type and subtype information</CardDescription>
         </CardHeader>
         <CardContent>
@@ -81,7 +81,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* Classification & Security */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Security</CardTitle>
+          <CardTitle className="p-0">Security</CardTitle>
           <CardDescription className="p-0">How the asset is classified and secured</CardDescription>
         </CardHeader>
         <CardContent>
@@ -111,7 +111,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* Source */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Source</CardTitle>
+          <CardTitle className="p-0">Source</CardTitle>
           <CardDescription className="p-0">Origin details for the asset</CardDescription>
         </CardHeader>
         <CardContent>
@@ -125,7 +125,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* Audit Scope */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Audit Scope</CardTitle>
+          <CardTitle className="p-0">Audit Scope</CardTitle>
           <CardDescription className="p-0">Where and how the asset is used for audit purposes</CardDescription>
         </CardHeader>
         <CardContent>
@@ -140,7 +140,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* Ownership */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Ownership</CardTitle>
+          <CardTitle className="p-0">Ownership</CardTitle>
           <CardDescription className="p-0">Who is responsible for this asset</CardDescription>
         </CardHeader>
         <CardContent>
@@ -164,7 +164,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* Location */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Location</CardTitle>
+          <CardTitle className="p-0">Location</CardTitle>
           <CardDescription className="p-0">Where the asset is physically or regionally located</CardDescription>
         </CardHeader>
         <CardContent>
@@ -178,7 +178,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {/* Access & Cost */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Cost</CardTitle>
+          <CardTitle className="p-0">Cost</CardTitle>
           <CardDescription className="p-0">Financial details of the asset</CardDescription>
         </CardHeader>
         <CardContent>

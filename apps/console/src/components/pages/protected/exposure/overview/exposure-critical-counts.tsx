@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import { AlertTriangle, Bug, FileSearch } from 'lucide-react'
 import Skeleton from '@/components/shared/skeleton/skeleton'
 import { useRouter } from 'next/navigation'
@@ -62,7 +62,7 @@ const ExposureCriticalCounts = ({ counts, isLoading }: Props) => {
   return (
     <Card>
       <CardContent className="pt-6">
-        <p className="text-xl font-medium leading-7 mb-4">Critical Exposure</p>
+        <CardTitle className="p-0 mb-4">Critical Exposure</CardTitle>
         <div className="grid grid-cols-3 gap-4">
           {TYPES.map(({ key, label, icon: Icon, href, tableKey, critFilter, highFilter }) => {
             const data = counts[key]

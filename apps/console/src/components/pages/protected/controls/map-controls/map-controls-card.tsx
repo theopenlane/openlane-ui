@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import MapControlsFormFilters from './map-controls-form-filters'
 import MatchedControls from './matched-controls'
 import { AccordionContent, AccordionItem, AccordionTrigger } from '@radix-ui/react-accordion'
@@ -118,7 +118,9 @@ const MapControlsCard: React.FC<Props> = ({ title, setExpandedCard, expandedCard
           <button className="group flex w-full justify-between items-center" onClick={setExpandedCard}>
             <div className="flex items-center gap-2 w-full justify-between">
               <div className="flex gap-2 items-center">
-                <h3 className="text-base font-medium text-xl">{title}</h3>
+                <CardTitle as="h3" className="p-0">
+                  {title}
+                </CardTitle>
                 {expandedCard !== title && (
                   <div className="flex gap-1 flex-wrap items-center">
                     {droppedControls.slice(0, 5).map((control) => (

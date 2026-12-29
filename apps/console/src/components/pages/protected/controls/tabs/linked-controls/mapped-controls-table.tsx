@@ -13,7 +13,7 @@ import { extractFilterValues } from '@/components/shared/table-filter/extract-fi
 import { useDebounce } from '@uidotdev/usehooks'
 import { getMappedControlsFilterFields } from './mapped-controls-config'
 import type { MappedControlRow } from './mapped-controls-types'
-import { Card } from '@theopenlane/ui/cardpanel'
+import { Card, CardTitle } from '@theopenlane/ui/cardpanel'
 import { ControlControlStatus } from '@repo/codegen/src/schema'
 
 type MappedControlsTableProps = {
@@ -106,7 +106,9 @@ const MappedControlsTable: React.FC<MappedControlsTableProps> = ({ title, rows, 
       <Card className="p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold">{title}</h2>
+            <CardTitle as="h2" className="p-0">
+              {title}
+            </CardTitle>
             {countLabel && <span className="text-sm text-muted-foreground">{countLabel}</span>}
           </div>
           <div className="flex items-center gap-3">

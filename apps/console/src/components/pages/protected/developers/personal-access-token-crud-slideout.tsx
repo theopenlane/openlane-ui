@@ -253,7 +253,7 @@ const PersonalApiKeyDialog = ({ triggerText, editToken, open: controlledOpen, on
                     control={form.control}
                     render={({ field: noExpireField }) => (
                       <div className="flex items-center gap-2">
-                        <Label htmlFor="no-expire" className="text-sm text-muted-foreground">
+                        <Label htmlFor="no-expire" className="text-muted-foreground">
                           Never expires
                         </Label>
                         <Switch
@@ -397,7 +397,7 @@ const PersonalApiKeyDialog = ({ triggerText, editToken, open: controlledOpen, on
             </div>
             <div className="flex items-center mt-4">
               <Checkbox id="confirmation" onCheckedChange={(checked: boolean) => setConfirmationChecked(checked)} />
-              <Label htmlFor="confirmation" className="ml-4 w-full text-sm">
+              <Label htmlFor="confirmation" className="ml-4 w-full">
                 I have copied the access token and put it in a safe place
               </Label>
             </div>

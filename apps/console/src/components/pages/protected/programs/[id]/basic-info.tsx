@@ -2,7 +2,7 @@
 
 import { onActivateKeyDown } from '@theopenlane/ui/lib/a11y'
 import { useGetProgramBasicInfo, useUpdateProgram } from '@/lib/graphql-hooks/program'
-import { Card } from '@theopenlane/ui/cardpanel'
+import { Card, CardTitle } from '@theopenlane/ui/cardpanel'
 import { useParams } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, useWatch, Controller, FormProvider, type Path, type FieldValues, type UseFormReturn } from 'react-hook-form'
@@ -164,7 +164,9 @@ const BasicInformation = () => {
       <FormProvider {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 ">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold">Basic information</h2>
+            <CardTitle as="h2" className="p-0">
+              Basic information
+            </CardTitle>
             {!isEditing && isEditAllowed && (
               <Button
                 disabled={program?.status === ProgramProgramStatus.ARCHIVED}

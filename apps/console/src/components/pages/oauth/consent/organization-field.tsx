@@ -56,7 +56,7 @@ export const OrganizationField: React.FC<OrganizationFieldProps> = ({ organizati
 
   return (
     <div className="flex flex-col gap-2">
-      <Label id={LABEL_ID} className="text-sm font-medium">
+      <Label id={LABEL_ID} className="font-medium">
         Organization
       </Label>
       {renderField()}

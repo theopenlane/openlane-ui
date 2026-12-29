@@ -315,7 +315,7 @@ const PlatformDetailPage: React.FC<PlatformDetailPageProps> = ({ platformId, onC
       <Card>
         <CardHeader className="pb-3 p-0">
           <div className="flex items-center justify-between mr-2">
-            <CardTitle className="text-lg font-medium flex items-center gap-1.5">
+            <CardTitle className="flex items-center gap-1.5">
               <NetworkIcon size={14} />
               Graph
             </CardTitle>
@@ -407,7 +407,7 @@ const PlatformDetailPage: React.FC<PlatformDetailPageProps> = ({ platformId, onC
           {platform.businessPurpose && (
             <Card>
               <CardHeader className="p-0">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Business Purpose</CardTitle>
+                <CardTitle>Business Purpose</CardTitle>
               </CardHeader>
               <CardContent className="pt-0">
                 <CollapsibleHtml>
@@ -419,7 +419,7 @@ const PlatformDetailPage: React.FC<PlatformDetailPageProps> = ({ platformId, onC
           {platform.dataFlowSummary && (
             <Card>
               <CardHeader className="p-0">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Data Flow Summary</CardTitle>
+                <CardTitle>Data Flow Summary</CardTitle>
               </CardHeader>
               <CardContent className="pt-0">
                 <CollapsibleHtml>
@@ -431,7 +431,7 @@ const PlatformDetailPage: React.FC<PlatformDetailPageProps> = ({ platformId, onC
           {platform.trustBoundaryDescription && (
             <Card>
               <CardHeader className="p-0">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Trust Boundary</CardTitle>
+                <CardTitle>Trust Boundary</CardTitle>
               </CardHeader>
               <CardContent className="pt-0">
                 <CollapsibleHtml>

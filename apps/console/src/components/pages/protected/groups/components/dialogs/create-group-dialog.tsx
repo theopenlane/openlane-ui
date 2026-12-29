@@ -135,7 +135,7 @@ const CreateGroupDialog = ({ trigger }: MyGroupsDialogProps) => {
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-sm font-medium" htmlFor="groupName">
+            <Label className="font-medium" htmlFor="groupName">
               Group name:
             </Label>
             <Controller name="groupName" control={control} render={({ field }) => <Input placeholder="Group name" {...field} />} />
@@ -143,7 +143,7 @@ const CreateGroupDialog = ({ trigger }: MyGroupsDialogProps) => {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-sm font-medium" htmlFor="members">
+            <Label className="font-medium" htmlFor="members">
               Add admins(s):
             </Label>
             <MultipleSelector
@@ -162,7 +162,7 @@ const CreateGroupDialog = ({ trigger }: MyGroupsDialogProps) => {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-sm font-medium" htmlFor="members">
+            <Label className="font-medium" htmlFor="members">
               Add member(s):
             </Label>
             <MultipleSelector
@@ -180,14 +180,14 @@ const CreateGroupDialog = ({ trigger }: MyGroupsDialogProps) => {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-sm font-medium" htmlFor="description">
+            <Label className="font-medium" htmlFor="description">
               Description:
             </Label>
             <Textarea id="description" placeholder="Add a description" {...register('description')} />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-sm font-medium" htmlFor="tags">
+            <Label className="font-medium" htmlFor="tags">
               Tags:
             </Label>
             <MultipleSelector
@@ -205,7 +205,7 @@ const CreateGroupDialog = ({ trigger }: MyGroupsDialogProps) => {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-sm font-medium">Visibility:</Label>
+            <Label className="font-medium">Visibility:</Label>
             <Select value={visibility} onValueChange={handleVisibilityChange}>
               <SelectTrigger>{visibility}</SelectTrigger>
               <SelectContent>

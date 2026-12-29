@@ -232,7 +232,7 @@ const ProfilePage = () => {
             <div className="flex p-3 justify-between items-center">
               <div className="flex flex-col gap-2">
                 <div className="flex gap-2">
-                  <h2 className="text-lg">Mobile App Authentication</h2>
+                  <h2 className="text-sm font-medium">Mobile App Authentication</h2>
                   {twoFAConfig?.badge}
                 </div>
                 {twoFAConfig?.text}
