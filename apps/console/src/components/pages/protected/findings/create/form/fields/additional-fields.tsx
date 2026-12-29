@@ -84,7 +84,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
     <div className="space-y-6">
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Details</CardTitle>
+          <CardTitle className="p-0">Details</CardTitle>
           <CardDescription className="p-0">Identifiers and classification for the finding</CardDescription>
         </CardHeader>
         <CardContent>
@@ -101,7 +101,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Risk Scores</CardTitle>
+          <CardTitle className="p-0">Risk Scores</CardTitle>
           <CardDescription className="p-0">Severity, scoring, and remediation timeline</CardDescription>
         </CardHeader>
         <CardContent>
@@ -125,7 +125,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Flags</CardTitle>
+          <CardTitle className="p-0">Flags</CardTitle>
           <CardDescription className="p-0">Lifecycle and disclosure state</CardDescription>
         </CardHeader>
         <CardContent>
@@ -143,7 +143,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Guidance</CardTitle>
+          <CardTitle className="p-0">Guidance</CardTitle>
           <CardDescription className="p-0">Reproduction, recommended actions, and references</CardDescription>
         </CardHeader>
         <CardContent>
@@ -188,7 +188,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
       {hasMetadata && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-md p-0">Metadata</CardTitle>
+            <CardTitle className="p-0">Metadata</CardTitle>
             <CardDescription className="p-0">Source and timing information</CardDescription>
           </CardHeader>
           <CardContent>
@@ -206,7 +206,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Scope</CardTitle>
+          <CardTitle className="p-0">Scope</CardTitle>
           <CardDescription className="p-0">Environment and audit scope for this finding</CardDescription>
         </CardHeader>
         <CardContent>
@@ -219,7 +219,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Assignment</CardTitle>
+          <CardTitle className="p-0">Assignment</CardTitle>
           <CardDescription className="p-0">People responsible for triaging and reviewing this finding</CardDescription>
         </CardHeader>
         <CardContent>
@@ -239,7 +239,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">External Reference</CardTitle>
+          <CardTitle className="p-0">External Reference</CardTitle>
           <CardDescription className="p-0">Links and ownership from the source system</CardDescription>
         </CardHeader>
         <CardContent>

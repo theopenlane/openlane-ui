@@ -122,11 +122,11 @@ export default function CustomerLogoCard({ id, name, url, logoFileId, logoBackgr
               />
               <div className="flex gap-4 pt-2">
                 <div>
-                  <Label className="mb-2 block text-sm">{preview ? 'New Preview' : 'Preview'}</Label>
+                  <Label className="mb-2 block">{preview ? 'New Preview' : 'Preview'}</Label>
                   <CustomerLogoTile background={logoBackground} src={preview ?? logoUrl} alt={name} placeholder={<EyeNoneIcon />} className="size-20" />
                 </div>
                 <div className="flex-1">
-                  <Label className="mb-2 block text-sm">Update Logo</Label>
+                  <Label className="mb-2 block">Update Logo</Label>
                   <FileUpload
                     acceptedFileTypes={['image/jpeg', 'image/png', 'image/svg+xml']}
                     onFileUpload={handleUpload}

@@ -4,7 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useGetProgramBasicInfo, useUpdateProgram } from '@/lib/graphql-hooks/program'
 import { formatDate } from '@/utils/date'
 import { differenceInCalendarDays } from 'date-fns'
-import { Card } from '@theopenlane/ui/cardpanel'
+import { Card, CardTitle } from '@theopenlane/ui/cardpanel'
 import { Pencil } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { Button } from '@theopenlane/ui/button'
@@ -106,7 +106,9 @@ const TimelineReadiness = () => {
       <FormProvider {...form}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold">Timeline & Readiness</h2>
+            <CardTitle as="h2" className="p-0">
+              Timeline & Readiness
+            </CardTitle>
             {!isEditing && isEditAllowed && (
               <Button
                 disabled={program?.status === ProgramProgramStatus.ARCHIVED}

@@ -38,7 +38,7 @@ type DashboardOverviewCardProps = {
 
 const DashboardOverviewCard: React.FC<DashboardOverviewCardProps> = ({ title, attentionCount, stats }) => (
   <Card className="bg-homepage-card border-homepage-card-border homepage-card-border">
-    <CardTitle className="px-6 pt-6 pb-0 text-lg font-semibold">
+    <CardTitle className="px-6 pt-6 pb-0">
       <span>{title}</span>
       <div className="flex items-center gap-2 pt-1">
         <span className={`inline-flex h-1.5 w-1.5 shrink-0 rounded-full animate-pulse ${attentionCount === 0 ? 'bg-success' : 'bg-warning'}`} />

@@ -11,7 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Button } from '@theopenlane/ui/button'
 import { Checkbox } from '@theopenlane/ui/checkbox'
 import { Textarea } from '@theopenlane/ui/textarea'
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import { useGetTrustCenter, useGetTrustCenterPosts, useUpdateTrustCenter, useUpdateTrustCenterPost } from '@/lib/graphql-hooks/trust-center'
 import { Label } from '@theopenlane/ui/label'
 import { formatDate } from '@/utils/date'
@@ -154,7 +154,9 @@ export default function UpdatesSection() {
         <Card aria-busy={isResolvingTcPermission || undefined} className={editingPostId || !canEditTc ? 'opacity-50 pointer-events-none' : ''}>
           <CardContent className="pt-6">
             <div className="mb-6">
-              <h2 className="text-lg font-semibold">Share Update</h2>
+              <CardTitle as="h2" className="p-0">
+                Share Update
+              </CardTitle>
 
               <p className="text-sm text-muted-foreground">Share brief updates about changes in your security practices.</p>
             </div>

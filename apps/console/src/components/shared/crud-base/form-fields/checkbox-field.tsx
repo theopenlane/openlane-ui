@@ -86,10 +86,7 @@ export const CheckboxField = <TUpdateInput,>({
           <FormItem className={cn('space-y-0', className)}>
             <div className="flex items-center space-x-2">
               {checkbox}
-              <FormLabel
-                htmlFor={disabled ? undefined : name}
-                className={cn('text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 flex items-center', disabled && 'cursor-not-allowed opacity-70')}
-              >
+              <FormLabel htmlFor={disabled ? undefined : name} className={cn('font-medium flex items-center', disabled && 'cursor-not-allowed opacity-70')}>
                 <span className="flex items-center gap-1">
                   {label}
                   {tooltip}

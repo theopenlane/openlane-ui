@@ -1,5 +1,5 @@
 import React from 'react'
-import { Card } from '@theopenlane/ui/cardpanel'
+import { Card, CardTitle } from '@theopenlane/ui/cardpanel'
 import CountBadge from '@/components/shared/count-badge/count-badge'
 
 type TReviewSectionCardProps = {
@@ -13,7 +13,9 @@ const ReviewSectionCard: React.FC<TReviewSectionCardProps> = ({ title, count, ac
   <Card className="flex flex-col gap-3 p-4">
     <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-2">
-        <h3 className="text-base font-semibold">{title}</h3>
+        <CardTitle as="h3" className="p-0">
+          {title}
+        </CardTitle>
         {count !== undefined && <CountBadge count={count} />}
       </div>
       {action}

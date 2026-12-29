@@ -2,7 +2,7 @@ import { activatable } from '@theopenlane/ui/lib/a11y'
 import { formatDate } from '@/utils/date'
 import { normalizeUrl } from '@/utils/normalizeUrl'
 import { Button } from '@theopenlane/ui/button'
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import { ExternalLink, Shield } from 'lucide-react'
 import { useState } from 'react'
 import { useSnapshot } from '@/lib/query-hooks/snapshot'
@@ -30,7 +30,7 @@ export const LivePreview = ({ trustCenterId, publicUrl, isPublicUrlVerified, upd
   return (
     <Card className={OVERVIEW_URL_CARD_WIDTH}>
       <CardContent className="flex flex-col gap-2">
-        <p className="text-xl font-medium leading-7">Live Preview</p>
+        <CardTitle className="p-0">Live Preview</CardTitle>
         <div className="flex flex-col rounded-md h-[185px] border border-border">
           <div className="flex items-center p-3 gap-3 h-[41px] border-b border-border">
             <div className="flex gap-2">

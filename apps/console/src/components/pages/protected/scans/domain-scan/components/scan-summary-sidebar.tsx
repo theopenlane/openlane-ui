@@ -13,7 +13,7 @@ type ScanSummarySidebarProps = {
 
 export const ScanSummarySidebar = ({ sections, onEditStep }: ScanSummarySidebarProps) => (
   <Card>
-    <CardTitle className="text-xl py-3">What you&apos;re adding</CardTitle>
+    <CardTitle className="py-3">What you&apos;re adding</CardTitle>
     <CardDescription className="pb-3">A live summary of what will be created. Expand a section to see the individual entries, or edit to jump back.</CardDescription>
     {sections.map((section) => (
       <React.Fragment key={section.stepId}>

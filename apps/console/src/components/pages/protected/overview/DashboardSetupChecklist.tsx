@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FileText, Headset } from 'lucide-react'
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import { useOrganization } from '@/hooks/useOrganization'
 import type { SetupChecklistItem } from '@/hooks/useSetupChecklist'
 import { SUPPORT_URL } from '@/constants'
@@ -73,7 +73,7 @@ const DashboardSetupChecklist = ({ items, completedCount, totalCount, markInProg
       <CardContent className="flex flex-col gap-6 p-6 md:flex-row">
         <div className="flex shrink-0 flex-col gap-3 md:w-64">
           <div>
-            <p className="text-lg font-semibold">Finish Setup</p>
+            <CardTitle className="p-0">Finish Setup</CardTitle>
             <p className="text-sm font-medium text-success">
               {completedCount} of {totalCount} completed
             </p>

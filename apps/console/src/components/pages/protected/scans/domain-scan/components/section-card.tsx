@@ -24,10 +24,7 @@ export const SectionCard = ({ title, count, description, children, footer, colla
 
   return (
     <Card className={className}>
-      <CardTitle
-        className={`flex items-center justify-between gap-2 text-xl py-3 ${collapsible ? 'cursor-pointer select-none' : ''}`}
-        onClick={collapsible ? () => setOpen((value) => !value) : undefined}
-      >
+      <CardTitle className={`flex items-center justify-between gap-2 py-3 ${collapsible ? 'cursor-pointer select-none' : ''}`} onClick={collapsible ? () => setOpen((value) => !value) : undefined}>
         <span className="flex items-center gap-2">
           {title}
           {count !== undefined ? <Badge variant="secondary">{count}</Badge> : null}

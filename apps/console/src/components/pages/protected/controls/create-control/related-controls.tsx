@@ -2,7 +2,7 @@
 
 import React, { useMemo } from 'react'
 import MapControlDialog from './map-control-dialog'
-import { Card } from '@theopenlane/ui/cardpanel'
+import { Card, CardTitle } from '@theopenlane/ui/cardpanel'
 import StandardChip from '../../standards/shared/standard-chip'
 import { RelatedControlChip } from '../shared/related-control-chip'
 import { type Control, type Subcontrol } from '@repo/codegen/src/schema'
@@ -51,7 +51,7 @@ const RelatedControls = ({ mappedControls, onSave }: RelatedControlsProps) => {
   return (
     <Card className="p-4">
       <div className="flex justify-between items-center mb-5">
-        <p className="text-lg font-semibold">Related Controls</p>
+        <CardTitle className="p-0">Related Controls</CardTitle>
         <MapControlDialog mappedControls={mappedControls} onSave={handleSave} />
       </div>
 

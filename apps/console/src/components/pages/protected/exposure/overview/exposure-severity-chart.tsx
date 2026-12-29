@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import Skeleton from '@/components/shared/skeleton/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@theopenlane/ui/tooltip'
 import { saveFilters, type TFilterState } from '@/components/shared/table-filter/filter-storage'
@@ -152,7 +152,7 @@ const ExposureSeverityChart = ({ severityData, severityItems, isLoading }: Props
     <Card className="h-full">
       <CardContent className="pt-6 space-y-5">
         <div className="flex items-center justify-between">
-          <p className="text-xl font-medium leading-7">Exposure Posture</p>
+          <CardTitle className="p-0">Exposure Posture</CardTitle>
           <TooltipProvider disableHoverableContent delayDuration={200}>
             <div className="flex gap-3">
               {SEVERITIES.map((sev) => (

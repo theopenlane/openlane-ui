@@ -1,6 +1,7 @@
 'use client'
 
 import { useOrgMemberMap } from '@/lib/graphql-hooks/member'
+import { CardTitle } from '@theopenlane/ui/cardpanel'
 import React, { useMemo } from 'react'
 import NextLink from 'next/link'
 import { Link } from '@/components/shared/link/link'
@@ -143,7 +144,9 @@ const ProgramTasksTable = () => {
   return (
     <div className="p-6 bg-card rounded-lg">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-semibold">Outstanding tasks</h2>
+        <CardTitle as="h2" className="p-0">
+          Outstanding tasks
+        </CardTitle>
         <NextLink href={`/automation/tasks`} onClick={handleClick}>
           <Button variant="secondary" icon={<Frame size={16} />} iconPosition="left">
             View Tasks

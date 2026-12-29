@@ -54,9 +54,7 @@ export const BrandingPaletteImport = ({ colorGeneratorUrl }: BrandingPaletteImpo
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={BRANDING_STRING_INPUT_ID} className="text-sm">
-        Import palette
-      </Label>
+      <Label htmlFor={BRANDING_STRING_INPUT_ID}>Import palette</Label>
       <div className="flex items-start gap-3">
         <div className="flex flex-col gap-1 flex-1 max-w-[520px]">
           <Input

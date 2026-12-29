@@ -5,7 +5,7 @@ import { useDismissible } from '@/hooks/useDismissible'
 import { DismissButton, DocsSourceLink, SuggestionRow } from '@/components/shared/docs-help/suggestion-card'
 import { parseDocBullets } from '@/lib/docs-help/parse'
 import { Lightbulb, Link2, Sparkles } from 'lucide-react'
-import { Card } from '@theopenlane/ui/cardpanel'
+import { Card, CardTitle } from '@theopenlane/ui/cardpanel'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@theopenlane/ui/dropdown-menu'
 import { useSuggestionsEnabled } from '@/hooks/useSuggestionsEnabled'
 import { useAllPolicyNames, useInternalPolicies, useUpdateInternalPolicy } from '@/lib/graphql-hooks/internal-policy'
@@ -126,7 +126,9 @@ export function SuggestedPolicies({ data }: { data: TSuggestedPoliciesData | nul
       <div className="mb-1 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Lightbulb size={16} className="text-[var(--color-warning)]" />
-          <h3 className="text-base font-semibold">Suggested policies</h3>
+          <CardTitle as="h3" className="p-0">
+            Suggested policies
+          </CardTitle>
         </div>
         <div className="flex shrink-0 items-center gap-3">
           <DocsSourceLink

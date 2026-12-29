@@ -1,6 +1,6 @@
 'use client'
 
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import { TrustCenterSettingTrustCenterThemeMode } from '@repo/codegen/src/schema'
 import { ColorInput } from '@/components/shared/color-input/color-input'
 import { Label } from '@theopenlane/ui/label'
@@ -60,7 +60,7 @@ export const BrandingThemeSection = ({ isReadOnly, warning, setting, cnameRecord
         <div className="flex flex-col gap-6">
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-1">
-              <p className="text-base font-medium">Theme</p>
+              <CardTitle className="p-0">Theme</CardTitle>
               <p className="text-sm text-inverted-muted-foreground">Control the visual appearance of your Trust Center.</p>
             </div>
             {pullAction}
@@ -97,7 +97,7 @@ export const BrandingThemeSection = ({ isReadOnly, warning, setting, cnameRecord
 
               <div className="mt-4 grid grid-cols-2 gap-x-8 gap-y-4">
                 <div className="col-span-2 space-y-1">
-                  <Label className="text-sm">Font family</Label>
+                  <Label>Font family</Label>
                   {isReadOnly ? (
                     <p className="text-sm font-medium">{TrustCenterWatermarkConfigFontOptions.find((f) => f.value === setting?.font)?.label || setting?.font || 'Default'}</p>
                   ) : (

@@ -1,3 +1,4 @@
+import { CardTitle } from '@theopenlane/ui/cardpanel'
 import React, { useRef, useState } from 'react'
 import { ArrowLeft, ChevronsDownUp, ChevronsUpDown, Expand, LayoutList, List, Waypoints } from 'lucide-react'
 import ObjectAssociationGraph from '@/components/shared/object-association/object-association-graph.tsx'
@@ -79,7 +80,9 @@ const ObjectAssociationSwitch: React.FC<TObjectAssociationSwitchProps> = ({ sect
         ) : (
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Associated Objects</h2>
+              <CardTitle as="h2" className="p-0">
+                Associated Objects
+              </CardTitle>
               <div className="flex gap-2">
                 <div role="group" aria-label="Associations view" data-testid="assoc-view-toggle" className="flex items-center p-1 bg-background border rounded-lg overflow-hidden">
                   <Button

@@ -80,10 +80,10 @@ export const AssetInputGroup = ({ label, preview, link, setLink, onUpload, input
 
   return (
     <div className="flex flex-col">
-      <p className="mb-2 font-medium">{label}</p>
+      <p className="mb-2 text-sm font-medium">{label}</p>
       <div className="flex gap-7">
         <div>
-          <Label className="mb-2 block text-sm">Preview</Label>
+          <Label className="mb-2 block">Preview</Label>
           <div className="flex h-[150px] w-[150px] items-center justify-center rounded-md border bg-muted/10">
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -104,7 +104,7 @@ export const AssetInputGroup = ({ label, preview, link, setLink, onUpload, input
           <div className="flex-1">
             {inputType === InputTypeEnum.FILE ? (
               <>
-                <Label className="block text-sm mb-2">Upload</Label>
+                <Label className="block mb-2">Upload</Label>
                 <div className="w-full max-w-[417px]">
                   <FileUpload
                     acceptedFileTypes={fileConfigs.types}
@@ -118,7 +118,7 @@ export const AssetInputGroup = ({ label, preview, link, setLink, onUpload, input
               </>
             ) : (
               <div className="flex flex-col gap-2 mt-6">
-                <Label className="text-sm">URL</Label>
+                <Label>URL</Label>
                 <UrlInput disabled={isReadOnly} className="w-full" value={link} onChange={setLink} />
               </div>
             )}

@@ -51,7 +51,7 @@ const StepAuditScope: React.FC = () => {
         render={({ field }) => (
           <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
             <div className="space-y-0.5">
-              <FormLabel className="text-base">Contains PII</FormLabel>
+              <FormLabel>Contains PII</FormLabel>
               <p className="text-sm text-muted-foreground">This platform stores or processes personally identifiable information.</p>
             </div>
             <FormControl>

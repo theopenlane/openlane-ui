@@ -1,5 +1,6 @@
 'use client'
 
+import { CardTitle } from '@theopenlane/ui/cardpanel'
 import React, { useState } from 'react'
 import { Button } from '@theopenlane/ui/button'
 import { cn } from '@theopenlane/ui/lib/utils'
@@ -86,7 +87,9 @@ export const CampaignSetupView: React.FC<CampaignSetupViewProps> = ({
   return (
     <div className="pr-4">
       <div className="mb-4 rounded-md border border-border bg-card p-4">
-        <h3 className="text-base font-semibold">Campaign setup</h3>
+        <CardTitle as="h3" className="p-0">
+          Campaign setup
+        </CardTitle>
         <p className="mb-6 text-sm text-muted-foreground">Complete these steps before launching your campaign.</p>
 
         <div className="flex items-start">

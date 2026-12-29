@@ -29,7 +29,7 @@ const ArchivedControlsToggle = ({ count, checked, disabled, onCheckedChange }: T
   return (
     <div className="ml-auto flex items-center gap-2">
       <Switch id={id} checked={checked} disabled={disabled} onCheckedChange={onCheckedChange} />
-      <Label htmlFor={id} className="cursor-pointer text-sm font-normal">
+      <Label htmlFor={id} className="cursor-pointer font-normal">
         Show archived ({count})
       </Label>
     </div>

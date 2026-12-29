@@ -14,7 +14,6 @@ import { IdentityHolderUserStatus, IdentityHolderIdentityHolderType, type Identi
 import { EmailAliasesField } from '../../../email-aliases-field'
 
 const cardHeaderClassName = 'pb-0'
-const cardTitleClassName = 'text-lg p-0'
 
 const identityHolderTypeOptions = enumToOptions(IdentityHolderIdentityHolderType)
 const statusOptions = enumToOptions(IdentityHolderUserStatus)
@@ -47,7 +46,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ personnel, isEditing, canEdit
     <div className="space-y-6">
       <Card>
         <CardHeader className={cardHeaderClassName}>
-          <CardTitle className={cardTitleClassName}>Contact Information</CardTitle>
+          <CardTitle className="p-0">Contact Information</CardTitle>
           <CardDescription className="p-0">Email addresses and phone number for this personnel record</CardDescription>
         </CardHeader>
         <CardContent>
@@ -85,7 +84,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ personnel, isEditing, canEdit
 
       <Card>
         <CardHeader className={cardHeaderClassName}>
-          <CardTitle className={cardTitleClassName}>Employment</CardTitle>
+          <CardTitle className="p-0">Employment</CardTitle>
           <CardDescription className="p-0">Job title, department, team, location, and employment date details</CardDescription>
         </CardHeader>
         <CardContent>
@@ -102,7 +101,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ personnel, isEditing, canEdit
 
       <Card>
         <CardHeader className={cardHeaderClassName}>
-          <CardTitle className={cardTitleClassName}>Classification</CardTitle>
+          <CardTitle className="p-0">Classification</CardTitle>
           <CardDescription className="p-0">Personnel type, status, and system access details</CardDescription>
         </CardHeader>
         <CardContent>
@@ -124,7 +123,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ personnel, isEditing, canEdit
 
       <Card>
         <CardHeader className={cardHeaderClassName}>
-          <CardTitle className={cardTitleClassName}>Audit Scope</CardTitle>
+          <CardTitle className="p-0">Audit Scope</CardTitle>
           <CardDescription className="p-0">Environment and scope classification for audit purposes</CardDescription>
         </CardHeader>
         <CardContent>

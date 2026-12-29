@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { getHrefForObjectType } from '@/utils/getHrefForObjectType'
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
 import EvidenceCommentSheet from './evidence-comments-sheet'
-import { Card } from '@theopenlane/ui/cardpanel'
+import { Card, CardTitle } from '@theopenlane/ui/cardpanel'
 import { PanelRightOpen } from 'lucide-react'
 import { SheetContent, Sheet } from '@theopenlane/ui/sheet'
 import { Button } from '@theopenlane/ui/button'
@@ -90,7 +90,7 @@ const EvidenceCommentsCard: React.FC<TEvidenceCommentsCardProps> = ({ evidenceId
     <Card className="p-4">
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-2">
-          <p className="text-lg font-semibold">Comments</p>
+          <CardTitle className="p-0">Comments</CardTitle>
           {totalComments > 0 && <span className="inline-flex items-center justify-center min-w-5 h-5 text-xs rounded-full bg-secondary bg-rounded">{totalComments}</span>}
         </div>
 

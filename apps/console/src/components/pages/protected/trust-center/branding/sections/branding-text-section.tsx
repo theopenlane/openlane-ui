@@ -1,6 +1,6 @@
 'use client'
 
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import { Controller, useFormContext } from 'react-hook-form'
 import { type BrandFormValues } from '../brand-schema'
 import { type TrustCenterSetting } from '@/lib/graphql-hooks/trust-center'
@@ -33,12 +33,12 @@ export const BrandingTextSection = ({ isReadOnly, warning, setting }: BrandingTe
         {warning}
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
-            <p className="text-base font-medium">Title and Overview</p>
+            <CardTitle className="p-0">Title and Overview</CardTitle>
             <p className="text-sm text-inverted-muted-foreground">This information appears prominently at the top of your Trust Center and is used for SEO.</p>
           </div>
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-              <p className="text-base font-medium">Title</p>
+              <p className="text-sm font-medium">Title</p>
               <p className="text-sm text-inverted-muted-foreground">The headline shown at the top of your trust center.</p>
             </div>
             <RenderBrandField name="title" label="Title" component="input" isReadOnly={isReadOnly} setting={setting} register={register} />
@@ -47,7 +47,7 @@ export const BrandingTextSection = ({ isReadOnly, warning, setting }: BrandingTe
 
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-              <p className="text-base font-medium">Overview</p>
+              <p className="text-sm font-medium">Overview</p>
               <p className="text-sm text-inverted-muted-foreground">A summary of your security posture, compliance efforts, and any key details or contact information visitors should know.</p>
             </div>
             {isReadOnly ? (

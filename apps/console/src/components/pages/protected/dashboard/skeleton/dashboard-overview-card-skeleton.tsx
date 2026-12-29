@@ -7,7 +7,7 @@ const OVERVIEW_STAT_COUNT = 4
 
 export const DashboardOverviewCardSkeleton: React.FC = () => (
   <Card className="bg-homepage-card border-homepage-card-border">
-    <CardTitle className="px-6 pt-6 pb-0 text-lg font-semibold">
+    <CardTitle className="px-6 pt-6 pb-0">
       <div className="flex h-7 items-center">
         <Skeleton width={180} height={18} className="rounded-md" />
       </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import { AssetInputGroup } from './asset-input-group'
 import { useFormContext } from 'react-hook-form'
 import { type BrandFormValues } from '../brand-schema'
@@ -77,7 +77,7 @@ export const BrandingAssetsSection = ({ isReadOnly, warning }: BrandingAssetsSec
 
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
-            <p className="text-base font-medium leading-6">Brand</p>
+            <CardTitle className="p-0">Brand</CardTitle>
             <p className="text-sm text-inverted-muted-foreground font-medium leading-6">Upload your logo and favicon to brand your Trust Center.</p>
           </div>
 

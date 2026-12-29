@@ -177,7 +177,7 @@ export const VendorSubprocessorPicker: React.FC = () => {
           </Tabs>
           <div className="flex shrink-0 items-center gap-2">
             <Switch id={showListedId} checked={showListed} onCheckedChange={setShowListed} disabled={!isAllView} />
-            <Label htmlFor={showListedId} className="whitespace-nowrap text-sm">
+            <Label htmlFor={showListedId} className="whitespace-nowrap">
               Show already listed
             </Label>
           </div>

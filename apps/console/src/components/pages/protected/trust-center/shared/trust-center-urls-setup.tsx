@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { AppWindow, type LucideIcon, Rocket } from 'lucide-react'
 import { TrustCenterTrustCenterPreviewStatus } from '@repo/codegen/src/schema'
 import { Button } from '@theopenlane/ui/button'
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-tooltip/disabled-reason-tooltip'
 import { elementAnchor } from '@/components/shared/element-anchor/element-anchor'
 import { StatusLine } from '@/components/shared/status-line/status-line'
@@ -48,7 +48,7 @@ const SetupCard = ({ icon: Icon, heading, description, children }: { icon: Lucid
   <Card>
     <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
       <Icon size={24} className="text-muted-foreground" aria-hidden />
-      <p className="text-base font-medium">{heading}</p>
+      <CardTitle className="p-0">{heading}</CardTitle>
       <p className="max-w-md text-sm text-muted-foreground">{description}</p>
       {children}
     </CardContent>

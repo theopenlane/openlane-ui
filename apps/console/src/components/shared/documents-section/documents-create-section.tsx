@@ -42,7 +42,7 @@ const DocumentsCreateSection: React.FC<DocumentsCreateSectionProps> = ({ onFiles
 
   return (
     <div className={cn('mt-5', className)}>
-      <p className="text-lg mb-3">Documents</p>
+      <p className="text-lg font-medium mb-3">Documents</p>
       <Tabs defaultValue="upload">
         <TabsList>
           <TabsTrigger value="upload" className="bg-unset">

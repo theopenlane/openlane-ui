@@ -53,9 +53,9 @@ export const ControlsEmptyActions = () => {
           <Card key={id} className={`flex flex-col h-full p-5 ${featured ? 'border-[var(--color-success)]/40 bg-[var(--color-info)]/5' : ''}`}>
             <div className="flex items-center gap-3 mb-3">
               <Icon className={`h-6 w-6 ${featured ? 'text-[var(--color-success)]' : 'text-muted-foreground'}`} />
-              <CardTitle className="text-base font-semibold pl-0">{title}</CardTitle>
+              <CardTitle className="pl-0">{title}</CardTitle>
             </div>
-            <CardDescription className="text-sm text-muted-foreground flex-1 px-0">{desc}</CardDescription>
+            <CardDescription className="flex-1 px-0">{desc}</CardDescription>
             <div className="flex justify-end mt-4">
               {importRoute ? (
                 <Button variant="secondary" onClick={() => openImport(importRoute)}>

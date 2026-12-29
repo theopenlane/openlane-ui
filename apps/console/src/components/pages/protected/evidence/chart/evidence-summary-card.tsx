@@ -1,7 +1,7 @@
 'use client'
 import { useMemo } from 'react'
 import { useGetEvidenceCountsByStatus, type TEvidenceCountsByStatus } from '@/lib/graphql-hooks/evidence.ts'
-import { Card, CardContent } from '@theopenlane/ui/cardpanel'
+import { Card, CardContent, CardTitle } from '@theopenlane/ui/cardpanel'
 import { DonutChart } from '@theopenlane/ui/donut-chart'
 import { useSearchParams } from 'next/navigation'
 import EvidenceStatusChip from '@/components/pages/protected/evidence/chart/evidence-status-chip.tsx'
@@ -60,7 +60,7 @@ export const EvidenceSummaryCard = () => {
   return (
     <Card className="p-6 mb-10">
       <div className="flex justify-between items-center">
-        <p className="text-lg">Evidence Status Overview</p>
+        <CardTitle className="p-0">Evidence Status Overview</CardTitle>
       </div>
       <CardContent className="flex items-center gap-8">
         <div className="w-[100px] h-[100px] shrink-0 mr-8">

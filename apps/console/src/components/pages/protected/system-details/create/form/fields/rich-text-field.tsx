@@ -43,7 +43,7 @@ const RichTextField: React.FC<RichTextFieldProps> = ({ name, label, tooltip, pla
     />
   ) : initialValue ? (
     <div className="w-full">
-      <label className="block text-lg my-1 font-semibold">{label}</label>
+      <label className="block text-sm my-1 font-medium">{label}</label>
       <div className="min-h-5 pb-4">
         <PlateEditor
           toolbarClassName="-mt-20"
@@ -57,7 +57,7 @@ const RichTextField: React.FC<RichTextFieldProps> = ({ name, label, tooltip, pla
     </div>
   ) : (
     <div className="w-full">
-      <label className="block text-lg my-1 font-semibold">{label}</label>
+      <label className="block text-sm my-1 font-medium">{label}</label>
       <p className="text-muted-foreground italic pb-4">No {label.toLowerCase()} set</p>
     </div>
   )

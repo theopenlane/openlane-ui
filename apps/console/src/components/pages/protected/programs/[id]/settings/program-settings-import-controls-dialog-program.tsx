@@ -103,9 +103,7 @@ const ImportControlsDialogProgram = ({ setSelectedItems, selectedItems, selected
                 {programOptions.map((framework) => (
                   <div key={framework.value} className="flex items-center space-x-2">
                     <Checkbox id={framework.value} checked={selectedProgramIds.includes(framework.value)} onCheckedChange={() => handleToggle(framework.value)} />
-                    <Label htmlFor={framework.value} className="text-sm">
-                      {framework.label}
-                    </Label>
+                    <Label htmlFor={framework.value}>{framework.label}</Label>
                   </div>
                 ))}
               </div>

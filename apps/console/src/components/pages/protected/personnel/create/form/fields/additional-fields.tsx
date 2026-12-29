@@ -49,7 +49,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
     <div className="space-y-6">
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Contact Information</CardTitle>
+          <CardTitle className="p-0">Contact Information</CardTitle>
           <CardDescription className="p-0">Email addresses and phone number for this personnel record</CardDescription>
         </CardHeader>
         <CardContent>
@@ -70,7 +70,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-md p-0">Employment</CardTitle>
+          <CardTitle className="p-0">Employment</CardTitle>
           <CardDescription className="p-0">Job title, department, team, location, and employment date details</CardDescription>
         </CardHeader>
         <CardContent>
@@ -87,7 +87,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-md p-0">Classification</CardTitle>
+          <CardTitle className="p-0">Classification</CardTitle>
           <CardDescription className="p-0">Personnel type, status, and system access details</CardDescription>
         </CardHeader>
         <CardContent>
@@ -115,7 +115,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-md p-0">Audit Scope</CardTitle>
+          <CardTitle className="p-0">Audit Scope</CardTitle>
           <CardDescription className="p-0">Environment and scope classification for audit purposes</CardDescription>
         </CardHeader>
         <CardContent>
@@ -142,7 +142,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-md p-0">Ownership</CardTitle>
+          <CardTitle className="p-0">Ownership</CardTitle>
           <CardDescription className="p-0">Internal ownership details</CardDescription>
         </CardHeader>
         <CardContent>
@@ -165,7 +165,7 @@ export const AdditionalFields: React.FC<AdditionalFieldsProps> = ({
 
       <Card>
         <CardHeader className="pb-0">
-          <CardTitle className="text-md p-0">External References</CardTitle>
+          <CardTitle className="p-0">External References</CardTitle>
           <CardDescription className="p-0">External system identifiers for this person</CardDescription>
         </CardHeader>
         <CardContent>

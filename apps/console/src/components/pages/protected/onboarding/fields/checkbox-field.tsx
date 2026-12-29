@@ -20,7 +20,7 @@ export const CheckboxField: React.FC<{ question: OnboardingQuestion }> = ({ ques
         <QuestionLabel question={question} />
         <QuestionDescription text={question.description} />
       </div>
-      <Label htmlFor={question.key} className="flex cursor-pointer items-center gap-2 font-normal text-sm">
+      <Label htmlFor={question.key} className="flex cursor-pointer items-center gap-2 font-normal">
         <Checkbox id={question.key} checked={value} onCheckedChange={(next) => setValue(question.key, next === true, { shouldDirty: true, shouldValidate: true })} />
         {question.checkboxLabel ?? question.label}
       </Label>

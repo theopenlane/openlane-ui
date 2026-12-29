@@ -79,7 +79,7 @@ export const EvidenceDetailsSheetSkeleton = () => {
       <Card className="shadow-md rounded-lg flex-1">
         <div className="flex flex-col gap-2">
           <div className="flex justify-between items-center px-6 pt-6">
-            <CardTitle className="text-lg font-semibold">
+            <CardTitle>
               <Skeleton width={80} height={15} />
             </CardTitle>
             <Skeleton width={50} height={15} className="flex items-center gap-2" />
@@ -99,7 +99,7 @@ export const EvidenceDetailsSheetSkeleton = () => {
           <CardContent>
             <div className="flex flex-col items-center justify-center text-center py-16">
               <Skeleton width={100} height={50} />
-              <h2 className="text-lg font-semibold mt-5">
+              <h2 className="text-lg font-medium mt-5">
                 <Skeleton width={140} height={10} />
               </h2>
               <Button variant="secondary" className="mt-2">
