@@ -5,7 +5,7 @@ import { type ResponsibilitySelection } from '@/components/shared/crud-base/form
 import { isString } from '@/utils/type-guards'
 import { useOrganization } from '@/hooks/useOrganization'
 import { type ResponsibilitySourceNode, useControlImplementationResponsibilitySources } from '@/lib/graphql-hooks/control-implementation'
-import { useGetOrgMemberNames } from '@/lib/graphql-hooks/member'
+import { useGetOrgMemberGroups } from '@/lib/graphql-hooks/member'
 import { createOrgPersistedStore, parseStringRecord, useOrgPersistedState } from '@/lib/storage/org-persisted-store'
 import { rankResponsibilitySuggestions, type TResponsibilityRole, type TResponsibilitySuggestion } from './rank-responsibility-suggestions'
 
@@ -22,14 +22,21 @@ const NO_CONTROLS: ResponsibilitySourceNode[] = []
 const dismissalKey = (controlImplementationId: string, role: TResponsibilityRole) => `${controlImplementationId}:${role}`
 
 export const useResponsibilityUserMatches = (controls: ResponsibilitySourceNode[], enabled: boolean) => {
-  const groupNames = useMemo(() => {
-    const names = controls.flatMap(({ controlOwner, delegate }) => [controlOwner?.displayName, delegate?.displayName])
-    return [...new Set(names.filter((name): name is string => !!name?.trim()))].sort()
+  const { groupIds, groupNames } = useMemo(() => {
+    const groups = controls
+      .flatMap(({ controlOwner, delegate }) => [controlOwner, delegate])
+      .filter((group) => !!group)
+      .filter(({ displayName }) => displayName.trim())
+    return {
+      groupIds: [...new Set(groups.map(({ id }) => id))].sort(),
+      groupNames: [...new Set(groups.map(({ displayName }) => displayName))].sort(),
+    }
   }, [controls])
 
-  return useGetOrgMemberNames({
+  return useGetOrgMemberGroups({
     where: { hasUserWith: [{ or: groupNames.map((name) => ({ displayNameEqualFold: name })) }] },
-    enabled: enabled && groupNames.length > 0,
+    groupWhere: { idIn: groupIds, isManaged: true },
+    enabled: enabled && groupIds.length > 0,
   })
 }
 

@@ -4,7 +4,15 @@ import { useGraphQLClient } from '@/hooks/useGraphQLClient'
 import { useSession } from 'next-auth/react'
 import { OPENLANE_SUPPORT_USER_ID, supportUser } from '@/constants/support'
 
-import { UPDATE_USER_ROLE_IN_ORG, REMOVE_USER_FROM_ORG, GET_ORG_MEMBERSHIPS, GET_ORG_MEMBERSHIPS_EXPORT, GET_ORG_USER_LIST, GET_ORG_MEMBER_NAMES } from '@repo/codegen/query/member'
+import {
+  UPDATE_USER_ROLE_IN_ORG,
+  REMOVE_USER_FROM_ORG,
+  GET_ORG_MEMBERSHIPS,
+  GET_ORG_MEMBERSHIPS_EXPORT,
+  GET_ORG_USER_LIST,
+  GET_ORG_MEMBER_NAMES,
+  GET_ORG_MEMBER_GROUPS,
+} from '@repo/codegen/query/member'
 
 import {
   type UpdateUserRoleInOrgMutation,
@@ -12,6 +20,9 @@ import {
   type RemoveUserFromOrgMutation,
   type RemoveUserFromOrgMutationVariables,
   type OrgMembershipsQuery,
+  type GroupWhereInput,
+  type GetOrgMemberGroupsQuery,
+  type GetOrgMemberGroupsQueryVariables,
   type GetOrgMemberNamesQuery,
   type GetOrgMemberNamesQueryVariables,
   type OrgMembershipsQueryVariables,
@@ -88,6 +99,29 @@ export const useGetOrgMemberNames = ({ where, enabled = true }: { where?: OrgMem
   const users = useMemo(() => getNodes(queryResult.data?.orgMemberships).map(({ user }) => user), [queryResult.data])
 
   return { ...queryResult, users, isLoading: enabled && (queryResult.isPending || queryResult.isPlaceholderData) }
+}
+
+export type TOrgMemberWithGroups = { id: string; displayName: string; groupIds: string[] }
+
+const NO_MEMBERS: TOrgMemberWithGroups[] = []
+
+export const useGetOrgMemberGroups = ({ where, groupWhere, enabled = true }: { where: OrgMembershipWhereInput; groupWhere: GroupWhereInput; enabled?: boolean }) => {
+  const { client } = useGraphQLClient()
+
+  const queryResult = useQuery<TOrgMemberWithGroups[]>({
+    queryKey: ['groups', 'memberGroups', where, groupWhere],
+    queryFn: async () => {
+      const memberships = await fetchAllConnectionNodes(async (after) => {
+        const result = await client.request<GetOrgMemberGroupsQuery, GetOrgMemberGroupsQueryVariables>(GET_ORG_MEMBER_GROUPS, { where, groupWhere, first: MAX_CONNECTION_RESULTS, after })
+        return result.orgMemberships
+      })
+      const usersById = new Map(memberships.map(({ user }) => [user.id, user]))
+      return [...usersById.values()].map(({ id, displayName, groups }) => ({ id, displayName, groupIds: getNodes(groups).map((group) => group.id) }))
+    },
+    enabled,
+  })
+
+  return { users: queryResult.data ?? NO_MEMBERS, isLoading: enabled && (queryResult.isPending || queryResult.isPlaceholderData) }
 }
 
 export const useCurrentUserRole = () => {

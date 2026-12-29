@@ -1,5 +1,6 @@
 import { type ControlControlStatus, type SubcontrolControlStatus } from '@repo/codegen/src/schema'
 import { type ResponsibilityChoice, type ResponsibilitySelection, type TResponsibilitySuggestionOption } from '@/components/shared/crud-base/form-fields/responsibility-field-utils'
+import { type TOrgMemberWithGroups } from '@/lib/graphql-hooks/member'
 import { getControlStatusMaturityRank } from '@/components/shared/enum-mapper/control-enum'
 import { compareNatural } from '@/lib/sort'
 import { formatTruncatedList, pluralize } from '@/utils/strings'
@@ -18,8 +19,6 @@ export type TResponsibilitySourceControl = {
   controlOwner?: TSourceGroup | null
   delegate?: TSourceGroup | null
 }
-
-export type TSuggestionUser = { id: string; displayName: string }
 
 export type TResponsibilitySuggestion = TResponsibilitySuggestionOption & { summary: string }
 
@@ -64,11 +63,16 @@ const collectCandidates = (controls: TResponsibilitySourceControl[]) => {
 const compareCandidates =
   (role: TResponsibilityRole) =>
   (a: TCandidate, b: TCandidate): number =>
-    b.controlIds.size - a.controlIds.size ||
     b.refCodesByRole[role].length - a.refCodesByRole[role].length ||
+    b.controlIds.size - a.controlIds.size ||
     a.bestStatusRank - b.bestStatusRank ||
     b.latestUpdatedAt - a.latestUpdatedAt ||
     a.group.displayName.localeCompare(b.group.displayName)
+
+const findGroupUser = (group: TSourceGroup, users: TOrgMemberWithGroups[]) => {
+  const matches = users.filter((user) => user.groupIds.includes(group.id) && nameKey(user.displayName) === nameKey(group.displayName))
+  return matches.length === 1 ? matches[0] : undefined
+}
 
 const describeReason = (name: string, refCodesByRole: Record<TResponsibilityRole, string[]>) => {
   const parts = RESPONSIBILITY_ROLES.filter((role) => refCodesByRole[role].length > 0).map((role) => {
@@ -101,19 +105,15 @@ export const rankResponsibilitySuggestions = ({
   role: TResponsibilityRole
   controls: TResponsibilitySourceControl[]
   totalControls: number
-  users: TSuggestionUser[]
+  users: TOrgMemberWithGroups[]
   exclude?: ResponsibilitySelection
 }): TResponsibilitySuggestion[] => {
-  const usersByName = users.reduce((byName, user) => {
-    const key = nameKey(user.displayName)
-    return byName.set(key, byName.has(key) ? null : user)
-  }, new Map<string, TSuggestionUser | null>())
   const seenUsers = new Set<string>()
 
   return collectCandidates(controls)
     .sort(compareCandidates(role))
     .flatMap((candidate) => {
-      const user = usersByName.get(nameKey(candidate.group.displayName))
+      const user = findGroupUser(candidate.group, users)
       const userSuggestion = user && !seenUsers.has(user.id) ? toSuggestion(candidate, { type: 'user', value: user.id, displayName: user.displayName }, totalControls) : null
       if (user) seenUsers.add(user.id)
       const groupSuggestion = toSuggestion(candidate, { type: 'group', value: candidate.group.id, displayName: candidate.group.displayName }, totalControls)
