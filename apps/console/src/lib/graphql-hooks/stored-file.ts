@@ -61,6 +61,7 @@ const createStallGuard = (cancelSignal: AbortSignal) => {
   }
 
   cancelSignal.addEventListener('abort', cancel)
+  if (cancelSignal.aborted) cancel()
   keepAlive()
 
   return { signal: controller.signal, keepAlive, release }
@@ -101,6 +102,15 @@ const storedFileQueryOptions = (client: GraphQLClient, file: TStoredFile) => ({
   gcTime: 0,
   retry: (failureCount: number, error: Error) => error instanceof SessionUnavailableError && !getIsSessionInvalid() && failureCount < MAX_SESSION_RETRIES,
 })
+
+export const useLoadStoredFile = () => {
+  const { client } = useGraphQLClient()
+
+  return useMutation({
+    mutationFn: ({ file, signal }: { file: TStoredFile; signal: AbortSignal }) => loadStoredFile(client, file, signal),
+    gcTime: 0,
+  })
+}
 
 export const useStoredFileBlob = (file: TStoredFile) => {
   const { client } = useGraphQLClient()

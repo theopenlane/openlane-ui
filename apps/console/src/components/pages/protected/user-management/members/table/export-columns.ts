@@ -19,6 +19,7 @@ export const getMemberExportColumns = ({ ssoEnforced, exemptDomains }: TGetMembe
   return [
     { label: 'Name', accessor: (member) => member.user.displayName },
     { label: 'Email', accessor: (member) => member.user.email },
+    { label: 'Status', accessor: (member) => (member.isDeleted ? 'Removed' : 'Active') },
     { label: 'Role', accessor: (member) => getEnumLabel(member.role) },
     { label: 'Additional Roles', accessor: (member) => (member.additionalRoles ?? []).join('; ') },
     { label: 'Joined', accessor: (member) => formatDateTime(member.createdAt) },

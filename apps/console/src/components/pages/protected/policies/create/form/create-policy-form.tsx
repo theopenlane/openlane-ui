@@ -72,7 +72,7 @@ const CreatePolicyForm: React.FC = () => {
         input: {
           ...data,
           detailsJSON: data.detailsJSON,
-          details: await plateEditorHelper.convertToHtml(data.detailsJSON as Value),
+          details: await plateEditorHelper.convertToHtml(data.detailsJSON ?? data.details),
           tags: data?.tags ?? [],
           approverID: data.approverID || undefined,
           delegateID: data.delegateID || undefined,

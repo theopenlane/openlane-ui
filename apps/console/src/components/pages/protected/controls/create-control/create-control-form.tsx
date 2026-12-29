@@ -169,7 +169,7 @@ export default function CreateControlForm() {
       const entityInput = buildControlEntityInput({
         data,
         associationKeys: allAssociationKeys,
-        description: await convertToHtml(data.descriptionJSON as Value),
+        description: await convertToHtml((data.descriptionJSON ?? data.description) as Value | string | undefined),
         descriptionJSON: data.descriptionJSON,
       })
 
@@ -339,6 +339,8 @@ export default function CreateControlForm() {
       setSearch(label)
       setSelectedParentControlLabel(label)
       form.setValue('controlID', controlData?.control.id)
+      form.setValue('description', controlData.control.description ?? undefined)
+      form.setValue('descriptionJSON', controlData.control.descriptionJSON ?? undefined)
       setDataInitialized(true)
     }
   }, [controlData, form, fillCategoryAndSubcategory, selectedParentControlLabel, dataInitialized, isCloning])
@@ -362,7 +364,7 @@ export default function CreateControlForm() {
     return <ProtectedArea />
   }
 
-  if (permissionsLoading) {
+  if (permissionsLoading || isLoading) {
     return <Loading />
   }
 

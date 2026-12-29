@@ -25,6 +25,7 @@ services:
       - E2E_TRUST_CENTER_CNAME_TARGET=${E2E_TRUST_CENTER_CNAME_TARGET:-cname.demo-dns.com}
       - BUILDKITE_PARALLEL_JOB
       - BUILDKITE_PARALLEL_JOB_COUNT
+      - BUILDKITE_RETRY_COUNT
     command: ['bash', '.buildkite/e2e/run-shard.sh']
     depends_on:
       postgres:

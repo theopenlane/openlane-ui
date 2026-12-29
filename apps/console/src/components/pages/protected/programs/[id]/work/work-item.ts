@@ -70,7 +70,7 @@ const uniqueOwners = (owners: (TWorkOwner | null | undefined)[]): TWorkOwner[] =
   return [...seen.values()]
 }
 
-export const toTaskWorkItem = (node: TProgramWorkTaskNode, overdueBefore: number): TWorkItem => {
+export const toTaskWorkItem = (node: TProgramWorkTaskNode, overdueBefore: number, assignee: TWorkOwner | null = node.assignee): TWorkItem => {
   const workStatus = TASK_WORK_STATUS[node.status]
   const due = asIsoString(node.due)
 
@@ -83,7 +83,7 @@ export const toTaskWorkItem = (node: TProgramWorkTaskNode, overdueBefore: number
     attention: attentionFor(node.status, workStatus),
     due,
     isOverdue: !!due && workStatus !== WorkStatus.COMPLETED && new Date(due).getTime() < overdueBefore,
-    owners: uniqueOwners([node.assignee]),
+    owners: uniqueOwners([assignee]),
     relatedTo:
       controlRelation(firstEdgeNode(node.controls)) ??
       objectRelation(ObjectAssociationNodeEnum.POLICY, firstEdgeNode(node.internalPolicies)) ??

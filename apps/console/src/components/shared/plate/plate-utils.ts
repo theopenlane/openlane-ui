@@ -1,36 +1,140 @@
-import { createSlateEditor, ElementApi, KEYS, NodeApi, type SlateEditor, type TElement, type Value } from 'platejs'
-import { BaseEditorKit } from '@theopenlane/ui/components/editor/editor-base-kit.tsx'
-import { detectFormat } from './usePlateEditor'
+import type { Descendant, Value } from 'platejs'
 import type usePlateEditor from './usePlateEditor'
 
-const deserializeToPlate = (input: string): { editor: SlateEditor; nodes: Value | null } => {
-  const editor = createSlateEditor({ plugins: BaseEditorKit })
-  const fmt = detectFormat(input)
-  const nodes = fmt === 'html' ? editor.api.html?.deserialize?.({ element: input }) : editor.api.markdown?.deserialize?.(input)
-  return { editor, nodes: Array.isArray(nodes) && nodes.length > 0 ? (nodes as Value) : null }
-}
+// Used by most pages, so nothing here may import the editor. Code that needs it belongs in plate-convert
 
-export const stringToPlateValue = (input: string | null | undefined): Value | null => (input ? deserializeToPlate(input).nodes : null)
+type Detected = 'markdown' | 'html' | 'slate-json' | 'text'
 
-export const plainTextToPlateValue = (input: string | null | undefined): Value => (input ?? '').split(/\r\n?|\n/).map((line) => ({ type: KEYS.p, children: [{ text: line }] }))
+export function detectFormat(input: unknown): Detected {
+  if (typeof input !== 'string') return 'text'
+  const s = input.trim()
 
-export const isPlateValueEmpty = (value: Value | string | undefined | null, editor?: SlateEditor): boolean => {
-  if (!value) return true
-  if (typeof value === 'string' && detectFormat(value) !== 'html') return value.trim() === ''
-
-  const { editor: parsedEditor, nodes } = typeof value === 'string' ? deserializeToPlate(value) : { editor: null, nodes: value }
-  if (!nodes || nodes.length === 0) return true
-  if (nodes.some((node) => NodeApi.string(node).trim().length > 0)) return false
-
-  const structureEditor = parsedEditor ?? editor ?? createSlateEditor({ plugins: BaseEditorKit })
-  structureEditor.children = nodes
-  for (const [node] of NodeApi.descendants(structureEditor)) {
-    if (!ElementApi.isElement(node)) continue
-    if (structureEditor.api.isVoid(node)) return false
-    if (node.children.some(ElementApi.isElement)) return false
+  // Slate JSON
+  if (s.startsWith('[')) {
+    try {
+      const v = JSON.parse(s)
+      if (Array.isArray(v) && v.every((n) => n && typeof n === 'object' && 'children' in n)) {
+        return 'slate-json'
+      }
+    } catch {
+      // Silent fail - not valid JSON, continue with format detection
+    }
   }
 
-  return true
+  // Quick HTML vs MD heuristics
+  // Markdown regex patterns
+  const MD_HEADING_RE = /^#{1,6}\s/m
+  const MD_ULIST_RE = /^\s{0,3}[-*+]\s+/m
+  const MD_OLIST_RE = /^\s{0,3}\d+\.\s+/m
+  const MD_CODEBLOCK_RE = /```[\s\S]*?```/m
+
+  // HTML regex patterns
+  const HTML_TAGS_RE = /<\/?(?:p|div|span|ul|ol|li|h[1-6]|table|tr|td|a|strong|em|br|hr|img)\b/i
+  const HTML_GENERIC_CLOSE_RE = /<\/\w+>/
+
+  function hasMarkdownHeading(str: string): boolean {
+    return MD_HEADING_RE.test(str)
+  }
+  function hasMarkdownUList(str: string): boolean {
+    return MD_ULIST_RE.test(str)
+  }
+  function hasMarkdownOList(str: string): boolean {
+    return MD_OLIST_RE.test(str)
+  }
+  function hasMarkdownCodeBlock(str: string): boolean {
+    return MD_CODEBLOCK_RE.test(str)
+  }
+  function hasHtmlTags(str: string): boolean {
+    return HTML_TAGS_RE.test(str)
+  }
+  function hasHtmlGenericClose(str: string): boolean {
+    return HTML_GENERIC_CLOSE_RE.test(str)
+  }
+
+  const mdScore = (hasMarkdownHeading(s) ? 1 : 0) + (hasMarkdownUList(s) ? 1 : 0) + (hasMarkdownOList(s) ? 1 : 0) + (hasMarkdownCodeBlock(s) ? 1 : 0)
+
+  const htmlScore = (hasHtmlTags(s) ? 2 : 0) + (hasHtmlGenericClose(s) ? 1 : 0)
+  if (mdScore > 0 && htmlScore > 0) return 'markdown'
+  if (mdScore >= 2) return 'markdown'
+  if (htmlScore >= 2) return 'html'
+  if (mdScore === 1) return 'markdown'
+  if (htmlScore === 1) return 'html'
+
+  return 'text'
+}
+
+export const plainTextToPlateValue = (input: string | null | undefined): Value => (input ?? '').split(/\r\n?|\n/).map((line) => ({ type: 'p', children: [{ text: line }] }))
+
+// Block and inline types with no text of their own that still count as content
+export const VOID_NODE_TYPES: ReadonlySet<string> = new Set([
+  'hr',
+  'toc',
+  'img',
+  'video',
+  'audio',
+  'file',
+  'media_embed',
+  'placeholder',
+  'inline_equation',
+  'equation',
+  'date',
+  'mention',
+  'mention_input',
+])
+
+export const getNodeText = (node: Descendant): string => {
+  if (typeof node.text === 'string') return node.text
+  return Array.isArray(node.children) ? node.children.map(getNodeText).join('') : ''
+}
+
+const isVoidNode = (node: Descendant): boolean => typeof node.type === 'string' && VOID_NODE_TYPES.has(node.type)
+
+const hasStructure = (node: Descendant): boolean => {
+  if (!Array.isArray(node.children)) return false
+  return isVoidNode(node) || node.children.some((child) => Array.isArray(child.children))
+}
+
+const HTML_SPACE_RE = /&(?:nbsp|#160|#xa0|#65279|#xfeff);/gi
+const HTML_TAG_RE = /<\/?([a-z][\w-]*)\b[^>]*>/gi
+const PLAIN_HTML_TAGS: ReadonlySet<string> = new Set([
+  'p',
+  'div',
+  'span',
+  'br',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'strong',
+  'b',
+  'em',
+  'i',
+  'u',
+  's',
+  'sub',
+  'sup',
+  'mark',
+  'code',
+  'kbd',
+  'del',
+  'ul',
+  'ol',
+  'li',
+])
+
+// Only blank text wrapped in plain tags is empty. Anything unrecognised counts as content, since callers clear empty fields
+const isHtmlEmpty = (html: string): boolean => {
+  if (html.replace(HTML_TAG_RE, '').replace(HTML_SPACE_RE, ' ').trim() !== '') return false
+  if (/data-slate-void|\bslate-column/i.test(html)) return false
+  return Array.from(html.matchAll(HTML_TAG_RE)).every(([, tag]) => PLAIN_HTML_TAGS.has(tag.toLowerCase()))
+}
+
+export const isPlateValueEmpty = (value: Value | string | undefined | null): boolean => {
+  if (!value) return true
+  if (typeof value === 'string') return detectFormat(value) === 'html' ? isHtmlEmpty(value) : value.trim() === ''
+  return !value.some((node) => getNodeText(node).trim().length > 0 || hasStructure(node))
 }
 
 export type TPlateHtmlConverter = Pick<ReturnType<typeof usePlateEditor>, 'convertToHtml'>
@@ -41,46 +145,6 @@ export const plateToHtmlOrNull = async (value: Value | string | undefined | null
   }
 
   return typeof value === 'string' ? value : converter.convertToHtml(value)
-}
-
-const isUntrimmableElement = (editor: SlateEditor, node: TElement): boolean => editor.api.isVoid(node) || node.type === KEYS.codeBlock
-
-const trimEdgeWhitespace = (editor: SlateEditor, block: TElement, side: 'start' | 'end'): void => {
-  if (isUntrimmableElement(editor, block)) return
-  for (const [node] of NodeApi.descendants(block, { reverse: side === 'end' })) {
-    if (ElementApi.isElement(node)) {
-      if (isUntrimmableElement(editor, node)) return
-      continue
-    }
-    const trimmedText = side === 'start' ? node.text.replace(/^\s+/, '') : node.text.replace(/\s+$/, '')
-    node.text = trimmedText
-    if (trimmedText.length > 0) return
-  }
-}
-
-const pruneEmptyEdgeLeaves = (block: TElement): void => {
-  if (block.children.length <= 1) return
-  const kept = block.children.filter((child) => ElementApi.isElement(child) || child.text.length > 0)
-  if (kept.length > 0) block.children = kept
-}
-
-export const trimPlateValue = (value: Value): Value => {
-  if (!Array.isArray(value) || value.length === 0) return value
-  const editor = createSlateEditor({ plugins: BaseEditorKit })
-  let start = 0
-  let end = value.length
-  while (start < end && isPlateValueEmpty([value[start]], editor)) start++
-  while (end > start && isPlateValueEmpty([value[end - 1]], editor)) end--
-  const trimmed = value.slice(start, end)
-  if (trimmed.length === 0) return trimmed
-  const lastIndex = trimmed.length - 1
-  trimmed[0] = structuredClone(trimmed[0])
-  if (lastIndex > 0) trimmed[lastIndex] = structuredClone(trimmed[lastIndex])
-  trimEdgeWhitespace(editor, trimmed[0], 'start')
-  trimEdgeWhitespace(editor, trimmed[lastIndex], 'end')
-  pruneEmptyEdgeLeaves(trimmed[0])
-  pruneEmptyEdgeLeaves(trimmed[lastIndex])
-  return trimmed
 }
 
 // Produces a canonical JSON string for Plate content comparison.
@@ -107,7 +171,7 @@ export const canonicalizeDetails = (nodes: Value): string => {
 
 export const hasPlaceholderText = (value: Value | string | undefined | null): boolean => {
   if (!value) return false
-  const text = typeof value === 'string' ? value : Array.isArray(value) ? value.map((node) => NodeApi.string(node)).join('') : ''
+  const text = typeof value === 'string' ? value : Array.isArray(value) ? value.map(getNodeText).join('') : ''
   return /\{\{.*?\}\}/.test(text)
 }
 

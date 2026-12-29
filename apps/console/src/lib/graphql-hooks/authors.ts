@@ -1,11 +1,11 @@
 import { useCallback, useMemo } from 'react'
-import { type GetApiTokensByIdsQuery, type OrgMembershipsByIdsQuery, type User } from '@repo/codegen/src/schema'
+import { type GetApiTokensByIdsQuery, type OrgMembershipsByIdsQuery } from '@repo/codegen/src/schema'
 import { GET_ORG_USER_LIST } from '@repo/codegen/query/member'
 import { GET_API_TOKENS_BY_IDS } from '@repo/codegen/query/tokens'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
-import { toOrgUserList, useGetOrgUserList } from '@/lib/graphql-hooks/member'
+import { toOrgUserList, useOrgMemberMap } from '@/lib/graphql-hooks/member'
 import { useGetApiTokensByIds } from '@/lib/graphql-hooks/tokens'
-import { type AuthorLookupStatus, type AuthorMaps, type AuthorToken, SUPPORT_SUBJECT_ID } from '@/lib/authors'
+import { type AuthorLookupStatus, type AuthorMaps, type AuthorToken, type AuthorUser, SUPPORT_SUBJECT_ID } from '@/lib/authors'
 import { isUlid } from '@/lib/validators'
 import { chunk } from '@/utils/async'
 
@@ -18,21 +18,12 @@ export const useAuthorMaps = (ids: Array<string | null | undefined>) => {
   const authorIds = useMemo(() => (authorIdsKey ? authorIdsKey.split(',') : []), [authorIdsKey])
   const tokenIds = useMemo(() => authorIds.filter((id) => id !== SUPPORT_SUBJECT_ID), [authorIds])
 
-  const userWhere = useMemo(() => ({ hasUserWith: [{ idIn: authorIds }] }), [authorIds])
   const tokenWhere = useMemo(() => ({ idIn: tokenIds }), [tokenIds])
 
-  const userQuery = useGetOrgUserList({ where: userWhere })
+  const userQuery = useOrgMemberMap(authorIds)
   const tokenQuery = useGetApiTokensByIds({ where: tokenWhere })
-  const { users } = userQuery
+  const { userMap } = userQuery
   const { tokens } = tokenQuery
-
-  const userMap = useMemo(() => {
-    const map: Record<string, User> = {}
-    users?.forEach((user) => {
-      if (user?.id) map[user.id] = user
-    })
-    return map
-  }, [users])
 
   const tokenMap = useMemo(() => {
     const map: Record<string, AuthorToken> = {}
@@ -65,11 +56,15 @@ export const useFetchAuthorMaps = () => {
       const tokenIds = authorIds.filter((id) => id !== SUPPORT_SUBJECT_ID)
 
       const [userResults, tokenResults] = await Promise.all([
-        Promise.all(chunk(authorIds, AUTHOR_LOOKUP_CHUNK_SIZE).map((idIn) => client.request<OrgMembershipsByIdsQuery>(GET_ORG_USER_LIST, { where: { hasUserWith: [{ idIn }] } }))),
+        Promise.all(
+          chunk(authorIds, AUTHOR_LOOKUP_CHUNK_SIZE).map((idIn) =>
+            client.request<OrgMembershipsByIdsQuery>(GET_ORG_USER_LIST, { where: { includeDeleted: true, or: idIn.map((userID) => ({ userID })) } }),
+          ),
+        ),
         Promise.all(chunk(tokenIds, AUTHOR_LOOKUP_CHUNK_SIZE).map((idIn) => client.request<GetApiTokensByIdsQuery>(GET_API_TOKENS_BY_IDS, { where: { idIn } }))),
       ])
 
-      const userMap: Record<string, User> = {}
+      const userMap: Record<string, AuthorUser> = {}
       userResults.forEach((result) => {
         toOrgUserList(result, authorIds).forEach((user) => {
           if (user?.id) userMap[user.id] = user
