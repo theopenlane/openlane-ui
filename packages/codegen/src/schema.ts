@@ -12497,7 +12497,14 @@ export interface GetUserProfileQuery {
     email: string
     avatarRemoteURL: string | null
     avatarLocalFileID: string | null
-    setting: { id: string; status: Types.UserSettingUserStatus; tags: Array<string> | null; isWebauthnAllowed: boolean | null; defaultOrg: { id: string; displayName: string } | null }
+    setting: {
+      id: string
+      emailConfirmed: boolean
+      status: Types.UserSettingUserStatus
+      tags: Array<string> | null
+      isWebauthnAllowed: boolean | null
+      defaultOrg: { id: string; displayName: string } | null
+    }
   }
 }
 

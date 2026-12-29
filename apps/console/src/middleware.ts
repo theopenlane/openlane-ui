@@ -49,6 +49,7 @@ const handleRequest = async (req: NextAuthRequest) => {
   const isPublicPage = publicPages.includes(path) || path.startsWith('/questionnaire/') || isSSOInitiate
   const validForPersonalOrg = personalOrgPages.includes(path)
   const isInvite = path === '/invite'
+  const isVerificationPath = path === '/verify'
   const isSSOCallback = path === '/login/sso' || path === '/login/sso/enforce'
   const isQuestionnaire = path === '/questionnaire' || path.startsWith('/questionnaire/')
 
@@ -126,6 +127,10 @@ const handleRequest = async (req: NextAuthRequest) => {
   // the shareable per-org SSO initiation page is reachable by anyone, including users already
   // signed in to a different organization who are joining a new one via the link
   if (isSSOInitiate) {
+    return NextResponse.next()
+  }
+
+  if (isVerificationPath) {
     return NextResponse.next()
   }
 

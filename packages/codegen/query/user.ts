@@ -18,6 +18,7 @@ export const GET_USER_PROFILE = gql`
       avatarLocalFileID
       setting {
         id
+        emailConfirmed
         status
         tags
         isWebauthnAllowed

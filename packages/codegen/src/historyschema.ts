@@ -4043,6 +4043,7 @@ export interface GetDocumentationTasksQuery {
         status: Types.TaskTaskStatus
         due: string | null
         updatedAt: any
+        assigneeID: string | null
         assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
       } | null
     } | null> | null
@@ -5547,7 +5548,7 @@ export interface GetFindingRemediationWorkQuery {
     tasks: {
       totalCount: number
       edges: Array<{
-        node: { id: string; displayID: string; title: string; status: Types.TaskTaskStatus; due: string | null; assignee: { id: string; displayName: string } | null } | null
+        node: { id: string; displayID: string; title: string; status: Types.TaskTaskStatus; due: string | null; assigneeID: string | null; assignee: { id: string; displayName: string } | null } | null
       } | null> | null
     }
     actionPlans: {
@@ -7395,7 +7396,9 @@ export type OrgMembershipsByIdsQueryVariables = Exact<{
 }>
 
 export interface OrgMembershipsByIdsQuery {
-  orgMemberships: { edges: Array<{ node: { user: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } } | null } | null> | null }
+  orgMemberships: {
+    edges: Array<{ node: { isDeleted: boolean | null; user: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } } | null } | null> | null
+  }
 }
 
 export type OrgMembershipsExportQueryVariables = Exact<{
@@ -8169,7 +8172,9 @@ export interface PlatformsWithFilterQuery {
         updatedBy: string | null
         platformOwnerID: string | null
         businessOwner: string | null
+        businessOwnerUserID: string | null
         technicalOwner: string | null
+        technicalOwnerUserID: string | null
         platformOwner: { id: string; displayName: string; email: string } | null
         businessOwnerUser: { id: string; displayName: string; email: string } | null
         businessOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
@@ -8234,10 +8239,14 @@ export interface PlatformQuery {
     dataFlowSummary: string | null
     trustBoundaryDescription: string | null
     businessOwner: string | null
+    businessOwnerUserID: string | null
     technicalOwner: string | null
+    technicalOwnerUserID: string | null
     platformOwnerID: string | null
     internalOwner: string | null
+    internalOwnerUserID: string | null
     securityOwner: string | null
+    securityOwnerUserID: string | null
     businessOwnerUser: { id: string; displayName: string; email: string } | null
     businessOwnerIdentityHolder: { id: string; fullName: string; email: string } | null
     businessOwnerGroup: { id: string; name: string } | null
@@ -8728,6 +8737,7 @@ export interface GetProgramWorkTasksQuery {
         status: Types.TaskTaskStatus
         due: string | null
         createdAt: any
+        assigneeID: string | null
         assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
         controls: { edges: Array<{ node: { id: string; refCode: string; referenceFramework: string | null } | null } | null> | null }
         internalPolicies: { edges: Array<{ node: { id: string; name: string } | null } | null> | null }
@@ -11613,6 +11623,8 @@ export interface TasksWithFilterQuery {
         source: string | null
         sourceKey: string | null
         metadata: any
+        assignerID: string | null
+        assigneeID: string | null
         assigner: { displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
         assignee: { id: string; displayName: string; avatarRemoteURL: string | null; avatarLocalFileID: string | null } | null
       } | null
@@ -11653,6 +11665,7 @@ export type TaskQueryVariables = Exact<{
 export interface TaskQuery {
   task: {
     tags: Array<string> | null
+    assigneeID: string | null
     id: string
     taskKindName: string | null
     title: string
@@ -12670,7 +12683,14 @@ export interface GetUserProfileQuery {
     email: string
     avatarRemoteURL: string | null
     avatarLocalFileID: string | null
-    setting: { id: string; status: Types.UserSettingUserStatus; tags: Array<string> | null; isWebauthnAllowed: boolean | null; defaultOrg: { id: string; displayName: string } | null }
+    setting: {
+      id: string
+      emailConfirmed: boolean
+      status: Types.UserSettingUserStatus
+      tags: Array<string> | null
+      isWebauthnAllowed: boolean | null
+      defaultOrg: { id: string; displayName: string } | null
+    }
   }
 }
 
@@ -13299,7 +13319,7 @@ export interface GetVulnerabilityRemediationWorkQuery {
     tasks: {
       totalCount: number
       edges: Array<{
-        node: { id: string; displayID: string; title: string; status: Types.TaskTaskStatus; due: string | null; assignee: { id: string; displayName: string } | null } | null
+        node: { id: string; displayID: string; title: string; status: Types.TaskTaskStatus; due: string | null; assigneeID: string | null; assignee: { id: string; displayName: string } | null } | null
       } | null> | null
     }
     actionPlans: {
