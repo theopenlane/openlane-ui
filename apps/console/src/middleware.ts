@@ -49,6 +49,7 @@ const handleRequest = async (req: NextAuthRequest) => {
   const isPublicPage = publicPages.includes(path) || path.startsWith('/questionnaire/') || isSSOInitiate
   const validForPersonalOrg = personalOrgPages.includes(path)
   const isInvite = path === '/invite'
+  const isVerificationPath = path === '/verify'
   const isSSOCallback = path === '/login/sso' || path === '/login/sso/enforce'
   const isQuestionnaire = path === '/questionnaire' || path.startsWith('/questionnaire/')
 
@@ -129,8 +130,12 @@ const handleRequest = async (req: NextAuthRequest) => {
     return NextResponse.next()
   }
 
+  if (isVerificationPath) {
+    return NextResponse.next()
+  }
+
   if (isPublicPage) {
-    if (path === '/verify' || req.cookies.get('user_sso')) {
+    if (req.cookies.get('user_sso')) {
       return NextResponse.next()
     }
 
