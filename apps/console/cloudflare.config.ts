@@ -4,6 +4,7 @@ const RUNTIME_VARS = [
   'API_REST_URL',
   'AUTH_TRUST_HOST',
   'COOKIE_DOMAIN',
+  'COOKIE_PLAYWRIGHT_INSECURE',
   'SESSION_COOKIE_DOMAIN',
   'SESSION_COOKIE_NAME',
   'SESSION_COOKIE_EXPIRATION_MINUTES',
@@ -41,12 +42,12 @@ const runtimeVars = Object.fromEntries(
 export default defineConfig({
   worker: defineWorker({
     name: 'openlane-ui',
-    entrypoint: 'vinext/server/fetch-handler',
-    placement: { mode: "smart" },
+    entrypoint: './worker/index.ts',
+    placement: { mode: 'smart' },
     compatibilityDate: '2026-12-22',
-    workersDev: true,
-    previewUrls: true,
-    observability: { enabled: true, issues: { enabled: true }, logs: {enabled: true} },
+    workersDev: false,
+    previewUrls: false,
+    observability: { enabled: true, issues: { enabled: true }, logs: { enabled: true } },
     assets: {
       htmlHandling: 'none',
       notFoundHandling: 'none',

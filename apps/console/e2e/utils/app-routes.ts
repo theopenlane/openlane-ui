@@ -15,7 +15,8 @@ export type AppRoute = { template: string; group: RouteGroup; isDynamic: boolean
 const PAGE_FILE = /^page\.(tsx|ts|jsx|js)$/
 const ROUTE_GROUP_SEGMENT = /^\((.+)\)$/
 const DYNAMIC_SEGMENT = /^\[.+\]$/
-const UNSUPPORTED_SEGMENT = /^(@|\(\.|\[\[?\.\.\.)/
+const UNSUPPORTED_SEGMENT = /^(@|\(\.|\[\[\.\.\.)/
+const ROUTE_PARAM = /\[(?:\.\.\.)?([^\]]+)\]/g
 
 const isKnownGroup = isOneOf(ROUTE_GROUPS)
 
@@ -39,7 +40,7 @@ const walk = (dir: string, segments: string[], routes: AppRoute[]): void => {
 
     const file = relative(APP_DIR, path)
     const unsupported = segments.find((segment) => UNSUPPORTED_SEGMENT.test(segment))
-    if (unsupported) throw new Error(`Parallel, intercepting or catch-all segment "${unsupported}" in ${file} is not supported by e2e/utils/app-routes.ts`)
+    if (unsupported) throw new Error(`Parallel, intercepting or optional catch-all segment "${unsupported}" in ${file} is not supported by e2e/utils/app-routes.ts`)
     const urlSegments = segments.filter((segment) => !ROUTE_GROUP_SEGMENT.test(segment))
     routes.push({
       template: `/${urlSegments.join('/')}`,
@@ -57,10 +58,10 @@ export const discoverAppRoutes = (): AppRoute[] => {
   return routes.sort((a, b) => a.template.localeCompare(b.template))
 }
 
-export const routeParamNames = (template: string): string[] => [...template.matchAll(/\[([^\]]+)\]/g)].map((match) => match[1])
+export const routeParamNames = (template: string): string[] => [...template.matchAll(ROUTE_PARAM)].map((match) => match[1])
 
 export const fillRouteParams = (template: string, params: Readonly<Record<string, string>> = {}): string =>
-  template.replace(/\[([^\]]+)\]/g, (segment, name: string) => {
+  template.replace(ROUTE_PARAM, (segment, name: string) => {
     const value = params[name]
     if (value === undefined) throw new Error(`No value for "${segment}" in ${template}`)
     return encodeURIComponent(value)

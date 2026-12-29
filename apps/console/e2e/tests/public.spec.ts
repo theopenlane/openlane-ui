@@ -16,6 +16,14 @@ test.describe('public — questionnaire', () => {
 
     await expect(page.getByText(/unable to load questionnaire/i)).toBeVisible({ timeout: 15_000 })
   })
+
+  test('/questionnaire/<unknown id> answers 404 with the questionnaire not-found page', async ({ page }) => {
+    const response = await page.goto('/questionnaire/01M8S2T88863JG5CCDR8BZRZQ7', { waitUntil: 'domcontentloaded' })
+
+    expect(response?.status()).toBe(404)
+    await expect(page.getByRole('heading', { name: 'Questionnaire not found' })).toBeVisible({ timeout: 15_000 })
+    await expect(page).toHaveTitle(/^Questionnaire not found/)
+  })
 })
 
 test.describe('public — waitlist', () => {
