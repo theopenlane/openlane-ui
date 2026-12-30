@@ -7,6 +7,7 @@ import { FormMessage } from '@theopenlane/ui/form'
 import { Button } from '@theopenlane/ui/button'
 import { ArrowRightCircle } from 'lucide-react'
 import { registerUser, type RegisterUser } from '@/lib/user'
+import { buildInvitePath } from '@/lib/auth/utils/invite-path'
 import { recordLastLoginMethod } from '@/lib/auth/utils/last-login-method'
 import { UserAuthProvider } from '@repo/codegen/src/schema'
 import { GoogleIcon } from '@theopenlane/ui/icons/google'
@@ -44,14 +45,14 @@ export const SignupPage = () => {
 
   const github = async () => {
     recordLastLoginMethod(UserAuthProvider.GITHUB)
-    await signIn('github', { redirectTo: '/' })
+    await signIn('github', { redirectTo: token ? buildInvitePath(token) : '/' })
   }
 
   const google = async () => {
     recordLastLoginMethod(UserAuthProvider.GOOGLE)
     await signIn('google', {
       redirect: true,
-      redirectTo: '/signup',
+      redirectTo: token ? buildInvitePath(token) : '/signup',
     })
   }
 

@@ -52,6 +52,7 @@ export interface SwitchOrganizationResponse {
   message?: string
   needs_sso?: boolean
   needs_login?: boolean
+  needs_tfa?: boolean
   target_organization_id?: string
   redirect_uri?: string
 }
@@ -112,33 +113,29 @@ export const useVerifyUser = (arg: string | null) => {
   }
 }
 
-export const useAcceptOrganizationInvite = (token: string | null, enabled: boolean) => {
-  const { data, isLoading, error } = useSWR(
-    enabled && token ? `/api/auth/invite?token=${token}` : null,
-    async (url) => {
-      return (
-        await fetch(url, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include',
-        })
-      ).json()
-    },
-    {
-      revalidateOnFocus: false,
-      revalidateOnMount: true, // prevent auto revalidate
-      refreshInterval: 0,
-      revalidateIfStale: false,
-    },
-  )
+export interface AcceptInviteResponse {
+  success?: boolean
+  error?: string
+  access_token?: string
+  refresh_token?: string
+  joined_org_id?: string
+  needs_login?: boolean
+  needs_sso?: boolean
+  tfa_required?: boolean
+}
 
-  return {
-    verified: data,
-    isLoading,
-    error,
+export const acceptOrganizationInvite = async (token: string): Promise<AcceptInviteResponse> => {
+  const response = await fetch('/api/auth/invite', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token }),
+  })
+
+  if (response.status === 401 || response.status >= 500) {
+    throw new Error('Unable to accept the invitation')
   }
+
+  return response.json()
 }
 
 export async function getPasskeyRegOptions<T>(arg: PasskeyRegOptionsInput) {
@@ -208,9 +205,6 @@ export async function verifyAuthentication<T>(arg: AuthVerificationInput) {
   }
 }
 
-// this handles SSO redirect if required by the response
-//
-// The response from switchOrganization or similar auth functions
 export const handleSSORedirect = (response: Pick<SwitchOrganizationResponse, 'needs_sso' | 'needs_login' | 'target_organization_id' | 'redirect_uri'>, returnPath?: string): boolean => {
   if (response?.needs_sso && response?.redirect_uri) {
     startSsoRedirect(response.redirect_uri, undefined, returnPath)

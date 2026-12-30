@@ -1,5 +1,7 @@
+import { PROFILE_ROUTE } from '@/constants'
 import { SUPPORT_BLOCKED_PAGES } from '@/constants/support'
 import { TFA_PENDING_COOKIE_NAME } from '@/lib/auth/utils/constants'
+import { CONFIRM_LOGIN_RESUME_COOKIE_NAME, parseConfirmLoginPath } from '@/lib/auth/utils/confirm-login'
 import { buildLoginRedirect, buildTfaRedirect } from '@/lib/auth/utils/redirect'
 import { featureUtil } from '@/lib/subscription-plan/plans'
 import { NextResponse } from 'next/server'
@@ -13,7 +15,8 @@ export default auth(async (req) => {
 
   // a signed in user should never still have a pending tfa login, clear any leftover cookie
   // so it cannot send them back to /tfa once they log out
-  if (req.nextUrl.pathname !== '/tfa' && req.auth?.user?.accessToken && req.cookies.get(TFA_PENDING_COOKIE_NAME)?.value) {
+  const hasLeftoverTfa = req.nextUrl.pathname !== '/tfa' && !!req.auth?.user?.accessToken && !!req.cookies.get(TFA_PENDING_COOKIE_NAME)?.value
+  if (hasLeftoverTfa && !parseConfirmLoginPath(req.cookies.get(CONFIRM_LOGIN_RESUME_COOKIE_NAME)?.value)) {
     clearTfaPendingCookie(response.cookies)
   }
 
@@ -41,7 +44,7 @@ const handleRequest = async (req: NextAuthRequest) => {
     '/questionnaire',
   ]
 
-  const personalOrgPages = ['/onboarding', '/organization', '/user-settings/profile', '/confirm-login']
+  const personalOrgPages = ['/onboarding', '/organization', PROFILE_ROUTE, '/confirm-login']
 
   const path = req.nextUrl.pathname
   // the public, shareable per-org SSO initiation page, e.g. /orgs/<slug>/sso
@@ -62,7 +65,7 @@ const handleRequest = async (req: NextAuthRequest) => {
   const pendingEnrollment = isTfaEnrollmentToken(accessTokenCookie)
 
   const noModules = featureUtil.hasNoModules(session)
-  const noModulesAllowedPages = ['/organization', '/organization-settings/billing', '/organization-settings/general-settings', '/user-settings/profile', '/confirm-login']
+  const noModulesAllowedPages = ['/organization', '/organization-settings/billing', '/organization-settings/general-settings', PROFILE_ROUTE, '/confirm-login']
 
   // http only cookie so could not be deleted from the client
   // but if the user is trying to leave the tfa screen, we need to clear this out

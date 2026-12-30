@@ -1,27 +1,26 @@
 'use client'
 
-import { useInsecureCookies } from '@repo/dally/auth'
-import { useEffect, useRef, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { Logo } from '@theopenlane/ui/logo'
 import { buildConfirmLoginRedirect, buildTfaRedirect } from '@/lib/auth/utils/redirect'
-import { useAcceptOrganizationInvite } from '../../../lib/user'
+import { setDirectOAuthCookie } from '@/lib/auth/utils/direct-oauth'
+import { buildInvitePath } from '@/lib/auth/utils/invite-path'
+import { useApplyOrganizationSwitch } from '@/hooks/useApplyOrganizationSwitch'
+import { useNotification } from '@/hooks/useNotification'
+import { acceptOrganizationInvite } from '@/lib/user'
 import Link from 'next/link'
 import { Button } from '@theopenlane/ui/button'
 
 export const InviteAccepter = () => {
   const searchParams = useSearchParams()
   const token = searchParams?.get('token')
-  const { data: session, update, status } = useSession()
+  const { data: session, status } = useSession()
   const { push, replace } = useRouter()
-  const queryClient = useQueryClient()
-
-  const hasUpdatedRef = useRef(false)
-  const [enabled, setEnabled] = useState(false)
-
-  const { isLoading, verified } = useAcceptOrganizationInvite(token ?? null, enabled)
+  const applyOrganizationSwitch = useApplyOrganizationSwitch()
+  const { errorNotification } = useNotification()
+  const [step, setStep] = useState<'idle' | 'accepting' | 'failed'>('idle')
 
   useEffect(() => {
     if (status !== 'unauthenticated') {
@@ -41,46 +40,48 @@ export const InviteAccepter = () => {
     push(`/${destination}${query ? `?${query}` : ''}`)
   }, [status, token, push, searchParams])
 
-  useEffect(() => {
-    if (hasUpdatedRef.current || !verified?.success || !session) return
+  const accept = async () => {
+    if (!token || !session || step !== 'idle') return
 
-    hasUpdatedRef.current = true
+    setStep('accepting')
 
-    if (verified.needs_login) {
-      replace(buildConfirmLoginRedirect(`/invite?token=${encodeURIComponent(token ?? '')}`))
-      return
-    }
+    try {
+      const accepted = await acceptOrganizationInvite(token)
 
-    if (verified.needs_sso) {
-      const expires = new Date(Date.now() + 5 * 60 * 1000).toUTCString()
-      document.cookie = `direct_oauth=true; path=/; expires=${expires}; SameSite=Lax${useInsecureCookies ? '' : '; Secure'}`
+      if (!accepted.success) {
+        setStep('failed')
+        return
+      }
 
-      const params = new URLSearchParams({ email: session.user?.email ?? '', organization_id: verified.joined_org_id })
-      replace(`/login/sso/enforce?${params}`)
-      return
-    }
+      if (accepted.needs_login) {
+        replace(buildConfirmLoginRedirect(buildInvitePath(token)))
+        return
+      }
 
-    if (verified.tfa_required) {
-      replace(buildTfaRedirect())
-      return
-    }
+      if (accepted.needs_sso) {
+        setDirectOAuthCookie()
 
-    update({
-      ...session,
-      user: {
-        ...session.user,
-        accessToken: verified?.access_token,
-        refreshToken: verified?.refresh_token,
-        organization: verified?.joined_org_id,
-        isOnboarding: false,
-      },
-    }).then(() => {
-      queryClient.clear()
+        const params = new URLSearchParams({ email: session.user?.email ?? '', organization_id: accepted.joined_org_id ?? '' })
+        replace(`/login/sso/enforce?${params}`)
+        return
+      }
+
+      if (accepted.tfa_required) {
+        replace(buildTfaRedirect())
+        return
+      }
+
+      if (!accepted.access_token || !accepted.joined_org_id) {
+        throw new Error('Accepting the invitation did not return a session')
+      }
+
+      await applyOrganizationSwitch(accepted.joined_org_id, accepted)
       replace('/')
-    })
-  }, [verified, session, update, queryClient, replace, token])
-
-  const showError = verified && !verified.success
+    } catch {
+      errorNotification({ title: 'Unable to accept the invitation', description: 'Please try again.' })
+      setStep('idle')
+    }
+  }
 
   return (
     <main className="flex flex-col min-h-screen w-full items-center justify-center dark:bg-dk-surface-0 bg-surface-0">
@@ -89,12 +90,12 @@ export const InviteAccepter = () => {
           <Logo width={200} />
         </div>
 
-        {status === 'authenticated' && token && !enabled && (
+        {status === 'authenticated' && token && step === 'idle' && (
           <div className="text-center mt-4">
             <h2 className="text-xl font-semibold">You have been invited to join an organization</h2>
             <p className="mt-2 text-sm">Accepting adds your account to the organization that sent this invitation.</p>
             <div className="mt-4 flex justify-center gap-2">
-              <Button onClick={() => setEnabled(true)}>Accept invitation</Button>
+              <Button onClick={accept}>Accept invitation</Button>
               <Link href="/dashboard">
                 <Button variant="secondary">Not now</Button>
               </Link>
@@ -102,9 +103,9 @@ export const InviteAccepter = () => {
           </div>
         )}
 
-        {isLoading && <h1 className="text-3xl text-center mt-4 animate-pulse">Accepting invite...</h1>}
+        {step === 'accepting' && <h1 className="text-3xl text-center mt-4 animate-pulse">Accepting invite...</h1>}
 
-        {showError && (
+        {step === 'failed' && (
           <div className="text-center mt-4">
             <h2 className="text-xl font-semibold text-red-600">Invite not found</h2>
             <p className="mt-2 text-sm">Looks like that invite link’s invalid or expired. Reach out to the person who sent it and ask them to send you a new one.</p>

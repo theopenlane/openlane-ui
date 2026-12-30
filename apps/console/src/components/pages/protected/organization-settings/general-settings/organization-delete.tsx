@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react'
 import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { useOrganization } from '@/hooks/useOrganization'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
-import { switchOrganization, handleSSORedirect } from '@/lib/user'
+import { useEnterRemainingOrganization } from '@/hooks/useEnterRemainingOrganization'
 import { ManagementRow } from './management-row'
 
 const DELETE_ORGANIZATION_DESCRIPTION = 'Permanently delete this organization and all associated data. This action cannot be undone.'
@@ -24,7 +24,8 @@ const OrganizationDelete = ({ onLoadingChange }: OrganizationDeleteProps) => {
   const { push } = useRouter()
   const queryClient = useQueryClient()
   const { mutateAsync: deleteOrganization, isPending } = useDeleteOrganization()
-  const { data: sessionData, update } = useSession()
+  const { data: sessionData } = useSession()
+  const enterRemainingOrganization = useEnterRemainingOrganization()
   const { currentOrgId, allOrgs } = useOrganization()
   const currentOrganization = allOrgs.filter((org) => org?.node?.id === currentOrgId)[0]?.node
 
@@ -40,38 +41,19 @@ const OrganizationDelete = ({ onLoadingChange }: OrganizationDeleteProps) => {
         deleteOrganizationId: currentOrgId || '',
       })
 
-      if (response.extensions && sessionData) {
-        // there will always be one org id at the very minimum
-        const orgID = allOrgs.filter((org) => org?.node?.id !== currentOrganization?.id)[0]?.node?.id as string
-
-        const switchResponse = await switchOrganization({
-          target_organization_id: orgID,
-        })
-
-        if (handleSSORedirect(switchResponse)) {
-          return
-        }
-
-        if (switchResponse) {
-          await update({
-            ...sessionData,
-            user: {
-              ...sessionData.user,
-              accessToken: switchResponse.access_token,
-              organization: orgID,
-              refreshToken: switchResponse.refresh_token,
-            },
-          })
-        }
-      }
-
       successNotification({
         title: 'Organization successfully deleted',
       })
 
-      requestAnimationFrame(() => {
-        queryClient?.invalidateQueries()
-      })
+      const status = response.extensions && sessionData ? await enterRemainingOrganization({ edges: allOrgs }, currentOrgId) : 'failed'
+
+      if (status === 'redirected') {
+        return
+      }
+
+      if (status === 'failed') {
+        queryClient.invalidateQueries()
+      }
       push('/organization')
     } catch (error) {
       const errorMessage = parseErrorMessage(error)

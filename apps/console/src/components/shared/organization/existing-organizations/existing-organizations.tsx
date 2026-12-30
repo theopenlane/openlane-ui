@@ -3,7 +3,8 @@ import { Panel, PanelHeader } from '@theopenlane/ui/panel'
 import { existingOrganizationsStyles } from './existing-organizations.styles'
 import { Button } from '@theopenlane/ui/button'
 import { Tag } from '@theopenlane/ui/tag'
-import { switchOrganization, handleSSORedirect } from '@/lib/user'
+import { useEnterOrganization } from '@/hooks/useEnterOrganization'
+import { useEnterRemainingOrganization } from '@/hooks/useEnterRemainingOrganization'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { getCurrentUserOrgRole, useGetOrganizationsForCurrentUser, useLeaveOrganization } from '@/lib/graphql-hooks/organization'
@@ -21,11 +22,13 @@ import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 
 export const ExistingOrganizations = () => {
   const [showLeaveConfirmation, setShowLeaveConfirmation] = useState<string | null>(null)
-  const { data: sessionData, update: updateSession } = useSession()
+  const { data: sessionData } = useSession()
   const currentOrg = sessionData?.user.activeOrganizationId
   const { errorNotification, successNotification } = useNotification()
   const queryClient = useQueryClient()
   const { mutateAsync: leaveOrganization } = useLeaveOrganization()
+  const enterOrganization = useEnterOrganization()
+  const enterRemainingOrganization = useEnterRemainingOrganization()
 
   const { container, orgWrapper, orgInfo, orgSelect, orgTitle } = existingOrganizationsStyles()
 
@@ -50,33 +53,7 @@ export const ExistingOrganizations = () => {
   }
 
   const handleOrganizationSwitch = async (orgId?: string) => {
-    if (orgId) {
-      const response = await switchOrganization({
-        target_organization_id: orgId,
-      })
-
-      if (handleSSORedirect(response)) {
-        return
-      }
-
-      if (!response.access_token) {
-        errorNotification({ title: 'Unable to switch organization', description: response.message ?? 'Please try again.' })
-        return
-      }
-
-      if (sessionData) {
-        await updateSession({
-          user: {
-            ...sessionData.user,
-            accessToken: response.access_token,
-            organization: orgId,
-            refreshToken: response.refresh_token,
-          },
-        })
-      }
-      requestAnimationFrame(() => {
-        queryClient?.clear()
-      })
+    if (orgId && (await enterOrganization(orgId)) === 'switched') {
       push('/dashboard')
     }
   }
@@ -91,34 +68,8 @@ export const ExistingOrganizations = () => {
         title: 'Successfully left organization',
       })
 
-      const remainingOrgs = data.organizations.edges?.filter((org) => org?.node?.id !== orgId) || []
-
-      const nextOrg = remainingOrgs[0]?.node?.id
-
-      if (nextOrg) {
-        const response = await switchOrganization({
-          target_organization_id: nextOrg,
-        })
-
-        if (handleSSORedirect(response)) {
-          return
-        }
-
-        if (!response.access_token) {
-          errorNotification({ title: 'Unable to switch organization', description: response.message ?? 'Please try again.' })
-          return
-        }
-
-        if (sessionData) {
-          await updateSession({
-            user: {
-              ...sessionData.user,
-              accessToken: response.access_token,
-              activeOrganizationId: nextOrg,
-              refreshToken: response.refresh_token,
-            },
-          })
-        }
+      if (orgId === currentOrg) {
+        await enterRemainingOrganization(data.organizations, orgId)
       }
     } catch (error) {
       const errorMessage = parseErrorMessage(error)

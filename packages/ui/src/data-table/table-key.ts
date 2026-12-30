@@ -28,6 +28,7 @@ export enum AdditionalTableKeyEnum {
   QUESTIONNAIRE_OVERVIEW = 'questionnaire-overview',
   OVERVIEW_RISK = 'overview-risk',
   ORG_INVITE = 'org-invite',
+  ORG_INVITE_HISTORY = 'org-invite-history',
   MEMBER = 'member',
   QUESTIONNAIRE = 'questionnaire',
   DOCUMENTS = 'documents',

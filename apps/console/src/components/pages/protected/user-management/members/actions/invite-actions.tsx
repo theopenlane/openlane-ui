@@ -26,8 +26,6 @@ const ICON_SIZE = 12
 export const InviteActions = ({ inviteId, recipient, role, joinRequest }: InviteActionsProps) => {
   const { mutateAsync: updateInvite } = useUpdateInvite()
   const { canDeleteInvites, canInviteMembers, canInviteAdmins } = useOrgMemberPermissions()
-  // Resend re-issues the invite, so it follows the invite grant
-  // Delete follows canDeleteInvites so support users can clean up invites
   const canResend = role === InviteRole.ADMIN || role === InviteRole.OWNER || role === InviteRole.SUPER_ADMIN ? canInviteAdmins : canInviteMembers
   const { successNotification, errorNotification } = useNotification()
   const { mutateAsync: deleteInvite } = useDeleteOrganizationInvite()
@@ -41,7 +39,6 @@ export const InviteActions = ({ inviteId, recipient, role, joinRequest }: Invite
       successNotification({
         title: 'Request declined successfully',
       })
-      queryClient.invalidateQueries({ queryKey: ['invites'] })
     } catch (error) {
       const errorMessage = parseErrorMessage(error)
       errorNotification({
@@ -57,7 +54,6 @@ export const InviteActions = ({ inviteId, recipient, role, joinRequest }: Invite
       successNotification({
         title: 'Invite deleted successfully',
       })
-      queryClient.invalidateQueries({ queryKey: ['invites'] })
     } catch (error) {
       const errorMessage = parseErrorMessage(error)
       errorNotification({
@@ -74,7 +70,6 @@ export const InviteActions = ({ inviteId, recipient, role, joinRequest }: Invite
         title: 'Request approved successfully',
         description: `${recipient} is now a member of this organization.`,
       })
-      queryClient.invalidateQueries({ queryKey: ['invites'] })
       invalidateMembershipQueries(queryClient)
     } catch (error) {
       const errorMessage = parseErrorMessage(error)

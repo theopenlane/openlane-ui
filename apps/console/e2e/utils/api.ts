@@ -395,8 +395,17 @@ const getJoinSetting = async (owner: ApiSession, organizationID: string): Promis
   return data.organization.setting
 }
 
+/** Let users on the domain find the org and ask to join it. */
+export const openJoinRequests = async (owner: ApiSession, organizationID: string, domain: string): Promise<void> => {
+  const setting = await getJoinSetting(owner, organizationID)
+  await gqlData(owner, 'open join requests', JOIN_SETTING_MUTATION, {
+    id: setting.id,
+    input: { allowedEmailDomains: [...new Set([...(setting.allowedEmailDomains ?? []), domain])], allowMatchingDomainsAutojoin: true },
+  })
+}
+
 /** Ask to join the org as the member. False while the org is not accepting requests from the member's domain. */
-const requestToJoin = async (member: ApiSession, organizationID: string): Promise<boolean> => {
+export const requestToJoin = async (member: ApiSession, organizationID: string): Promise<boolean> => {
   const res = await fetch(`${API_BASE}/v1/join-requests`, {
     method: 'POST',
     headers: {
@@ -419,27 +428,31 @@ export const addOrgMember = async (owner: ApiSession, member: ApiSession, organi
   const { id: userID, email } = await getSelf(member)
   const domain = email.split('@')[1].toLowerCase()
 
-  let requested = false
-  for (let i = 0; i < 6 && !requested; i++) {
-    const setting = await getJoinSetting(owner, organizationID)
-    const domains = setting.allowedEmailDomains ?? []
-    if (!setting.allowMatchingDomainsAutojoin || !domains.includes(domain)) {
-      await gqlData(owner, 'open join requests', JOIN_SETTING_MUTATION, {
-        id: setting.id,
-        input: { allowedEmailDomains: [...new Set([...domains, domain])], allowMatchingDomainsAutojoin: true },
-      })
-    }
-    requested = await requestToJoin(member, organizationID)
-    if (!requested) await sleep(500)
-  }
-  if (!requested) throw new Error(`addOrgMember: ${email} could not ask to join org ${organizationID}`)
+  const original = await getJoinSetting(owner, organizationID)
+  const hadDomain = (original.allowedEmailDomains ?? []).some((d) => d.toLowerCase() === domain)
 
-  const setting = await getJoinSetting(owner, organizationID)
-  const remaining = (setting.allowedEmailDomains ?? []).filter((d) => d.toLowerCase() !== domain)
-  await gqlData(owner, 'close join requests', JOIN_SETTING_MUTATION, {
-    id: setting.id,
-    input: remaining.length ? { allowedEmailDomains: remaining } : { clearAllowedEmailDomains: true, allowMatchingDomainsAutojoin: false },
-  })
+  let requested = false
+  try {
+    for (let i = 0; i < 6 && !requested; i++) {
+      const setting = await getJoinSetting(owner, organizationID)
+      const domains = setting.allowedEmailDomains ?? []
+      if (!setting.allowMatchingDomainsAutojoin || !domains.includes(domain)) {
+        await openJoinRequests(owner, organizationID, domain)
+      }
+      requested = await requestToJoin(member, organizationID)
+      if (!requested) await sleep(500)
+    }
+    if (!requested) throw new Error(`addOrgMember: ${email} could not ask to join org ${organizationID}`)
+  } finally {
+    const setting = await getJoinSetting(owner, organizationID)
+    const remaining = (setting.allowedEmailDomains ?? []).filter((d) => hadDomain || d.toLowerCase() !== domain)
+    await gqlData(owner, 'close join requests', JOIN_SETTING_MUTATION, {
+      id: setting.id,
+      input: remaining.length
+        ? { allowedEmailDomains: remaining, ...(!original.allowMatchingDomainsAutojoin && { allowMatchingDomainsAutojoin: false }) }
+        : { clearAllowedEmailDomains: true, allowMatchingDomainsAutojoin: false },
+    })
+  }
 
   const pending = await gqlData<{ invites: { edges: Array<{ node: { id: string } }> } }>(
     owner,

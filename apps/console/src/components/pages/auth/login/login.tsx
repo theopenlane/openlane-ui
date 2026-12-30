@@ -1,5 +1,6 @@
 'use client'
 
+import { buildInvitePath } from '@/lib/auth/utils/invite-path'
 import { type LoginUser } from '@repo/dally/user'
 import { Button } from '@theopenlane/ui/button'
 import { UserAuthProvider } from '@repo/codegen/src/schema'
@@ -218,7 +219,7 @@ export const LoginPage = () => {
 
   const redirectUrl = useMemo(() => {
     if (token) {
-      return `/invite?token=${token}`
+      return buildInvitePath(token)
     }
     return sanitizeLoginRedirect(redirect)
   }, [redirect, token])

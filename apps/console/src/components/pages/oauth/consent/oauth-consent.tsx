@@ -8,7 +8,8 @@ import { Callout } from '@/components/shared/callout/callout'
 import { FormMessage } from '@theopenlane/ui/form'
 import { OauthGrantOAuthGrantKind } from '@repo/codegen/src/schema'
 import Skeleton from '@/components/shared/skeleton/skeleton'
-import { useSwitchOrganizationInPlace } from '@/hooks/useSwitchOrganizationInPlace'
+import { currentLocationPath } from '@/utils/return-to'
+import { switchFailureMessage, useSwitchOrganization } from '@/hooks/useSwitchOrganization'
 import { useExclusiveAction } from '@/hooks/useExclusiveAction'
 import { useOrganization } from '@/hooks/useOrganization'
 import { useUserMustSSO } from '@/hooks/useUserMustSSO'
@@ -58,7 +59,7 @@ const OAuthConsent: React.FC = () => {
   const requestId = useSearchParams().get('request_id')
   const { data: session } = useSession()
   const { currentOrgId, allOrgs, isLoadingOrganizations } = useOrganization()
-  const switchInPlace = useSwitchOrganizationInPlace()
+  const switchOrganization = useSwitchOrganization()
   const { pending, runExclusive } = useExclusiveAction<Action>()
   const { data: request, error: requestError } = useOAuthAuthorizationRequest(requestId, currentOrgId)
   const { mutateAsync: submitConsent, error: submitError, reset: resetSubmit } = useSubmitOAuthConsent()
@@ -145,8 +146,9 @@ const OAuthConsent: React.FC = () => {
       setSwitchError(null)
       resetSubmit()
 
-      if (!(await switchInPlace(organizationId))) {
-        setSwitchError(FAILED_SWITCH_MESSAGE)
+      const outcome = await switchOrganization(organizationId, currentLocationPath())
+      if (outcome.status === 'failed') {
+        setSwitchError(switchFailureMessage(outcome, FAILED_SWITCH_MESSAGE))
       }
     })
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { signIn, useSession } from 'next-auth/react'
 import Link from 'next/link'
+import { LoaderCircle } from 'lucide-react'
 import { Button } from '@theopenlane/ui/button'
 import { FormMessage } from '@theopenlane/ui/form'
 import { GoogleIcon } from '@theopenlane/ui/icons/google'
@@ -13,24 +14,40 @@ import { PasswordInput } from '@theopenlane/ui/password-input'
 import Github from '@/assets/Github'
 import { loginStyles } from '@/components/pages/auth/login/login.styles'
 import { pageStyles } from '@/app/(auth)/login/page.styles'
-import { useApplyOrganizationSwitch } from '@/hooks/useApplyOrganizationSwitch'
-import { setConfirmLoginCookie, setConfirmLoginResumeCookie, takeConfirmLoginResume } from '@/lib/auth/utils/confirm-login'
-import { buildConfirmLoginRedirect, buildTfaRedirect, sanitizeLoginRedirect } from '@/lib/auth/utils/redirect'
-import { handleSSORedirect, switchOrganization } from '@/lib/user'
+import { PROFILE_ROUTE } from '@/constants'
+import { usePageRestored } from '@/hooks/usePageRestored'
+import { useSignOut } from '@/hooks/useSignOut'
+import { switchFailureMessage, TFA_REQUIRED_TO_SWITCH_MESSAGE, useSwitchOrganization } from '@/hooks/useSwitchOrganization'
+import { clearConfirmLoginResume, readConfirmLoginResume, setConfirmLoginCookie, setConfirmLoginResumeCookie } from '@/lib/auth/utils/confirm-login'
+import { buildConfirmLoginRedirect, buildLoginRedirect, buildTfaRedirect, sanitizeLoginRedirect } from '@/lib/auth/utils/redirect'
 
 const CONFIRM_FAILED_MESSAGE = 'We could not confirm your password. Please try again.'
 const SWITCH_FAILED_MESSAGE = 'Your account was confirmed, but we could not switch organizations. Please try again.'
 const SESSION_MISSING_MESSAGE = 'Your session has expired. Please sign in again.'
+const GENERAL_FAILED_MESSAGE = 'We could not confirm your account right now. Please try again.'
+const PROVIDER_FAILED_MESSAGE = 'We could not open that provider. Please try again.'
+
+const CONFIRM_ERROR_MESSAGES: Record<number, string | undefined> = {
+  400: CONFIRM_FAILED_MESSAGE,
+  401: SESSION_MISSING_MESSAGE,
+}
 
 type SocialProvider = 'google' | 'github'
 
-export default function ConfirmLoginComponent() {
+type Phase = 'form' | 'submitting' | 'finishing'
+
+type ConfirmLoginProps = {
+  isResuming: boolean
+}
+
+const ConfirmLoginComponent = ({ isResuming }: ConfirmLoginProps) => {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { data: session, update } = useSession()
-  const applyOrganizationSwitch = useApplyOrganizationSwitch()
+  const { data: session, status, update } = useSession()
+  const switchOrganization = useSwitchOrganization()
+  const signOut = useSignOut()
   const [error, setError] = useState(searchParams?.get('error') ?? '')
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [phase, setPhase] = useState<Phase>(isResuming ? 'finishing' : 'form')
   const resumedRef = useRef(false)
   const { form, input } = loginStyles()
   const { content, logo } = pageStyles()
@@ -39,6 +56,7 @@ export default function ConfirmLoginComponent() {
   const organizationId = searchParams?.get('organization_id') ?? undefined
   const confirmLoginPath = buildConfirmLoginRedirect(redirect, organizationId)
   const hasUrlError = !!searchParams?.get('error')
+  const isBusy = phase !== 'form'
 
   useEffect(() => {
     if (hasUrlError) {
@@ -46,45 +64,66 @@ export default function ConfirmLoginComponent() {
     }
   }, [hasUrlError, confirmLoginPath, router])
 
-  // enters the organization the user was switching into, then returns them to where they were
+  usePageRestored(() => setPhase('form'))
+
+  const showForm = useCallback((message: string) => {
+    setError(message)
+    setPhase('form')
+  }, [])
+
+  const startSubmitting = () => {
+    setError('')
+    setPhase('submitting')
+  }
+
   const finish = useCallback(async () => {
-    try {
-      if (organizationId) {
-        const switchResponse = await switchOrganization({ target_organization_id: organizationId })
+    if (organizationId) {
+      const outcome = await switchOrganization(organizationId, redirect)
 
-        if (handleSSORedirect(switchResponse, redirect)) {
-          return
-        }
-
-        if (!switchResponse.access_token || !(await applyOrganizationSwitch(organizationId, switchResponse))) {
-          setError(SWITCH_FAILED_MESSAGE)
-          return
-        }
+      if (outcome.status === 'redirected') {
+        return
       }
 
-      window.location.assign(redirect)
-    } catch {
-      setError(SWITCH_FAILED_MESSAGE)
+      if (outcome.status === 'failed') {
+        showForm(switchFailureMessage(outcome, SWITCH_FAILED_MESSAGE))
+        return
+      }
     }
-  }, [organizationId, redirect, applyOrganizationSwitch])
 
-  // a confirmation finished elsewhere, by social login or a second factor, returns here with the session already reissued
+    window.location.assign(redirect)
+  }, [organizationId, redirect, switchOrganization, showForm])
+
   useEffect(() => {
-    if (!session || resumedRef.current) {
+    if (status === 'loading' || resumedRef.current) {
       return
     }
 
     resumedRef.current = true
 
-    if (takeConfirmLoginResume()) {
-      finish()
-    }
-  }, [session, finish])
+    const hasMarker = readConfirmLoginResume() !== null
+    clearConfirmLoginResume()
 
-  const confirmPassword = async (password: FormDataEntryValue | null): Promise<boolean> => {
+    if (!isResuming) {
+      return
+    }
+
+    if (!hasMarker) {
+      setPhase('form')
+      return
+    }
+
+    if (status === 'unauthenticated') {
+      showForm(SESSION_MISSING_MESSAGE)
+      return
+    }
+
+    finish()
+  }, [status, isResuming, finish, showForm])
+
+  const confirmPassword = async (password: FormDataEntryValue | null): Promise<void> => {
     if (!session) {
-      setError(SESSION_MISSING_MESSAGE)
-      return false
+      showForm(SESSION_MISSING_MESSAGE)
+      return
     }
 
     try {
@@ -94,44 +133,64 @@ export default function ConfirmLoginComponent() {
         body: JSON.stringify({ password }),
       })
 
+      if (!confirmResponse.ok) {
+        showForm(CONFIRM_ERROR_MESSAGES[confirmResponse.status] ?? GENERAL_FAILED_MESSAGE)
+        return
+      }
+
       const reissued = await confirmResponse.json()
 
-      if (!confirmResponse.ok) {
-        setError(CONFIRM_FAILED_MESSAGE)
-        return false
-      }
+      setPhase('finishing')
 
       if (reissued.tfa_enabled && !reissued.access_token) {
         setConfirmLoginResumeCookie(confirmLoginPath)
         window.location.assign(buildTfaRedirect())
-        return false
+        return
       }
 
-      await update({ user: { ...session.user, accessToken: reissued.access_token, refreshToken: reissued.refresh_token } })
+      const updated = await update({ user: { accessToken: reissued.access_token, refreshToken: reissued.refresh_token } })
 
-      return true
+      if (!updated) {
+        showForm(GENERAL_FAILED_MESSAGE)
+        return
+      }
+
+      await finish()
     } catch {
-      setError(CONFIRM_FAILED_MESSAGE)
-      return false
+      showForm(GENERAL_FAILED_MESSAGE)
     }
   }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setError('')
-    setIsSubmitting(true)
+    startSubmitting()
 
-    if (await confirmPassword(new FormData(e.currentTarget).get('password'))) {
-      await finish()
-    }
-
-    setIsSubmitting(false)
+    await confirmPassword(new FormData(e.currentTarget).get('password'))
   }
 
   const confirmWithProvider = async (provider: SocialProvider) => {
+    startSubmitting()
     setConfirmLoginCookie(confirmLoginPath)
 
-    await signIn(provider, { redirectTo: confirmLoginPath })
+    try {
+      await signIn(provider, { redirectTo: confirmLoginPath })
+    } catch {
+      showForm(PROVIDER_FAILED_MESSAGE)
+    }
+  }
+
+  if (phase === 'finishing') {
+    return (
+      <div className={content()}>
+        <div className={logo()}>
+          <Logo width={300} theme="light" />
+        </div>
+        <div role="status" aria-live="polite" className="flex flex-col items-center gap-4 text-logo-dark">
+          <LoaderCircle className="animate-spin" size={28} aria-hidden="true" />
+          <p className="text-sm">Confirming your account…</p>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -162,20 +221,38 @@ export default function ConfirmLoginComponent() {
               className="!border-neutral-300 dark:!border-neutral-300 text-logo-dark"
             />
           </div>
-          <Button type="submit" className="mt-2 w-full" disabled={isSubmitting}>
+          <Button type="submit" className="mt-2 w-full" disabled={isBusy}>
             Continue
           </Button>
-          {error && <FormMessage className="mt-2">{error}</FormMessage>}
+          {error && (
+            <FormMessage className="mt-2">
+              {error}
+              {error === TFA_REQUIRED_TO_SWITCH_MESSAGE && (
+                <>
+                  {' '}
+                  <Link href={PROFILE_ROUTE} className="underline">
+                    Open profile
+                  </Link>
+                </>
+              )}
+            </FormMessage>
+          )}
         </form>
         <div className="mt-4 flex flex-col gap-2">
-          <Button variant="secondary" type="button" icon={<GoogleIcon />} iconPosition="left" onClick={() => confirmWithProvider('google')} disabled={isSubmitting}>
+          <Button variant="secondary" type="button" icon={<GoogleIcon />} iconPosition="left" onClick={() => confirmWithProvider('google')} disabled={isBusy}>
             Confirm with Google
           </Button>
-          <Button variant="secondary" type="button" icon={<Github className="text-input-text" />} iconPosition="left" onClick={() => confirmWithProvider('github')} disabled={isSubmitting}>
+          <Button variant="secondary" type="button" icon={<Github className="text-input-text" />} iconPosition="left" onClick={() => confirmWithProvider('github')} disabled={isBusy}>
             Confirm with GitHub
           </Button>
         </div>
-        <p className="mt-4 text-sm text-logo-dark">No password or social login yet? Sign out, then use &quot;Forgot password&quot; on the login page to set one.</p>
+        <p className="mt-4 text-sm text-logo-dark">
+          No password or social login yet?{' '}
+          <Button type="button" variant="link" className="inline font-normal text-logo-dark underline" disabled={isBusy} onClick={() => signOut({ redirectTo: buildLoginRedirect() })}>
+            Sign out
+          </Button>
+          , then use &quot;Forgot password&quot; on the login page to set one.
+        </p>
         <Link href="/dashboard" className="mt-4 text-sm text-logo-dark underline">
           Stay in the current organization
         </Link>
@@ -183,3 +260,5 @@ export default function ConfirmLoginComponent() {
     </div>
   )
 }
+
+export default ConfirmLoginComponent

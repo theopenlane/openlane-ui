@@ -1,16 +1,19 @@
-import { type NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
+import { z } from 'zod'
 import { auth } from '@/lib/auth/auth'
+import { withSameOriginGuard } from '@/lib/auth/utils/same-origin'
 import { setSessionCookie } from '@/lib/auth/utils/set-session-cookie'
 import { forwardTfaPendingCookie } from '@/lib/auth/utils/tfa-pending-cookie'
 import { serverSecureFetch } from '@/lib/server/core-fetch'
 
-export async function GET(request: NextRequest) {
+const acceptInviteSchema = z.object({ token: z.string().min(1) })
+
+export const POST = withSameOriginGuard(async (request: Request) => {
   const cookies = request.headers.get('cookie')
 
-  const searchParams = request.nextUrl.searchParams
-  const token = searchParams.get('token')
+  const body = acceptInviteSchema.safeParse(await request.json().catch(() => null))
 
-  if (!token) {
+  if (!body.success) {
     return NextResponse.json({ error: 'Token is required' }, { status: 400 })
   }
 
@@ -27,7 +30,7 @@ export async function GET(request: NextRequest) {
     headers['cookie'] = cookies
   }
 
-  const fData = await serverSecureFetch(`${process.env.API_REST_URL}/v1/invite?token=${encodeURIComponent(token)}`, {
+  const fData = await serverSecureFetch(`${process.env.API_REST_URL}/v1/invite?token=${encodeURIComponent(body.data.token)}`, {
     method: 'GET',
     headers,
   })
@@ -44,4 +47,4 @@ export async function GET(request: NextRequest) {
   }
 
   return response
-}
+})

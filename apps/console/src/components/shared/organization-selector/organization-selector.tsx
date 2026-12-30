@@ -10,10 +10,8 @@ import { Input } from '@theopenlane/ui/input'
 import { Tag } from '@theopenlane/ui/tag'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
-import { switchOrganization, handleSSORedirect } from '@/lib/user'
-import { useNotification } from '@/hooks/useNotification'
 import { useOrganization } from '@/hooks/useOrganization'
-import { useApplyOrganizationSwitch } from '@/hooks/useApplyOrganizationSwitch'
+import { useEnterOrganization } from '@/hooks/useEnterOrganization'
 import { getCurrentUserOrgRole } from '@/lib/graphql-hooks/organization'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { type Organization, type OrgMembershipRole } from '@repo/codegen/src/schema'
@@ -22,8 +20,7 @@ import { useParams, usePathname, useRouter } from 'next/navigation'
 
 export const OrganizationSelector = ({ expanded }: { expanded: boolean }) => {
   const { data: sessionData } = useSession()
-  const { errorNotification } = useNotification()
-  const applyOrganizationSwitch = useApplyOrganizationSwitch()
+  const enterOrganization = useEnterOrganization()
   const [orgData, setOrgData] = useState({
     organizationSearch: '',
     numberOfOrgs: 0,
@@ -74,23 +71,10 @@ export const OrganizationSelector = ({ expanded }: { expanded: boolean }) => {
   }
 
   const handleOrganizationSwitch = async (orgId?: string) => {
-    if (orgId && orgId !== currentOrgId) {
-      const response = await switchOrganization({ target_organization_id: orgId })
+    if (orgId && orgId !== currentOrgId && (await enterOrganization(orgId)) === 'switched') {
+      redirectWithoutParams()
 
-      if (handleSSORedirect(response)) {
-        return
-      }
-
-      if (!response.access_token) {
-        errorNotification({ title: 'Unable to switch organization', description: response.message ?? 'Please try again.' })
-        return
-      }
-
-      if (await applyOrganizationSwitch(orgId, response)) {
-        redirectWithoutParams()
-
-        setIsPopoverOpened(false)
-      }
+      setIsPopoverOpened(false)
     }
   }
   return (
