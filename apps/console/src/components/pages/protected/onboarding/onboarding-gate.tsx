@@ -23,7 +23,7 @@ const OnboardingEntry = ({ onSetUpOrganization }: OnboardingEntryProps) => {
   const [isOpening, setIsOpening] = useState(false)
   const [hasShownCard, setHasShownCard] = useState(false)
   const { data: organizationsData, isLoadingOrganizations, isFetching: isFetchingOrganizations } = useGetOrganizationsForCurrentUser({ refetchOnWindowFocus: 'always' })
-  const { data: joinable, isLoadingJoinable, isFetching: isFetchingJoinable } = useJoinableOrganizations({ refetchOnWindowFocus: 'always' })
+  const { data: joinable, isLoadingJoinable, isFetching: isFetchingJoinable } = useJoinableOrganizations()
 
   const organizations = getNodes(organizationsData?.organizations).filter((organization) => !organization.personalOrg)
 

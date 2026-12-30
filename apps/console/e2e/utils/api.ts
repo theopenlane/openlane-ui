@@ -395,17 +395,17 @@ const getJoinSetting = async (owner: ApiSession, organizationID: string): Promis
   return data.organization.setting
 }
 
-/** Let users on the domain find the org and ask to join it. */
-export const openJoinRequests = async (owner: ApiSession, organizationID: string, domain: string): Promise<void> => {
+/** List the domain on the org. Unless `acceptRequests` is false, its users can then find the org and ask to join it. */
+export const openJoinRequests = async (owner: ApiSession, organizationID: string, domain: string, acceptRequests = true): Promise<void> => {
   const setting = await getJoinSetting(owner, organizationID)
   await gqlData(owner, 'open join requests', JOIN_SETTING_MUTATION, {
     id: setting.id,
-    input: { allowedEmailDomains: [...new Set([...(setting.allowedEmailDomains ?? []), domain])], allowMatchingDomainsAutojoin: true },
+    input: { allowedEmailDomains: [...new Set([...(setting.allowedEmailDomains ?? []), domain])], allowMatchingDomainsAutojoin: acceptRequests },
   })
 }
 
-/** Ask to join the org as the member. False while the org is not accepting requests from the member's domain. */
-export const requestToJoin = async (member: ApiSession, organizationID: string): Promise<boolean> => {
+/** Ask to join the org as the member. 201 once recorded, 400 when the org does not accept the request. */
+export const postJoinRequest = async (member: ApiSession, organizationID: string): Promise<number> => {
   const res = await fetch(`${API_BASE}/v1/join-requests`, {
     method: 'POST',
     headers: {
@@ -416,7 +416,33 @@ export const requestToJoin = async (member: ApiSession, organizationID: string):
     },
     body: JSON.stringify({ organization_id: organizationID }),
   })
-  return res.ok
+  return res.status
+}
+
+export const requestToJoin = async (member: ApiSession, organizationID: string): Promise<boolean> => (await postJoinRequest(member, organizationID)) === 201
+
+export interface SeededInvite {
+  id: string
+  status: string
+  role: string
+  joinRequest: boolean | null
+}
+
+export const createInvite = (sess: ApiSession, recipient: string): Promise<string> => seedEntity(sess, 'createInvite', 'CreateInviteInput', 'invite', { recipient })
+
+/** Every invite and join request the active org holds for the email, newest first. */
+export const findInvites = async (sess: ApiSession, recipient: string): Promise<SeededInvite[]> => {
+  const data = await gqlData<{ invites: { edges: Array<{ node: SeededInvite }> } }>(
+    sess,
+    'findInvites',
+    `query($where: InviteWhereInput){ invites(where: $where, orderBy: [{ field: created_at, direction: DESC }]){ edges { node { id status role joinRequest } } } }`,
+    { where: { recipientEqualFold: recipient } },
+  )
+  return data.invites.edges.map(({ node }) => node)
+}
+
+export const setInviteStatus = async (sess: ApiSession, id: string, status: 'INVITATION_ACCEPTED' | 'INVITATION_DECLINED'): Promise<void> => {
+  await gqlData(sess, 'setInviteStatus', `mutation($id: ID!, $input: UpdateInviteInput!){ updateInvite(id: $id, input: $input){ invite { id } } }`, { id, input: { status } })
 }
 
 /**
@@ -454,19 +480,10 @@ export const addOrgMember = async (owner: ApiSession, member: ApiSession, organi
     })
   }
 
-  const pending = await gqlData<{ invites: { edges: Array<{ node: { id: string } }> } }>(
-    owner,
-    'find join request',
-    `query($where: InviteWhereInput){ invites(where: $where){ edges { node { id } } } }`,
-    { where: { recipientEqualFold: email, joinRequest: true, status: 'APPROVAL_REQUIRED' } },
-  )
-  const requestID = pending.invites.edges[0]?.node.id
-  if (!requestID) throw new Error(`addOrgMember: no pending request from ${email} in org ${organizationID}`)
+  const [request] = (await findInvites(owner, email)).filter(({ joinRequest, status }) => joinRequest && status === 'APPROVAL_REQUIRED')
+  if (!request) throw new Error(`addOrgMember: no pending request from ${email} in org ${organizationID}`)
 
-  await gqlData(owner, 'approve join request', `mutation($id: ID!, $input: UpdateInviteInput!){ updateInvite(id: $id, input: $input){ invite { id } } }`, {
-    id: requestID,
-    input: { status: 'INVITATION_ACCEPTED' },
-  })
+  await setInviteStatus(owner, request.id, 'INVITATION_ACCEPTED')
   if (role === 'MEMBER') return
 
   const membership = await findMembership(owner, organizationID, userID)

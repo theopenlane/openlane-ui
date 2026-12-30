@@ -33,11 +33,7 @@ const readResponse = async <T>(response: Response, fallback: string): Promise<T>
   throw new Error(body.details ?? body.error ?? fallback)
 }
 
-type UseJoinableOrganizationsArgs = {
-  refetchOnWindowFocus?: 'always' | false
-}
-
-export const useJoinableOrganizations = ({ refetchOnWindowFocus = false }: UseJoinableOrganizationsArgs = {}) => {
+export const useJoinableOrganizations = () => {
   const { data: session } = useSession()
 
   const isEnabled = !!session && !isImpersonation(session)
@@ -46,7 +42,7 @@ export const useJoinableOrganizations = ({ refetchOnWindowFocus = false }: UseJo
     queryKey: JOINABLE_ORGANIZATIONS_QUERY_KEY,
     enabled: isEnabled,
     retry: 1,
-    refetchOnWindowFocus,
+    refetchOnWindowFocus: 'always',
     queryFn: async () => readResponse<JoinableOrganizationsResponse>(await fetch('/api/join-requests/organizations'), 'Failed to load organizations you can ask to join'),
   })
 
