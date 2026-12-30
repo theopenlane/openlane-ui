@@ -171,6 +171,7 @@ test.describe('join requests', () => {
     await expect(page.getByRole('row').filter({ hasText: 'filler-10@' })).toBeVisible()
 
     await page.getByRole('tab', { name: 'Invite History' }).click()
+    await expect(page.getByRole('row').filter({ hasText: declined })).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'Search by email' })).toHaveValue('')
     await expectInviteSearch(page, 'PAST@')
     await expect(page.getByRole('row').filter({ hasText: declined })).toBeVisible()
