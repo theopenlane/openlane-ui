@@ -14,6 +14,7 @@ import {
   CREATE_ORGANIZATION,
   CREATE_BULK_INVITE,
   DELETE_ORGANIZATION_INVITE,
+  UPDATE_INVITE,
   DELETE_ORGANIZATION,
   UPDATE_ORGANIZATION,
   GET_ORGANIZATION_BILLING_BANNER,
@@ -42,6 +43,8 @@ import {
   type UpdateOrganizationMutationVariables,
   type CreateBulkInviteMutation,
   type CreateBulkInviteMutationVariables,
+  type UpdateInviteMutation,
+  type UpdateInviteMutationVariables,
   type DeleteOrganizationInviteMutation,
   type DeleteOrganizationInviteMutationVariables,
   type DeleteOrganizationMutation,
@@ -273,6 +276,14 @@ export const useCreateBulkInvite = () => {
 
   return useMutation<CreateBulkInviteMutation, unknown, CreateBulkInviteMutationVariables>({
     mutationFn: async (payload) => client.request(CREATE_BULK_INVITE, payload),
+  })
+}
+
+export const useUpdateInvite = () => {
+  const { client } = useGraphQLClient()
+
+  return useMutation<UpdateInviteMutation, unknown, UpdateInviteMutationVariables>({
+    mutationFn: async (payload) => client.request(UPDATE_INVITE, payload),
   })
 }
 

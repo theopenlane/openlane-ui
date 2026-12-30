@@ -9,7 +9,7 @@ import { useGetInvites } from '@/lib/graphql-hooks/organization'
 import { InvitesColumns } from '@/components/pages/protected/user-management/members/table/columns.tsx'
 import OrganizationInvitesTableToolbar from '@/components/pages/protected/user-management/members/table/organization-invites-table-toolbar.tsx'
 import { useMemo, useState } from 'react'
-import { INVITES_SORT_FIELDS } from '@/components/pages/protected/user-management/members/table/table-config.ts'
+import { INVITES_SORT_FIELDS, PENDING_INVITE_STATUSES } from '@/components/pages/protected/user-management/members/table/table-config.ts'
 import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { TableKeyEnum } from '@theopenlane/ui/table-key'
@@ -22,12 +22,17 @@ type InviteNode = {
   createdAt?: string
   role: InviteRole
   sendAttempts?: number
+  joinRequest?: boolean | null
 }
 
-export const OrganizationInvitesTable = () => {
+type OrganizationInvitesTableProps = {
+  closed?: boolean
+}
+
+export const OrganizationInvitesTable = ({ closed = false }: OrganizationInvitesTableProps) => {
   const [filters, setFilters] = useState<InviteWhereInput | null>(null)
   const [pagination, setPagination] = useOrgTablePagination(DEFAULT_PAGINATION, TableKeyEnum.ORG_INVITE)
-  const { columns } = InvitesColumns()
+  const { columns } = InvitesColumns({ closed })
   const [orderBy, setOrderBy] = useOrgTableSort(TableKeyEnum.ORG_INVITE, InviteOrderField, [
     {
       field: InviteOrderField.created_at,
@@ -37,11 +42,11 @@ export const OrganizationInvitesTable = () => {
 
   const whereFilter = useMemo(() => {
     const conditions: InviteWhereInput = {
-      ...filters,
+      and: [filters ?? {}, closed ? { statusNotIn: PENDING_INVITE_STATUSES } : { statusIn: PENDING_INVITE_STATUSES }],
     }
 
     return conditions
-  }, [filters])
+  }, [filters, closed])
 
   const orderByFilter = useMemo(() => {
     return orderBy || undefined

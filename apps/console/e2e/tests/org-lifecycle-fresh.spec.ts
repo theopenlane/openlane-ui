@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from '@playwright/test'
 
-import { addOrgMember, createSharedOrg, getOwnerApi, getSelf, loginViaApi, roleOf } from '../utils/api'
+import { addOrgMember, createSharedOrg, getOwnerApi, loginViaApi, roleOf } from '../utils/api'
 import { PASSWORD, RUN_ID } from '../utils/constants'
 import { registerAndVerify } from '../utils/registerUser'
 import { seedLoggedInUser, seedNonOwnerMember } from '../utils/seedUser'
@@ -92,8 +92,7 @@ test.describe('organization settings — transfer ownership on a fresh org', () 
 
     const ownerApi = await loginViaApi(ownerEmail, PASSWORD)
     const successorApi = await loginViaApi(successorEmail, PASSWORD)
-    const successor = await getSelf(successorApi)
-    await addOrgMember(ownerApi, orgId, successor.id, 'ADMIN')
+    await addOrgMember(ownerApi, successorApi, orgId, 'ADMIN')
 
     await page.goto('/organization-settings/general-settings', { waitUntil: 'domcontentloaded', timeout: 180_000 })
     await expect(page.getByText('Transfer ownership').first()).toBeVisible({ timeout: 60_000 })

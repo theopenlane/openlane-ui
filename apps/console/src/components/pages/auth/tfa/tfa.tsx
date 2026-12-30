@@ -11,6 +11,7 @@ import { useNotification } from '@/hooks/useNotification'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { buildLoginRedirect, sanitizeLoginRedirect } from '@/lib/auth/utils/redirect'
+import { readConfirmLoginResume } from '@/lib/auth/utils/confirm-login'
 import { FormMessage } from '@theopenlane/ui/form'
 
 const TfaPage: React.FC<{ enrollment?: boolean }> = ({ enrollment = false }) => {
@@ -92,7 +93,7 @@ const TfaPage: React.FC<{ enrollment?: boolean }> = ({ enrollment = false }) => 
       return
     }
 
-    router.replace(sanitizeLoginRedirect(searchParams?.get('redirect'), '/dashboard'))
+    router.replace(readConfirmLoginResume() ?? sanitizeLoginRedirect(searchParams?.get('redirect'), '/dashboard'))
   }
 
   const verifyOTP = async (otp: string) => {

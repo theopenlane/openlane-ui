@@ -1807,7 +1807,7 @@ export const IMPORT_UPDATE_FIELDS: Readonly<Record<string, Readonly<Record<strin
     role: { kind: 'enum', enumValues: ['ADMIN', 'AUDITOR', 'MEMBER', 'OWNER', 'SUPER_ADMIN'] },
     sendAttempts: { kind: 'number', integer: true, description: 'the number of attempts made to perform email send of the invitation, maximum of 5' },
     ssoExempt: { kind: 'boolean', description: "when accepted, grants the member an SSO exemption so they are not redirected through the organization's SSO login flow" },
-    status: { kind: 'enum', enumValues: ['APPROVAL_REQUIRED', 'INVITATION_ACCEPTED', 'INVITATION_EXPIRED', 'INVITATION_SENT'], description: 'the status of the invitation' },
+    status: { kind: 'enum', enumValues: ['APPROVAL_REQUIRED', 'INVITATION_ACCEPTED', 'INVITATION_DECLINED', 'INVITATION_EXPIRED', 'INVITATION_SENT'], description: 'the status of the invitation' },
   },
   MappedControl: {
     addBlockedGroupIDs: { kind: 'id', list: true },

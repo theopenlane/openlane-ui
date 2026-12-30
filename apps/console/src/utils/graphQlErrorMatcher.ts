@@ -204,6 +204,10 @@ export const parseErrorMessage = (error: unknown): string => {
         return "You can't add an SSO exclusion for a domain that's also in your allowed domains. Remove it from one list first."
       }
 
+      if (message.includes('already requested to join')) {
+        return 'This person has already asked to join your organization. Approve their pending request under Awaiting Response instead of sending an invite.'
+      }
+
       return describeComplexity(message) ?? describeFileAlreadyAttached(message) ?? message
     }
   }

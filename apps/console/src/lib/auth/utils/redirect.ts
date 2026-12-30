@@ -1,8 +1,9 @@
 const LOGIN_PATH = '/login'
 const TFA_PATH = '/tfa'
-const AUTH_PATHS = [LOGIN_PATH, TFA_PATH]
+export const CONFIRM_LOGIN_PATH = '/confirm-login'
+const AUTH_PATHS = [LOGIN_PATH, TFA_PATH, CONFIRM_LOGIN_PATH]
 const DEFAULT_REDIRECT_PATH = '/'
-const REDIRECT_BASE_URL = 'https://openlane.local'
+export const REDIRECT_BASE_URL = 'https://openlane.local'
 
 const parseRedirectPath = (redirect: string): { path: string; pathname: string } | null => {
   const trimmedRedirect = redirect.trim()
@@ -67,3 +68,20 @@ const buildAuthRedirect = (basePath: string, redirect?: string | null) => {
 export const buildLoginRedirect = (redirect?: string | null) => buildAuthRedirect(LOGIN_PATH, redirect)
 
 export const buildTfaRedirect = (redirect?: string | null) => buildAuthRedirect(TFA_PATH, redirect)
+
+export const buildConfirmLoginRedirect = (redirect?: string | null, organizationId?: string) => {
+  const params = new URLSearchParams()
+
+  const sanitized = sanitizeLoginRedirect(redirect)
+  if (!isRootRedirectPath(sanitized)) {
+    params.set('redirect', sanitized)
+  }
+
+  if (organizationId) {
+    params.set('organization_id', organizationId)
+  }
+
+  const query = params.toString()
+
+  return query ? `${CONFIRM_LOGIN_PATH}?${query}` : CONFIRM_LOGIN_PATH
+}

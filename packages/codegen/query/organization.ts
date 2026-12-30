@@ -102,6 +102,7 @@ export const GET_INVITES = gql`
           expires
           role
           sendAttempts
+          joinRequest
         }
       }
       pageInfo {
@@ -109,6 +110,16 @@ export const GET_INVITES = gql`
         endCursor
       }
       totalCount
+    }
+  }
+`
+
+export const UPDATE_INVITE = gql`
+  mutation UpdateInvite($updateInviteId: ID!, $input: UpdateInviteInput!) {
+    updateInvite(id: $updateInviteId, input: $input) {
+      invite {
+        id
+      }
     }
   }
 `

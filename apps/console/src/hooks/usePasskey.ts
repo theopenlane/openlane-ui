@@ -2,7 +2,7 @@
 
 import { useNotification } from '@/hooks/useNotification'
 import { setSessionCookie } from '@/lib/auth/utils/set-session-cookie'
-import { getPasskeyRegOptions, verifyRegistration } from '@/lib/user'
+import { getPasskeyRegOptions, handleSSORedirect, verifyRegistration } from '@/lib/user'
 import { startRegistration } from '@simplewebauthn/browser'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -21,6 +21,10 @@ export const useCreatePasskey = (email: string | null | undefined) => {
       const options = await getPasskeyRegOptions({
         email: email as string,
       })
+
+      if (handleSSORedirect({ needs_login: options.needs_login }, `${window.location.pathname}${window.location.search}`)) {
+        return false
+      }
 
       await setSessionCookie(options.session)
 
