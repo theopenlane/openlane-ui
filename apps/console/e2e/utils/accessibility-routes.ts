@@ -136,6 +136,7 @@ const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
   '/login/sso/enforce': 'needs the direct_oauth cookie and its query params, otherwise redirects to /login',
   '/login/support/callback': 'OAuth callback: redirects as soon as it reads the callback params',
   '/tfa': 'needs a pending two-factor session (access_token cookie)',
+  '/confirm-login': 'needs a signed-in user; signed out it redirects to /login',
   '/automation/integrations/[definitionId]': 'needs an installed integration fixture; core has no createIntegration',
   '/automation/integrations/[definitionId]/health': 'needs an installed integration fixture; core has no createIntegration',
   '/automation/integrations/[definitionId]/health/runs/[runId]': 'needs an integration run fixture; core has no createIntegration',
