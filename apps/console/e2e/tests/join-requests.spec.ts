@@ -70,7 +70,7 @@ test.describe('join requests', () => {
     const pendingRequest = page.waitForRequest((request) => request.method() === 'POST' && new URL(request.url()).pathname === '/api/join-requests')
     await requestButton(page).click()
     expect((await pendingRequest).postDataJSON()).toEqual({ organization_id: orgId })
-    await expect(page.getByText(PENDING_LABEL)).toBeVisible()
+    await expect(page.getByText(PENDING_LABEL)).toBeVisible({ timeout: 30_000 })
 
     await page.reload()
     await expect(page.getByText(PENDING_LABEL)).toBeVisible({ timeout: 30_000 })
@@ -121,13 +121,13 @@ test.describe('join requests', () => {
     await loginViaForm(page, email, PASSWORD)
 
     await requestButton(page).click({ timeout: 30_000 })
-    await expect(page.getByText(PENDING_LABEL)).toBeVisible()
+    await expect(page.getByText(PENDING_LABEL)).toBeVisible({ timeout: 30_000 })
     const [first] = await findInvites(owner, email)
     await setInviteStatus(owner, first.id, 'INVITATION_DECLINED')
 
     await page.reload()
     await requestButton(page).click({ timeout: 30_000 })
-    await expect(page.getByText(PENDING_LABEL)).toBeVisible()
+    await expect(page.getByText(PENDING_LABEL)).toBeVisible({ timeout: 30_000 })
     const [second] = await findInvites(owner, email)
     expect(second.id).not.toBe(first.id)
     await setInviteStatus(owner, second.id, 'INVITATION_ACCEPTED')

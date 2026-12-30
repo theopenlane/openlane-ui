@@ -8,7 +8,7 @@ import { formatDateSince } from '@/utils/date'
 import { InvitationIconMapper } from '@/components/shared/enum-mapper/invitation-enum'
 import { UserRoleIconMapper } from '@/components/shared/enum-mapper/user-role-enum'
 import { GlobeIcon, LockIcon, StarsIcon, Copy } from 'lucide-react'
-import React from 'react'
+import React, { useMemo } from 'react'
 import { Checkbox } from '@theopenlane/ui/checkbox'
 import { TruncatedCell } from '@theopenlane/ui/data-table'
 import { pageStyles } from '../page.styles'
@@ -39,97 +39,100 @@ type TInvitesColumns = {
 }
 
 export const InvitesColumns = ({ closed }: TInvitesColumns) => {
-  const { copyIcon, nameRow } = pageStyles()
   const [, copyToClipboard] = useCopyToClipboard()
   const { successNotification } = useNotification()
   const { canInvite } = useOrgMemberPermissions()
 
-  const handleCopy = (text: string) => {
-    copyToClipboard(text)
-    successNotification({
-      title: 'Copied to clipboard',
-      variant: 'success',
-    })
-  }
+  const columns = useMemo((): ColumnDef<InviteNode>[] => {
+    const { copyIcon, nameRow } = pageStyles()
 
-  const actionsColumn: ColumnDef<InviteNode> = {
-    id: 'actions',
-    header: '',
-    cell: ({ row }) => <InviteActions inviteId={row.original.id} recipient={row.original.recipient} role={row.original.role} joinRequest={!!row.original.joinRequest} />,
-    minSize: 90,
-    size: 90,
-  }
+    const handleCopy = (text: string) => {
+      copyToClipboard(text)
+      successNotification({
+        title: 'Copied to clipboard',
+        variant: 'success',
+      })
+    }
 
-  const sendAttemptsColumn: ColumnDef<InviteNode> = {
-    accessorKey: 'sendAttempts',
-    header: () => <span className="whitespace-nowrap">Resend Attempts</span>,
-    cell: ({ row }) => (row.original.joinRequest ? '-' : `${row.original.sendAttempts || 0}/5`),
-    minSize: 180,
-    size: 180,
-  }
+    const actionsColumn: ColumnDef<InviteNode> = {
+      id: 'actions',
+      header: '',
+      cell: ({ row }) => <InviteActions inviteId={row.original.id} recipient={row.original.recipient} role={row.original.role} joinRequest={!!row.original.joinRequest} />,
+      minSize: 90,
+      size: 90,
+    }
 
-  const columns: ColumnDef<InviteNode>[] = [
-    {
-      accessorKey: 'recipient',
-      header: 'User',
-      cell: ({ row }) => {
-        return (
-          <div className={nameRow()}>
-            {row.original.recipient}
-            <Copy width={16} height={16} className={copyIcon()} onClick={() => handleCopy(row.original.recipient)} />
-          </div>
-        )
+    const sendAttemptsColumn: ColumnDef<InviteNode> = {
+      accessorKey: 'sendAttempts',
+      header: () => <span className="whitespace-nowrap">Resend Attempts</span>,
+      cell: ({ row }) => (row.original.joinRequest ? '-' : `${row.original.sendAttempts || 0}/5`),
+      minSize: 180,
+      size: 180,
+    }
+
+    return [
+      {
+        accessorKey: 'recipient',
+        header: 'User',
+        cell: ({ row }) => {
+          return (
+            <div className={nameRow()}>
+              {row.original.recipient}
+              <Copy width={16} height={16} className={copyIcon()} onClick={() => handleCopy(row.original.recipient)} />
+            </div>
+          )
+        },
+        minSize: 300,
+        size: 300,
       },
-      minSize: 300,
-      size: 300,
-    },
-    {
-      accessorKey: 'joinRequest',
-      header: 'Type',
-      cell: ({ cell }) => (cell.getValue() ? 'Request to join' : 'Invitation'),
-      minSize: 140,
-      size: 140,
-    },
-    {
-      accessorKey: 'role',
-      header: 'Role',
-      cell: ({ cell }) => {
-        const role = cell.getValue() as InviteRole
-        return (
-          <div className="flex gap-2 items-center">
-            {UserRoleIconMapper[role]}
-            {getEnumLabel(role)}
-          </div>
-        )
+      {
+        accessorKey: 'joinRequest',
+        header: 'Type',
+        cell: ({ cell }) => (cell.getValue() ? 'Request to join' : 'Invitation'),
+        minSize: 140,
+        size: 140,
       },
-      minSize: 120,
-      size: 120,
-    },
-    {
-      accessorKey: 'status',
-      header: 'Status',
-      cell: ({ cell }) => {
-        const status = cell.getValue() as InviteInviteStatus
-        return (
-          <div className="flex gap-2 items-center">
-            {InvitationIconMapper[status]}
-            {getEnumLabel(status)}
-          </div>
-        )
+      {
+        accessorKey: 'role',
+        header: 'Role',
+        cell: ({ cell }) => {
+          const role = cell.getValue() as InviteRole
+          return (
+            <div className="flex gap-2 items-center">
+              {UserRoleIconMapper[role]}
+              {getEnumLabel(role)}
+            </div>
+          )
+        },
+        minSize: 120,
+        size: 120,
       },
-      minSize: 150,
-      size: 150,
-    },
-    {
-      accessorKey: 'createdAt',
-      header: 'Created',
-      cell: ({ cell }) => formatDateSince(cell.getValue() as string),
-      minSize: 150,
-      size: 150,
-    },
-    ...(closed ? [] : [sendAttemptsColumn]),
-    ...(canInvite && !closed ? [actionsColumn] : []),
-  ]
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ cell }) => {
+          const status = cell.getValue() as InviteInviteStatus
+          return (
+            <div className="flex gap-2 items-center">
+              {InvitationIconMapper[status]}
+              {getEnumLabel(status)}
+            </div>
+          )
+        },
+        minSize: 150,
+        size: 150,
+      },
+      {
+        accessorKey: 'createdAt',
+        header: 'Created',
+        cell: ({ cell }) => formatDateSince(cell.getValue() as string),
+        minSize: 150,
+        size: 150,
+      },
+      ...(closed ? [] : [sendAttemptsColumn]),
+      ...(canInvite && !closed ? [actionsColumn] : []),
+    ]
+  }, [closed, canInvite, copyToClipboard, successNotification])
 
   return { columns }
 }

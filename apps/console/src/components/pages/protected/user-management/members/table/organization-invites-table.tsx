@@ -106,6 +106,7 @@ export const OrganizationInvitesTable = ({ closed = false }: OrganizationInvites
           onPaginationChange={(pagination: TPagination) => setPagination(pagination)}
           paginationMeta={{ totalCount: data?.invites.totalCount, pageInfo: data?.invites?.pageInfo, isLoading: isFetching }}
           tableKey={tableKey}
+          getRowId={(invite) => invite.id}
           noDataMarkup={<TableEmptyState />}
         />
       </TableEmptyStateProvider>
