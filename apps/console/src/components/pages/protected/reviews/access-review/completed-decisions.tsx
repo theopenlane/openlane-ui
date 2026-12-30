@@ -12,7 +12,7 @@ import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/t
 import { compareNatural } from '@/lib/sort'
 import { ACCESS_DECISIONS, type TAccessDecision, type TAccessDecisionEntry, type TAccessDecisions } from './access-review-decisions'
 import { DECISION_META, DecisionLabel } from './access-decision-meta'
-import { DecisionFilter, type TFilterGroup } from './decision-filter'
+import { CheckboxFilterMenu, type TFilterGroup } from '@/components/shared/filter-components/checkbox-filter-menu'
 import { useLocalPages } from './use-local-pages'
 
 type TDecisionRow = TAccessDecisionEntry & { id: string; account: string }
@@ -67,7 +67,7 @@ export const CompletedDecisions: React.FC<{ decisions: TAccessDecisions }> = ({ 
           }}
           variant="searchTable"
         />
-        <DecisionFilter
+        <CheckboxFilterMenu
           groups={FILTER_GROUPS}
           selected={filters}
           onChange={(next) => {

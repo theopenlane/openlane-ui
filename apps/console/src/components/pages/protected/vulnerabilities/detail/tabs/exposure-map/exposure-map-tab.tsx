@@ -7,8 +7,11 @@ import { Button } from '@theopenlane/ui/button'
 import { Checkbox } from '@theopenlane/ui/checkbox'
 import { Label } from '@theopenlane/ui/label'
 import { Tabs, TabsList, TabsTrigger } from '@theopenlane/ui/tabs'
+import { CheckboxFilterMenu } from '@/components/shared/filter-components/checkbox-filter-menu'
+import { useGetCustomTypeEnums } from '@/lib/graphql-hooks/custom-type-enum'
 import { Callout } from '@/components/shared/callout/callout'
 import EmptyTabState from '@/components/shared/crud-base/tabs/empty-tab-state'
+import { getNodes } from '@/lib/graphql-hooks/connection'
 import { SkeletonRows } from '@/components/shared/skeleton/skeleton-rows'
 import { getVulnerabilityTitle, type TVulnerabilityDetail } from '../../../vulnerability-display'
 import { useVulnerabilityExposure } from './use-vulnerability-exposure'
@@ -17,6 +20,7 @@ import ExposureBulkActions, { type TSelectedReport } from './exposure-bulk-actio
 import { ExposureSelectionContext } from './exposure-report-node'
 import { groupExposureRows, limitRowsByReports } from './exposure-model'
 import { ExposureReportCounts } from './exposure-report-counts'
+import { type TExposureMapState } from './use-exposure-map-state'
 import { ExposureAssetLinkContext, useExposureAssetLinks } from './use-exposure-asset-links'
 
 const ExposureRowsSkeleton = () => (
@@ -27,16 +31,7 @@ const ExposureRowsSkeleton = () => (
 
 const ExposureMapGraph = dynamic(() => import('./exposure-map-graph'), { ssr: false, loading: ExposureRowsSkeleton })
 
-export type TExposureView = 'map' | 'list'
-
 const MAP_REPORT_STEP = 10
-
-export type TExposureMapState = {
-  openOnly: boolean
-  setOpenOnly: (openOnly: boolean) => void
-  view: TExposureView
-  setView: (view: TExposureView) => void
-}
 
 type TExposureSubject = Pick<TVulnerabilityDetail, 'id' | 'cveID' | 'open' | 'displayName' | 'externalID' | 'displayID'>
 
@@ -56,26 +51,34 @@ const LEGEND = [
 ]
 
 const ExposureMapTab: React.FC<TExposureMapTabProps> = ({ vulnerability, canEdit, state, markCurrent = true }) => {
-  const { openOnly, setOpenOnly, view, setView } = state
+  const { openOnly, setOpenOnly, scopes, setScopes, view, setView } = state
+  const { enumOptions: scopeOptions } = useGetCustomTypeEnums({ where: { field: 'scope' } })
+  const removedScopeOptions = scopes.filter((scope) => !scopeOptions.some((option) => option.value === scope)).map((scope) => ({ value: scope, label: scope }))
+  const scopeFilterOptions = [...scopeOptions, ...removedScopeOptions]
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set())
-  const exposure = useVulnerabilityExposure({ vulnerabilityId: vulnerability.id, cveID: vulnerability.cveID, isOpen: vulnerability.open !== false, openOnly, markCurrent })
+  const exposure = useVulnerabilityExposure({ vulnerabilityId: vulnerability.id, cveID: vulnerability.cveID, isOpen: vulnerability.open !== false, openOnly, scopes, markCurrent })
 
   const assetLinks = useExposureAssetLinks(exposure.rows, canEdit)
   const [mapReportLimit, setMapReportLimit] = useState(MAP_REPORT_STEP)
-  const reportsById = useMemo(() => {
-    const byId = new Map<string, TSelectedReport>()
-    exposure.rows.forEach((row) => {
-      const previous = byId.get(row.report.id)
-      byId.set(row.report.id, {
-        id: row.report.id,
-        isOpen: row.isOpen,
-        externalOwnerID: row.report.externalOwnerID,
-        hasAsset: !!previous?.hasAsset || !!row.asset,
-        hasAssetEnvironment: !!previous?.hasAssetEnvironment || !!row.asset?.environmentName?.trim(),
-      })
-    })
-    return byId
-  }, [exposure.rows])
+  const reportsById = useMemo(
+    () =>
+      new Map<string, TSelectedReport>(
+        exposure.reports.map((report) => {
+          const assets = getNodes({ edges: report.assets.edges })
+          return [
+            report.id,
+            {
+              id: report.id,
+              isOpen: report.open !== false,
+              externalOwnerID: report.externalOwnerID,
+              hasAsset: assets.length > 0,
+              hasAssetEnvironment: assets.some((asset) => !!asset.environmentName?.trim()),
+            },
+          ]
+        }),
+      ),
+    [exposure.reports],
+  )
   const selected = useMemo<TSelectedReport[]>(() => [...selectedIds].flatMap((id) => reportsById.get(id) ?? []), [selectedIds, reportsById])
 
   const mapRows = useMemo(() => limitRowsByReports(exposure.rows, mapReportLimit), [exposure.rows, mapReportLimit])
@@ -83,6 +86,11 @@ const ExposureMapTab: React.FC<TExposureMapTabProps> = ({ vulnerability, canEdit
   const mapReportIds = useMemo(() => new Set(mapRows.map((row) => row.report.id)), [mapRows])
   const hiddenSelectedCount = view === 'map' ? selected.filter((report) => !mapReportIds.has(report.id)).length : 0
   const canShowMoreOnMap = reportsById.size > mapReportIds.size || exposure.hasNextPage
+
+  const resetResults = () => {
+    setSelectedIds(new Set())
+    setMapReportLimit(MAP_REPORT_STEP)
+  }
 
   const showMoreOnMap = () => {
     if (reportsById.size < mapReportLimit + MAP_REPORT_STEP && exposure.hasNextPage) void exposure.fetchNextPage()
@@ -130,15 +138,24 @@ const ExposureMapTab: React.FC<TExposureMapTabProps> = ({ vulnerability, canEdit
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ExposureReportCounts exposure={exposure} />
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
+          {scopeFilterOptions.length > 0 && (
+            <CheckboxFilterMenu
+              groups={[{ label: 'Scope', options: scopeFilterOptions }]}
+              selected={scopes}
+              onChange={(next) => {
+                setScopes(next)
+                resetResults()
+              }}
+            />
+          )}
           <div className="flex items-center gap-2">
             <Checkbox
               id="exposure-open-only"
               checked={openOnly}
               onCheckedChange={(checked) => {
                 setOpenOnly(checked === true)
-                setSelectedIds(new Set())
-                setMapReportLimit(MAP_REPORT_STEP)
+                resetResults()
               }}
             />
             <Label htmlFor="exposure-open-only">Open only</Label>
@@ -162,14 +179,15 @@ const ExposureMapTab: React.FC<TExposureMapTabProps> = ({ vulnerability, canEdit
         <Callout variant="info">This vulnerability has no CVE ID, so other reports of the same issue cannot be grouped with it. Add a CVE ID to see where else you are affected.</Callout>
       )}
 
-      {markCurrent && exposure.currentIsHidden && <Callout variant="info">This record is closed, so it is hidden while Open only is selected.</Callout>}
+      {markCurrent && exposure.currentHiddenReason === 'closed' && <Callout variant="info">This record is closed, so it is hidden while Open only is selected.</Callout>}
+      {markCurrent && exposure.currentHiddenReason === 'scope' && <Callout variant="info">This record is hidden because neither it nor its assets are in the selected scope.</Callout>}
 
       {exposure.isPending ? (
         <ExposureRowsSkeleton />
       ) : exposure.isError ? (
         <EmptyTabState description="Reports for this CVE could not be loaded." />
       ) : exposure.rows.length === 0 ? (
-        <EmptyTabState description={openOnly ? 'No open reports for this CVE.' : 'No reports found for this CVE.'} />
+        <EmptyTabState description={`${openOnly ? 'No open reports' : 'No reports found'} for this CVE${exposure.isScoped ? ' in the selected scope' : ''}.`} />
       ) : (
         <ExposureAssetLinkContext value={assetLinks}>
           {view === 'map' ? (

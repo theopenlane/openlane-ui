@@ -10,14 +10,14 @@ export type TFilterGroup<TValue extends string> = { label: string; options: read
 
 type TFilterToggle = { label: string; optionLabel: string; checked: boolean; disabled?: boolean; onCheckedChange: (checked: boolean) => void }
 
-type TDecisionFilterProps<TValue extends string> = {
+type TCheckboxFilterMenuProps<TValue extends string> = {
   groups: readonly TFilterGroup<TValue>[]
   selected: readonly TValue[]
   onChange: (selected: TValue[]) => void
   toggle?: TFilterToggle
 }
 
-export const DecisionFilter = <TValue extends string>({ groups, selected, onChange, toggle }: TDecisionFilterProps<TValue>) => {
+export const CheckboxFilterMenu = <TValue extends string>({ groups, selected, onChange, toggle }: TCheckboxFilterMenuProps<TValue>) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

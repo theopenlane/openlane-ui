@@ -80,10 +80,16 @@ export const useAssetsWithFilter = ({ where, orderBy, pagination, enabled = true
   return { ...queryResult, assetsNodes }
 }
 
+const invalidateVulnerabilityExposures = (queryClient: QueryClient) => {
+  queryClient.invalidateQueries({ queryKey: ['vulnerabilities', 'exposures'] }, { cancelRefetch: false })
+  queryClient.invalidateQueries({ queryKey: ['vulnerabilities', 'exposure-counts'] }, { cancelRefetch: false })
+}
+
 const invalidateAssetUpdate = (input: UpdateAssetInput, queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey: ['assets'] })
   queryClient.invalidateQueries({ queryKey: ['assetHistories'] })
   invalidateEdgeUpdateTargets(input, queryClient)
+  invalidateVulnerabilityExposures(queryClient)
   const platformIds = [...(input.addPlatformIDs ?? []), ...(input.removePlatformIDs ?? [])]
   if (platformIds.length > 0) invalidatePlatformPlacement(platformIds, queryClient)
   if (input.addSystemDetailIDs?.length || input.removeSystemDetailIDs?.length) queryClient.invalidateQueries({ queryKey: ['systemDetails'] })

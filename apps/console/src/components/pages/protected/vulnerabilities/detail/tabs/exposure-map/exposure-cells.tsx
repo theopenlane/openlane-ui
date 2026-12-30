@@ -12,7 +12,7 @@ import { pluralizeWithCount } from '@/utils/strings'
 import { getVulnerabilityDueDate } from '@/utils/vulnerability-due-date'
 import { formatDate } from '@/utils/date'
 import { exposureAssetLabel } from '../../../../exposure/detail/exposure-asset-label'
-import { countHiddenAssets, exposureStatusLabel, type TExposureRow } from './exposure-model'
+import { exposureStatusLabel, type TExposureRow } from './exposure-model'
 import { ExposureAssetSuggestion } from './exposure-asset-suggestion'
 
 export const ExposureDueCell: React.FC<{ row: TExposureRow; slaDefinitions: SlaDefinitionsNodeNonNull[] }> = ({ row, slaDefinitions }) => {
@@ -31,7 +31,7 @@ export const ExposureStatusCell: React.FC<{ row: TExposureRow }> = ({ row }) =>
 
 export const ExposureAssetCell: React.FC<{ row: TExposureRow; showReportLink?: boolean }> = ({ row, showReportLink = false }) => {
   const openObjectSheet = useOpenObjectSheet()
-  const hiddenAssetCount = row.isFirstForReport ? countHiddenAssets(row.report) : 0
+  const hiddenAssetCount = row.isFirstForReport ? row.hiddenAssetCount : 0
 
   return (
     <div className="flex flex-wrap items-center gap-2">

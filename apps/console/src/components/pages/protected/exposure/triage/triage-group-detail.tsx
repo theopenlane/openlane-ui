@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React from 'react'
 import { useSession } from 'next-auth/react'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { useVulnerabilitiesWithFilter } from '@/lib/graphql-hooks/vulnerability'
@@ -9,7 +9,8 @@ import { useAccountRoles } from '@/lib/query-hooks/permissions'
 import { canEdit } from '@/lib/authz/utils'
 import { getVulnerabilityDueDate } from '@/utils/vulnerability-due-date'
 import { SkeletonRows } from '@/components/shared/skeleton/skeleton-rows'
-import ExposureMapTab, { type TExposureView } from '../../vulnerabilities/detail/tabs/exposure-map/exposure-map-tab'
+import ExposureMapTab from '../../vulnerabilities/detail/tabs/exposure-map/exposure-map-tab'
+import { useExposureMapState } from '../../vulnerabilities/detail/tabs/exposure-map/use-exposure-map-state'
 import TriageDetail from './triage-detail'
 import { type TriageCveGroup } from './triage-utils'
 
@@ -22,8 +23,7 @@ type Props = {
 
 const TriageGroupDetail: React.FC<Props> = ({ group, slaDefinitions }) => {
   const { data: session } = useSession()
-  const [openOnly, setOpenOnly] = useState(true)
-  const [view, setView] = useState<TExposureView>('list')
+  const exposureMapState = useExposureMapState('list')
   const representativeId = group.representative.id
 
   const { vulnerabilitiesNodes, isPending } = useVulnerabilitiesWithFilter({ where: { id: representativeId }, pagination: SINGLE_RECORD_PAGINATION })
@@ -52,7 +52,7 @@ const TriageGroupDetail: React.FC<Props> = ({ group, slaDefinitions }) => {
     <TriageDetail vuln={{ ...representative, dueInfo: group.dueInfo ?? getVulnerabilityDueDate(representative, slaDefinitions) }} dueLabel="Due date (worst case)">
       <div className="mt-6">
         <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Reports</p>
-        <ExposureMapTab vulnerability={representative} canEdit={canEditReports} state={{ openOnly, setOpenOnly, view, setView }} markCurrent={false} />
+        <ExposureMapTab vulnerability={representative} canEdit={canEditReports} state={exposureMapState} markCurrent={false} />
       </div>
     </TriageDetail>
   )

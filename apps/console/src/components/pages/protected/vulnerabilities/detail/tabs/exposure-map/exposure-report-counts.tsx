@@ -6,7 +6,7 @@ import { type useVulnerabilityExposure } from './use-vulnerability-exposure'
 import { EnvironmentChip } from './environment-chip'
 
 type TExposureReportCountsProps = {
-  exposure: Pick<ReturnType<typeof useVulnerabilityExposure>, 'isCountsError' | 'isCountsPending' | 'totalReports' | 'openReports' | 'groups' | 'hasNextPage'>
+  exposure: Pick<ReturnType<typeof useVulnerabilityExposure>, 'isScoped' | 'isCountsError' | 'isCountsPending' | 'totalReports' | 'openReports' | 'groups' | 'hasNextPage'>
 }
 
 export const ExposureReportCounts: React.FC<TExposureReportCountsProps> = ({ exposure }) => (
@@ -18,6 +18,7 @@ export const ExposureReportCounts: React.FC<TExposureReportCountsProps> = ({ exp
     ) : (
       <span>
         Reported in <strong>{pluralizeWithCount(exposure.totalReports ?? 0, 'place')}</strong> · <strong>{exposure.openReports ?? 0} open</strong>
+        {exposure.isScoped && ' in the selected scope'}
       </span>
     )}
     {!exposure.hasNextPage && exposure.groups.map((group) => <EnvironmentChip key={group.environment} environment={group.environment} suffix={`${group.openCount} open`} />)}
