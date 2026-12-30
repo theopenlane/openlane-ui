@@ -22,6 +22,7 @@ export type TErrorProps = {
   gqlError?: GqlError
   variant?: TNotificationVariant
   duration?: number
+  action?: ToastActionElement
 }
 
 type TShowProps = Pick<TSuccessProps, 'title' | 'description' | 'duration' | 'action'>
@@ -65,7 +66,7 @@ export function useNotification() {
         description = messages.join('\n')
       }
 
-      handleShowNotification('error', { title: props.title, description, duration: props.duration })
+      handleShowNotification('error', { title: props.title, description, duration: props.duration, action: props.action })
     },
     [handleShowNotification],
   )

@@ -9,7 +9,8 @@ import { FormMessage } from '@theopenlane/ui/form'
 import Skeleton from '@/components/shared/skeleton/skeleton'
 import { useOrganization } from '@/hooks/useOrganization'
 import { useExclusiveAction } from '@/hooks/useExclusiveAction'
-import { useSwitchOrganizationInPlace } from '@/hooks/useSwitchOrganizationInPlace'
+import { currentLocationPath } from '@/utils/return-to'
+import { switchFailureMessage, useSwitchOrganization } from '@/hooks/useSwitchOrganization'
 import { isLoopbackUrl } from '@/lib/auth/utils/loopback'
 
 const MISSING_REQUEST_MESSAGE = 'This login link is missing its request. Run the login command in your terminal again.'
@@ -46,7 +47,7 @@ const CLIAuthorizeConsent: React.FC = () => {
   const requestedOrgId = searchParams?.get('organization_id')
   const { data: sessionData } = useSession()
   const { currentOrgId, allOrgs, getOrganizationByID, isLoadingOrganizations } = useOrganization()
-  const switchInPlace = useSwitchOrganizationInPlace()
+  const switchOrganization = useSwitchOrganization()
   const { pending, runExclusive } = useExclusiveAction<Action>()
   const [closed, setClosed] = useState(false)
   const [error, setError] = useState<string | null>(requestId ? null : MISSING_REQUEST_MESSAGE)
@@ -95,8 +96,9 @@ const CLIAuthorizeConsent: React.FC = () => {
     runExclusive('switch', async () => {
       setError(null)
 
-      if (!(await switchInPlace(organizationId))) {
-        setError(FAILED_SWITCH_MESSAGE)
+      const outcome = await switchOrganization(organizationId, currentLocationPath())
+      if (outcome.status === 'failed') {
+        setError(switchFailureMessage(outcome, FAILED_SWITCH_MESSAGE))
       }
     })
 

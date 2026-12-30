@@ -46,11 +46,6 @@ export const readConfirmLoginResume = (): string | null => {
   }
 }
 
-// reports once whether a confirmation just finished and the page should carry on with the switch
-export const takeConfirmLoginResume = (): boolean => {
-  const present = readConfirmLoginResume() !== null
-
+export const clearConfirmLoginResume = (): void => {
   document.cookie = `${CONFIRM_LOGIN_RESUME_COOKIE_NAME}=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;`
-
-  return present
 }

@@ -5,7 +5,6 @@ import { Panel, PanelHeader } from '@theopenlane/ui/panel'
 import { useNotification } from '@/hooks/useNotification'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { useSession } from 'next-auth/react'
 import { Form, FormItem, FormLabel, FormField, FormControl, FormMessage } from '@theopenlane/ui/form'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@theopenlane/ui/tooltip'
 import { Input } from '@theopenlane/ui/input'
@@ -14,8 +13,7 @@ import { useRouter } from 'next/navigation'
 import { z } from 'zod'
 import { InfoIcon } from 'lucide-react'
 import { useCreateOrganization, useGetOrganizationsForCurrentUser } from '@/lib/graphql-hooks/organization'
-import { switchOrganization, handleSSORedirect } from '@/lib/user'
-import { useQueryClient } from '@tanstack/react-query'
+import { useEnterOrganization } from '@/hooks/useEnterOrganization'
 import { ClientError } from 'graphql-request'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import Skeleton from '@/components/shared/skeleton/skeleton'
@@ -37,14 +35,13 @@ const formSchema = z.object({
 export const CreateOrganizationForm = () => {
   const { push } = useRouter()
   const { errorNotification } = useNotification()
-  const { data: session, update } = useSession()
+  const enterOrganization = useEnterOrganization()
   const { data, isLoadingOrganizations } = useGetOrganizationsForCurrentUser()
   const isFirstOrg = data?.organizations.edges?.length === 1
   const heading = isFirstOrg ? 'Create your first organization' : 'Create another organization'
   const { isPending, mutateAsync: createOrg } = useCreateOrganization()
 
   const { container } = createOrganizationStyles()
-  const queryClient = useQueryClient()
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -64,33 +61,14 @@ export const CreateOrganizationForm = () => {
         },
       })
 
-      if (response.extensions && session) {
-        const switchResponse = await switchOrganization({
-          target_organization_id: response.data.createOrganization.organization.id,
-        })
+      const status = await enterOrganization(response.data.createOrganization.organization.id)
 
-        if (handleSSORedirect(switchResponse)) {
-          return
-        }
-
-        if (switchResponse) {
-          await update({
-            user: {
-              ...session.user,
-              accessToken: switchResponse.access_token,
-              organization: response.data.createOrganization.organization.id,
-              refreshToken: switchResponse.refresh_token,
-              isOnboarding: false,
-            },
-          })
-        }
+      if (status === 'switched') {
+        push('/dashboard')
       }
 
-      if (response.data) {
-        requestAnimationFrame(() => {
-          queryClient?.invalidateQueries()
-        })
-        push('/dashboard')
+      if (status === 'failed') {
+        form.reset()
       }
     } catch (error: unknown) {
       let errorMessage: string | undefined

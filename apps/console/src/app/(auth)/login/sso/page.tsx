@@ -110,9 +110,7 @@ const SSOCallbackPage: React.FC = () => {
             if (sessionData) {
               await updateSession({
                 user: {
-                  ...sessionData.user,
                   accessToken: data.access_token,
-                  activeOrganizationId: organizationId,
                   refreshToken: data.refresh_token,
                 },
               })

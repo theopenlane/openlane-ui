@@ -20,6 +20,17 @@ export const nextButton = (page: Page) => page.locator('button:has(.lucide-arrow
 export const backButton = (page: Page) => page.locator('button:has(.lucide-arrow-left)').last()
 export const companyNameInput = (page: Page) => page.locator('#company_name')
 
+export const setUpOrganizationButton = (page: Page) => page.getByRole('button', { name: 'Set up a new organization' })
+
+/** Open the wizard, going through the join card when the user's email domain has organizations to join. */
+export const openOnboardingWizard = async (page: Page): Promise<void> => {
+  const name = companyNameInput(page)
+  const setUp = setUpOrganizationButton(page)
+  await name.or(setUp).first().waitFor({ state: 'visible', timeout: 30_000 })
+  if (await setUp.isVisible()) await setUp.click()
+  await name.waitFor({ state: 'visible', timeout: 30_000 })
+}
+
 export const chooseEmptyOrganization = async (page: Page): Promise<void> => {
   const startEmpty = page.locator('#seed_demo_data-false')
   if (await startEmpty.isVisible().catch(() => false)) await startEmpty.click()
@@ -29,8 +40,8 @@ export const chooseEmptyOrganization = async (page: Page): Promise<void> => {
 export const completeOnboarding = async (page: Page, opts: OnboardingOptions = {}): Promise<void> => {
   await ensureOnboardingRoute(page)
 
+  await openOnboardingWizard(page)
   const name = companyNameInput(page)
-  await name.waitFor({ state: 'visible', timeout: 30_000 })
   if (opts.companyName) {
     await name.fill(opts.companyName)
   }

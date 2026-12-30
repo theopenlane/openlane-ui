@@ -2,6 +2,9 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { serverSecureFetch } from '@/lib/server/core-fetch'
 import { parseAndSetResponseCookies } from '@/lib/auth/utils/parse-response-cookies'
 
+const UNKNOWN_ORGANIZATION_MESSAGE = 'We could not find an organization for this single sign-on link. Check the link or ask your administrator for a new one.'
+const SSO_UNAVAILABLE_MESSAGE = 'Single sign-on is not set up for this organization, or its identity provider is not responding. Contact your administrator.'
+
 interface SSOInitiateRequest {
   slug: string
 }
@@ -33,17 +36,11 @@ export async function POST(request: NextRequest) {
       return response
     }
 
-    if (ssoData.ok && fetchedData.success === false) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: fetchedData.error || 'SSO initiation failed',
-        },
-        { status: 400 },
-      )
+    if (ssoData.status === 404) {
+      return NextResponse.json({ success: false, message: UNKNOWN_ORGANIZATION_MESSAGE }, { status: 404 })
     }
 
-    return NextResponse.json(fetchedData, { status: ssoData.status })
+    return NextResponse.json({ success: false, message: SSO_UNAVAILABLE_MESSAGE }, { status: ssoData.ok ? 400 : ssoData.status })
   } catch (error) {
     console.error('SSO initiate error:', error)
     return NextResponse.json({ success: false, message: 'Could not start SSO' }, { status: 500 })

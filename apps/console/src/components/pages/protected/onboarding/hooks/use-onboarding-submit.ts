@@ -107,6 +107,7 @@ export const useOnboardingSubmit = (allQuestions: OnboardingQuestion[]) => {
     })
 
     if (handleSSORedirect(switchResponse)) {
+      clearOnboardingCreatedOrganization(userId)
       return false
     }
 

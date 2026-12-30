@@ -98,8 +98,9 @@ const AllowedDomains = () => {
             <div className="space-y-1.5">
               <h3 className="font-semibold">Requests to Join</h3>
               <p className="text-sm text-muted-foreground">
-                Let users with a verified email address on one of your allowed domains find this organization and ask to join it. Every request needs approval from an organization admin or owner, and
-                no one is ever added automatically. While this is disabled, your organization is not shown to anyone and people can only join by invitation.
+                Let users with a verified email address on one of your allowed domains find this organization and ask to join it. Every request needs approval from an organization admin or owner.
+                While this is disabled, no one can find this organization or ask to join it. It does not affect accounts created through SSO, which you control with Auto-provision accounts in the SSO
+                section.
               </p>
               <Badge variant={allowAutoJoin ? 'green' : 'secondary'}>{allowAutoJoin ? '● Enabled' : '● Disabled'}</Badge>
             </div>

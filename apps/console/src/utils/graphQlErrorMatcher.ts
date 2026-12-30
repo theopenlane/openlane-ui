@@ -205,7 +205,11 @@ export const parseErrorMessage = (error: unknown): string => {
       }
 
       if (message.includes('already requested to join')) {
-        return 'This person has already asked to join your organization. Approve their pending request under Awaiting Response instead of sending an invite.'
+        return 'This person has already asked to join your organization. An admin can approve it under Awaiting Response.'
+      }
+
+      if (message.includes('already been accepted or declined')) {
+        return 'This invitation or request was already accepted or declined.'
       }
 
       return describeComplexity(message) ?? describeFileAlreadyAttached(message) ?? message

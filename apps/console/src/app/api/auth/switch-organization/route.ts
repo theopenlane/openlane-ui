@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@/lib/auth/auth'
+import { withSameOriginGuard } from '@/lib/auth/utils/same-origin'
 import { setSessionCookie } from '@/lib/auth/utils/set-session-cookie'
 import { csrfHeader } from '@repo/dally/auth'
 import { getCSRFCookie } from '@/lib/auth/utils/set-csrf-cookie'
 import { parseAndSetResponseCookies } from '@/lib/auth/utils/parse-response-cookies'
 import { coreFetch } from '@/lib/server/core-fetch'
 
-export async function POST(request: Request) {
+export const POST = withSameOriginGuard(async (request: Request) => {
   const session = await auth()
   const token = session?.user?.accessToken
 
@@ -55,7 +56,5 @@ export async function POST(request: Request) {
     return response
   }
 
-  if (fData.status !== 201) {
-    return NextResponse.json(fetchedData, { status: fData.status })
-  }
-}
+  return NextResponse.json(fetchedData, { status: fData.status })
+})

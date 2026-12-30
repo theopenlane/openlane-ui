@@ -39,7 +39,7 @@ import { trustCenterDocsFilterFields, mapTrustCenterDocFilterKey } from '@/compo
 import { getAuditorDashboardFilterFields, createAuditorControlsFilterMapper, getAuditorDashboardQuickFilters } from '@/components/pages/protected/auditor-dashboard/table/table-config'
 import { getActivityTaskFilterFields } from '@/components/shared/crud-base/tabs/activity-tasks-config'
 import { SUBSCRIBERS_FILTER_FIELDS } from '@/components/pages/protected/organization-settings/subscribers/table/table-config'
-import { MEMBERS_FILTER_FIELDS, mapMembersFilterKey, INVITES_FILTER_FIELDS } from '@/components/pages/protected/user-management/members/table/table-config'
+import { MEMBERS_FILTER_FIELDS, mapMembersFilterKey, INVITE_HISTORY_FILTER_FIELDS, PENDING_INVITES_FILTER_FIELDS } from '@/components/pages/protected/user-management/members/table/table-config'
 import { REVIEW_FILTER_FIELDS } from '@/components/pages/protected/reviews/common/risk-review-config'
 import { TOKEN_FILTER_FIELDS } from '@/components/pages/protected/developers/table/table-config'
 import { deliveryFilterFields, mapDeliveryFilterKey } from '@/components/pages/protected/questionnaire/delivery-filter-config'
@@ -158,7 +158,8 @@ const suites: Suite[] = [
   { page: 'trust-center/ndas', whereInput: 'TrustCenterNDARequestWhereInput', fields: ndaRequestsFilterFields },
   { page: 'trust-center/reports', whereInput: 'TrustCenterDocWhereInput', fields: trustCenterDocsFilterFields, mapper: mapTrustCenterDocFilterKey },
   { page: 'trust-center/subprocessors', whereInput: 'TrustCenterSubprocessorWhereInput', fields: getSubprocessorsFilterFields(noOptions) },
-  { page: 'user-management/invites', whereInput: 'InviteWhereInput', fields: INVITES_FILTER_FIELDS },
+  { page: 'user-management/invites', whereInput: 'InviteWhereInput', fields: PENDING_INVITES_FILTER_FIELDS },
+  { page: 'user-management/invite-history', whereInput: 'InviteWhereInput', fields: INVITE_HISTORY_FILTER_FIELDS },
   { page: 'user-management/members', whereInput: 'OrgMembershipWhereInput', fields: MEMBERS_FILTER_FIELDS, mapper: mapMembersFilterKey },
   { page: 'vendors', whereInput: 'EntityWhereInput', fields: getVendorFilterFields(emptyEnumOptions()) },
   { page: 'vulnerabilities', whereInput: 'VulnerabilityWhereInput', fields: getVulnerabilityFilterFields(emptyEnumOptions()) },

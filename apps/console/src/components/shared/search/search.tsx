@@ -2,8 +2,6 @@ import { activatable } from '@theopenlane/ui/lib/a11y'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useSession } from 'next-auth/react'
-import { useQueryClient } from '@tanstack/react-query'
 import { Clock8, LoaderCircle, Search, SearchIcon } from 'lucide-react'
 
 import { Button } from '@theopenlane/ui/button'
@@ -13,7 +11,7 @@ import { Input } from '@theopenlane/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@theopenlane/ui/select'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 
-import { switchOrganization, handleSSORedirect } from '@/lib/user'
+import { useEnterOrganization } from '@/hooks/useEnterOrganization'
 import { useSearch, type SearchContextGroup, type SearchContextResult } from '@/lib/graphql-hooks/search'
 import { searchStyles } from './search.styles'
 import { generateSelectOptions, getEntityTypeLabel, getSearchResultCount, searchTypeIcons } from './search-config'
@@ -21,7 +19,6 @@ import { type RoutePage } from '@/types'
 import { useSearchHistory } from './useSearchHistory'
 import { getHrefForSearchEntityType } from '@/utils/getHrefForObjectType'
 import { splitTextByQuery } from './search-utils'
-import { useNotification } from '@/hooks/useNotification'
 import { useAsyncCommandSearch } from '@theopenlane/ui/use-async-command-search'
 import { elementAnchor } from '@/components/shared/element-anchor/element-anchor'
 
@@ -76,7 +73,7 @@ const getVisibleSnippets = (result: SearchContextResult) => {
 }
 
 export const GlobalSearch = () => {
-  const queryClient = useQueryClient()
+  const enterOrganization = useEnterOrganization()
   const [open, setOpen] = useState(false)
   const { searchText: query, setSearchText: setQuery, debouncedTerm: debouncedQuery, hasMinLength, getIsSearching } = useAsyncCommandSearch({ minLength: MIN_SEARCH_LENGTH })
   const cmdInputRef = useRef<HTMLInputElement>(null)
@@ -85,8 +82,6 @@ export const GlobalSearch = () => {
 
   const { history: searchHistory, addTerm } = useSearchHistory()
 
-  const { data: sessionData, update: updateSession } = useSession()
-  const { errorNotification } = useNotification()
   const { push } = useRouter()
 
   const { isFetching, pages, contextGroups } = useSearch(debouncedQuery)
@@ -109,36 +104,9 @@ export const GlobalSearch = () => {
     return getSearchResultCount(selectedTypeValue, contextGroups, pages)
   }, [selectedTypeValue, contextGroups, pages])
 
-  // when the organization is selected, switch the organization and redirect to the dashboard
   const handleOrganizationSwitch = async (orgId?: string) => {
     close()
-    if (orgId) {
-      const response = await switchOrganization({
-        target_organization_id: orgId,
-      })
-
-      if (handleSSORedirect(response)) {
-        return
-      }
-
-      if (!response.access_token) {
-        errorNotification({ title: 'Unable to switch organization', description: response.message ?? 'Please try again.' })
-        return
-      }
-
-      if (sessionData) {
-        await updateSession({
-          user: {
-            ...sessionData.user,
-            accessToken: response.access_token,
-            activeOrganizationId: orgId,
-            refreshToken: response.refresh_token,
-          },
-        })
-      }
-      requestAnimationFrame(() => {
-        queryClient?.clear()
-      })
+    if (orgId && (await enterOrganization(orgId)) === 'switched') {
       push('/dashboard')
     }
   }

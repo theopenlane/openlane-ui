@@ -68,7 +68,7 @@ import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { useMemo } from 'react'
 import { getNodes } from './connection'
 import { EMAIL_TEMPLATE_CATALOG_QUERY_ROOT } from './email-template'
-import { CURRENT_USER_ORGANIZATIONS_QUERY_ROOT, invalidateCurrentUserOrganizations, invalidateMembershipQueries } from './membership-cache'
+import { currentUserOrganizationsQueryKey, invalidateCurrentUserOrganizations, invalidateMembershipQueries } from './membership-cache'
 
 export const useGetOrganizationNameById = (organizationId: string | undefined) => {
   const { client } = useGraphQLClient()
@@ -107,14 +107,19 @@ export const useOrganizationMemberOptions = ({ enabled = true }: { enabled?: boo
   return { orgMembers, isPending, error }
 }
 
-export const useGetOrganizationsForCurrentUser = () => {
+type UseGetOrganizationsForCurrentUserArgs = {
+  refetchOnWindowFocus?: 'always' | false
+}
+
+export const useGetOrganizationsForCurrentUser = ({ refetchOnWindowFocus = false }: UseGetOrganizationsForCurrentUserArgs = {}) => {
   const { client } = useGraphQLClient()
   const { data: sessionData } = useSession()
   const userId = sessionData?.user?.userId
 
   const query = useQuery<GetAllOrganizationsQuery>({
-    queryKey: [CURRENT_USER_ORGANIZATIONS_QUERY_ROOT, userId],
+    queryKey: currentUserOrganizationsQueryKey(userId),
     queryFn: userId ? () => client.request<GetAllOrganizationsQuery, GetAllOrganizationsQueryVariables>(GET_ALL_ORGANIZATIONS, { userId }) : skipToken,
+    refetchOnWindowFocus,
   })
 
   return { ...query, isLoadingOrganizations: !!userId && query.isPending }
@@ -280,18 +285,24 @@ export const useCreateBulkInvite = () => {
 }
 
 export const useUpdateInvite = () => {
-  const { client } = useGraphQLClient()
+  const { client, queryClient } = useGraphQLClient()
 
   return useMutation<UpdateInviteMutation, unknown, UpdateInviteMutationVariables>({
     mutationFn: async (payload) => client.request(UPDATE_INVITE, payload),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['invites'] })
+    },
   })
 }
 
 export const useDeleteOrganizationInvite = () => {
-  const { client } = useGraphQLClient()
+  const { client, queryClient } = useGraphQLClient()
 
   return useMutation<DeleteOrganizationInviteMutation, unknown, DeleteOrganizationInviteMutationVariables>({
     mutationFn: async (payload) => client.request(DELETE_ORGANIZATION_INVITE, payload),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['invites'] })
+    },
   })
 }
 
