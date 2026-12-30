@@ -41,7 +41,7 @@ const handleRequest = async (req: NextAuthRequest) => {
     '/questionnaire',
   ]
 
-  const personalOrgPages = ['/onboarding', '/organization', '/user-settings/profile']
+  const personalOrgPages = ['/onboarding', '/organization', '/user-settings/profile', '/confirm-login']
 
   const path = req.nextUrl.pathname
   // the public, shareable per-org SSO initiation page, e.g. /orgs/<slug>/sso
@@ -62,7 +62,7 @@ const handleRequest = async (req: NextAuthRequest) => {
   const pendingEnrollment = isTfaEnrollmentToken(accessTokenCookie)
 
   const noModules = featureUtil.hasNoModules(session)
-  const noModulesAllowedPages = ['/organization', '/organization-settings/billing', '/organization-settings/general-settings', '/user-settings/profile']
+  const noModulesAllowedPages = ['/organization', '/organization-settings/billing', '/organization-settings/general-settings', '/user-settings/profile', '/confirm-login']
 
   // http only cookie so could not be deleted from the client
   // but if the user is trying to leave the tfa screen, we need to clear this out

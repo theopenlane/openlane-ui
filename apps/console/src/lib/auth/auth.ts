@@ -1,4 +1,5 @@
-import type { NextAuthConfig } from 'next-auth'
+import type { NextAuthConfig, User } from 'next-auth'
+import { CONFIRM_LOGIN_COOKIE_MAX_AGE_SECONDS, CONFIRM_LOGIN_COOKIE_NAME, CONFIRM_LOGIN_RESUME_COOKIE_NAME, parseConfirmLoginPath } from './utils/confirm-login'
 import NextAuth from 'next-auth'
 import GithubProvider from 'next-auth/providers/github'
 import GoogleProvider from 'next-auth/providers/google'
@@ -27,6 +28,80 @@ export class InvalidLoginError extends CredentialsSignin {
   constructor(message: string) {
     super(message)
     this.code = message
+  }
+}
+
+const CONFIRM_LOGIN_FAILED_MESSAGE = 'We could not confirm your account with that provider.'
+
+const confirmLoginResumeCookieOptions = {
+  secure: !useInsecureCookies,
+  sameSite: 'lax' as const,
+  path: '/',
+  maxAge: CONFIRM_LOGIN_COOKIE_MAX_AGE_SECONDS,
+}
+
+// confirms the already signed in user with a social provider token and carries the reissued session into the sign in
+const confirmLoginWithProvider = async (user: User, confirmLoginPath: string, provider: string, providerToken?: string): Promise<boolean | string> => {
+  const failed = new URL(confirmLoginPath, openlaneAPIUrl)
+  failed.searchParams.set('error', CONFIRM_LOGIN_FAILED_MESSAGE)
+
+  const failedRedirect = `${failed.pathname}${failed.search}`
+
+  const current = await auth()
+  const currentToken = current?.user?.accessToken
+
+  if (!currentToken || !providerToken) {
+    return failedRedirect
+  }
+
+  try {
+    const cookieStore = await cookies()
+    const cookieHeader = cookieStore.toString()
+
+    const response = await serverSecureFetch(
+      `${openlaneAPIUrl}/v1/login/confirm`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${currentToken}`,
+          ...(cookieHeader ? { cookie: cookieHeader } : {}),
+        },
+        body: JSON.stringify({ authProvider: provider, clientToken: providerToken }),
+      },
+      { token: cookieStore.get(csrfCookieName)?.value },
+    )
+
+    if (!response.ok) {
+      return failedRedirect
+    }
+
+    const confirmed = await response.json()
+
+    if (confirmed.tfa_enabled && !confirmed.access_token) {
+      forwardTfaPendingCookie(cookieStore, response.headers)
+      cookieStore.set(CONFIRM_LOGIN_RESUME_COOKIE_NAME, confirmLoginPath, confirmLoginResumeCookieOptions)
+      return '/tfa'
+    }
+
+    if (!confirmed.access_token || !confirmed.session) {
+      return failedRedirect
+    }
+
+    Object.assign(user, {
+      accessToken: confirmed.access_token,
+      refreshToken: confirmed.refresh_token,
+      session: confirmed.session,
+      isTfaEnabled: current.user.isTfaEnabled,
+      isOnboarding: current.user.isOnboarding,
+    })
+
+    await setSessionCookie(confirmed.session)
+    cookieStore.set(CONFIRM_LOGIN_RESUME_COOKIE_NAME, confirmLoginPath, confirmLoginResumeCookieOptions)
+
+    return true
+  } catch (error) {
+    console.error('❌ confirm login error:', error)
+    return failedRedirect
   }
 }
 
@@ -143,6 +218,14 @@ export const config = {
           externalUserID: account.providerAccountId,
           authProvider: account.provider,
           accessToken: account.access_token,
+        }
+
+        const confirmLoginPath = parseConfirmLoginPath(cookieStore.get(CONFIRM_LOGIN_COOKIE_NAME)?.value)
+
+        if (confirmLoginPath) {
+          cookieStore.delete(CONFIRM_LOGIN_COOKIE_NAME)
+
+          return confirmLoginWithProvider(user, confirmLoginPath, account.provider, account.access_token)
         }
 
         try {

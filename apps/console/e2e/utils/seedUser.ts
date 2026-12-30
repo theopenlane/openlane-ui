@@ -45,15 +45,17 @@ export const seedNonOwnerMember = async (page: Page, slug: string): Promise<{ em
   await registerAndVerify({ email })
 
   const memberApi = await loginViaApi(email)
-  const { id: userId, settingId } = await getSelf(memberApi)
 
   const ownerApi = await getOwnerApi()
-  await addOrgMember(ownerApi, sharedOrgId, userId, 'MEMBER')
-  if (!(await memberSeesOrg(memberApi, sharedOrgId))) {
+  await addOrgMember(ownerApi, memberApi, sharedOrgId, 'MEMBER')
+
+  const userApi = await loginViaApi(email)
+  const { settingId } = await getSelf(userApi)
+  if (!(await memberSeesOrg(userApi, sharedOrgId))) {
     throw new Error(`seedNonOwnerMember: ${email} never showed membership in ${sharedOrgId}`)
   }
 
-  await setDefaultOrg(memberApi, settingId, sharedOrgId)
+  await setDefaultOrg(userApi, settingId, sharedOrgId)
 
   await loginViaForm(page, email, PASSWORD)
   await page.waitForURL(/\/dashboard/, { timeout: 30_000 })

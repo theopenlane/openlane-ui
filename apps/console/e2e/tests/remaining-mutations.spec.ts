@@ -21,7 +21,7 @@ const seedGroupWithMember = async (groupName: string): Promise<{ groupId: string
   await registerAndVerify({ email })
   const memberApi = await loginViaApi(email)
   const { id: userId } = await getSelf(memberApi)
-  await addOrgMember(ownerApi, sharedOrgId, userId, 'MEMBER')
+  await addOrgMember(ownerApi, memberApi, sharedOrgId, 'MEMBER')
 
   await gql(ownerApi, `mutation($input: CreateGroupMembershipInput!){ createGroupMembership(input: $input){ groupMembership { id } } }`, {
     input: { groupID: groupId, userID: userId, role: 'MEMBER' },

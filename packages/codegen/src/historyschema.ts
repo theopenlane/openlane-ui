@@ -7975,9 +7975,20 @@ export type GetInvitesQueryVariables = Exact<{
 export interface GetInvitesQuery {
   invites: {
     totalCount: number
-    edges: Array<{ node: { id: string; recipient: string; status: Types.InviteInviteStatus; createdAt: any; expires: any; role: Types.InviteRole; sendAttempts: number } | null } | null> | null
+    edges: Array<{
+      node: { id: string; recipient: string; status: Types.InviteInviteStatus; createdAt: any; expires: any; role: Types.InviteRole; sendAttempts: number; joinRequest: boolean | null } | null
+    } | null> | null
     pageInfo: { startCursor: any; endCursor: any }
   }
+}
+
+export type UpdateInviteMutationVariables = Exact<{
+  updateInviteId: string
+  input: Types.UpdateInviteInput
+}>
+
+export interface UpdateInviteMutation {
+  updateInvite: { invite: { id: string } }
 }
 
 export type GetOrganizationBillingQueryVariables = Exact<{

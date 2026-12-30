@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { Logo } from '@theopenlane/ui/logo'
-import { buildTfaRedirect } from '@/lib/auth/utils/redirect'
+import { buildConfirmLoginRedirect, buildTfaRedirect } from '@/lib/auth/utils/redirect'
 import { useAcceptOrganizationInvite } from '../../../lib/user'
 import Link from 'next/link'
 import { Button } from '@theopenlane/ui/button'
@@ -24,11 +24,6 @@ export const InviteAccepter = () => {
   const { isLoading, verified } = useAcceptOrganizationInvite(token ?? null, enabled)
 
   useEffect(() => {
-    if (status === 'authenticated' && token) {
-      setEnabled(true)
-      return
-    }
-
     if (status !== 'unauthenticated') {
       return
     }
@@ -50,6 +45,11 @@ export const InviteAccepter = () => {
     if (hasUpdatedRef.current || !verified?.success || !session) return
 
     hasUpdatedRef.current = true
+
+    if (verified.needs_login) {
+      replace(buildConfirmLoginRedirect(`/invite?token=${encodeURIComponent(token ?? '')}`))
+      return
+    }
 
     if (verified.needs_sso) {
       const expires = new Date(Date.now() + 5 * 60 * 1000).toUTCString()
@@ -78,7 +78,7 @@ export const InviteAccepter = () => {
       queryClient.clear()
       replace('/')
     })
-  }, [verified, session, update, queryClient, replace])
+  }, [verified, session, update, queryClient, replace, token])
 
   const showError = verified && !verified.success
 
@@ -88,6 +88,19 @@ export const InviteAccepter = () => {
         <div className="mx-auto mb-6">
           <Logo width={200} />
         </div>
+
+        {status === 'authenticated' && token && !enabled && (
+          <div className="text-center mt-4">
+            <h2 className="text-xl font-semibold">You have been invited to join an organization</h2>
+            <p className="mt-2 text-sm">Accepting adds your account to the organization that sent this invitation.</p>
+            <div className="mt-4 flex justify-center gap-2">
+              <Button onClick={() => setEnabled(true)}>Accept invitation</Button>
+              <Link href="/dashboard">
+                <Button variant="secondary">Not now</Button>
+              </Link>
+            </div>
+          </div>
+        )}
 
         {isLoading && <h1 className="text-3xl text-center mt-4 animate-pulse">Accepting invite...</h1>}
 

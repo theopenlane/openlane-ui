@@ -25,6 +25,7 @@ export type InviteNode = {
   createdAt?: string
   role: InviteRole
   sendAttempts?: number
+  joinRequest?: boolean | null
 }
 
 type TGroupTableForInvitesColumns = {
@@ -33,7 +34,11 @@ type TGroupTableForInvitesColumns = {
   allGroups: AllGroupsPaginatedFieldsFragment[]
 }
 
-export const InvitesColumns = () => {
+type TInvitesColumns = {
+  closed: boolean
+}
+
+export const InvitesColumns = ({ closed }: TInvitesColumns) => {
   const { copyIcon, nameRow } = pageStyles()
   const [, copyToClipboard] = useCopyToClipboard()
   const { successNotification } = useNotification()
@@ -50,15 +55,23 @@ export const InvitesColumns = () => {
   const actionsColumn: ColumnDef<InviteNode> = {
     id: 'actions',
     header: '',
-    cell: ({ row }) => <InviteActions inviteId={row.original.id} recipient={row.original.recipient} role={row.original.role} />,
+    cell: ({ row }) => <InviteActions inviteId={row.original.id} recipient={row.original.recipient} role={row.original.role} joinRequest={!!row.original.joinRequest} />,
     minSize: 90,
     size: 90,
+  }
+
+  const sendAttemptsColumn: ColumnDef<InviteNode> = {
+    accessorKey: 'sendAttempts',
+    header: () => <span className="whitespace-nowrap">Resend Attempts</span>,
+    cell: ({ row }) => (row.original.joinRequest ? '-' : `${row.original.sendAttempts || 0}/5`),
+    minSize: 180,
+    size: 180,
   }
 
   const columns: ColumnDef<InviteNode>[] = [
     {
       accessorKey: 'recipient',
-      header: () => <span className="whitespace-nowrap">Invited user</span>,
+      header: 'User',
       cell: ({ row }) => {
         return (
           <div className={nameRow()}>
@@ -69,6 +82,13 @@ export const InvitesColumns = () => {
       },
       minSize: 300,
       size: 300,
+    },
+    {
+      accessorKey: 'joinRequest',
+      header: 'Type',
+      cell: ({ cell }) => (cell.getValue() ? 'Request to join' : 'Invitation'),
+      minSize: 140,
+      size: 140,
     },
     {
       accessorKey: 'role',
@@ -102,20 +122,13 @@ export const InvitesColumns = () => {
     },
     {
       accessorKey: 'createdAt',
-      header: 'Sent',
+      header: 'Created',
       cell: ({ cell }) => formatDateSince(cell.getValue() as string),
       minSize: 150,
       size: 150,
     },
-
-    {
-      accessorKey: 'sendAttempts',
-      header: () => <span className="whitespace-nowrap">Resend Attempts</span>,
-      cell: ({ cell }) => `${cell.getValue() || 0}/5`,
-      minSize: 180,
-      size: 180,
-    },
-    ...(canInvite ? [actionsColumn] : []),
+    ...(closed ? [] : [sendAttemptsColumn]),
+    ...(canInvite && !closed ? [actionsColumn] : []),
   ]
 
   return { columns }

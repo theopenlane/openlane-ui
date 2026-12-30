@@ -1,4 +1,4 @@
-import { buildLoginRedirect, sanitizeLoginRedirect } from './redirect'
+import { buildConfirmLoginRedirect, buildLoginRedirect, sanitizeLoginRedirect } from './redirect'
 
 /**
  * A post-login redirect is attacker-influenceable, so the refusals are the
@@ -56,6 +56,11 @@ describe('sanitizeLoginRedirect — refusals', () => {
     expect(sanitizeLoginRedirect('/login/support')).toBe('/')
   })
 
+  test('refuses to bounce back to the confirm login page', () => {
+    expect(sanitizeLoginRedirect('/confirm-login')).toBe('/')
+    expect(sanitizeLoginRedirect('/confirm-login?organization_id=01JABCDEFGHJKMNPQRSTVWXYZ0')).toBe('/')
+  })
+
   test('honours a custom fallback', () => {
     expect(sanitizeLoginRedirect('https://evil.com', '/dashboard')).toBe('/dashboard')
   })
@@ -92,6 +97,30 @@ describe('buildLoginRedirect', () => {
   test('never emits an off-site target in the param', () => {
     for (const hostile of ['//evil.com', 'https://evil.com/steal', 'javascript:alert(1)']) {
       expect(buildLoginRedirect(hostile)).not.toContain('evil.com')
+    }
+  })
+})
+
+describe('buildConfirmLoginRedirect', () => {
+  const organizationId = '01JABCDEFGHJKMNPQRSTVWXYZ0'
+
+  test('returns a bare confirm login path when there is nothing to carry', () => {
+    expect(buildConfirmLoginRedirect(null)).toBe('/confirm-login')
+    expect(buildConfirmLoginRedirect('/')).toBe('/confirm-login')
+  })
+
+  test('carries the return path', () => {
+    expect(buildConfirmLoginRedirect('/controls')).toBe(`/confirm-login?redirect=${encodeURIComponent('/controls')}`)
+  })
+
+  test('carries the organization being entered', () => {
+    expect(buildConfirmLoginRedirect(null, organizationId)).toBe(`/confirm-login?organization_id=${organizationId}`)
+    expect(buildConfirmLoginRedirect('/controls', organizationId)).toBe(`/confirm-login?redirect=${encodeURIComponent('/controls')}&organization_id=${organizationId}`)
+  })
+
+  test('never emits an off-site target in the param', () => {
+    for (const hostile of ['//evil.com', 'https://evil.com/steal', 'javascript:alert(1)']) {
+      expect(buildConfirmLoginRedirect(hostile, organizationId)).not.toContain('evil.com')
     }
   })
 })

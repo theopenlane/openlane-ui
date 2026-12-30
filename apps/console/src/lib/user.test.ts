@@ -48,3 +48,17 @@ describe('handleSSORedirect', () => {
     expect(readSsoReturnPath()).toBeNull()
   })
 })
+
+describe('handleSSORedirect — login confirmation', () => {
+  const organizationId = '01JABCDEFGHJKMNPQRSTVWXYZ0'
+
+  test('sends the user to confirm their login with the organization and return path', () => {
+    expect(handleSSORedirect({ needs_login: true, target_organization_id: organizationId }, '/controls')).toBe(true)
+    expect(visited).toEqual([`/confirm-login?redirect=${encodeURIComponent('/controls')}&organization_id=${organizationId}`])
+  })
+
+  test('prefers the provider redirect when both are set', () => {
+    expect(handleSSORedirect({ needs_sso: true, redirect_uri: 'https://idp.example.com/authorize', needs_login: true })).toBe(true)
+    expect(visited).toEqual(['https://idp.example.com/authorize'])
+  })
+})

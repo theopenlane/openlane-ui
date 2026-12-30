@@ -1,6 +1,6 @@
 import { type NextResponse } from 'next/server'
 
-const ssoOnlyCookieTokens = new Set(['state', 'nonce', 'user_sso', 'token_id', 'token_type', 'organization_id'])
+const ssoOnlyCookieTokens = new Set(['state', 'nonce', 'user_sso', 'sso_confirmed', 'token_id', 'token_type', 'organization_id'])
 
 export const supportOnlyCookies = new Set(['support_pending', 'support_state', 'support_nonce', 'support_org', 'support_reason'])
 

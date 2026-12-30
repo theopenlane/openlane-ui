@@ -1,6 +1,7 @@
 import { type AuthenticationResponseJSON, type RegistrationResponseJSON } from '@simplewebauthn/browser'
 import useSWR from 'swr'
 import { startSsoRedirect } from '@/lib/auth/utils/sso-intent'
+import { buildConfirmLoginRedirect } from '@/lib/auth/utils/redirect'
 
 export interface LoginUser {
   username: string
@@ -50,6 +51,8 @@ export interface SwitchOrganizationResponse {
   session?: string
   message?: string
   needs_sso?: boolean
+  needs_login?: boolean
+  target_organization_id?: string
   redirect_uri?: string
 }
 
@@ -208,9 +211,14 @@ export async function verifyAuthentication<T>(arg: AuthVerificationInput) {
 // this handles SSO redirect if required by the response
 //
 // The response from switchOrganization or similar auth functions
-export const handleSSORedirect = (response: Pick<SwitchOrganizationResponse, 'needs_sso' | 'redirect_uri'>, returnPath?: string): boolean => {
+export const handleSSORedirect = (response: Pick<SwitchOrganizationResponse, 'needs_sso' | 'needs_login' | 'target_organization_id' | 'redirect_uri'>, returnPath?: string): boolean => {
   if (response?.needs_sso && response?.redirect_uri) {
     startSsoRedirect(response.redirect_uri, undefined, returnPath)
+    return true
+  }
+
+  if (response?.needs_login) {
+    window.location.assign(buildConfirmLoginRedirect(returnPath, response.target_organization_id))
     return true
   }
 
@@ -227,7 +235,7 @@ export async function switchOrganization(arg: SwitchOrganization): Promise<Switc
   })
   try {
     const payload: SwitchOrganizationResponse & { error?: string } = await fData.json()
-    return { ...payload, message: payload.error ?? payload.message }
+    return { ...payload, target_organization_id: arg.target_organization_id, message: payload.error ?? payload.message }
   } catch {
     return { message: 'error' }
   }

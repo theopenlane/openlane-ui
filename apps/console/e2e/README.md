@@ -56,8 +56,9 @@ test.describe('as readonly', () => {
 ```
 
 Seeding is programmatic (no email service): the owner onboards via UI, then
-`e2e/utils/api.ts` creates the shared org and adds each role with
-`createOrgMembership` + sets their `defaultOrgID` so login lands in that org.
+`e2e/utils/api.ts` creates the shared org and adds each role through a request
+to join that the owner approves, then sets their `defaultOrgID` so login lands
+in that org.
 
 ### Storage state vs. fresh users — which to use
 
@@ -96,9 +97,9 @@ Seeding is programmatic (no email service): the owner onboards via UI, then
   `temporary-cookie` session **and** CSRF. CSRF is double-submit (header must
   equal cookie, value arbitrary) so `api.ts` mints its own token instead of
   calling the flaky `/csrf` endpoint.
-- **FGA lag:** `createOrgMembership` returns a "not found" payload error even on
-  success (authorization propagation lag); membership is verified out-of-band by
-  polling the member's own session.
+- **FGA lag:** a new membership is not visible to the member right away
+  (authorization propagation lag); it is verified out-of-band by polling the
+  member's own session.
 
 ## Layout
 

@@ -52,10 +52,11 @@ const seedRoleUser = async ({ role, ownerApi, sharedOrgId }: SeedRoleArgs): Prom
   const email = emailFor(role)
   await registerAndVerify({ email })
 
-  const userApi = await loginViaApi(email)
-  const { id: userId, settingId } = await getSelf(userApi)
+  const memberApi = await loginViaApi(email)
+  await addOrgMember(ownerApi, memberApi, sharedOrgId, ROLE_MAP[role])
 
-  await addOrgMember(ownerApi, sharedOrgId, userId, ROLE_MAP[role])
+  const userApi = await loginViaApi(email)
+  const { settingId } = await getSelf(userApi)
   const joined = await memberSeesOrg(userApi, sharedOrgId)
   if (!joined) {
     throw new Error(`global-setup: ${role} (${email}) never showed membership in shared org ${sharedOrgId}`)

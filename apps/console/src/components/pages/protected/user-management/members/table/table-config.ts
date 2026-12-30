@@ -10,7 +10,10 @@ const INVITE_STATUS_LABELS: Partial<Record<InviteInviteStatus, string>> = {
   [InviteInviteStatus.INVITATION_EXPIRED]: 'Expired',
   [InviteInviteStatus.INVITATION_SENT]: 'Outstanding',
   [InviteInviteStatus.APPROVAL_REQUIRED]: 'Approval required',
+  [InviteInviteStatus.INVITATION_DECLINED]: 'Declined',
 }
+
+export const PENDING_INVITE_STATUSES = [InviteInviteStatus.INVITATION_SENT, InviteInviteStatus.APPROVAL_REQUIRED, InviteInviteStatus.INVITATION_EXPIRED]
 
 export const MEMBERS_REMAPPED_FILTER_KEYS = ['authProviderIn'] as const
 

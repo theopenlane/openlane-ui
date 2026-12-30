@@ -68,12 +68,13 @@ export const gqlData = async <T>(sess: ApiSession, label: string, query: string,
   return res.data
 }
 
-export const getSelf = async (sess: ApiSession): Promise<{ id: string; settingId: string }> => {
-  const res = await gql<{ self: { id: string; setting: { id: string } } }>(sess, `{ self { id setting { id } } }`)
+export const getSelf = async (sess: ApiSession): Promise<{ id: string; email: string; settingId: string }> => {
+  const res = await gql<{ self: { id: string; email: string; setting: { id: string } } }>(sess, `{ self { id email setting { id } } }`)
   const id = res.data?.self?.id
+  const email = res.data?.self?.email
   const settingId = res.data?.self?.setting?.id
-  if (!id || !settingId) throw new Error(`getSelf failed: ${JSON.stringify(res.errors)}`)
-  return { id, settingId }
+  if (!id || !email || !settingId) throw new Error(`getSelf failed: ${JSON.stringify(res.errors)}`)
+  return { id, email, settingId }
 }
 
 export const setDefaultOrg = async (sess: ApiSession, settingId: string, organizationID: string): Promise<void> => {
@@ -376,9 +377,83 @@ const findMembership = async (owner: ApiSession, organizationID: string, userID:
   throw new Error(`findMembership: no membership for user ${userID} in org ${organizationID}`)
 }
 
-/** Add a user to an org. createOrgMembership ignores the role argument and always lands them as MEMBER, so the role is patched after. */
-export const addOrgMember = async (owner: ApiSession, organizationID: string, userID: string, role: SeedRole): Promise<void> => {
-  await gql(owner, `mutation($input: CreateOrgMembershipInput!){ createOrgMembership(input: $input){ orgMembership { id } } }`, { input: { organizationID, userID, role } })
+interface JoinSetting {
+  id: string
+  allowedEmailDomains: string[] | null
+  allowMatchingDomainsAutojoin: boolean | null
+}
+
+const JOIN_SETTING_MUTATION = `mutation($id: ID!, $input: UpdateOrganizationSettingInput!){ updateOrganizationSetting(id: $id, input: $input){ organizationSetting { id } } }`
+
+const getJoinSetting = async (owner: ApiSession, organizationID: string): Promise<JoinSetting> => {
+  const data = await gqlData<{ organization: { setting: JoinSetting } }>(
+    owner,
+    'getJoinSetting',
+    `query($id: ID!){ organization(id: $id){ setting { id allowedEmailDomains allowMatchingDomainsAutojoin } } }`,
+    { id: organizationID },
+  )
+  return data.organization.setting
+}
+
+/** Ask to join the org as the member. False while the org is not accepting requests from the member's domain. */
+const requestToJoin = async (member: ApiSession, organizationID: string): Promise<boolean> => {
+  const res = await fetch(`${API_BASE}/v1/join-requests`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${member.accessToken}`,
+      [CSRF_HEADER]: CSRF_TOKEN,
+      cookie: `${SESSION_COOKIE}=${member.session}; ${CSRF_COOKIE}=${CSRF_TOKEN}`,
+    },
+    body: JSON.stringify({ organization_id: organizationID }),
+  })
+  return res.ok
+}
+
+/**
+ * Add a user to an org the way a real user joins without email: the org accepts requests from the member's
+ * domain, the member asks to join, the owner approves. The org's request settings are put back afterwards.
+ * An approved request always lands as MEMBER, so the role is patched after.
+ */
+export const addOrgMember = async (owner: ApiSession, member: ApiSession, organizationID: string, role: SeedRole): Promise<void> => {
+  const { id: userID, email } = await getSelf(member)
+  const domain = email.split('@')[1].toLowerCase()
+
+  let requested = false
+  for (let i = 0; i < 6 && !requested; i++) {
+    const setting = await getJoinSetting(owner, organizationID)
+    const domains = setting.allowedEmailDomains ?? []
+    if (!setting.allowMatchingDomainsAutojoin || !domains.includes(domain)) {
+      await gqlData(owner, 'open join requests', JOIN_SETTING_MUTATION, {
+        id: setting.id,
+        input: { allowedEmailDomains: [...new Set([...domains, domain])], allowMatchingDomainsAutojoin: true },
+      })
+    }
+    requested = await requestToJoin(member, organizationID)
+    if (!requested) await sleep(500)
+  }
+  if (!requested) throw new Error(`addOrgMember: ${email} could not ask to join org ${organizationID}`)
+
+  const setting = await getJoinSetting(owner, organizationID)
+  const remaining = (setting.allowedEmailDomains ?? []).filter((d) => d.toLowerCase() !== domain)
+  await gqlData(owner, 'close join requests', JOIN_SETTING_MUTATION, {
+    id: setting.id,
+    input: remaining.length ? { allowedEmailDomains: remaining } : { clearAllowedEmailDomains: true, allowMatchingDomainsAutojoin: false },
+  })
+
+  const pending = await gqlData<{ invites: { edges: Array<{ node: { id: string } }> } }>(
+    owner,
+    'find join request',
+    `query($where: InviteWhereInput){ invites(where: $where){ edges { node { id } } } }`,
+    { where: { recipientEqualFold: email, joinRequest: true, status: 'APPROVAL_REQUIRED' } },
+  )
+  const requestID = pending.invites.edges[0]?.node.id
+  if (!requestID) throw new Error(`addOrgMember: no pending request from ${email} in org ${organizationID}`)
+
+  await gqlData(owner, 'approve join request', `mutation($id: ID!, $input: UpdateInviteInput!){ updateInvite(id: $id, input: $input){ invite { id } } }`, {
+    id: requestID,
+    input: { status: 'INVITATION_ACCEPTED' },
+  })
   if (role === 'MEMBER') return
 
   const membership = await findMembership(owner, organizationID, userID)

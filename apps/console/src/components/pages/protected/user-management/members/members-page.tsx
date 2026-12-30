@@ -6,13 +6,14 @@ import { useState, use, useEffect } from 'react'
 import { MembersTable } from './members-table'
 import { useGetInvites } from '@/lib/graphql-hooks/organization'
 import { OrganizationInvitesTable } from './table/organization-invites-table'
+import { PENDING_INVITE_STATUSES } from './table/table-config'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 
 const MembersPage = () => {
   const { inviteCount, inviteRow } = pageStyles()
   const defaultTab = 'members'
   const [activeTab, setActiveTab] = useState(defaultTab)
-  const { data } = useGetInvites({ where: {} })
+  const { data } = useGetInvites({ where: { statusIn: PENDING_INVITE_STATUSES } })
   const { setCrumbs } = use(BreadcrumbContext)
 
   const numInvites = Array.isArray(data?.invites.edges) ? data?.invites.edges.length : 0
@@ -44,6 +45,7 @@ const MembersPage = () => {
                   {numInvites > 0 && <div className={inviteCount({ activeBg: true })}>{numInvites}</div>}
                 </div>
               </TabsTrigger>
+              <TabsTrigger value="invite-history">Invite History</TabsTrigger>
             </TabsList>
           </div>
         </div>
@@ -52,6 +54,9 @@ const MembersPage = () => {
         </TabsContent>
         <TabsContent value="invites">
           <OrganizationInvitesTable />
+        </TabsContent>
+        <TabsContent value="invite-history">
+          <OrganizationInvitesTable closed />
         </TabsContent>
       </Tabs>
     </>

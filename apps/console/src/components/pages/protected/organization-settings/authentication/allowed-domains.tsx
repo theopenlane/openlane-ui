@@ -72,7 +72,7 @@ const AllowedDomains = () => {
   }
 
   const onSwitchChange = async (checked: boolean) => {
-    await updateSetting({ allowMatchingDomainsAutojoin: checked }, 'Auto-join setting updated successfully.')
+    await updateSetting({ allowMatchingDomainsAutojoin: checked }, 'Requests to join setting updated successfully.')
   }
 
   useEffect(() => {
@@ -96,21 +96,24 @@ const AllowedDomains = () => {
         <div className="flex-1">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1.5">
-              <h3 className="font-semibold">Auto Join</h3>
-              <p className="text-sm text-muted-foreground">Automatically allow users with verified email addresses from approved domains to join this organization.</p>
+              <h3 className="font-semibold">Requests to Join</h3>
+              <p className="text-sm text-muted-foreground">
+                Let users with a verified email address on one of your allowed domains find this organization and ask to join it. Every request needs approval from an organization admin or owner, and
+                no one is ever added automatically. While this is disabled, your organization is not shown to anyone and people can only join by invitation.
+              </p>
               <Badge variant={allowAutoJoin ? 'green' : 'secondary'}>{allowAutoJoin ? '● Enabled' : '● Disabled'}</Badge>
             </div>
             <Button variant={allowAutoJoin ? 'destructive' : 'secondary'} onClick={() => onSwitchChange(!allowAutoJoin)} disabled={domainCount === 0 && !allowAutoJoin} className="shrink-0">
               <Lock className="h-4 w-4 mr-2" />
-              {allowAutoJoin ? 'Disable Auto Join' : 'Enable Auto Join'}
+              {allowAutoJoin ? 'Disable Requests to Join' : 'Enable Requests to Join'}
             </Button>
           </div>
 
           <div className="mt-6 border-t pt-4">
             <div className="mb-3 space-y-0.5">
               <h4 className="text-sm font-medium">Allowed domains</h4>
-              <p className="text-xs text-muted-foreground">Users with a verified email from these domains can automatically join</p>
-              {domainCount === 0 && <p className="text-xs text-muted-foreground">Add a domain below to enable auto-join.</p>}
+              <p className="text-xs text-muted-foreground">Users with a verified email from these domains can ask to join once requests to join are enabled</p>
+              {domainCount === 0 && <p className="text-xs text-muted-foreground">Add a domain below before enabling requests to join.</p>}
             </div>
             <DomainListEditor
               domains={domains}
