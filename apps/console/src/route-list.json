@@ -315,12 +315,22 @@
     "hidden": true
   },
   {
+    "route": "/trust-center/access-events",
+    "name": "Access Events",
+    "hidden": true
+  },
+  {
     "route": "/trust-center/analytics",
     "name": "Analytics"
   },
   {
     "route": "/trust-center/branding",
     "name": "Branding",
+    "hidden": true
+  },
+  {
+    "route": "/trust-center/company",
+    "name": "Company",
     "hidden": true
   },
   {
@@ -362,6 +372,11 @@
   {
     "route": "/trust-center/reports-and-certifications",
     "name": "Reports And Certifications",
+    "hidden": true
+  },
+  {
+    "route": "/trust-center/services",
+    "name": "Services",
     "hidden": true
   },
   {

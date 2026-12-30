@@ -1,11 +1,10 @@
 'use client'
 
-import { type UpdateNoteInput } from '@repo/codegen/src/schema'
+import { NoteTrustCenterUpdateType, type UpdateNoteInput } from '@repo/codegen/src/schema'
 import React, { use, useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { omit, orClear, useDirtyInput, type TFieldMappers, passthrough } from '@/hooks/useDirtyInput'
-import * as z from 'zod'
 import { Keyboard, Megaphone, Pencil, Loader2, Trash2 } from 'lucide-react'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@theopenlane/ui/form'
 import { Button } from '@theopenlane/ui/button'
@@ -28,25 +27,20 @@ import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { useSession } from 'next-auth/react'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import { UpdatesSkeleton } from './updates-skeleton'
+import { Badge } from '@theopenlane/ui/badge'
+import { UpdateMetaFields } from './update-meta-fields'
+import { createFormSchema, DEFAULT_UPDATE_META, editFormSchema, type UpdateFormValues } from './update-schema'
+import { optionLabel, UPDATE_TYPE_OPTIONS } from '../shared/service-options'
 
-const buildFormSchema = (requireTitle: boolean) => {
-  const title = z.string().max(280)
-  return z.object({
-    title: requireTitle ? title.min(1, 'Title is required') : title,
-    text: z.string().min(1, 'Update text is required').max(280),
-    notifySubscribers: z.boolean().optional(),
-  })
-}
-
-const createFormSchema = buildFormSchema(true)
-const editFormSchema = buildFormSchema(false)
-
-type UpdateFormValues = z.infer<ReturnType<typeof buildFormSchema>>
+type TPost = NonNullable<NonNullable<ReturnType<typeof useGetTrustCenterPosts>['posts'][number]>['node']>
 
 const POST_UPDATE_FIELDS = {
   title: orClear('clearTitle'),
   notifySubscribers: omit,
   text: passthrough,
+  updateType: orClear('clearUpdateType'),
+  isPublic: orClear('clearIsPublic'),
+  displayDate: orClear('clearDisplayDate'),
 } satisfies TFieldMappers<UpdateFormValues, UpdateNoteInput>
 
 export default function UpdatesSection() {
@@ -70,12 +64,12 @@ export default function UpdatesSection() {
 
   const createForm = useForm<UpdateFormValues>({
     resolver: zodResolver(createFormSchema),
-    defaultValues: { text: '', title: '', notifySubscribers: false },
+    defaultValues: { text: '', title: '', notifySubscribers: false, ...DEFAULT_UPDATE_META },
   })
 
   const editForm = useForm<UpdateFormValues>({
     resolver: zodResolver(editFormSchema),
-    defaultValues: { text: '', title: '' },
+    defaultValues: { text: '', title: '', ...DEFAULT_UPDATE_META },
   })
 
   const buildDirtyEditInput = useDirtyInput(editForm)
@@ -92,7 +86,16 @@ export default function UpdatesSection() {
     try {
       await updateTrustCenter({
         updateTrustCenterId: trustCenterID,
-        input: { addPost: { text: values.text, title: values.title, notifySubscribers: values.notifySubscribers } },
+        input: {
+          addPost: {
+            text: values.text,
+            title: values.title,
+            notifySubscribers: values.notifySubscribers,
+            updateType: values.updateType,
+            isPublic: values.isPublic,
+            displayDate: values.displayDate || undefined,
+          },
+        },
       })
       successNotification({ title: 'Update published', description: 'Your trust center update has been successfully posted.' })
       createForm.reset()
@@ -128,9 +131,15 @@ export default function UpdatesSection() {
     }
   }
 
-  const startEditing = (postId: string, currentText: string, currentTitle: string) => {
-    setEditingPostId(postId)
-    editForm.reset({ text: currentText, title: currentTitle || '' })
+  const startEditing = (post: TPost) => {
+    setEditingPostId(post.id)
+    editForm.reset({
+      text: post.text,
+      title: post.title ?? '',
+      updateType: post.updateType ?? NoteTrustCenterUpdateType.GENERAL,
+      isPublic: post.isPublic ?? true,
+      displayDate: post.displayDate ?? '',
+    })
   }
 
   const cancelEditing = () => {
@@ -190,6 +199,8 @@ export default function UpdatesSection() {
                   )}
                 />
 
+                <UpdateMetaFields form={createForm} />
+
                 <FormField
                   control={createForm.control}
                   name="notifySubscribers"
@@ -248,6 +259,7 @@ export default function UpdatesSection() {
                           <Label>Description</Label>
                           <Textarea autoFocus className="min-h-25 bg-background text-sm" {...editForm.register('text')} />
                           <FormMessage error={editForm.formState.errors.text} />
+                          <UpdateMetaFields form={editForm} />
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2 text-xs text-muted-foreground">
                               <Keyboard size={16} />
@@ -261,13 +273,18 @@ export default function UpdatesSection() {
                         </div>
                       ) : (
                         <div className="flex flex-col">
+                          <div className="mb-1 flex flex-wrap items-center gap-2">
+                            <Badge variant="blue">{optionLabel(UPDATE_TYPE_OPTIONS, post.updateType ?? NoteTrustCenterUpdateType.GENERAL)}</Badge>
+                            {post.isPublic === false && <Badge variant="outline">Private</Badge>}
+                            {post.displayDate && <p className="text-xs text-muted-foreground">{formatDate(post.displayDate)}</p>}
+                          </div>
                           <p className="text-sm leading-relaxed flex-1">{post.title}</p>
                           <p className="text-sm text-muted-foreground leading-relaxed flex-1">{post.text}</p>
                           <div className="flex justify-between mt-1">
                             <p className="text-muted-foreground text-sm">{formatDate(post.updatedAt)}</p>
                             <div className="flex gap-3">
                               {canEditTc && (
-                                <button aria-label="Edit update" className="text-muted-foreground" onClick={() => startEditing(post.id, post.text, post.title ?? '')} disabled={!!editingPostId}>
+                                <button aria-label="Edit update" className="text-muted-foreground" onClick={() => startEditing(post)} disabled={!!editingPostId}>
                                   <Pencil size={16} />
                                 </button>
                               )}

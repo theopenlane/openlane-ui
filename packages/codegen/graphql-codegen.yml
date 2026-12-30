@@ -29,7 +29,7 @@ config:
       input: ./address#TAddressInput
       output: ./address#TAddress
 overwrite: true
-schema: https://raw.githubusercontent.com/theopenlane/core/main/internal/graphapi/clientschema/schema.graphql
+schema: ../../../newnewnewnewcore/core/internal/graphapi/clientschema/schema.graphql
 # schema: ../../../core-more/internal/graphapi/clientschema/schema.graphql
 documents: './query/**/*.ts'
 generates:
@@ -59,14 +59,14 @@ generates:
     config:
       importSchemaTypesFrom: './src/schema-types'
   ./src/historyschema-types.ts:
-    schema: https://raw.githubusercontent.com/theopenlane/core/main/internal/graphapi/historyschema/schema.graphql
+    schema: ../../../newnewnewnewcore/core/internal/graphapi/historyschema/schema.graphql
     documents: './query-history/**/*.ts'
     plugins:
       - typescript
       - add:
           content: '/* eslint-disable */'
   ./src/historyschema.ts:
-    schema: https://raw.githubusercontent.com/theopenlane/core/main/internal/graphapi/historyschema/schema.graphql
+    schema: ../../../newnewnewnewcore/core/internal/graphapi/historyschema/schema.graphql
     documents: './query-history/**/*.ts'
     plugins:
       - typescript-operations

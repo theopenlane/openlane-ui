@@ -457,7 +457,7 @@ test.describe('trust-center — branding (seeded demo org)', () => {
 
   test('the Published branding tab renders the settings read-only', async ({ page }) => {
     test.slow()
-    await openTrustCenterPage(page, '/trust-center/branding')
+    await openTrustCenterPage(page, '/trust-center/company')
 
     const securityContact = page.getByPlaceholder('security@company.com')
     await expect(securityContact).toBeVisible({ timeout: 30_000 })
@@ -470,7 +470,7 @@ test.describe('trust-center — branding (seeded demo org)', () => {
 
   test('switching back to Preview restores the editable branding fields', async ({ page }) => {
     test.slow()
-    await openTrustCenterPage(page, '/trust-center/branding')
+    await openTrustCenterPage(page, '/trust-center/company')
 
     await page.getByRole('tab', { name: 'Published' }).click()
     await expect(page.getByPlaceholder('security@company.com')).toBeHidden({ timeout: 15_000 })
@@ -662,7 +662,7 @@ test.describe('trust-center — branding publish', () => {
 
   test('publishing branding persists the security contact on the live and preview settings', async ({ page }) => {
     test.slow()
-    await openTrustCenterPage(page, '/trust-center/branding')
+    await openTrustCenterPage(page, '/trust-center/company')
 
     const securityContact = page.getByPlaceholder('security@company.com')
     await expect(securityContact).toBeVisible({ timeout: 30_000 })

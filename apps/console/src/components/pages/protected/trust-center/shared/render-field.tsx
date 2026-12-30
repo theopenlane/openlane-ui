@@ -2,20 +2,19 @@
 
 import { Input } from '@theopenlane/ui/input'
 import { Textarea } from '@theopenlane/ui/textarea'
-import { type UseFormRegister } from 'react-hook-form'
+import { type FieldValues, type Path, type UseFormRegister } from 'react-hook-form'
 import { type TrustCenterSetting } from '@/lib/graphql-hooks/trust-center'
-import { type BrandFormValues } from '../branding/brand-schema'
 
-interface RenderBrandFieldProps {
-  name: keyof BrandFormValues
+interface RenderBrandFieldProps<TForm extends FieldValues> {
+  name: Path<TForm>
   label: string
   component: 'input' | 'textarea'
   isReadOnly: boolean
   setting: TrustCenterSetting
-  register: UseFormRegister<BrandFormValues>
+  register: UseFormRegister<TForm>
 }
 
-export const RenderBrandField = ({ name, label, component, isReadOnly, setting, register }: RenderBrandFieldProps) => {
+export const RenderBrandField = <TForm extends FieldValues>({ name, label, component, isReadOnly, setting, register }: RenderBrandFieldProps<TForm>) => {
   if (isReadOnly) {
     const value = setting?.[name as keyof TrustCenterSetting]
     const displayValue = typeof value === 'string' || typeof value === 'number' ? value : null

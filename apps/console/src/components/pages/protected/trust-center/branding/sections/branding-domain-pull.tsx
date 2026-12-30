@@ -34,9 +34,9 @@ export const BrandingDomainPull = ({ isReadOnly, previewSetting, onPulled }: Bra
   const [open, setOpen] = useState(false)
   const [pickedDomain, setPickedDomain] = useState('')
 
-  const { formState, watch, setValue, getValues, getFieldState } = useFormContext<BrandFormValues>()
+  const { formState, setValue, getValues, getFieldState } = useFormContext<BrandFormValues>()
   const { successNotification, warningNotification } = useNotification()
-  const { domainOptions, isLoadingDomains, refetchDomains } = useOrganizationDomainOptions(!isReadOnly, watch('companyDomain'))
+  const { domainOptions, isLoadingDomains, refetchDomains } = useOrganizationDomainOptions(!isReadOnly, previewSetting?.companyDomain)
   const { isDetecting: isPulling, detectBranding } = usePullBrandingFromDomain(onPulled)
   const { isCheckingWindow, scanHistoryUnavailable, runningScanTarget, availableIn } = useDomainScanWindow(!isReadOnly)
   const { recentBrandingByDomain, isLoadingRecentBranding } = useRecentDomainBranding({ domains: domainOptions, enabled: open, isScanRunning: !!runningScanTarget })

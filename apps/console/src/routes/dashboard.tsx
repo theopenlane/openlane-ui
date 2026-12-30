@@ -228,6 +228,20 @@ export const topNavigationItems = (session: Session | null, currentUserRole?: Or
           objectType: ObjectTypes.TRUST_CENTER,
         },
         {
+          title: 'Company',
+          anchor: 'company',
+          href: '/trust-center/company',
+          icon: BriefcaseBusinessIcon,
+          objectType: ObjectTypes.TRUST_CENTER,
+        },
+        {
+          title: 'Services',
+          anchor: 'services',
+          href: '/trust-center/services',
+          icon: LayersIcon,
+          objectType: ObjectTypes.TRUST_CENTER,
+        },
+        {
           title: 'Domain',
           anchor: 'domain',
           href: '/trust-center/domain',
@@ -246,6 +260,13 @@ export const topNavigationItems = (session: Session | null, currentUserRole?: Or
           anchor: 'ndas',
           href: '/trust-center/NDAs',
           icon: FilePenLineIcon,
+          objectType: ObjectTypes.TRUST_CENTER,
+        },
+        {
+          title: 'Access Events',
+          anchor: 'access-events',
+          href: '/trust-center/access-events',
+          icon: HistoryIcon,
           objectType: ObjectTypes.TRUST_CENTER,
         },
         {

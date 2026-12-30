@@ -117,7 +117,7 @@ export const turnIntoItems = [
   },
 ]
 
-export function TurnIntoToolbarButton(props: DropdownMenuProps) {
+export function TurnIntoToolbarButton({ items = turnIntoItems, ...props }: DropdownMenuProps & { items?: typeof turnIntoItems }) {
   const editor = useEditorRef()
   const [open, setOpen] = React.useState(false)
 
@@ -125,7 +125,7 @@ export function TurnIntoToolbarButton(props: DropdownMenuProps) {
     defaultValue: KEYS.p,
     getProp: (node) => getBlockType(node as TElement),
   })
-  const selectedItem = React.useMemo(() => turnIntoItems.find((item) => item.value === (value ?? KEYS.p)) ?? turnIntoItems[0], [value])
+  const selectedItem = React.useMemo(() => items.find((item) => item.value === (value ?? KEYS.p)) ?? items[0], [items, value])
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen} {...props}>
@@ -150,7 +150,7 @@ export function TurnIntoToolbarButton(props: DropdownMenuProps) {
           }}
           label="Turn into"
         >
-          {turnIntoItems.map(({ icon, label, value: itemValue }) => (
+          {items.map(({ icon, label, value: itemValue }) => (
             <DropdownMenuRadioItem key={itemValue} className="min-w-[180px] pl-2 *:first:[span]:hidden cursor-pointer hover:!bg-secondary transition-colors duration-300" value={itemValue}>
               <span className="pointer-events-none absolute right-2 flex size-3.5 items-center justify-center">
                 <DropdownMenuItemIndicator>

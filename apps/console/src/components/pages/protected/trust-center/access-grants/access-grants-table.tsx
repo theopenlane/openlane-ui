@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react'
 import { type ColumnDef, type VisibilityState } from '@theopenlane/ui/table-types'
 import { DataTable } from '@theopenlane/ui/data-table'
-import { CheckCheck, FileText, ShieldOff } from 'lucide-react'
+import { CheckCheck, FileText, ScrollText, ShieldOff } from 'lucide-react'
 import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { TableKeyEnum } from '@theopenlane/ui/table-key'
 import { useAsyncCommandSearch } from '@theopenlane/ui/use-async-command-search'
@@ -23,6 +23,7 @@ import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { type AccessGrantNode, useApproveAccessGrant, useGetAccessGrants, useRevokeAccessGrant } from '@/lib/graphql-hooks/access-grant'
 import { canApproveGrant, canRevokeGrant } from './access-grant-status'
 import { AccessGrantDocumentsDialog } from './access-grant-documents-dialog'
+import { AccessGrantDetailsDialog } from './access-grant-details-dialog'
 import { AccessGrantsTableToolbar } from './access-grants-table-toolbar'
 import { ACCESS_GRANT_COLUMNS, ACCESS_GRANT_DEFAULT_VISIBILITY, accessGrantSearchWhere, mapAccessGrantFilterKey } from './table-config'
 
@@ -42,6 +43,7 @@ const AccessGrantsTable = ({ canEdit }: { canEdit: boolean }) => {
   })
   const [editingGrant, setEditingGrant] = useState<AccessGrantNode | null>(null)
   const [revokingGrant, setRevokingGrant] = useState<AccessGrantNode | null>(null)
+  const [detailsGrant, setDetailsGrant] = useState<AccessGrantNode | null>(null)
   const { successNotification, errorNotification } = useNotification()
   const { grants, paginationMeta, isPending, isPlaceholderData, error } = useGetAccessGrants({ where, pagination, orderBy: ACCESS_GRANT_ORDER, enabled: filters !== null })
   useQueryErrorNotification({ error, description: 'Failed to load document access' })
@@ -49,8 +51,6 @@ const AccessGrantsTable = ({ canEdit }: { canEdit: boolean }) => {
   const { mutateAsync: revokeGrant } = useRevokeAccessGrant()
 
   const columns = useMemo<ColumnDef<AccessGrantNode>[]>(() => {
-    if (!canEdit) return ACCESS_GRANT_COLUMNS
-
     const handleApprove = async (grant: AccessGrantNode) => {
       if (!canApproveGrant(grant)) {
         errorNotification({ title: 'Approve Failed', description: `Access for ${grant.email} has expired.` })
@@ -70,9 +70,10 @@ const AccessGrantsTable = ({ canEdit }: { canEdit: boolean }) => {
       createRowActionsColumn<AccessGrantNode>({
         label: 'Document access actions',
         actions: [
-          { label: 'Approve', icon: <CheckCheck size={16} />, onClick: (grant) => void handleApprove(grant), disabled: isApproving, hidden: (grant) => !canApproveGrant(grant) },
-          { label: 'Documents', icon: <FileText size={16} />, onClick: setEditingGrant },
-          { label: 'Revoke', icon: <ShieldOff size={16} />, onClick: setRevokingGrant, hidden: (grant) => !canRevokeGrant(grant) },
+          { label: 'Approve', icon: <CheckCheck size={16} />, onClick: (grant) => void handleApprove(grant), disabled: isApproving, hidden: (grant) => !canEdit || !canApproveGrant(grant) },
+          { label: 'Documents', icon: <FileText size={16} />, onClick: setEditingGrant, hidden: !canEdit },
+          { label: 'Details and Events', icon: <ScrollText size={16} />, onClick: setDetailsGrant },
+          { label: 'Revoke', icon: <ShieldOff size={16} />, onClick: setRevokingGrant, hidden: (grant) => !canEdit || !canRevokeGrant(grant) },
         ],
       }),
     ]
@@ -106,6 +107,7 @@ const AccessGrantsTable = ({ canEdit }: { canEdit: boolean }) => {
         confirmationText="Revoke access"
       />
       {editingGrant && <AccessGrantDocumentsDialog grant={editingGrant} onClose={() => setEditingGrant(null)} />}
+      {detailsGrant && <AccessGrantDetailsDialog grant={detailsGrant} onClose={() => setDetailsGrant(null)} />}
       <TableEmptyStateProvider noun="document access record" searchTerm={searchText} onSearchChange={setSearchText}>
         <AccessGrantsTableToolbar
           searching={getIsSearching(isPlaceholderData)}

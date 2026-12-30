@@ -20,7 +20,7 @@ import NdaRequestsTable from './table/nda-requests-table.tsx'
 import { NdaAutoApprovalSettings } from './components/nda-auto-approval-settings'
 import { NdaApprovalGroupCard } from './components/nda-approval-group-card'
 import { NdaSwitchRow } from './components/nda-switch-row'
-import { resolveAutoApprovalRules } from './auto-approval-rules'
+import { readAccessApprovalRules, resolveAutoApprovalRules } from './auto-approval-rules'
 import { ObjectTypes } from '@repo/codegen/src/type-names.ts'
 import { type UpdateTrustCenterSettingInput } from '@repo/codegen/src/schema'
 import { useSession } from 'next-auth/react'
@@ -29,6 +29,8 @@ import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-toolt
 import { IMPORT_ROUTES } from '@/components/shared/record-import/lib/import-routes'
 import { useOpenImport } from '@/components/shared/record-import/lib/use-open-import'
 import AccessGrantsTable from '../access-grants/access-grants-table'
+import { Link } from '@/components/shared/link/link'
+import { TRUST_CENTER_FEDRAMP_REQUIREMENTS_DOCS_URL } from '@/constants/docs'
 
 const NDAsPage = () => {
   const { latestFile, isLoading, latestTemplate } = useGetTrustCenterNDAFiles()
@@ -45,6 +47,7 @@ const NDAsPage = () => {
   const canEditNdaRequest = hasPermission(tcPermission?.roles, AccessEnum.CanEditTrustCenterNdaRequest, session)
   const trustCenterSetting = trustCenter?.setting
   const ndaApprovalRequired = !!trustCenterSetting?.ndaApprovalRequired
+  const accessApprovalRules = readAccessApprovalRules(trustCenterSetting)
   const cannotEditSetting = !trustCenterSetting?.id || !canEditTc
   const isSettingLocked = cannotEditSetting || isUpdatingSetting
 
@@ -156,6 +159,21 @@ const NDAsPage = () => {
                 disabled={isSettingLocked}
               />
               {ndaApprovalRequired && <NdaAutoApprovalSettings setting={trustCenterSetting} readOnly={cannotEditSetting} isSaving={isUpdatingSetting} onUpdate={handleUpdateSetting} />}
+              <NdaSwitchRow
+                label="Approve federal agency requests"
+                description={
+                  <>
+                    Openlane matches each request against the list of federal agency domains FedRAMP publishes. A person whose verified email address is on that list gets access without your approval
+                    or a signed NDA, so agency reviewers are not left waiting.{' '}
+                    <Link href={`${TRUST_CENTER_FEDRAMP_REQUIREMENTS_DOCS_URL}#uninterrupted-sharing`} newTab>
+                      How uninterrupted sharing works
+                    </Link>
+                  </>
+                }
+                checked={!!accessApprovalRules.approveFederalDomains}
+                onCheckedChange={(checked) => void handleUpdateSetting({ accessApprovalRules: { ...accessApprovalRules, approveFederalDomains: checked } })}
+                disabled={isSettingLocked}
+              />
               <Callout variant={approvalCallout.variant} compact>
                 {approvalCallout.text}
               </Callout>
@@ -182,7 +200,13 @@ const NDAsPage = () => {
         </div>
         <div className="mt-4 min-w-0">
           <h3 className="text-lg font-medium">Document Access</h3>
-          <p className="mt-1 mb-3 text-sm text-muted-foreground">Everyone who has been given access to protected documents, and the documents each person can open.</p>
+          <p className="mt-1 mb-3 text-sm text-muted-foreground">
+            Everyone who has been given access to protected documents, and the documents each person can open. Choose Details and Events on a row to see the agency, the status, and every access event
+            for that person. When programmatic access is on, each person listed here with approved access can create an API token on your trust center.{' '}
+            <Link href={`${TRUST_CENTER_FEDRAMP_REQUIREMENTS_DOCS_URL}#programmatic-access`} newTab>
+              How programmatic access works
+            </Link>
+          </p>
           <AccessGrantsTable canEdit={canEditTc} />
         </div>
       </div>

@@ -6,6 +6,7 @@ export const GET_ALL_TRUST_CENTER_COMPLIANCES = gql`
       edges {
         node {
           id
+          dateAttained
           standard {
             id
             shortName

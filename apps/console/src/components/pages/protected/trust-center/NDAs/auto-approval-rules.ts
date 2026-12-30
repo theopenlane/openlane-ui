@@ -11,6 +11,7 @@ export type AutoApprovalRules = {
   domainBlocklist?: string[]
   useDomainAllowlist?: boolean
   domainAllowlist?: string[]
+  approveFederalDomains?: boolean
   manualApprovalOnFailure?: boolean
 }
 
@@ -25,6 +26,8 @@ const DEFAULT_AUTO_APPROVAL_RULES: AutoApprovalRules = {
 }
 
 export const readAutoApprovalRules = (setting?: TrustCenterSetting) => setting?.autoApprovalRules as AutoApprovalRules | null | undefined
+
+export const readAccessApprovalRules = (setting?: TrustCenterSetting): AutoApprovalRules => (setting?.accessApprovalRules as AutoApprovalRules | null | undefined) ?? {}
 
 export const resolveAutoApprovalRules = (setting?: TrustCenterSetting): AutoApprovalRules => readAutoApprovalRules(setting) ?? {}
 
