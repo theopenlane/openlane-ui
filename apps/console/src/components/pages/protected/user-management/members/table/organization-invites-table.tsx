@@ -41,11 +41,10 @@ export const OrganizationInvitesTable = ({ closed = false }: OrganizationInvites
   ])
 
   const whereFilter = useMemo(() => {
-    const conditions: InviteWhereInput = {
-      and: [filters ?? {}, closed ? { statusNotIn: PENDING_INVITE_STATUSES } : { statusIn: PENDING_INVITE_STATUSES }],
-    }
+    const statusFilter: InviteWhereInput = closed ? { statusNotIn: PENDING_INVITE_STATUSES } : { statusIn: PENDING_INVITE_STATUSES }
+    const hasFilters = !!filters && Object.keys(filters).length > 0
 
-    return conditions
+    return hasFilters ? { and: [filters, statusFilter] } : statusFilter
   }, [filters, closed])
 
   const orderByFilter = useMemo(() => {
