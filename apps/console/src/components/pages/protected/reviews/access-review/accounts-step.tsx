@@ -21,7 +21,7 @@ import { type TAccessReviewRow } from './access-review-accounts'
 import { ACCESS_DECISIONS, isDecided, type TAccessDecision } from './access-review-decisions'
 import { DECISION_META } from './access-decision-meta'
 import { buildAccountColumns } from './accounts-columns'
-import { DecisionFilter, type TFilterGroup } from './decision-filter'
+import { CheckboxFilterMenu, type TFilterGroup } from '@/components/shared/filter-components/checkbox-filter-menu'
 import { DecisionNoteForm } from './decision-note-form'
 import { type TAccessReviewDraft } from './use-access-review-draft'
 import { useLocalPages } from './use-local-pages'
@@ -158,7 +158,7 @@ export const AccountsStep: React.FC<TAccountsStepProps> = ({ rows, inactiveCount
               setColumnVisibility={setColumnVisibility}
               storageKey={TableKeyEnum.ACCESS_REVIEW_ACCOUNTS}
             />
-            <DecisionFilter
+            <CheckboxFilterMenu
               groups={FILTER_GROUPS}
               toggle={
                 withPersonnel

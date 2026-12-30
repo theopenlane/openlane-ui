@@ -13068,10 +13068,20 @@ export interface VulnerabilityQuery {
   }
 }
 
+export type VulnerabilityExposureAssetFragment = {
+  id: string
+  name: string
+  displayName: string | null
+  environmentName: string | null
+  platforms: { edges: Array<{ node: { id: string; environmentName: string | null } | null } | null> | null }
+}
+
 export type GetVulnerabilityExposuresQueryVariables = Exact<{
   where?: Types.VulnerabilityWhereInput | null | undefined
   first?: number | null | undefined
   after?: any
+  scopes?: Array<string> | string | null | undefined
+  withScopes?: boolean | null | undefined
 }>
 
 export interface GetVulnerabilityExposuresQuery {
@@ -13094,6 +13104,7 @@ export interface GetVulnerabilityExposuresQuery {
         discoveredAt: string | null
         remediationSLA: number | null
         environmentName: string | null
+        scopeName: string | null
         fixedAt: string | null
         dismissedAt: string | null
         assignedTo: string | null
@@ -13102,6 +13113,17 @@ export interface GetVulnerabilityExposuresQuery {
         assignedToIdentityHolder: { id: string; fullName: string; email: string } | null
         assets: {
           totalCount: number
+          edges: Array<{
+            node: {
+              id: string
+              name: string
+              displayName: string | null
+              environmentName: string | null
+              platforms: { edges: Array<{ node: { id: string; environmentName: string | null } | null } | null> | null }
+            } | null
+          } | null> | null
+        }
+        scopedAssets?: {
           edges: Array<{
             node: {
               id: string

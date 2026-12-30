@@ -1,3 +1,4 @@
+import { type VulnerabilityWhereInput } from '@repo/codegen/src/schema'
 import { type VulnerabilityExposureNode } from '@/lib/graphql-hooks/vulnerability'
 import { getNodes } from '@/lib/graphql-hooks/connection'
 import { formatDate } from '@/utils/date'
@@ -14,6 +15,7 @@ export type TExposureRow = {
   asset: TExposureAsset | null
   environment: string
   isFirstForReport: boolean
+  hiddenAssetCount: number
 }
 
 export type TEnvironmentGroup = {
@@ -42,11 +44,18 @@ export const exposureStatusLabel = (row: TExposureRow): string => {
   return 'Closed'
 }
 
-export const countHiddenAssets = (report: VulnerabilityExposureNode): number => Math.max((report.assets.totalCount ?? 0) - getNodes({ edges: report.assets.edges }).length, 0)
+export const exposureScopeWhere = (scopes: string[]): VulnerabilityWhereInput => (scopes.length > 0 ? { or: [{ scopeNameIn: scopes }, { hasAssetsWith: [{ scopeNameIn: scopes }] }] } : {})
 
-export const buildExposureRows = (reports: VulnerabilityExposureNode[], currentId: string | null): TExposureRow[] => {
+const assetsInScope = (report: VulnerabilityExposureNode, scopes: string[]): TExposureAsset[] => {
+  const isReportInScope = !!report.scopeName && scopes.includes(report.scopeName)
+  const scopedAssets = isReportInScope ? [] : getNodes({ edges: report.scopedAssets?.edges })
+  return scopedAssets.length > 0 ? scopedAssets : getNodes({ edges: report.assets.edges })
+}
+
+export const buildExposureRows = (reports: VulnerabilityExposureNode[], currentId: string | null, scopes: string[]): TExposureRow[] => {
   const rows = reports.flatMap((report) => {
-    const assets: (TExposureAsset | null)[] = getNodes({ edges: report.assets.edges })
+    const assets: (TExposureAsset | null)[] = assetsInScope(report, scopes)
+    const hiddenAssetCount = Math.max((report.assets.totalCount ?? 0) - assets.length, 0)
     return (assets.length ? assets : [null]).map((asset, index) => ({
       key: `${report.id}:${asset?.id ?? 'unlinked'}`,
       report,
@@ -55,6 +64,7 @@ export const buildExposureRows = (reports: VulnerabilityExposureNode[], currentI
       asset,
       environment: resolveExposureEnvironment(report, asset),
       isFirstForReport: index === 0,
+      hiddenAssetCount,
     }))
   })
 

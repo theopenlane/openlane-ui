@@ -162,7 +162,7 @@ const AssetEnvironmentPanel: React.FC<TPanelProps> = ({ reports, onApply, onClos
             </SelectContent>
           </Select>
         </div>
-        {replacesLinkedAssets && <Callout variant="plain">Replaces the assets currently linked to the selected reports.</Callout>}
+        {replacesLinkedAssets && <Callout variant="plain">Replaces all assets currently linked to the selected reports.</Callout>}
         {note && <Callout variant="plain">{note}</Callout>}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={onClose}>

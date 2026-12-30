@@ -9,7 +9,7 @@ import { type SlaDefinitionsNodeNonNull } from '@/lib/graphql-hooks/sla-definiti
 import { getVulnerabilityDueDate } from '@/utils/vulnerability-due-date'
 import { formatDate } from '@/utils/date'
 import { exposureAssetLabel } from '../../../../exposure/detail/exposure-asset-label'
-import { countHiddenAssets, exposureStatusLabel, type TEnvironmentGroup, type TExposureRow } from './exposure-model'
+import { exposureStatusLabel, type TEnvironmentGroup, type TExposureRow } from './exposure-model'
 import { pluralizeWithCount } from '@/utils/strings'
 import { EnvironmentChip } from './environment-chip'
 import ObjectSheetLink from '@/components/shared/object-sheet-link/object-sheet-link'
@@ -164,8 +164,7 @@ const buildGraph = (groups: TEnvironmentGroup[], slaDefinitions: SlaDefinitionsN
         rowIndex += 1
         const { dueDate } = getVulnerabilityDueDate(row.report, slaDefinitions)
         const dueLabel = row.isOpen && dueDate ? `due ${formatDate(dueDate.toISOString())}` : null
-        const hiddenAssetCount = countHiddenAssets(row.report)
-        const subtitle = [row.report.manifestPath, dueLabel, hiddenAssetCount > 0 ? `+${pluralizeWithCount(hiddenAssetCount, 'more asset')}` : null].filter(Boolean).join(' · ')
+        const subtitle = [row.report.manifestPath, dueLabel, row.hiddenAssetCount > 0 ? `+${pluralizeWithCount(row.hiddenAssetCount, 'more asset')}` : null].filter(Boolean).join(' · ')
         nodes.push({
           id: reportId,
           type: 'exposure',
