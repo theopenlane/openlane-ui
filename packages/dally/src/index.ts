@@ -16,6 +16,7 @@ export const includeQuestionnaireCreation = process.env.NEXT_PUBLIC_INCLUDE_QUES
 export const surveyLicenseKey = process.env.NEXT_PUBLIC_SURVEYJS_KEY
 
 export const pirschAnalyticsKey = process.env.NEXT_PUBLIC_PIRSCH_KEY
+export const cloudflareWebAnalyticsToken = process.env.NEXT_PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN
 export const isDevelopment = process.env.NODE_ENV === 'development'
 export const useInsecureCookies = process.env.COOKIE_PLAYWRIGHT_INSECURE === 'true' || isDevelopment
 

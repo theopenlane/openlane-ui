@@ -7,6 +7,7 @@ import Script from 'next/script'
 import type { Metadata } from 'next'
 import GlobalBanners from '@/components/shared/global-banners/global-banners'
 import OfficialOnly from '@/components/shared/official-only/official-only'
+import CloudflareWebAnalytics from '@/components/shared/web-analytics/cloudflare-web-analytics'
 import UnofficialDeploymentBanner from '@/components/shared/global-banners/unofficial-deployment-banner'
 import '@theopenlane/ui/styles.css'
 
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }):
           <Toaster />
         </SessionProvider>
         <UnofficialDeploymentBanner />
+        <CloudflareWebAnalytics />
       </body>
     </html>
   )
