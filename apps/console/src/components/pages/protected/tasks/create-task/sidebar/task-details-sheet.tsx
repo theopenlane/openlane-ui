@@ -30,7 +30,8 @@ import { dateOrClear, orClear, richTextOrClear, useDirtyInput, type TFieldMapper
 import { useTaskCopyPrefill } from '../../hooks/use-task-copy-prefill'
 import MarkAsComplete from '../form/fields/mark-as-complete'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
-import { TasksDetailsSheetSkeleton } from '../../skeleton/tasks-details-sheet-skeleton'
+import { TaskSheetSkeleton } from '@/components/shared/sheet-skeleton/detail-sheet-skeletons'
+import { TASK_SHEET_WIDTH } from '@/components/shared/sheet-skeleton/sheet-widths'
 import EvidenceCreateSheet from '../../../evidence/evidence-create-sheet'
 import { CreateButton } from '@/components/shared/create-button/create-button'
 import { useAccountRoles } from '@/lib/query-hooks/permissions'
@@ -249,7 +250,7 @@ const TaskDetailsSheet: React.FC<TaskDetailsSheetProps> = ({ queryParamKey = 'id
           }}
           side="right"
           className="flex flex-col"
-          minWidth={470}
+          {...TASK_SHEET_WIDTH}
           header={
             <TasksSheetHeader
               close={handleSheetClose}
@@ -270,7 +271,7 @@ const TaskDetailsSheet: React.FC<TaskDetailsSheetProps> = ({ queryParamKey = 'id
           }
         >
           {fetching ? (
-            <TasksDetailsSheetSkeleton />
+            <TaskSheetSkeleton />
           ) : (
             <>
               <Form {...form}>

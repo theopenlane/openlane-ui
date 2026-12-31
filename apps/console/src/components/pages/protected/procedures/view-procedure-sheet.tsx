@@ -24,6 +24,7 @@ import { GenericDetailsSheet, type RenderFieldsProps, type RenderHeaderProps } f
 import { SlideoutPreviewHeader } from '@/components/shared/crud-base/slideout-preview-header'
 import { useForm } from 'react-hook-form'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
+import { DocumentSheetSkeleton } from '@/components/shared/sheet-skeleton/detail-sheet-skeletons'
 
 type Props = {
   procedureId: string | null
@@ -177,6 +178,7 @@ export const ViewProcedureSheet: React.FC<Props> = ({ procedureId, onClose }) =>
       entityId={procedureId}
       data={procedure}
       isFetching={isLoading}
+      skeleton={<DocumentSheetSkeleton />}
       normalizeData={normalizeData}
       onClose={onClose}
       basePath="/procedures"

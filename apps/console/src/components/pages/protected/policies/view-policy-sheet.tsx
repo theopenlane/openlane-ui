@@ -15,6 +15,7 @@ import IntegrationDocumentView from '@/components/pages/protected/policies/view/
 import ExternalReferenceView from '@/components/pages/protected/policies/view/fields/external-reference-view'
 import { useForm } from 'react-hook-form'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
+import { DocumentSheetSkeleton } from '@/components/shared/sheet-skeleton/detail-sheet-skeletons'
 
 type Props = {
   policyId: string | null
@@ -93,6 +94,7 @@ export const ViewPolicySheet: React.FC<Props> = ({ policyId, onClose }) => {
       entityId={policyId}
       data={policy}
       isFetching={isLoading}
+      skeleton={<DocumentSheetSkeleton />}
       normalizeData={normalizeData}
       onClose={onClose}
       basePath="/policies"

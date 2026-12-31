@@ -7,6 +7,8 @@ import { objectType } from './table/types'
 import useFormSchema from './hooks/use-form-schema'
 import ScanDetailHeader from './detail/scan-detail-header'
 import ScanDetailView from './detail/scan-detail-view'
+import { ScanSheetSkeleton } from '@/components/shared/sheet-skeleton/detail-sheet-skeletons'
+import { SCAN_SHEET_WIDTH } from '@/components/shared/sheet-skeleton/sheet-widths'
 
 type Props = {
   entityId: string | null
@@ -26,9 +28,10 @@ const ViewScanSheet: React.FC<Props> = ({ entityId, onClose }) => {
       isCreateMode={false}
       data={scan}
       isFetching={isLoading}
+      skeleton={<ScanSheetSkeleton />}
       onClose={onClose}
       basePath="/exposure/scans"
-      initialWidth="70vw"
+      {...SCAN_SHEET_WIDTH}
       overrideHeader={<ScanDetailHeader data={scan} onClose={onClose} />}
       overrideContent={scan ? <ScanDetailView data={scan} /> : null}
     />

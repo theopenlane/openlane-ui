@@ -1,7 +1,7 @@
 'use client'
 
 import { type TPersistOptions } from './persist-form-field'
-import React, { useEffect, useId, useState } from 'react'
+import React, { useEffect, useId, useLayoutEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Sheet, SheetContent } from '@theopenlane/ui/sheet'
 import { useNotification } from '@/hooks/useNotification'
@@ -16,7 +16,8 @@ import { useObjectPermissionRoles } from './use-object-permission'
 import { GenericSheetHeader } from './header'
 import { type SlideoutMenuAction } from './slideout-header'
 import { SlideoutFormActions } from './slideout-form-actions'
-import { GenericDetailsSheetSkeleton } from './skeleton/details-sheet-skeleton'
+import { FieldCardsSheetSkeleton } from '@/components/shared/sheet-skeleton/detail-sheet-skeletons'
+import { DETAIL_SHEET_WIDTH } from '@/components/shared/sheet-skeleton/sheet-widths'
 import { pluralizeTypeName } from '@/utils/strings'
 import { useDirtyInput, type TFieldMappers } from '@/hooks/useDirtyInput'
 import type { BulkDeletePayload } from './types'
@@ -88,6 +89,7 @@ export interface GenericDetailsSheetConfig<TFormData extends FieldValues, TData,
   extraMenuActions?: SlideoutMenuAction[]
   overrideContent?: React.ReactNode
   overrideHeader?: React.ReactNode
+  skeleton?: React.ReactNode
   minWidth?: string | number
   initialWidth?: string | number
 }
@@ -121,6 +123,7 @@ export function GenericDetailsSheet<TFormData extends FieldValues, TData, TUpdat
     extraMenuActions,
     overrideContent,
     overrideHeader,
+    skeleton = <FieldCardsSheetSkeleton />,
     onClose,
     entityId: entityIdOverride,
     isCreateMode,
@@ -154,9 +157,12 @@ export function GenericDetailsSheet<TFormData extends FieldValues, TData, TUpdat
 
   const queryKey = [pluralizeTypeName(objectType.toLowerCase())]
 
+  useLayoutEffect(() => {
+    setIsOpen(!!id || isCreate)
+  }, [id, isCreate])
+
   useEffect(() => {
     if (id || isCreate) {
-      setIsOpen(true)
       setIsEditing(isCreate)
       setIsFormInitialized(false)
 
@@ -174,7 +180,6 @@ export function GenericDetailsSheet<TFormData extends FieldValues, TData, TUpdat
       return
     }
 
-    setIsOpen(false)
     setIsFormInitialized(false)
   }, [data, isCreate, id, normalizeData, createDefaultValues, reset])
 
@@ -373,8 +378,8 @@ export function GenericDetailsSheet<TFormData extends FieldValues, TData, TUpdat
           }}
           side="right"
           className="flex flex-col "
-          minWidth={minWidthOverride ?? '40vw'}
-          initialWidth={initialWidthOverride ?? '60vw'}
+          minWidth={minWidthOverride ?? DETAIL_SHEET_WIDTH.minWidth}
+          initialWidth={initialWidthOverride ?? DETAIL_SHEET_WIDTH.initialWidth}
           header={
             overrideHeader !== undefined ? (
               overrideHeader
@@ -409,7 +414,7 @@ export function GenericDetailsSheet<TFormData extends FieldValues, TData, TUpdat
           }
         >
           {isContentLoading ? (
-            <GenericDetailsSheetSkeleton />
+            skeleton
           ) : overrideContent ? (
             overrideContent
           ) : (

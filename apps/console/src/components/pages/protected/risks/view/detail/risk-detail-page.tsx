@@ -27,7 +27,6 @@ import { ObjectAssociationNodeEnum } from '@/components/shared/object-associatio
 import { useAssociationRemoval } from '@/hooks/useAssociationRemoval'
 import { ASSOCIATION_REMOVAL_CONFIG, RISK_ASSOCIATION_SECTIONS, buildAssociationSections } from '@/components/shared/object-association/object-association-config'
 import AssetDetailsSheet from '@/components/pages/protected/controls/tabs/assets-scans/asset-details-sheet'
-import EvidenceDetailsSheet from '@/components/pages/protected/evidence/evidence-details-sheet'
 import RiskDetailHeader from './risk-detail-header'
 import RiskPropertiesSidebar from './risk-properties-sidebar'
 import type { EditRisksFormData } from '../hooks/use-form-schema'
@@ -367,7 +366,6 @@ const RiskDetailPage: React.FC<RiskDetailPageProps> = ({ riskId }) => {
         }
       />
 
-      <EvidenceDetailsSheet />
       <AssetDetailsSheet queryParamKey="assetId" />
       <TaskDetailsSheet queryParamKey="taskId" />
     </>
