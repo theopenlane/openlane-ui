@@ -10,11 +10,12 @@ import { useSuggestionsEnabled } from '@/hooks/useSuggestionsEnabled'
 import { Callout } from '@/components/shared/callout/callout'
 import { DismissButton } from '@/components/shared/docs-help/suggestion-card'
 import { getOrgRelatedRefCodes, hasPolicyGap, isFrameworkControl } from './report-coverage'
+import { type ReportSection } from './report-search'
 import { ResolveGapsPanel, useSectionGapGroups, type TGapControl } from './resolve-gaps-panel'
 
 type ReportCategoryHeaderProps = {
-  category: string
-  controls: ControlReportItem[]
+  section: ReportSection
+  isSearching: boolean
   isOpen: boolean
   expandedControls: Record<string, boolean>
   accentColor: string
@@ -30,17 +31,18 @@ const toGapControl = (control: ControlReportItem): TGapControl => ({
   existingRefCodes: getOrgRelatedRefCodes(control.relatedControls),
 })
 
-const ReportCategoryHeader: React.FC<ReportCategoryHeaderProps> = ({ category, controls, isOpen, expandedControls, accentColor, onToggleOpen, onToggleCategorySubcontrols }) => {
+const ReportCategoryHeader: React.FC<ReportCategoryHeaderProps> = ({ section, isSearching, isOpen, expandedControls, accentColor, onToggleOpen, onToggleCategorySubcontrols }) => {
+  const { category, controls, controlsBeforeSearch } = section
   const [showResolveGaps, setShowResolveGaps] = useState(false)
   const suggestionsEnabled = useSuggestionsEnabled()
   // partially covered controls can still have unmapped template suggestions, so every
   // framework control is checked and the ref codes it already has are filtered out
-  const orgGapControls = useMemo(() => controls.filter(isFrameworkControl).map(toGapControl), [controls])
-  const policyGapControls = useMemo(() => controls.filter(hasPolicyGap).map(toGapControl), [controls])
+  const orgGapControls = useMemo(() => controlsBeforeSearch.filter(isFrameworkControl).map(toGapControl), [controlsBeforeSearch])
+  const policyGapControls = useMemo(() => controlsBeforeSearch.filter(hasPolicyGap).map(toGapControl), [controlsBeforeSearch])
   const hasCheapGap = orgGapControls.length + policyGapControls.length > 0
 
   const { dismissed: confirmedEmpty, dismiss: markEmpty, isResolved: isEmptyCheckResolved } = useDismissible(`resolve-gaps-empty:${category || 'General'}`)
-  const shouldCheck = suggestionsEnabled && hasCheapGap && isEmptyCheckResolved && !confirmedEmpty
+  const shouldCheck = !isSearching && suggestionsEnabled && hasCheapGap && isEmptyCheckResolved && !confirmedEmpty
 
   const gaps = useSectionGapGroups(shouldCheck ? orgGapControls : undefined, shouldCheck ? policyGapControls : undefined)
 
@@ -59,8 +61,8 @@ const ReportCategoryHeader: React.FC<ReportCategoryHeaderProps> = ({ category, c
 
   const hasSubs = controls.some((c) => (c.subcontrols?.length ?? 0) > 0)
   const allSubsExpanded = controls.filter((c) => (c.subcontrols?.length ?? 0) > 0).every((c) => expandedControls[c.id])
-  const approvedCount = controls.filter((c) => c.status === ControlControlStatus.APPROVED).length
-  const approvalPct = controls.length > 0 ? (approvedCount / controls.length) * 100 : 0
+  const approvedCount = controlsBeforeSearch.filter((c) => c.status === ControlControlStatus.APPROVED).length
+  const approvalPct = controlsBeforeSearch.length > 0 ? (approvedCount / controlsBeforeSearch.length) * 100 : 0
   const barClass = approvalPct === 100 ? 'coverage-bar-complete' : approvalPct > 0 ? 'coverage-bar-partial' : 'coverage-bar-empty'
 
   return (
@@ -75,7 +77,7 @@ const ReportCategoryHeader: React.FC<ReportCategoryHeaderProps> = ({ category, c
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2.5 shrink-0">
               <span className="text-sm text-muted-foreground whitespace-nowrap min-w-[88px] text-right">
-                <span className="font-medium text-foreground">{approvedCount}</span>/{controls.length} approved
+                <span className="font-medium text-foreground">{approvedCount}</span>/{controlsBeforeSearch.length} approved
               </span>
               <div className="w-24 h-1.5 rounded-full bg-border overflow-hidden shrink-0">
                 <div className={`h-full rounded-full transition-all ${barClass}`} style={{ width: `${approvalPct}%` }} />

@@ -4,7 +4,7 @@ import React, { use, useCallback, useEffect, useMemo, useRef, useState } from 'r
 import { useOrganization } from '@/hooks/useOrganization'
 import { useStandardsSelect } from '@/lib/graphql-hooks/standard'
 import { useProgramSelect } from '@/lib/graphql-hooks/program'
-import { type ControlReportItem, useControlReports, useGetAllControls } from '@/lib/graphql-hooks/control'
+import { useControlReports, useGetAllControls } from '@/lib/graphql-hooks/control'
 import { ControlControlStatus, ProgramProgramStatus, type ControlWhereInput } from '@repo/codegen/src/schema'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import { hasPermission } from '@/lib/authz/utils'
@@ -16,17 +16,23 @@ import ReportToolbar from './report-toolbar'
 import ReportBulkActionBar from './report-bulk-action-bar'
 import ReportVirtualList from './report-virtual-list'
 import ReportEmptyState from './report-empty-state'
-import ReportNoFilterMatches from './report-no-filter-matches'
 import ReportLoadingIndicator from './report-loading-indicator'
 import { getGridMinWidth } from './control-report-grid'
 import { useReportSelection } from './use-report-selection'
+import { useReportExpansion } from './use-report-expansion'
+import { useReportSearch } from './use-report-search'
 import { getOrgRelatedControls, getFrameworkRelatedControls } from './report-coverage'
 import { QUERY_REPORT_FILTER_IDS, type ReportFilterId } from './report-filter-options'
 import { controlOwnedByUserWhere } from '@/lib/control-where'
 import { getOrganizationStorageItem, removeOrganizationStorageItem, setOrganizationStorageItem } from '@/lib/storage/organization-storage'
 import { compareNatural } from '@/lib/sort'
+import { pluralizeWithCount } from '@/utils/strings'
 import { useSession } from 'next-auth/react'
 import { organizationStandardsWhere } from '@/constants/standards'
+import { useStorageSearch } from '@/hooks/useStorageSearch'
+import { ObjectTypes } from '@repo/codegen/src/type-names'
+import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
+import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 
 type TControlReportPageProps = {
   active: 'dashboard' | 'table'
@@ -52,13 +58,10 @@ const ControlReportPage: React.FC<TControlReportPageProps> = ({ active, setActiv
   const { setCrumbs } = use(BreadcrumbContext)
   const [selectedStandard, setSelectedStandard] = useState<string>(() => getOrganizationStorageItem(REPORT_STANDARD_KEY, currentOrgId) ?? '')
   const [selectedPrograms, setSelectedPrograms] = useState<string[]>(() => readStoredPrograms(currentOrgId))
-  const [expandedItems, setExpandedItems] = useState<string[]>([])
-  const [expandedControls, setExpandedControls] = useState<Record<string, boolean>>({})
+  const [searchTerm, setSearchTerm] = useStorageSearch(ObjectTypes.CONTROL_REPORT)
   const [isSelectionMode, setIsSelectionMode] = useState(false)
   const [reportFilters, setReportFilters] = useState<Set<ReportFilterId>>(() => new Set())
   const userSelectedStandardRef = useRef(false)
-  const userTouchedExpansionRef = useRef(false)
-  const expansionScopeRef = useRef<ControlWhereInput | undefined>(undefined)
 
   const { data: permission } = useOrganizationRoles()
   const { data: session } = useSession()
@@ -183,6 +186,24 @@ const ControlReportPage: React.FC<TControlReportPageProps> = ({ active, setActiv
       .filter((entry) => entry.controls.length > 0)
   }, [sortedData, clientReportFilters, isCustomView])
 
+  const { sections, controlsExpandedBySearch, appliedSearchTerm } = useReportSearch(filteredSortedData, searchTerm)
+
+  const { expandedItems, expandedControls, allExpanded, setControlExpanded, toggleCategoryOpen, toggleAll, toggleCategorySubcontrols } = useReportExpansion({
+    categories: sortedData,
+    scope: where,
+    sections,
+    searchTerm: appliedSearchTerm,
+    controlsExpandedBySearch,
+  })
+
+  const updateSelectedPrograms = useCallback(
+    (programIds: string[]) => {
+      setSelectedPrograms(programIds)
+      setOrganizationStorageItem(REPORT_PROGRAMS_KEY, JSON.stringify(programIds), currentOrgId)
+    },
+    [currentOrgId],
+  )
+
   useEffect(() => {
     setSelectedStandard(getOrganizationStorageItem(REPORT_STANDARD_KEY, currentOrgId) ?? '')
     setSelectedPrograms(readStoredPrograms(currentOrgId))
@@ -209,9 +230,8 @@ const ControlReportPage: React.FC<TControlReportPageProps> = ({ active, setActiv
     const validPrograms = selectedPrograms.filter((id) => availableProgramIds.has(id))
     if (validPrograms.length === selectedPrograms.length) return
 
-    setSelectedPrograms(validPrograms)
-    setOrganizationStorageItem(REPORT_PROGRAMS_KEY, JSON.stringify(validPrograms), currentOrgId)
-  }, [isSuccessPrograms, selectedPrograms, programOptions, currentOrgId])
+    updateSelectedPrograms(validPrograms)
+  }, [isSuccessPrograms, selectedPrograms, programOptions, updateSelectedPrograms])
 
   useEffect(() => {
     if (isSuccessStandards && standardOptions.length > 0 && getOrganizationStorageItem(REPORT_STANDARD_KEY, currentOrgId) === null) {
@@ -231,25 +251,6 @@ const ControlReportPage: React.FC<TControlReportPageProps> = ({ active, setActiv
     const preferred = standardOptions.find((opt) => opt.label.replace(/\s+/g, '').toLowerCase() === 'soc2') ?? standardOptions[0]
     setSelectedStandard(preferred.value)
   }, [effectiveStandard, hasNarrowingFilters, isLoading, isLoadingMore, data, hasNoReportControls, isSuccessStandards, standardOptions])
-
-  useEffect(() => {
-    if (!sortedData) return
-    const categories = sortedData.map((item) => item.category)
-
-    if (expansionScopeRef.current !== where) {
-      expansionScopeRef.current = where
-      userTouchedExpansionRef.current = false
-      setExpandedControls({})
-      setExpandedItems(categories)
-      return
-    }
-
-    if (userTouchedExpansionRef.current) return
-    setExpandedItems((prev) => {
-      const unseen = categories.filter((category) => !prev.includes(category))
-      return unseen.length === 0 ? prev : [...prev, ...unseen]
-    })
-  }, [sortedData, where])
 
   const { groups } = useGetGroupNames({ enabled: isSelectionMode })
 
@@ -271,42 +272,6 @@ const ControlReportPage: React.FC<TControlReportPageProps> = ({ active, setActiv
     })
   }, [])
 
-  const toggleControl = useCallback((id: string) => {
-    setExpandedControls((prev) => ({ ...prev, [id]: !prev[id] }))
-  }, [])
-
-  const toggleCategoryOpen = useCallback((category: string) => {
-    userTouchedExpansionRef.current = true
-    setExpandedItems((prev) => (prev.includes(category) ? prev.filter((c) => c !== category) : [...prev, category]))
-  }, [])
-
-  const toggleAll = () => {
-    const activeData = filteredSortedData ?? sortedData
-    if (!activeData) return
-    const allCategories = activeData.map((item) => item.category)
-    const hasAllExpanded = allCategories.every((cat) => expandedItems.includes(cat))
-    userTouchedExpansionRef.current = hasAllExpanded
-    setExpandedItems(hasAllExpanded ? [] : allCategories)
-  }
-
-  const toggleCategorySubcontrols = useCallback(
-    (category: string, categoryControls: ControlReportItem[]) => {
-      const withSubs = categoryControls.filter((c) => (c.subcontrols?.length ?? 0) > 0)
-      const allExpanded = withSubs.every((c) => expandedControls[c.id])
-      setExpandedControls((prev) => {
-        const next = { ...prev }
-        withSubs.forEach((c) => {
-          next[c.id] = !allExpanded
-        })
-        return next
-      })
-      if (!allExpanded) {
-        setExpandedItems((prev) => (prev.includes(category) ? prev : [...prev, category]))
-      }
-    },
-    [expandedControls],
-  )
-
   const selectFilter = (value: string) => {
     if (!value || value === effectiveStandard) return
     userSelectedStandardRef.current = true
@@ -314,16 +279,14 @@ const ControlReportPage: React.FC<TControlReportPageProps> = ({ active, setActiv
     setOrganizationStorageItem(REPORT_STANDARD_KEY, value, currentOrgId)
   }
 
-  const toggleProgram = useCallback(
-    (id: string) => {
-      setSelectedPrograms((prev) => {
-        const next = prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
-        setOrganizationStorageItem(REPORT_PROGRAMS_KEY, JSON.stringify(next), currentOrgId)
-        return next
-      })
-    },
-    [currentOrgId],
-  )
+  const toggleProgram = (id: string) => updateSelectedPrograms(selectedPrograms.includes(id) ? selectedPrograms.filter((p) => p !== id) : [...selectedPrograms, id])
+
+  const clearReportFilters = () => setReportFilters(new Set())
+
+  const clearAllFilters = () => {
+    clearReportFilters()
+    if (selectedPrograms.length > 0) updateSelectedPrograms([])
+  }
 
   useEffect(() => {
     setCrumbs([
@@ -337,9 +300,11 @@ const ControlReportPage: React.FC<TControlReportPageProps> = ({ active, setActiv
     return <ControlReportPageSkeleton />
   }
 
-  const hasNoMatchingControls = !filteredSortedData || filteredSortedData.length === 0 || filteredSortedData.every((entry) => entry.controls.length === 0)
-  const visibleCategories = filteredSortedData ?? sortedData ?? []
-  const allExpanded = visibleCategories.length > 0 && visibleCategories.every((e) => expandedItems.includes(e.category))
+  const isSearching = appliedSearchTerm !== ''
+  const matchCount = sections.reduce((total, { controls }) => total + controls.length, 0)
+  const hasNoMatchingControls = sections.length === 0
+  const standardLabel = standardOptions.find((option) => option.value === effectiveStandard)?.label
+  const controlsNoun = isCustomView ? 'organization controls' : standardLabel ? `${standardLabel} controls` : 'controls'
   const showList = !hasNoOrganizationControls && !hasNoMatchingControls
 
   return (
@@ -363,7 +328,9 @@ const ControlReportPage: React.FC<TControlReportPageProps> = ({ active, setActiv
         isCustomView={isCustomView}
         reportFilters={reportFilters}
         onToggleReportFilter={toggleReportFilter}
-        onClearReportFilters={() => setReportFilters(new Set())}
+        onClearReportFilters={clearReportFilters}
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
         createAllowed={createAllowed}
         hasNoControls={hasNoOrganizationControls}
         hasVisibleControls={!hasNoMatchingControls}
@@ -382,6 +349,10 @@ const ControlReportPage: React.FC<TControlReportPageProps> = ({ active, setActiv
         />
       )}
 
+      <p role="status" className="sr-only">
+        {isSearching && showList && `${pluralizeWithCount(matchCount, 'control')} found`}
+      </p>
+
       <div className="space-y-2">
         {hasNoOrganizationControls ? (
           <ReportEmptyState />
@@ -389,7 +360,8 @@ const ControlReportPage: React.FC<TControlReportPageProps> = ({ active, setActiv
           <ControlReportPageSkeleton />
         ) : showList ? (
           <ReportVirtualList
-            categories={filteredSortedData ?? []}
+            sections={sections}
+            isSearching={isSearching}
             expandedItems={expandedItems}
             expandedControls={expandedControls}
             isCustomView={isCustomView}
@@ -397,17 +369,26 @@ const ControlReportPage: React.FC<TControlReportPageProps> = ({ active, setActiv
             selectedControlIds={selectedControlIds}
             selectedSubcontrolIds={selectedSubcontrolIds}
             onToggleCategoryOpen={toggleCategoryOpen}
-            onToggleControl={toggleControl}
+            onToggleControl={setControlExpanded}
             onToggleCategorySubcontrols={toggleCategorySubcontrols}
             onSelectControl={toggleControlSelection}
-            onSelectAllControls={(ids) => setSelectionForCategory(ids, ids.length > 0)}
+            onSelectAllControls={setSelectionForCategory}
             onSelectSubcontrol={toggleSubcontrolSelection}
             onSelectAllSubcontrols={batchSelectSubcontrols}
           />
         ) : isLoadingMore ? (
           <ControlReportPageSkeleton />
         ) : (
-          <ReportNoFilterMatches />
+          <TableEmptyStateProvider
+            noun="control"
+            pluralNoun={controlsNoun}
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+            extraFilterCount={reportFilters.size + selectedPrograms.length}
+            onClearExtraFilters={clearAllFilters}
+          >
+            <TableEmptyState fallback={`No ${controlsNoun} yet`} />
+          </TableEmptyStateProvider>
         )}
         {(isLoadingMore || isRefetching) && showList && <ReportLoadingIndicator loadedCount={loadedCount} totalCount={totalCount} isRefetching={isRefetching} />}
       </div>

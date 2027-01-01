@@ -9,21 +9,18 @@ import { DocsSectionBatchProvider } from '@/components/shared/docs-help/docs-sec
 import ControlTableHeader from './control-table-header'
 import { SubcontrolRow, SubcontrolGroupHeader } from './subcontrol-rows'
 import ReportCategoryHeader from './report-category-header'
-
-type ReportCategoryData = {
-  category: string
-  controls: ControlReportItem[]
-}
+import { type ReportSection } from './report-search'
 
 type FlatRow =
-  | { kind: 'category'; key: string; category: string; controls: ControlReportItem[]; accent: string }
+  | { kind: 'category'; key: string; section: ReportSection; accent: string }
   | { kind: 'columns'; key: string; controlIds: string[]; accent: string; lastInCategory: boolean }
   | { kind: 'control'; key: string; control: ControlReportItem; accent: string; lastInCategory: boolean }
   | { kind: 'subheader'; key: string; control: ControlReportItem; accent: string; lastInCategory: boolean }
   | { kind: 'subcontrol'; key: string; sub: ControlReportSubcontrolItem; control: ControlReportItem; accent: string; lastInCategory: boolean }
 
 type ReportVirtualListProps = {
-  categories: ReportCategoryData[]
+  sections: ReportSection[]
+  isSearching: boolean
   expandedItems: string[]
   expandedControls: Record<string, boolean>
   isCustomView: boolean
@@ -31,10 +28,10 @@ type ReportVirtualListProps = {
   selectedControlIds: Set<string>
   selectedSubcontrolIds: Set<string>
   onToggleCategoryOpen: (category: string) => void
-  onToggleControl: (id: string) => void
-  onToggleCategorySubcontrols: (category: string, controls: ControlReportItem[]) => void
+  onToggleControl: (id: string, isExpanded: boolean) => void
+  onToggleCategorySubcontrols: (controls: ControlReportItem[]) => void
   onSelectControl: (id: string, checked: boolean) => void
-  onSelectAllControls: (ids: string[]) => void
+  onSelectAllControls: (ids: string[], checked: boolean) => void
   onSelectSubcontrol: (id: string, checked: boolean) => void
   onSelectAllSubcontrols: (ids: string[], checked: boolean) => void
 }
@@ -46,7 +43,8 @@ const accentFor = (controls: ControlReportItem[]): string => {
 }
 
 const ReportVirtualList: React.FC<ReportVirtualListProps> = ({
-  categories,
+  sections,
+  isSearching,
   expandedItems,
   expandedControls,
   isCustomView,
@@ -75,10 +73,10 @@ const ReportVirtualList: React.FC<ReportVirtualListProps> = ({
 
   const flatRows = useMemo<FlatRow[]>(() => {
     const rows: FlatRow[] = []
-    for (const { category, controls } of categories) {
-      if (controls.length === 0) continue
-      const accent = accentFor(controls)
-      rows.push({ kind: 'category', key: `cat:${category}`, category, controls, accent })
+    for (const section of sections) {
+      const { category, controls, controlsBeforeSearch } = section
+      const accent = accentFor(controlsBeforeSearch)
+      rows.push({ kind: 'category', key: `cat:${category}`, section, accent })
       if (!expandedItems.includes(category)) continue
 
       const firstContentIndex = rows.length
@@ -99,7 +97,7 @@ const ReportVirtualList: React.FC<ReportVirtualListProps> = ({
       }
     }
     return rows
-  }, [categories, expandedItems, expandedControls])
+  }, [sections, expandedItems, expandedControls])
 
   const virtualizer = useVirtualizer({
     count: flatRows.length,
@@ -119,13 +117,13 @@ const ReportVirtualList: React.FC<ReportVirtualListProps> = ({
         return (
           <div className="pt-3">
             <ReportCategoryHeader
-              category={row.category}
-              controls={row.controls}
-              isOpen={expandedItems.includes(row.category)}
+              section={row.section}
+              isSearching={isSearching}
+              isOpen={expandedItems.includes(row.section.category)}
               expandedControls={expandedControls}
               accentColor={row.accent}
-              onToggleOpen={() => onToggleCategoryOpen(row.category)}
-              onToggleCategorySubcontrols={() => onToggleCategorySubcontrols(row.category, row.controls)}
+              onToggleOpen={() => onToggleCategoryOpen(row.section.category)}
+              onToggleCategorySubcontrols={() => onToggleCategorySubcontrols(row.section.controls)}
             />
           </div>
         )
@@ -197,4 +195,4 @@ const ReportVirtualList: React.FC<ReportVirtualListProps> = ({
   )
 }
 
-export default ReportVirtualList
+export default React.memo(ReportVirtualList)

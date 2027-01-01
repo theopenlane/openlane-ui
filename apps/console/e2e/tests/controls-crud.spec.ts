@@ -339,7 +339,7 @@ test.describe('controls — report view (#1872)', () => {
     await expect(page.getByRole('button', { name: /^Report on:/ })).toBeVisible({ timeout: 30_000 })
 
     await page.locator('.lucide-table').first().click()
-    await expect(page.getByPlaceholder(/^Search$/)).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('button', { name: /^Columns$/ })).toBeVisible({ timeout: 30_000 })
     await expect(page.getByRole('button', { name: /^Report on:/ })).toHaveCount(0)
   })
 })
