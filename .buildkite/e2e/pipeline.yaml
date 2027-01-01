@@ -34,7 +34,7 @@ steps:
     timeout_in_minutes: 30
     plugins:
       - docker#v5.15.0:
-          image: mcr.microsoft.com/playwright:v1.65.2-noble
+          image: mcr.microsoft.com/playwright:v1.66.1-noble
           env-file:
             - .buildkite/e2e/console.env
           environment:
@@ -81,7 +81,7 @@ steps:
             - from: 'console-vinext.tgz'
               to: 'console/console-vinext.tgz'
       - ./console/.buildkite/plugins/previous-failures: ~
-      - docker-compose#v5.18.0:
+      - docker-compose#v5.19.0:
           run: e2e
           config:
             - docker/docker-compose-redis.yml
@@ -110,7 +110,7 @@ steps:
       - *core_checkout
       - *core_dev_config
       - *console_build
-      - docker-compose#v5.18.0:
+      - docker-compose#v5.19.0:
           run: e2e
           config:
             - docker/docker-compose-redis.yml
@@ -160,7 +160,7 @@ steps:
       - artifacts#v1.11.0:
           download: 'console/apps/console/e2e/blob-report/*.zip'
       - docker#v5.15.0:
-          image: mcr.microsoft.com/playwright:v1.65.2-noble
+          image: mcr.microsoft.com/playwright:v1.66.1-noble
           environment:
             - PLAYWRIGHT_HTML_OUTPUT_DIR=playwright-report
             - PLAYWRIGHT_HTML_OPEN=never
@@ -170,7 +170,7 @@ steps:
             - |
               set -euo pipefail
               trap 'chown -R "$$(stat -c %u:%g /workdir)" /workdir' EXIT
-              npx -y playwright@1.65.2 merge-reports --reporter html console/apps/console/e2e/blob-report
+              npx -y playwright@1.66.1 merge-reports --reporter html console/apps/console/e2e/blob-report
     artifact_paths:
       - 'playwright-report/**/*'
 

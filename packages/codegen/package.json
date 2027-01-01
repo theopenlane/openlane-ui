@@ -2,7 +2,7 @@
   "name": "@repo/codegen",
   "version": "0.0.0",
   "dependencies": {
-    "@graphql-tools/schema": "11.0.10",
+    "@graphql-tools/schema": "11.0.11",
     "graphql": "17.1.0",
     "graphql-request": "7.4.0",
     "typescript": "^6.0.3"
@@ -12,8 +12,8 @@
     "@graphql-codegen/cli": "8.0.0",
     "@graphql-codegen/introspection": "7.0.0",
     "@graphql-codegen/schema-ast": "7.0.0",
-    "@graphql-codegen/typescript": "7.0.1",
-    "@graphql-codegen/typescript-operations": "7.0.4"
+    "@graphql-codegen/typescript": "7.0.2",
+    "@graphql-codegen/typescript-operations": "7.0.5"
   },
   "scripts": {
     "codegen": "graphql-codegen --config graphql-codegen.yml"
