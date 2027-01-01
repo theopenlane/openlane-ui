@@ -21,7 +21,7 @@ import { deriveOrgCoverage, getOrgRelatedControls, getFrameworkRelatedControls }
 type ControlRowProps = {
   control: ControlReportItem
   expanded: boolean
-  onToggle: (id: string) => void
+  onToggle: (id: string, isExpanded: boolean) => void
   isCustomView: boolean
   isSelectionMode: boolean
   selected: boolean
@@ -51,7 +51,7 @@ const ControlRow: React.FC<ControlRowProps> = ({ control, expanded, onToggle, is
         hasSubcontrols && 'cursor-pointer',
       )}
       style={{ gridTemplateColumns: gridCols }}
-      {...activatable(hasSubcontrols ? () => onToggle(control.id) : undefined)}
+      {...activatable(hasSubcontrols ? () => onToggle(control.id, !expanded) : undefined)}
     >
       {isSelectionMode && (
         <div role="presentation" className="flex items-center pt-0.5" onClick={(e) => e.stopPropagation()}>

@@ -2,11 +2,12 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { ChevronsUpDown, ListChecks, SlidersHorizontal, SquarePlus, Upload, FileSearch, FolderKanban } from 'lucide-react'
+import { ChevronsUpDown, ListChecks, SlidersHorizontal, SquarePlus, Upload, FileSearch, FolderKanban, SearchIcon } from 'lucide-react'
 import { Button } from '@theopenlane/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@theopenlane/ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@theopenlane/ui/popover'
 import { Checkbox } from '@theopenlane/ui/checkbox'
+import { Input } from '@theopenlane/ui/input'
 import TabSwitcher from '@/components/shared/tab-switcher/tab-switcher.tsx'
 import { TabSwitcherStorageKeys } from '@/components/shared/tab-switcher/tab-switcher-storage-keys.ts'
 import Menu from '@/components/shared/menu/menu'
@@ -14,7 +15,7 @@ import { REPORT_FILTER_OPTIONS, type ReportFilterId } from './report-filter-opti
 import ReportFilterCheckbox from './report-filter-checkbox'
 import ReportToolbarAction from './report-toolbar-action'
 import ReportToolbarFilterLabel from './report-toolbar-filter-label'
-import { HIDE_BELOW_1300, HIDE_BELOW_1400, ICON_ONLY_BELOW_1300, TOOLBAR_CONTAINER } from '@/constants/toolbar'
+import { HIDE_BELOW_1300, HIDE_BELOW_1400, ICON_ONLY_BELOW_1300, NARROW_INPUT_BELOW_1300, TOOLBAR_CONTAINER } from '@/constants/toolbar'
 import MenuItem from '@/components/shared/menu/menu-item'
 import { controlsFromStandardsImportRoute, IMPORT_ROUTES } from '@/components/shared/record-import/lib/import-routes'
 import { useOpenImport } from '@/components/shared/record-import/lib/use-open-import'
@@ -38,6 +39,8 @@ type ReportToolbarProps = {
   reportFilters: Set<ReportFilterId>
   onToggleReportFilter: (id: ReportFilterId) => void
   onClearReportFilters: () => void
+  searchTerm: string
+  onSearchChange: (searchTerm: string) => void
   createAllowed: boolean
   hasNoControls: boolean
   hasVisibleControls: boolean
@@ -61,6 +64,8 @@ const ReportToolbar: React.FC<ReportToolbarProps> = ({
   reportFilters,
   onToggleReportFilter,
   onClearReportFilters,
+  searchTerm,
+  onSearchChange,
   createAllowed,
   hasNoControls,
   hasVisibleControls,
@@ -102,6 +107,15 @@ const ReportToolbar: React.FC<ReportToolbarProps> = ({
         <TabSwitcher active={active} setActive={setActive} storageKey={TabSwitcherStorageKeys.CONTROL} labelClassName={HIDE_BELOW_1400} />
         {showActions && (
           <>
+            <Input
+              icon={<SearchIcon size={16} />}
+              placeholder="Search"
+              aria-label="Search controls"
+              value={searchTerm}
+              onChange={(event) => onSearchChange(event.currentTarget.value)}
+              variant="searchTable"
+              className={NARROW_INPUT_BELOW_1300}
+            />
             {hasVisibleControls && <ReportToolbarAction label={expandLabel} icon={<ChevronsUpDown size={15} />} onClick={onToggleExpandAll} />}
             {canSelect && (hasVisibleControls || isSelectionMode) && <ReportToolbarAction label="Select" icon={<ListChecks size={15} />} active={isSelectionMode} onClick={onToggleSelectionMode} />}
           </>

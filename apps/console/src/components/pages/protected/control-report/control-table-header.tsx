@@ -10,7 +10,7 @@ type ControlTableHeaderProps = {
   isSelectionMode: boolean
   allIds: string[]
   selectedIds: Set<string>
-  onSelectAll: (ids: string[]) => void
+  onSelectAll: (ids: string[], checked: boolean) => void
 }
 
 const ControlTableHeader: React.FC<ControlTableHeaderProps> = ({ isCustomView, isSelectionMode, allIds, selectedIds, onSelectAll }) => {
@@ -20,7 +20,7 @@ const ControlTableHeader: React.FC<ControlTableHeaderProps> = ({ isCustomView, i
     <div className={cn(GRID_ROW_CLASS, 'px-3 py-2 text-xs font-medium text-muted-foreground border-b')} style={{ gridTemplateColumns: getGridCols(isCustomView, isSelectionMode) }}>
       {isSelectionMode && (
         <div className="flex items-center">
-          <Checkbox checked={allSelected ? true : someSelected ? 'indeterminate' : false} onCheckedChange={(v) => onSelectAll(v ? allIds : [])} aria-label="Select all" />
+          <Checkbox checked={allSelected ? true : someSelected ? 'indeterminate' : false} onCheckedChange={(v) => onSelectAll(allIds, !!v)} aria-label="Select all" />
         </div>
       )}
       <div />
