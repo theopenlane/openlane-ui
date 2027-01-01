@@ -8,7 +8,7 @@ import { Input } from '@theopenlane/ui/input'
 import { Label } from '@theopenlane/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@theopenlane/ui/select'
 import { Textarea } from '@theopenlane/ui/textarea'
-import { formatDate } from '@/utils/date'
+import { formatDateOnly } from '@/utils/date'
 import { EMPTY_SERVICE, type ServiceFormValues, type ServicesFormValues } from '../services-schema'
 import { DateInput } from '../../shared/date-input'
 import { type TTrustCenterService } from '../../shared/setting-json-types'
@@ -157,7 +157,7 @@ const PublishedServices = ({ services }: { services: TTrustCenterService[] }) =>
           {service.description && <p className="text-sm text-muted-foreground wrap-break-word">{service.description}</p>}
           <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
             {service.securityCategory && <p>Security category: {service.securityCategory}</p>}
-            {service.dateAvailable && <p>Available: {formatDate(service.dateAvailable)}</p>}
+            {service.dateAvailable && <p>Available: {formatDateOnly(service.dateAvailable)}</p>}
           </div>
         </div>
       ))}

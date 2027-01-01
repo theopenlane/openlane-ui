@@ -1,24 +1,25 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import React, { useMemo } from 'react'
 import { Download } from 'lucide-react'
 import { Badge } from '@theopenlane/ui/badge'
 import { Button } from '@theopenlane/ui/button'
 import { DataTable } from '@theopenlane/ui/data-table'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@theopenlane/ui/dialog'
-import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { TableKeyEnum } from '@theopenlane/ui/table-key'
-import { ExportExportFormat, ExportExportType, type AccessEventWhereInput } from '@repo/codegen/src/schema'
+import { AccessEventOrderField, type AccessEventWhereInput } from '@repo/codegen/src/schema'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
+import { useOrgTablePagination, useOrgTableSort } from '@/hooks/use-org-table-state'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import useFileExport from '@/components/shared/export/use-file-export'
+import { ReadOnlyField } from '@/components/shared/read-only-field/read-only-field'
 import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
 import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/table-empty-state-provider'
 import { useGetAccessEvents } from '@/lib/graphql-hooks/access-event'
 import { type AccessGrantNode } from '@/lib/graphql-hooks/access-grant'
 import { formatDate } from '@/utils/date'
 import { AccessEventsNote } from '../access-events/access-events-note'
-import { ACCESS_EVENT_EXPORT_FIELDS, ACCESS_EVENT_ORDER, ACCESS_GRANT_EVENT_COLUMNS } from '../access-events/table-config'
+import { ACCESS_EVENT_ORDER, ACCESS_EVENT_SORT_FIELDS, ACCESS_GRANT_EVENT_COLUMNS, accessEventExport } from '../access-events/table-config'
 import { accessGrantDocumentsLabel, accessGrantStatusLabel } from './access-grant-status'
 
 type Props = {
@@ -26,27 +27,21 @@ type Props = {
   onClose: () => void
 }
 
-const Detail = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <div className="flex min-w-0 flex-col gap-1">
-    <dt className="text-xs text-muted-foreground">{label}</dt>
-    <dd className="text-sm wrap-break-word">{children}</dd>
-  </div>
-)
-
 export const AccessGrantDetailsDialog = ({ grant, onClose }: Props) => {
-  const [pagination, setPagination] = useState<TPagination>(DEFAULT_PAGINATION)
+  const [pagination, setPagination, resetPagination] = useOrgTablePagination(DEFAULT_PAGINATION, TableKeyEnum.TRUST_CENTER_ACCESS_GRANT_EVENTS)
   const where = useMemo<AccessEventWhereInput>(() => ({ accessGrantID: grant.id }), [grant.id])
-  const { events, paginationMeta, isPending, isPlaceholderData, error } = useGetAccessEvents({ where, pagination, orderBy: ACCESS_EVENT_ORDER })
+  const [orderBy, setOrderBy] = useOrgTableSort(TableKeyEnum.TRUST_CENTER_ACCESS_GRANT_EVENTS, AccessEventOrderField, ACCESS_EVENT_ORDER)
+  const { events, paginationMeta, isPending, isPlaceholderData, error } = useGetAccessEvents({ where, pagination, orderBy })
   useQueryErrorNotification({ error, description: 'Failed to load access events' })
   const { handleExport, isPending: isExporting } = useFileExport()
 
+  const handleSortChange = (next: typeof orderBy) => {
+    setOrderBy(next)
+    resetPagination()
+  }
+
   const handleDownload = () => {
-    void handleExport({
-      exportType: ExportExportType.ACCESS_EVENT,
-      filters: JSON.stringify(where),
-      fields: ACCESS_EVENT_EXPORT_FIELDS,
-      format: ExportExportFormat.CSV,
-    })
+    void handleExport(accessEventExport(where))
   }
 
   return (
@@ -56,19 +51,19 @@ export const AccessGrantDetailsDialog = ({ grant, onClose }: Props) => {
           <DialogTitle>Access for {grant.email}</DialogTitle>
         </DialogHeader>
 
-        <dl className="grid grid-cols-2 gap-4 rounded-md border p-4 md:grid-cols-4">
-          <Detail label="Email">{grant.email}</Detail>
-          {grant.name && <Detail label="Name">{grant.name}</Detail>}
-          {grant.companyName && <Detail label="Company">{grant.companyName}</Detail>}
-          {grant.agency && <Detail label="Agency">{grant.agency}</Detail>}
-          {grant.subAgency && <Detail label="Sub-agency">{grant.subAgency}</Detail>}
-          <Detail label="Status">
+        <div className="grid grid-cols-2 gap-4 rounded-md border p-4 md:grid-cols-4">
+          <ReadOnlyField label="Email">{grant.email}</ReadOnlyField>
+          {grant.name && <ReadOnlyField label="Name">{grant.name}</ReadOnlyField>}
+          {grant.companyName && <ReadOnlyField label="Company">{grant.companyName}</ReadOnlyField>}
+          {grant.agency && <ReadOnlyField label="Agency">{grant.agency}</ReadOnlyField>}
+          {grant.subAgency && <ReadOnlyField label="Sub-agency">{grant.subAgency}</ReadOnlyField>}
+          <ReadOnlyField label="Status">
             <Badge variant="document">{accessGrantStatusLabel(grant)}</Badge>
-          </Detail>
-          <Detail label="Documents">{accessGrantDocumentsLabel(grant)}</Detail>
-          <Detail label="Approved on">{formatDate(grant.grantedAt)}</Detail>
-          <Detail label="Expires">{formatDate(grant.expiresAt, 'No expiry')}</Detail>
-        </dl>
+          </ReadOnlyField>
+          <ReadOnlyField label="Documents">{accessGrantDocumentsLabel(grant)}</ReadOnlyField>
+          <ReadOnlyField label="Approved On">{formatDate(grant.grantedAt)}</ReadOnlyField>
+          <ReadOnlyField label="Expires">{formatDate(grant.expiresAt, 'No expiry')}</ReadOnlyField>
+        </div>
 
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-base font-medium">Access events</h3>
@@ -87,6 +82,9 @@ export const AccessGrantDetailsDialog = ({ grant, onClose }: Props) => {
               onPaginationChange={setPagination}
               paginationMeta={paginationMeta}
               loading={isPending || isPlaceholderData}
+              sortFields={ACCESS_EVENT_SORT_FIELDS}
+              onSortChange={handleSortChange}
+              sorting={orderBy}
               tableKey={TableKeyEnum.TRUST_CENTER_ACCESS_GRANT_EVENTS}
               noDataMarkup={<TableEmptyState />}
             />

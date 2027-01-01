@@ -4,6 +4,7 @@ import { Input } from '@theopenlane/ui/input'
 import { Textarea } from '@theopenlane/ui/textarea'
 import { type FieldValues, type Path, type UseFormRegister } from 'react-hook-form'
 import { type TrustCenterSetting } from '@/lib/graphql-hooks/trust-center'
+import { SettingValue } from './setting-field'
 
 interface RenderBrandFieldProps<TForm extends FieldValues> {
   name: Path<TForm>
@@ -19,11 +20,7 @@ export const RenderBrandField = <TForm extends FieldValues>({ name, label, compo
     const value = setting?.[name as keyof TrustCenterSetting]
     const displayValue = typeof value === 'string' || typeof value === 'number' ? value : null
 
-    return (
-      <div className="py-2">
-        <p className="text-sm text-foreground wrap-break-word">{displayValue || <span className="text-muted-foreground italic">No information provided</span>}</p>
-      </div>
-    )
+    return <SettingValue value={displayValue === null ? null : String(displayValue)} />
   }
 
   const Component = component === 'input' ? Input : Textarea

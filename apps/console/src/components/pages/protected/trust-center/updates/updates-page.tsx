@@ -11,9 +11,9 @@ import { Button } from '@theopenlane/ui/button'
 import { Checkbox } from '@theopenlane/ui/checkbox'
 import { Textarea } from '@theopenlane/ui/textarea'
 import { Card, CardContent } from '@theopenlane/ui/cardpanel'
-import { useGetTrustCenter, useGetTrustCenterPosts, useUpdateTrustCenter, useUpdateTrustCenterPost } from '@/lib/graphql-hooks/trust-center'
+import { useGetTrustCenter, useGetTrustCenterPosts, type TrustCenterPostNode, useUpdateTrustCenter, useUpdateTrustCenterPost } from '@/lib/graphql-hooks/trust-center'
 import { Label } from '@theopenlane/ui/label'
-import { formatDate } from '@/utils/date'
+import { formatDate, formatDateOnly } from '@/utils/date'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { useNotification } from '@/hooks/useNotification'
 import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
@@ -32,7 +32,7 @@ import { UpdateMetaFields } from './update-meta-fields'
 import { createFormSchema, DEFAULT_UPDATE_META, editFormSchema, type UpdateFormValues } from './update-schema'
 import { optionLabel, UPDATE_TYPE_OPTIONS } from '../shared/service-options'
 
-type TPost = NonNullable<NonNullable<ReturnType<typeof useGetTrustCenterPosts>['posts'][number]>['node']>
+type TPost = TrustCenterPostNode
 
 const POST_UPDATE_FIELDS = {
   title: orClear('clearTitle'),
@@ -276,7 +276,7 @@ export default function UpdatesSection() {
                           <div className="mb-1 flex flex-wrap items-center gap-2">
                             <Badge variant="blue">{optionLabel(UPDATE_TYPE_OPTIONS, post.updateType ?? NoteTrustCenterUpdateType.GENERAL)}</Badge>
                             {post.isPublic === false && <Badge variant="outline">Private</Badge>}
-                            {post.displayDate && <p className="text-xs text-muted-foreground">{formatDate(post.displayDate)}</p>}
+                            {post.displayDate && <p className="text-xs text-muted-foreground">{formatDateOnly(post.displayDate)}</p>}
                           </div>
                           <p className="text-sm leading-relaxed flex-1">{post.title}</p>
                           <p className="text-sm text-muted-foreground leading-relaxed flex-1">{post.text}</p>

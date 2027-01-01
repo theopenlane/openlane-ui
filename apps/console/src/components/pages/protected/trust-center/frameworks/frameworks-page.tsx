@@ -34,7 +34,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@theop
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { useSession } from 'next-auth/react'
 import { entityActionAnchor } from '@/components/shared/element-anchor/element-anchor'
-import { formatDate } from '@/utils/date'
+import { DATE_ONLY_LENGTH, formatDateOnly } from '@/utils/date'
 import { DateInput } from '../shared/date-input'
 
 export default function FrameworksPage() {
@@ -108,7 +108,7 @@ export default function FrameworksPage() {
     const map = new Map<string, string>()
     compliances?.forEach((c) => {
       if (c?.standard?.id && c?.dateAttained) {
-        map.set(c.standard.id, c.dateAttained)
+        map.set(c.standard.id, c.dateAttained.slice(0, DATE_ONLY_LENGTH))
       }
     })
     return map
@@ -128,6 +128,7 @@ export default function FrameworksPage() {
     (standardID: string, checked: boolean) => {
       const isAlreadyAdded = draftData.find((data) => data.standardID === standardID)
       if (isAlreadyAdded) {
+        setDraftDates(({ [standardID]: _dropped, ...rest }) => rest)
         return setDraftData((prev) => prev.filter((d) => d.standardID !== standardID))
       }
       setDraftData((prev) => [...prev, { standardID, value: checked }])
@@ -320,7 +321,7 @@ export default function FrameworksPage() {
                 <DateInput name={`date-attained-${standard.id}`} value={dateAttained} onChange={(value) => handleDateAttainedChange(standard.id, value)} />
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">{formatDate(dateAttained)}</p>
+              <p className="text-sm text-muted-foreground">{formatDateOnly(dateAttained)}</p>
             )}
           </div>
         )}

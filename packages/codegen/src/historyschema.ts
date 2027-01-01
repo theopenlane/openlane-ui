@@ -195,6 +195,43 @@ export interface GetVulnerabilityHistoriesQuery {
   }
 }
 
+export type GetAccessEventsQueryVariables = Exact<{
+  where?: Types.AccessEventWhereInput | null | undefined
+  first?: number | null | undefined
+  last?: number | null | undefined
+  after?: any
+  before?: any
+  orderBy?: Array<Types.AccessEventOrder> | Types.AccessEventOrder | null | undefined
+}>
+
+export interface GetAccessEventsQuery {
+  accessEvents: {
+    totalCount: number
+    edges: Array<{
+      node: {
+        id: string
+        eventID: string | null
+        occurredAt: any
+        action: Types.AccessEventAccessEventAction
+        trustCenterID: string | null
+        accessGrantID: string | null
+        subjectID: string | null
+        subjectName: string | null
+        subjectEmail: string | null
+        resourceType: string | null
+        resourceID: string | null
+        resourcePath: string | null
+        fileID: string | null
+        host: string | null
+        ipAddress: string | null
+        userAgent: string | null
+        accessGrant: { id: string; agency: string | null; subAgency: string | null } | null
+      } | null
+    } | null> | null
+    pageInfo: { endCursor: any; hasNextPage: boolean; hasPreviousPage: boolean; startCursor: any }
+  }
+}
+
 export type GetAccessGrantsQueryVariables = Exact<{
   where?: Types.AccessGrantWhereInput | null | undefined
   first?: number | null | undefined
@@ -213,6 +250,8 @@ export interface GetAccessGrantsQuery {
         email: string
         name: string | null
         companyName: string | null
+        agency: string | null
+        subAgency: string | null
         status: Types.AccessGrantAccessGrantStatus
         scope: Types.AccessGrantAccessGrantScope
         approvalMethod: Types.AccessGrantAccessGrantApprovalMethod | null
@@ -4221,6 +4260,111 @@ export type UpdateBulkEmailTemplateMutationVariables = Exact<{
 
 export interface UpdateBulkEmailTemplateMutation {
   updateBulkEmailTemplate: { updatedIDs: Array<string> | null; notUpdatedIDs: Array<string>; error: string | null }
+}
+
+export type EnrichmentsWithFilterQueryVariables = Exact<{
+  where?: Types.EnrichmentWhereInput | null | undefined
+  orderBy?: Array<Types.EnrichmentOrder> | Types.EnrichmentOrder | null | undefined
+  first?: number | null | undefined
+  after?: any
+  last?: number | null | undefined
+  before?: any
+}>
+
+export interface EnrichmentsWithFilterQuery {
+  enrichments: {
+    totalCount: number
+    edges: Array<{
+      node: {
+        company: any
+        contract: any
+        createdAt: any
+        createdBy: string | null
+        entityID: string | null
+        id: string
+        observedAt: string | null
+        security: any
+        source: string
+        sourceURL: string | null
+        updatedAt: any
+        updatedBy: string | null
+        updatedByImpersonator: string | null
+      } | null
+    } | null> | null
+    pageInfo: { endCursor: any; startCursor: any; hasPreviousPage: boolean; hasNextPage: boolean }
+  }
+}
+
+export type EnrichmentQueryVariables = Exact<{
+  enrichmentId: string
+}>
+
+export interface EnrichmentQuery {
+  enrichment: {
+    company: any
+    contract: any
+    createdAt: any
+    createdBy: string | null
+    entityID: string | null
+    id: string
+    observedAt: string | null
+    security: any
+    source: string
+    sourceURL: string | null
+    updatedAt: any
+    updatedBy: string | null
+    updatedByImpersonator: string | null
+  }
+}
+
+export type CreateEnrichmentMutationVariables = Exact<{
+  input: Types.CreateEnrichmentInput
+}>
+
+export interface CreateEnrichmentMutation {
+  createEnrichment: { enrichment: { id: string } }
+}
+
+export type UpdateEnrichmentMutationVariables = Exact<{
+  updateEnrichmentId: string
+  input: Types.UpdateEnrichmentInput
+}>
+
+export interface UpdateEnrichmentMutation {
+  updateEnrichment: { enrichment: { id: string } }
+}
+
+export type DeleteEnrichmentMutationVariables = Exact<{
+  deleteEnrichmentId: string
+}>
+
+export interface DeleteEnrichmentMutation {
+  deleteEnrichment: { deletedID: string }
+}
+
+export type CreateBulkCsvEnrichmentMutationVariables = Exact<{
+  input: any
+}>
+
+export interface CreateBulkCsvEnrichmentMutation {
+  createBulkCSVEnrichment: { enrichments: Array<{ id: string }> | null }
+}
+
+export type DeleteBulkEnrichmentMutationVariables = Exact<{
+  ids: Array<string> | string
+}>
+
+export interface DeleteBulkEnrichmentMutation {
+  deleteBulkEnrichment: { deletedIDs: Array<string>; notDeletedIDs: Array<string> | null; error: string | null }
+}
+
+export type UpdateBulkEnrichmentMutationVariables = Exact<{
+  ids: Array<string> | string
+  input: Types.UpdateEnrichmentInput
+}>
+
+export interface UpdateBulkEnrichmentMutation {
+  updateBulkEnrichment: { updatedIDs: Array<string> | null }
 }
 
 export type EntityTypesWithFilterQueryVariables = Exact<{
@@ -12012,7 +12156,9 @@ export type GetTrustCenterCompliancesQueryVariables = Exact<{ [key: string]: nev
 
 export interface GetTrustCenterCompliancesQuery {
   trustCenterCompliances: {
-    edges: Array<{ node: { id: string; standard: { id: string; shortName: string | null; description: string | null; tags: Array<string> | null; systemOwned: boolean | null } } | null } | null> | null
+    edges: Array<{
+      node: { id: string; dateAttained: string | null; standard: { id: string; shortName: string | null; description: string | null; tags: Array<string> | null; systemOwned: boolean | null } } | null
+    } | null> | null
   }
 }
 
@@ -12115,6 +12261,7 @@ export interface GetTruestCenterDocByIdQuery {
     watermarkingEnabled: boolean | null
     watermarkStatus: Types.TrustCenterDocWatermarkStatus | null
     standardID: string | null
+    lastUpdated: string | null
     file: { id: string; downloadURL: string | null; providedFileName: string; providedFileSize: number | null; providedFileExtension: string; detectedMimeType: string | null } | null
     originalFile: { id: string; downloadURL: string | null; providedFileName: string; providedFileSize: number | null; providedFileExtension: string; detectedMimeType: string | null } | null
   }
@@ -12508,6 +12655,7 @@ export interface GetTrustCenterQuery {
           id: string
           title: string | null
           overview: string | null
+          overviewRichTextEnabled: boolean | null
           noindexDefaultDomain: boolean | null
           disableDefaultDomain: boolean | null
           primaryColor: string | null
@@ -12522,12 +12670,26 @@ export interface GetTrustCenterQuery {
           companyDescription: string | null
           companyDomain: string | null
           statusPageURL: string | null
+          productURL: string | null
+          secureConfigurationURL: string | null
+          programmaticAccessURL: string | null
+          apiAccessEnabled: boolean | null
+          contacts: Array<any> | null
+          serviceOverview: any
+          serviceModel: Types.TrustCenterSettingTrustCenterServiceModel | null
+          deploymentModel: Types.TrustCenterSettingTrustCenterDeploymentModel | null
+          businessCategory: Types.TrustCenterSettingTrustCenterBusinessCategory | null
+          certificationType: Types.TrustCenterSettingTrustCenterCertificationType | null
+          certificationPath: Types.TrustCenterSettingTrustCenterCertificationPath | null
+          certificationClass: Types.TrustCenterSettingTrustCenterCertificationClass | null
+          services: Array<any> | null
           faviconRemoteURL: string | null
           logoRemoteURL: string | null
           securityContact: string | null
           ndaApprovalRequired: boolean | null
           enableAutoApproval: boolean | null
           autoApprovalRules: any
+          accessApprovalRules: any
           notifySubscribersOnSubprocessorChange: boolean | null
           allowSubscribers: boolean | null
           ndaApproverGroupID: string | null
@@ -12539,6 +12701,7 @@ export interface GetTrustCenterQuery {
           id: string
           title: string | null
           overview: string | null
+          overviewRichTextEnabled: boolean | null
           primaryColor: string | null
           themeMode: Types.TrustCenterSettingTrustCenterThemeMode | null
           foregroundColor: string | null
@@ -12551,6 +12714,19 @@ export interface GetTrustCenterQuery {
           companyDescription: string | null
           companyDomain: string | null
           statusPageURL: string | null
+          productURL: string | null
+          secureConfigurationURL: string | null
+          programmaticAccessURL: string | null
+          apiAccessEnabled: boolean | null
+          contacts: Array<any> | null
+          serviceOverview: any
+          serviceModel: Types.TrustCenterSettingTrustCenterServiceModel | null
+          deploymentModel: Types.TrustCenterSettingTrustCenterDeploymentModel | null
+          businessCategory: Types.TrustCenterSettingTrustCenterBusinessCategory | null
+          certificationType: Types.TrustCenterSettingTrustCenterCertificationType | null
+          certificationPath: Types.TrustCenterSettingTrustCenterCertificationPath | null
+          certificationClass: Types.TrustCenterSettingTrustCenterCertificationClass | null
+          services: Array<any> | null
           faviconRemoteURL: string | null
           logoRemoteURL: string | null
           securityContact: string | null
@@ -12638,7 +12814,14 @@ export type GetTrustCenterPostsQueryVariables = Exact<{
 }>
 
 export interface GetTrustCenterPostsQuery {
-  trustCenter: { posts: { totalCount: number; edges: Array<{ node: { id: string; text: string; title: string | null; updatedAt: any } | null } | null> | null } }
+  trustCenter: {
+    posts: {
+      totalCount: number
+      edges: Array<{
+        node: { id: string; text: string; title: string | null; updateType: Types.NoteTrustCenterUpdateType | null; displayDate: string | null; isPublic: boolean | null; updatedAt: any } | null
+      } | null> | null
+    }
+  }
 }
 
 export type UpdateTrustCenterMutationVariables = Exact<{

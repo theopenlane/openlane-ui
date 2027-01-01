@@ -3,7 +3,7 @@ import { Card, CardContent } from '@theopenlane/ui/cardpanel'
 import { Input } from '@theopenlane/ui/input'
 import { Textarea } from '@theopenlane/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@theopenlane/ui/select'
-import { formatDate } from '@/utils/date'
+import { formatDate, formatDateOnly } from '@/utils/date'
 import { type ServiceOverviewFormValues, type ServicesFormValues } from '../services-schema'
 import { DateInput } from '../../shared/date-input'
 import {
@@ -114,7 +114,7 @@ export const ServiceOverviewSection = ({ isReadOnly, setting, previewSetting }: 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <SettingField label="Next ongoing certification date" fedramp="overview.nextOngoingCertificationDate">
               {isReadOnly ? (
-                <SettingValue value={formatDate(published.nextOngoingCertificationDate, '')} />
+                <SettingValue value={formatDateOnly(published.nextOngoingCertificationDate, '')} />
               ) : (
                 <Controller control={control} name="overview.nextOngoingCertificationDate" render={({ field }) => <DateInput name={field.name} value={field.value} onChange={field.onChange} />} />
               )}

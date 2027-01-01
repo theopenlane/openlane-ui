@@ -86,8 +86,17 @@ export const SettingSectionPage = <TForm extends FieldValues>({ heading, href, m
   const isComparable = !!publishedValues && !!previewValues
   const hasPreviewChanges = isComparable && !isDeepEqual(publishedValues, previewValues)
 
-  const toFullInput = (values: TForm): UpdateTrustCenterSettingInput =>
-    (Object.keys(fieldInputs) as Extract<keyof TForm, string>[]).reduce<UpdateTrustCenterSettingInput>((input, name) => ({ ...input, ...fieldInputs[name](values[name]) }), {})
+  // toChangedInput is the input for the fields whose values differ from what a setting already holds
+  const toChangedInput = (values: TForm, current: TForm | null): UpdateTrustCenterSettingInput =>
+    (Object.keys(fieldInputs) as Extract<keyof TForm, string>[])
+      .filter((name) => !current || !isDeepEqual(values[name], current[name]))
+      .reduce<UpdateTrustCenterSettingInput>((input, name) => ({ ...input, ...fieldInputs[name](values[name]) }), {})
+
+  const updateChanged = async (id: string, values: TForm, current: TForm | null) => {
+    const input = toChangedInput(values, current)
+
+    return Object.keys(input).length === 0 || (await updateTrustCenterSetting({ id, input }))
+  }
 
   const savePreview = async (values: TForm) => {
     if (!previewSetting?.id) return
@@ -105,21 +114,19 @@ export const SettingSectionPage = <TForm extends FieldValues>({ heading, href, m
   const publish = async (values: TForm) => {
     if (!setting?.id) return
 
-    const input = toFullInput(values)
-    const published = await updateTrustCenterSetting({ id: setting.id, input })
+    const published = await updateChanged(setting.id, values, publishedValues)
     if (!published) return
 
-    if (previewSetting?.id) {
-      const mirrored = await updateTrustCenterSetting({ id: previewSetting.id, input })
-      if (!mirrored) return
-    }
-    reset(values)
+    // the live site has changed, a failed preview update leaves the form dirty to save again
     setIsConfirmationDialogOpen(false)
+    if (previewSetting?.id && !(await updateChanged(previewSetting.id, values, previewValues))) return
+
+    reset(values)
   }
 
   const handleRevert = () => {
     if (!previewSetting?.id || !publishedValues) return
-    updateTrustCenterSetting({ id: previewSetting.id, input: toFullInput(publishedValues) })
+    void updateChanged(previewSetting.id, publishedValues, previewValues)
   }
 
   if (isLoading) return <TrustCenterSkeleton />

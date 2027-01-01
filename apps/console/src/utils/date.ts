@@ -1,4 +1,4 @@
-import { differenceInCalendarDays, format, formatDistance, isPast, isToday, isTomorrow, isValid } from 'date-fns'
+import { differenceInCalendarDays, format, formatDistance, isPast, isToday, isTomorrow, isValid, parse } from 'date-fns'
 import { tzOffset } from '@date-fns/tz'
 
 export const MS_PER_DAY = 24 * 60 * 60 * 1000
@@ -27,6 +27,26 @@ const formatDate = (date: string | null | undefined, empty?: string): string => 
 }
 
 export { formatDate }
+
+const DATE_ONLY_FORMAT = 'yyyy-MM-dd'
+export const DATE_ONLY_LENGTH = DATE_ONLY_FORMAT.length
+
+// parseDateOnly reads the day of a stored date as a local date, so a date without a time is the same day in every time zone
+export const parseDateOnly = (value: string | null | undefined): Date | null => {
+  const parsed = parse((value ?? '').slice(0, DATE_ONLY_LENGTH), DATE_ONLY_FORMAT, new Date())
+
+  return isValid(parsed) ? parsed : null
+}
+
+// toDateOnly writes the day picked, without a time
+export const toDateOnly = (date: Date): string => format(date, DATE_ONLY_FORMAT)
+
+// formatDateOnly formats the day of a stored date, see formatDate for a date with a time
+export const formatDateOnly = (value: string | null | undefined, empty?: string): string => {
+  const parsed = parseDateOnly(value)
+
+  return parsed ? format(parsed, 'MMMM d, yyyy') : dateFallback(empty)
+}
 
 const formatMonthYear = (date: string | null | undefined, empty?: string): string => {
   if (!date || !isValid(new Date(date))) {

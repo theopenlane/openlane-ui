@@ -1,7 +1,7 @@
 import { Building2, Calendar, CircleDot, FileText, Mail } from 'lucide-react'
 import { type ColumnDef } from '@theopenlane/ui/table-types'
 import { Badge } from '@theopenlane/ui/badge'
-import { AccessEventAccessEventAction, AccessEventOrderField, OrderDirection, type AccessEventWhereInput } from '@repo/codegen/src/schema'
+import { AccessEventAccessEventAction, AccessEventOrderField, ExportExportFormat, ExportExportType, OrderDirection, type AccessEventWhereInput } from '@repo/codegen/src/schema'
 import { enumValuesToOptions, getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
 import { type AccessEventNode } from '@/lib/graphql-hooks/access-event'
 import { defineFilterFields } from '@/types'
@@ -11,7 +11,14 @@ const AGENCY_FILTER_KEY = 'grantAgency'
 
 export const ACCESS_EVENT_ORDER = [{ field: AccessEventOrderField.occurred_at, direction: OrderDirection.DESC }]
 
-export const ACCESS_EVENT_EXPORT_FIELDS = [
+export const ACCESS_EVENT_SORT_FIELDS = [
+  { key: AccessEventOrderField.occurred_at, label: 'Time' },
+  { key: AccessEventOrderField.subject_email, label: 'Email' },
+  { key: AccessEventOrderField.action, label: 'Action' },
+  { key: AccessEventOrderField.resource_type, label: 'Resource Type' },
+]
+
+const ACCESS_EVENT_EXPORT_FIELDS = [
   'occurredAt',
   'action',
   'subjectName',
@@ -27,6 +34,14 @@ export const ACCESS_EVENT_EXPORT_FIELDS = [
   'eventID',
 ]
 
+// accessEventExport is the CSV export of the access events a filter matches
+export const accessEventExport = (where: AccessEventWhereInput) => ({
+  exportType: ExportExportType.ACCESS_EVENT,
+  filters: JSON.stringify(where),
+  fields: ACCESS_EVENT_EXPORT_FIELDS,
+  format: ExportExportFormat.CSV,
+})
+
 const occurredAtColumn: ColumnDef<AccessEventNode> = {
   accessorKey: 'occurredAt',
   header: 'Time',
@@ -36,10 +51,10 @@ const occurredAtColumn: ColumnDef<AccessEventNode> = {
 
 const eventDetailColumns: ColumnDef<AccessEventNode>[] = [
   { accessorKey: 'action', header: 'Action', cell: ({ row }) => <Badge variant="document">{getEnumLabel(row.original.action)}</Badge>, size: 110 },
-  { accessorKey: 'resourceType', header: 'Resource type', cell: ({ row }) => row.original.resourceType || '-', size: 150 },
+  { accessorKey: 'resourceType', header: 'Resource Type', cell: ({ row }) => row.original.resourceType || '-', size: 150 },
   { accessorKey: 'resourcePath', header: 'Resource', cell: ({ row }) => row.original.resourcePath || row.original.resourceID || '-', size: 240 },
-  { accessorKey: 'ipAddress', header: 'IP address', cell: ({ row }) => row.original.ipAddress || '-', size: 140 },
-  { accessorKey: 'userAgent', header: 'User agent', cell: ({ row }) => row.original.userAgent || '-', size: 260 },
+  { accessorKey: 'ipAddress', header: 'IP Address', cell: ({ row }) => row.original.ipAddress || '-', size: 140 },
+  { accessorKey: 'userAgent', header: 'User Agent', cell: ({ row }) => row.original.userAgent || '-', size: 260 },
 ]
 
 export const ACCESS_GRANT_EVENT_COLUMNS: ColumnDef<AccessEventNode>[] = [occurredAtColumn, ...eventDetailColumns]
@@ -68,7 +83,7 @@ export const accessEventFilterFields = defineFilterFields<AccessEventWhereInput,
   },
   {
     key: 'resourceTypeContainsFold',
-    label: 'Resource type',
+    label: 'Resource Type',
     type: 'text',
     icon: FileText,
   },

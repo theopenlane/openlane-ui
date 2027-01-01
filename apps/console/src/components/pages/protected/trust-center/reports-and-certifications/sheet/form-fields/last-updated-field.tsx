@@ -1,7 +1,7 @@
 'use client'
 import { Controller, useFormContext } from 'react-hook-form'
 import { Label } from '@theopenlane/ui/label'
-import { formatDate } from '@/utils/date'
+import { formatDateOnly } from '@/utils/date'
 import { DateInput } from '../../../shared/date-input'
 
 interface Props {
@@ -20,7 +20,7 @@ export const LastUpdatedField = ({ isEditing }: Props) => {
           <p className="text-xs text-muted-foreground">Optional. The date the document itself was last revised.</p>
         </>
       ) : (
-        <p className="text-base text-muted-foreground mt-1">{formatDate(watch('lastUpdated'), '—')}</p>
+        <p className="text-base text-muted-foreground mt-1">{formatDateOnly(watch('lastUpdated'), '—')}</p>
       )}
     </div>
   )

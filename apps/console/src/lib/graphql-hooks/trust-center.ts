@@ -216,6 +216,8 @@ type UseGetTrustCenterPostsArgs = {
   enabled?: boolean
 }
 
+export type TrustCenterPostNode = NonNullable<NonNullable<NonNullable<NonNullable<GetTrustCenterPostsQuery['trustCenter']>['posts']['edges']>[number]>['node']>
+
 export const useGetTrustCenterPosts = ({ enabled = true }: UseGetTrustCenterPostsArgs = {}) => {
   const { client } = useGraphQLClient()
   const { trustCenter, isPending: isTrustCenterPending, error: trustCenterError } = useGetTrustCenter()

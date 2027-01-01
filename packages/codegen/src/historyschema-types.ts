@@ -34,8 +34,14 @@ export interface Scalars {
    * the audit history resolvers
    */
   Change: { input: any; output: any }
+  /** ChangeNotice JSON object */
+  ChangeNotice: { input: any; output: any }
   /** Channel notifications will be sent to including in-app, slack, etc */
   Channel: { input: any; output: any }
+  /** ControlClassRequirement JSON object */
+  ControlClassRequirement: { input: any; output: any }
+  /** ControlRequirementDetails JSON object */
+  ControlRequirementDetails: { input: any; output: any }
   /** CredentialSet is a json of of credential keys that are used to authenticate to a third party */
   CredentialSet: { input: any; output: any }
   /**
@@ -45,6 +51,24 @@ export interface Scalars {
   Cursor: { input: any; output: any }
   /** DateTime allows clients to use multiple time/date formats ( 2006-01-10 or 2025-04-28T04:00:00Z ) */
   DateTime: { input: string; output: string }
+  /** EnrichmentCompany JSON object */
+  EnrichmentCompany: { input: any; output: any }
+  /** EnrichmentCompliance JSON object */
+  EnrichmentCompliance: { input: any; output: any }
+  /** EnrichmentContact JSON object */
+  EnrichmentContact: { input: any; output: any }
+  /** EnrichmentContract JSON object */
+  EnrichmentContract: { input: any; output: any }
+  /** EnrichmentDependency JSON object */
+  EnrichmentDependency: { input: any; output: any }
+  /** EnrichmentDocument JSON object */
+  EnrichmentDocument: { input: any; output: any }
+  /** EnrichmentLink JSON object */
+  EnrichmentLink: { input: any; output: any }
+  /** EnrichmentProduct JSON object */
+  EnrichmentProduct: { input: any; output: any }
+  /** EnrichmentSecurity JSON object */
+  EnrichmentSecurity: { input: any; output: any }
   /** The EvidenceRequests scalar type that represents documents or artifacts that can be collected to demonstrate compliance with a control */
   EvidenceRequests: { input: any; output: any }
   /** The `ExampleEvidence` scalar type represents example evidence that can be used to satisfy the control */
@@ -63,6 +87,8 @@ export interface Scalars {
   JobConfiguration: { input: any; output: any }
   /** The builtin Map type */
   Map: { input: any; output: any }
+  /** PortProtocol JSON object */
+  PortProtocol: { input: any; output: any }
   /** The `Price` scalar type represents a monetary value for a subscription, including the numerical amount, the interval of recurrence and the currency to be charged in (e.g. USD) */
   Price: { input: any; output: any }
   /** The `Reference` represents are links to external sources that can be used to gain more information about the control */
@@ -76,13 +102,23 @@ export interface Scalars {
    * This scalar is used to track SSO verification times for organizations in the context of token authorization.
    */
   SSOAuthorizationMap: { input: any; output: any }
+  /** StandardDefinition JSON object */
+  StandardDefinition: { input: any; output: any }
   /** TemplateProjectionConfig describes how submitted template document data is projected into typed records. */
   TemplateProjectionConfig: { input: any; output: any }
   /** The TestingProcedures scalar type that represents steps to take to test a control; they can come directly from the control source or pulled from external sources */
   TestingProcedures: { input: any; output: any }
   /** The builtin Time type */
   Time: { input: any; output: any }
+  /** TrustCenterContact JSON object */
+  TrustCenterContact: { input: any; output: any }
   TrustCenterNDARequestSetting: { input: any; output: any }
+  /** TrustCenterService JSON object */
+  TrustCenterService: { input: any; output: any }
+  /** TrustCenterServiceOverview JSON object */
+  TrustCenterServiceOverview: { input: any; output: any }
+  /** TrustCenterUpdateType is a kind of update posted to a trust center and offered to its subscribers */
+  TrustCenterUpdateType: { input: any; output: any }
   /**
    * The `Upload` scalar type represents a file upload.
    * This scalar is typically used to handle file uploads in GraphQL mutations.
@@ -94,6 +130,8 @@ export interface Scalars {
   VendorScoringQuestionsConfig: { input: TVendorScoringQuestionsConfig; output: TVendorScoringQuestionsConfig }
   /** VersionBump allows a revision to automatically be bumped based on "Major", "Minor", "Patch", or "Draft" */
   VersionBump: { input: any; output: any }
+  /** VulnerabilityImpactAssessment JSON object */
+  VulnerabilityImpactAssessment: { input: any; output: any }
   /** WorkflowAssignmentApproval captures structured metadata for workflow assignment approvals. */
   WorkflowAssignmentApproval: { input: any; output: any }
   /** WorkflowAssignmentInvalidation captures details when an approval is invalidated. */
@@ -381,9 +419,473 @@ export interface ApiTokenWhereInput {
   updatedByNotNil?: InputMaybe<Scalars['Boolean']['input']>
 }
 
+export interface AccessEvent extends Node {
+  __typename?: 'AccessEvent'
+  /** access grant served under */
+  accessGrant?: Maybe<AccessGrant>
+  /** access grant served under */
+  accessGrantID?: Maybe<Scalars['ID']['output']>
+  /** action taken */
+  action: AccessEventAccessEventAction
+  createdAt?: Maybe<Scalars['Time']['output']>
+  createdBy?: Maybe<Scalars['String']['output']>
+  /** identifier assigned where the access was served */
+  eventID?: Maybe<Scalars['String']['output']>
+  /** file downloaded */
+  fileID?: Maybe<Scalars['String']['output']>
+  /** host the request arrived on */
+  host?: Maybe<Scalars['String']['output']>
+  id: Scalars['ID']['output']
+  /** id of the integration run that last wrote this record */
+  integrationRunID?: Maybe<Scalars['String']['output']>
+  integrationRuns: IntegrationRunConnection
+  /** client address */
+  ipAddress?: Maybe<Scalars['String']['output']>
+  /** id of the integration installation managing the record, empty when the record is unclaimed */
+  managedBy?: Maybe<Scalars['String']['output']>
+  /** when the access was served */
+  occurredAt: Scalars['Time']['output']
+  owner?: Maybe<Organization>
+  /** the organization id that owns the object */
+  ownerID?: Maybe<Scalars['ID']['output']>
+  /** id of content served */
+  resourceID?: Maybe<Scalars['String']['output']>
+  /** request path */
+  resourcePath?: Maybe<Scalars['String']['output']>
+  /** type of content served */
+  resourceType?: Maybe<Scalars['String']['output']>
+  /** canonical id of the integration definition that created or last enriched the record */
+  sourceDefinitionID?: Maybe<Scalars['String']['output']>
+  /** integration definition version recorded when the record was created or last enriched */
+  sourceDefinitionVersion?: Maybe<Scalars['String']['output']>
+  /** stable identifier of the external system instance the record was sourced from */
+  sourceInstanceID?: Maybe<Scalars['String']['output']>
+  /** key grouping the records runtime ingest wrote from one named source */
+  sourceKey?: Maybe<Scalars['String']['output']>
+  /** caller email */
+  subjectEmail?: Maybe<Scalars['String']['output']>
+  /** caller id */
+  subjectID?: Maybe<Scalars['String']['output']>
+  /** caller name */
+  subjectName?: Maybe<Scalars['String']['output']>
+  /** id of the credential presented */
+  tokenID?: Maybe<Scalars['String']['output']>
+  /** trust center served from */
+  trustCenter?: Maybe<TrustCenter>
+  /** trust center served from */
+  trustCenterID?: Maybe<Scalars['ID']['output']>
+  updatedAt?: Maybe<Scalars['Time']['output']>
+  updatedBy?: Maybe<Scalars['String']['output']>
+  /** the real user acting through an impersonation session when the record was last mutated, if any */
+  updatedByImpersonator?: Maybe<Scalars['String']['output']>
+  /** client user agent */
+  userAgent?: Maybe<Scalars['String']['output']>
+}
+
+export interface AccessEventIntegrationRunsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<IntegrationRunOrder>
+  where?: InputMaybe<IntegrationRunWhereInput>
+}
+
+/** AccessEventAccessEventAction is enum for the field action */
+export enum AccessEventAccessEventAction {
+  DOWNLOAD = 'DOWNLOAD',
+  LIST = 'LIST',
+  VIEW = 'VIEW',
+}
+
+/** A connection to a list of items. */
+export interface AccessEventConnection {
+  __typename?: 'AccessEventConnection'
+  /** A list of edges. */
+  edges?: Maybe<Array<Maybe<AccessEventEdge>>>
+  /** Information to aid in pagination. */
+  pageInfo: PageInfo
+  /** Identifies the total count of items in the connection. */
+  totalCount: Scalars['Int']['output']
+}
+
+/** An edge in a connection. */
+export interface AccessEventEdge {
+  __typename?: 'AccessEventEdge'
+  /** A cursor for use in pagination. */
+  cursor: Scalars['Cursor']['output']
+  /** The item at the end of the edge. */
+  node?: Maybe<AccessEvent>
+}
+
+/** Ordering options for AccessEvent connections */
+export interface AccessEventOrder {
+  /** The ordering direction. */
+  direction?: OrderDirection
+  /** The field by which to order AccessEvents. */
+  field: AccessEventOrderField
+}
+
+/** Properties by which AccessEvent connections can be ordered. */
+export enum AccessEventOrderField {
+  action = 'action',
+  created_at = 'created_at',
+  occurred_at = 'occurred_at',
+  resource_type = 'resource_type',
+  subject_email = 'subject_email',
+  updated_at = 'updated_at',
+}
+
+/**
+ * AccessEventWhereInput is used for filtering AccessEvent objects.
+ * Input was generated by ent.
+ */
+export interface AccessEventWhereInput {
+  /** access_grant_id field predicates */
+  accessGrantID?: InputMaybe<Scalars['ID']['input']>
+  accessGrantIDContains?: InputMaybe<Scalars['ID']['input']>
+  accessGrantIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  accessGrantIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  accessGrantIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  accessGrantIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  accessGrantIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  accessGrantIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  accessGrantIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  accessGrantIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  accessGrantIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** action field predicates */
+  action?: InputMaybe<AccessEventAccessEventAction>
+  actionIn?: InputMaybe<Array<AccessEventAccessEventAction>>
+  actionNEQ?: InputMaybe<AccessEventAccessEventAction>
+  actionNotIn?: InputMaybe<Array<AccessEventAccessEventAction>>
+  and?: InputMaybe<Array<AccessEventWhereInput>>
+  /** created_at field predicates */
+  createdAt?: InputMaybe<Scalars['Time']['input']>
+  createdAtGT?: InputMaybe<Scalars['Time']['input']>
+  createdAtGTE?: InputMaybe<Scalars['Time']['input']>
+  createdAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  createdAtLT?: InputMaybe<Scalars['Time']['input']>
+  createdAtLTE?: InputMaybe<Scalars['Time']['input']>
+  createdAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** created_by field predicates */
+  createdBy?: InputMaybe<Scalars['String']['input']>
+  createdByContains?: InputMaybe<Scalars['String']['input']>
+  createdByContainsFold?: InputMaybe<Scalars['String']['input']>
+  createdByEqualFold?: InputMaybe<Scalars['String']['input']>
+  createdByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  createdByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  createdByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  createdByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  createdByNEQ?: InputMaybe<Scalars['String']['input']>
+  createdByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  createdByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** event_id field predicates */
+  eventID?: InputMaybe<Scalars['String']['input']>
+  eventIDContains?: InputMaybe<Scalars['String']['input']>
+  eventIDContainsFold?: InputMaybe<Scalars['String']['input']>
+  eventIDEqualFold?: InputMaybe<Scalars['String']['input']>
+  eventIDHasPrefix?: InputMaybe<Scalars['String']['input']>
+  eventIDHasSuffix?: InputMaybe<Scalars['String']['input']>
+  eventIDIn?: InputMaybe<Array<Scalars['String']['input']>>
+  eventIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  eventIDNEQ?: InputMaybe<Scalars['String']['input']>
+  eventIDNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  eventIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** file_id field predicates */
+  fileID?: InputMaybe<Scalars['String']['input']>
+  fileIDContains?: InputMaybe<Scalars['String']['input']>
+  fileIDContainsFold?: InputMaybe<Scalars['String']['input']>
+  fileIDEqualFold?: InputMaybe<Scalars['String']['input']>
+  fileIDHasPrefix?: InputMaybe<Scalars['String']['input']>
+  fileIDHasSuffix?: InputMaybe<Scalars['String']['input']>
+  fileIDIn?: InputMaybe<Array<Scalars['String']['input']>>
+  fileIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  fileIDNEQ?: InputMaybe<Scalars['String']['input']>
+  fileIDNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  fileIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** access_grant edge predicates */
+  hasAccessGrant?: InputMaybe<Scalars['Boolean']['input']>
+  hasAccessGrantWith?: InputMaybe<Array<AccessGrantWhereInput>>
+  /** integration_runs edge predicates */
+  hasIntegrationRuns?: InputMaybe<Scalars['Boolean']['input']>
+  hasIntegrationRunsWith?: InputMaybe<Array<IntegrationRunWhereInput>>
+  /** owner edge predicates */
+  hasOwner?: InputMaybe<Scalars['Boolean']['input']>
+  hasOwnerWith?: InputMaybe<Array<OrganizationWhereInput>>
+  /** trust_center edge predicates */
+  hasTrustCenter?: InputMaybe<Scalars['Boolean']['input']>
+  hasTrustCenterWith?: InputMaybe<Array<TrustCenterWhereInput>>
+  /** host field predicates */
+  host?: InputMaybe<Scalars['String']['input']>
+  hostContains?: InputMaybe<Scalars['String']['input']>
+  hostContainsFold?: InputMaybe<Scalars['String']['input']>
+  hostEqualFold?: InputMaybe<Scalars['String']['input']>
+  hostHasPrefix?: InputMaybe<Scalars['String']['input']>
+  hostHasSuffix?: InputMaybe<Scalars['String']['input']>
+  hostIn?: InputMaybe<Array<Scalars['String']['input']>>
+  hostIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  hostNEQ?: InputMaybe<Scalars['String']['input']>
+  hostNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  hostNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** id field predicates */
+  id?: InputMaybe<Scalars['ID']['input']>
+  idContainsFold?: InputMaybe<Scalars['ID']['input']>
+  idEqualFold?: InputMaybe<Scalars['ID']['input']>
+  idIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  idNEQ?: InputMaybe<Scalars['ID']['input']>
+  idNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** integration_run_id field predicates */
+  integrationRunID?: InputMaybe<Scalars['String']['input']>
+  integrationRunIDContains?: InputMaybe<Scalars['String']['input']>
+  integrationRunIDContainsFold?: InputMaybe<Scalars['String']['input']>
+  integrationRunIDEqualFold?: InputMaybe<Scalars['String']['input']>
+  integrationRunIDHasPrefix?: InputMaybe<Scalars['String']['input']>
+  integrationRunIDHasSuffix?: InputMaybe<Scalars['String']['input']>
+  integrationRunIDIn?: InputMaybe<Array<Scalars['String']['input']>>
+  integrationRunIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  integrationRunIDNEQ?: InputMaybe<Scalars['String']['input']>
+  integrationRunIDNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  integrationRunIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** ip_address field predicates */
+  ipAddress?: InputMaybe<Scalars['String']['input']>
+  ipAddressContains?: InputMaybe<Scalars['String']['input']>
+  ipAddressContainsFold?: InputMaybe<Scalars['String']['input']>
+  ipAddressEqualFold?: InputMaybe<Scalars['String']['input']>
+  ipAddressHasPrefix?: InputMaybe<Scalars['String']['input']>
+  ipAddressHasSuffix?: InputMaybe<Scalars['String']['input']>
+  ipAddressIn?: InputMaybe<Array<Scalars['String']['input']>>
+  ipAddressIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  ipAddressNEQ?: InputMaybe<Scalars['String']['input']>
+  ipAddressNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  ipAddressNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** managed_by field predicates */
+  managedBy?: InputMaybe<Scalars['String']['input']>
+  managedByContains?: InputMaybe<Scalars['String']['input']>
+  managedByContainsFold?: InputMaybe<Scalars['String']['input']>
+  managedByEqualFold?: InputMaybe<Scalars['String']['input']>
+  managedByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  managedByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  managedByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  managedByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  managedByNEQ?: InputMaybe<Scalars['String']['input']>
+  managedByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  managedByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  not?: InputMaybe<AccessEventWhereInput>
+  /** occurred_at field predicates */
+  occurredAt?: InputMaybe<Scalars['Time']['input']>
+  occurredAtGT?: InputMaybe<Scalars['Time']['input']>
+  occurredAtGTE?: InputMaybe<Scalars['Time']['input']>
+  occurredAtLT?: InputMaybe<Scalars['Time']['input']>
+  occurredAtLTE?: InputMaybe<Scalars['Time']['input']>
+  or?: InputMaybe<Array<AccessEventWhereInput>>
+  /** owner_id field predicates */
+  ownerID?: InputMaybe<Scalars['ID']['input']>
+  ownerIDContains?: InputMaybe<Scalars['ID']['input']>
+  ownerIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  ownerIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  ownerIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  ownerIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  ownerIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  ownerIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  ownerIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  ownerIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  ownerIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** resource_id field predicates */
+  resourceID?: InputMaybe<Scalars['String']['input']>
+  resourceIDContains?: InputMaybe<Scalars['String']['input']>
+  resourceIDContainsFold?: InputMaybe<Scalars['String']['input']>
+  resourceIDEqualFold?: InputMaybe<Scalars['String']['input']>
+  resourceIDHasPrefix?: InputMaybe<Scalars['String']['input']>
+  resourceIDHasSuffix?: InputMaybe<Scalars['String']['input']>
+  resourceIDIn?: InputMaybe<Array<Scalars['String']['input']>>
+  resourceIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  resourceIDNEQ?: InputMaybe<Scalars['String']['input']>
+  resourceIDNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  resourceIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** resource_path field predicates */
+  resourcePath?: InputMaybe<Scalars['String']['input']>
+  resourcePathContains?: InputMaybe<Scalars['String']['input']>
+  resourcePathContainsFold?: InputMaybe<Scalars['String']['input']>
+  resourcePathEqualFold?: InputMaybe<Scalars['String']['input']>
+  resourcePathHasPrefix?: InputMaybe<Scalars['String']['input']>
+  resourcePathHasSuffix?: InputMaybe<Scalars['String']['input']>
+  resourcePathIn?: InputMaybe<Array<Scalars['String']['input']>>
+  resourcePathIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  resourcePathNEQ?: InputMaybe<Scalars['String']['input']>
+  resourcePathNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  resourcePathNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** resource_type field predicates */
+  resourceType?: InputMaybe<Scalars['String']['input']>
+  resourceTypeContains?: InputMaybe<Scalars['String']['input']>
+  resourceTypeContainsFold?: InputMaybe<Scalars['String']['input']>
+  resourceTypeEqualFold?: InputMaybe<Scalars['String']['input']>
+  resourceTypeHasPrefix?: InputMaybe<Scalars['String']['input']>
+  resourceTypeHasSuffix?: InputMaybe<Scalars['String']['input']>
+  resourceTypeIn?: InputMaybe<Array<Scalars['String']['input']>>
+  resourceTypeIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  resourceTypeNEQ?: InputMaybe<Scalars['String']['input']>
+  resourceTypeNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  resourceTypeNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** source_definition_id field predicates */
+  sourceDefinitionID?: InputMaybe<Scalars['String']['input']>
+  sourceDefinitionIDContains?: InputMaybe<Scalars['String']['input']>
+  sourceDefinitionIDContainsFold?: InputMaybe<Scalars['String']['input']>
+  sourceDefinitionIDEqualFold?: InputMaybe<Scalars['String']['input']>
+  sourceDefinitionIDHasPrefix?: InputMaybe<Scalars['String']['input']>
+  sourceDefinitionIDHasSuffix?: InputMaybe<Scalars['String']['input']>
+  sourceDefinitionIDIn?: InputMaybe<Array<Scalars['String']['input']>>
+  sourceDefinitionIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  sourceDefinitionIDNEQ?: InputMaybe<Scalars['String']['input']>
+  sourceDefinitionIDNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  sourceDefinitionIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** source_definition_version field predicates */
+  sourceDefinitionVersion?: InputMaybe<Scalars['String']['input']>
+  sourceDefinitionVersionContains?: InputMaybe<Scalars['String']['input']>
+  sourceDefinitionVersionContainsFold?: InputMaybe<Scalars['String']['input']>
+  sourceDefinitionVersionEqualFold?: InputMaybe<Scalars['String']['input']>
+  sourceDefinitionVersionHasPrefix?: InputMaybe<Scalars['String']['input']>
+  sourceDefinitionVersionHasSuffix?: InputMaybe<Scalars['String']['input']>
+  sourceDefinitionVersionIn?: InputMaybe<Array<Scalars['String']['input']>>
+  sourceDefinitionVersionIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  sourceDefinitionVersionNEQ?: InputMaybe<Scalars['String']['input']>
+  sourceDefinitionVersionNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  sourceDefinitionVersionNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** source_instance_id field predicates */
+  sourceInstanceID?: InputMaybe<Scalars['String']['input']>
+  sourceInstanceIDContains?: InputMaybe<Scalars['String']['input']>
+  sourceInstanceIDContainsFold?: InputMaybe<Scalars['String']['input']>
+  sourceInstanceIDEqualFold?: InputMaybe<Scalars['String']['input']>
+  sourceInstanceIDHasPrefix?: InputMaybe<Scalars['String']['input']>
+  sourceInstanceIDHasSuffix?: InputMaybe<Scalars['String']['input']>
+  sourceInstanceIDIn?: InputMaybe<Array<Scalars['String']['input']>>
+  sourceInstanceIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  sourceInstanceIDNEQ?: InputMaybe<Scalars['String']['input']>
+  sourceInstanceIDNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  sourceInstanceIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** source_key field predicates */
+  sourceKey?: InputMaybe<Scalars['String']['input']>
+  sourceKeyContains?: InputMaybe<Scalars['String']['input']>
+  sourceKeyContainsFold?: InputMaybe<Scalars['String']['input']>
+  sourceKeyEqualFold?: InputMaybe<Scalars['String']['input']>
+  sourceKeyHasPrefix?: InputMaybe<Scalars['String']['input']>
+  sourceKeyHasSuffix?: InputMaybe<Scalars['String']['input']>
+  sourceKeyIn?: InputMaybe<Array<Scalars['String']['input']>>
+  sourceKeyIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  sourceKeyNEQ?: InputMaybe<Scalars['String']['input']>
+  sourceKeyNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  sourceKeyNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** subject_email field predicates */
+  subjectEmail?: InputMaybe<Scalars['String']['input']>
+  subjectEmailContains?: InputMaybe<Scalars['String']['input']>
+  subjectEmailContainsFold?: InputMaybe<Scalars['String']['input']>
+  subjectEmailEqualFold?: InputMaybe<Scalars['String']['input']>
+  subjectEmailHasPrefix?: InputMaybe<Scalars['String']['input']>
+  subjectEmailHasSuffix?: InputMaybe<Scalars['String']['input']>
+  subjectEmailIn?: InputMaybe<Array<Scalars['String']['input']>>
+  subjectEmailIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  subjectEmailNEQ?: InputMaybe<Scalars['String']['input']>
+  subjectEmailNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  subjectEmailNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** subject_id field predicates */
+  subjectID?: InputMaybe<Scalars['String']['input']>
+  subjectIDContains?: InputMaybe<Scalars['String']['input']>
+  subjectIDContainsFold?: InputMaybe<Scalars['String']['input']>
+  subjectIDEqualFold?: InputMaybe<Scalars['String']['input']>
+  subjectIDHasPrefix?: InputMaybe<Scalars['String']['input']>
+  subjectIDHasSuffix?: InputMaybe<Scalars['String']['input']>
+  subjectIDIn?: InputMaybe<Array<Scalars['String']['input']>>
+  subjectIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  subjectIDNEQ?: InputMaybe<Scalars['String']['input']>
+  subjectIDNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  subjectIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** subject_name field predicates */
+  subjectName?: InputMaybe<Scalars['String']['input']>
+  subjectNameContains?: InputMaybe<Scalars['String']['input']>
+  subjectNameContainsFold?: InputMaybe<Scalars['String']['input']>
+  subjectNameEqualFold?: InputMaybe<Scalars['String']['input']>
+  subjectNameHasPrefix?: InputMaybe<Scalars['String']['input']>
+  subjectNameHasSuffix?: InputMaybe<Scalars['String']['input']>
+  subjectNameIn?: InputMaybe<Array<Scalars['String']['input']>>
+  subjectNameIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  subjectNameNEQ?: InputMaybe<Scalars['String']['input']>
+  subjectNameNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  subjectNameNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** token_id field predicates */
+  tokenID?: InputMaybe<Scalars['String']['input']>
+  tokenIDContains?: InputMaybe<Scalars['String']['input']>
+  tokenIDContainsFold?: InputMaybe<Scalars['String']['input']>
+  tokenIDEqualFold?: InputMaybe<Scalars['String']['input']>
+  tokenIDHasPrefix?: InputMaybe<Scalars['String']['input']>
+  tokenIDHasSuffix?: InputMaybe<Scalars['String']['input']>
+  tokenIDIn?: InputMaybe<Array<Scalars['String']['input']>>
+  tokenIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  tokenIDNEQ?: InputMaybe<Scalars['String']['input']>
+  tokenIDNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  tokenIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** trust_center_id field predicates */
+  trustCenterID?: InputMaybe<Scalars['ID']['input']>
+  trustCenterIDContains?: InputMaybe<Scalars['ID']['input']>
+  trustCenterIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  trustCenterIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  trustCenterIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  trustCenterIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  trustCenterIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  trustCenterIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  trustCenterIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  trustCenterIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  trustCenterIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** updated_at field predicates */
+  updatedAt?: InputMaybe<Scalars['Time']['input']>
+  updatedAtGT?: InputMaybe<Scalars['Time']['input']>
+  updatedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  updatedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedAtLT?: InputMaybe<Scalars['Time']['input']>
+  updatedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  updatedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** updated_by field predicates */
+  updatedBy?: InputMaybe<Scalars['String']['input']>
+  updatedByContains?: InputMaybe<Scalars['String']['input']>
+  updatedByContainsFold?: InputMaybe<Scalars['String']['input']>
+  updatedByEqualFold?: InputMaybe<Scalars['String']['input']>
+  updatedByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  updatedByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  /** updated_by_impersonator field predicates */
+  updatedByImpersonator?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorContains?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorContainsFold?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorEqualFold?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorHasPrefix?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorHasSuffix?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByImpersonatorIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByImpersonatorNEQ?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByImpersonatorNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByNEQ?: InputMaybe<Scalars['String']['input']>
+  updatedByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** user_agent field predicates */
+  userAgent?: InputMaybe<Scalars['String']['input']>
+  userAgentContains?: InputMaybe<Scalars['String']['input']>
+  userAgentContainsFold?: InputMaybe<Scalars['String']['input']>
+  userAgentEqualFold?: InputMaybe<Scalars['String']['input']>
+  userAgentHasPrefix?: InputMaybe<Scalars['String']['input']>
+  userAgentHasSuffix?: InputMaybe<Scalars['String']['input']>
+  userAgentIn?: InputMaybe<Array<Scalars['String']['input']>>
+  userAgentIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  userAgentNEQ?: InputMaybe<Scalars['String']['input']>
+  userAgentNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  userAgentNotNil?: InputMaybe<Scalars['Boolean']['input']>
+}
+
 export interface AccessGrant extends Node {
   __typename?: 'AccessGrant'
+  accessEvents: AccessEventConnection
   accessGrantDocuments: AccessGrantDocumentConnection
+  /** federal agency the email domain of the person is registered to, empty when it is not a federal domain */
+  agency?: Maybe<Scalars['String']['output']>
   /** when the person signed the agreement the grant requires */
   agreementSignedAt?: Maybe<Scalars['Time']['output']>
   /** how the grant was approved */
@@ -418,6 +920,8 @@ export interface AccessGrant extends Node {
   scope: AccessGrantAccessGrantScope
   /** status of the grant, set when the grant is approved, completed by a signed agreement, or revoked */
   status: AccessGrantAccessGrantStatus
+  /** organization within the agency the email domain of the person is registered to */
+  subAgency?: Maybe<Scalars['String']['output']>
   trustCenter?: Maybe<TrustCenter>
   trustCenterDocs: TrustCenterDocConnection
   /** ID of the trust center the grant belongs to, a credential issued for the grant only works for this trust center */
@@ -426,6 +930,15 @@ export interface AccessGrant extends Node {
   updatedBy?: Maybe<Scalars['String']['output']>
   /** the real user acting through an impersonation session when the record was last mutated, if any */
   updatedByImpersonator?: Maybe<Scalars['String']['output']>
+}
+
+export interface AccessGrantAccessEventsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<AccessEventOrder>>
+  where?: InputMaybe<AccessEventWhereInput>
 }
 
 export interface AccessGrantAccessGrantDocumentsArgs {
@@ -877,6 +1390,8 @@ export interface AccessGrantEdge {
 
 export interface AccessGrantHistory extends Node {
   __typename?: 'AccessGrantHistory'
+  /** federal agency the email domain of the person is registered to, empty when it is not a federal domain */
+  agency?: Maybe<Scalars['String']['output']>
   /** when the person signed the agreement the grant requires */
   agreementSignedAt?: Maybe<Scalars['Time']['output']>
   /** how the grant was approved */
@@ -911,6 +1426,8 @@ export interface AccessGrantHistory extends Node {
   scope: AccessGrantHistoryAccessGrantScope
   /** status of the grant, set when the grant is approved, completed by a signed agreement, or revoked */
   status: AccessGrantHistoryAccessGrantStatus
+  /** organization within the agency the email domain of the person is registered to */
+  subAgency?: Maybe<Scalars['String']['output']>
   /** ID of the trust center the grant belongs to, a credential issued for the grant only works for this trust center */
   trustCenterID?: Maybe<Scalars['String']['output']>
   updatedAt?: Maybe<Scalars['Time']['output']>
@@ -975,6 +1492,7 @@ export interface AccessGrantHistoryOrder {
 
 /** Properties by which AccessGrantHistory connections can be ordered. */
 export enum AccessGrantHistoryOrderField {
+  agency = 'agency',
   created_at = 'created_at',
   email = 'email',
   expires_at = 'expires_at',
@@ -1098,6 +1616,7 @@ export interface AccessGrantOrder {
 
 /** Properties by which AccessGrant connections can be ordered. */
 export enum AccessGrantOrderField {
+  agency = 'agency',
   created_at = 'created_at',
   email = 'email',
   expires_at = 'expires_at',
@@ -1118,6 +1637,18 @@ export interface AccessGrantUpdatePayload {
  * Input was generated by ent.
  */
 export interface AccessGrantWhereInput {
+  /** agency field predicates */
+  agency?: InputMaybe<Scalars['String']['input']>
+  agencyContains?: InputMaybe<Scalars['String']['input']>
+  agencyContainsFold?: InputMaybe<Scalars['String']['input']>
+  agencyEqualFold?: InputMaybe<Scalars['String']['input']>
+  agencyHasPrefix?: InputMaybe<Scalars['String']['input']>
+  agencyHasSuffix?: InputMaybe<Scalars['String']['input']>
+  agencyIn?: InputMaybe<Array<Scalars['String']['input']>>
+  agencyIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  agencyNEQ?: InputMaybe<Scalars['String']['input']>
+  agencyNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  agencyNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** agreement_signed_at field predicates */
   agreementSignedAt?: InputMaybe<Scalars['Time']['input']>
   agreementSignedAtGT?: InputMaybe<Scalars['Time']['input']>
@@ -1212,6 +1743,9 @@ export interface AccessGrantWhereInput {
   grantedByUserIDNEQ?: InputMaybe<Scalars['ID']['input']>
   grantedByUserIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
   grantedByUserIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** access_events edge predicates */
+  hasAccessEvents?: InputMaybe<Scalars['Boolean']['input']>
+  hasAccessEventsWith?: InputMaybe<Array<AccessEventWhereInput>>
   /** access_grant_documents edge predicates */
   hasAccessGrantDocuments?: InputMaybe<Scalars['Boolean']['input']>
   hasAccessGrantDocumentsWith?: InputMaybe<Array<AccessGrantDocumentWhereInput>>
@@ -1293,6 +1827,18 @@ export interface AccessGrantWhereInput {
   statusIn?: InputMaybe<Array<AccessGrantAccessGrantStatus>>
   statusNEQ?: InputMaybe<AccessGrantAccessGrantStatus>
   statusNotIn?: InputMaybe<Array<AccessGrantAccessGrantStatus>>
+  /** sub_agency field predicates */
+  subAgency?: InputMaybe<Scalars['String']['input']>
+  subAgencyContains?: InputMaybe<Scalars['String']['input']>
+  subAgencyContainsFold?: InputMaybe<Scalars['String']['input']>
+  subAgencyEqualFold?: InputMaybe<Scalars['String']['input']>
+  subAgencyHasPrefix?: InputMaybe<Scalars['String']['input']>
+  subAgencyHasSuffix?: InputMaybe<Scalars['String']['input']>
+  subAgencyIn?: InputMaybe<Array<Scalars['String']['input']>>
+  subAgencyIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  subAgencyNEQ?: InputMaybe<Scalars['String']['input']>
+  subAgencyNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  subAgencyNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** trust_center_id field predicates */
   trustCenterID?: InputMaybe<Scalars['ID']['input']>
   trustCenterIDContains?: InputMaybe<Scalars['ID']['input']>
@@ -1337,6 +1883,17 @@ export interface AccessGrantWhereInput {
   updatedByNEQ?: InputMaybe<Scalars['String']['input']>
   updatedByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   updatedByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+}
+
+/** Return response for confirmAccessRequest mutation */
+export interface AccessRequestConfirmPayload {
+  __typename?: 'AccessRequestConfirmPayload'
+  /** The access grant of the requester gives access */
+  accessGranted: Scalars['Boolean']['output']
+  /** The requester or a requested document waits for a user to approve it */
+  awaitingApproval: Scalars['Boolean']['output']
+  /** Requested documents wait for the agreement, which the requester can sign now */
+  signatureRequired: Scalars['Boolean']['output']
 }
 
 /** Return response for markNotificationsAsRead mutation */
@@ -9036,8 +9593,12 @@ export interface Control extends Node {
   actionPlans: ActionPlanConnection
   /** Returns active workflow instances for this control (RUNNING or PAUSED) */
   activeWorkflowInstances: Array<WorkflowInstance>
+  /** parties the control applies to */
+  affectedParties?: Maybe<Array<Scalars['String']['output']>>
   /** additional names (ref_codes) for the control */
   aliases?: Maybe<Array<Scalars['String']['output']>>
+  /** classes the control applies to */
+  applicableClasses?: Maybe<Array<Scalars['String']['output']>>
   /** methods used to verify the control implementation during an audit */
   assessmentMethods?: Maybe<Array<Scalars['AssessmentMethod']['output']>>
   /** objectives of the audit assessment for the control */
@@ -9052,6 +9613,8 @@ export interface Control extends Node {
   /** category id of the control */
   categoryID?: Maybe<Scalars['String']['output']>
   checkResults: CheckResultConnection
+  /** per-class requirements */
+  classRequirements?: Maybe<Array<Scalars['ControlClassRequirement']['output']>>
   comments: NoteConnection
   controlImplementations: ControlImplementationConnection
   controlKind?: Maybe<CustomTypeEnum>
@@ -9148,6 +9711,12 @@ export interface Control extends Node {
   /** relatedControls show the controls and frameworks mapped to this control */
   relatedControls?: Maybe<Array<ControlInfo>>
   remediations: RemediationConnection
+  /** classes where the control is mandatory */
+  requiredClasses?: Maybe<Array<Scalars['String']['output']>>
+  /** structured requirement details */
+  requirementDetails?: Maybe<Scalars['ControlRequirementDetails']['output']>
+  /** RFC 2119 requirement level */
+  requirementLevel?: Maybe<ControlRequirementLevel>
   /** the entity who is responsible for the control implementation when it is a third party */
   responsibleParty?: Maybe<Entity>
   /** the id of the party responsible for the control, usually used when the control is implemented by a third party */
@@ -9529,9 +10098,11 @@ export interface ControlConnection {
 
 /** ControlControlImplementationStatus is enum for the field implementation_status */
 export enum ControlControlImplementationStatus {
+  ALTERNATIVE = 'ALTERNATIVE',
   IMPLEMENTED = 'IMPLEMENTED',
   INHERITED = 'INHERITED',
   NOT_APPLICABLE = 'NOT_APPLICABLE',
+  NOT_IMPLEMENTED = 'NOT_IMPLEMENTED',
   PARTIALLY_IMPLEMENTED = 'PARTIALLY_IMPLEMENTED',
   PLANNED = 'PLANNED',
 }
@@ -9681,8 +10252,12 @@ export enum ControlGroupByField {
 
 export interface ControlHistory extends Node {
   __typename?: 'ControlHistory'
+  /** parties the control applies to */
+  affectedParties?: Maybe<Array<Scalars['String']['output']>>
   /** additional names (ref_codes) for the control */
   aliases?: Maybe<Array<Scalars['String']['output']>>
+  /** classes the control applies to */
+  applicableClasses?: Maybe<Array<Scalars['String']['output']>>
   /** methods used to verify the control implementation during an audit */
   assessmentMethods?: Maybe<Array<Scalars['AssessmentMethod']['output']>>
   /** objectives of the audit assessment for the control */
@@ -9693,6 +10268,8 @@ export interface ControlHistory extends Node {
   category?: Maybe<Scalars['String']['output']>
   /** category id of the control */
   categoryID?: Maybe<Scalars['String']['output']>
+  /** per-class requirements */
+  classRequirements?: Maybe<Array<Scalars['ControlClassRequirement']['output']>>
   /** the kind of the control */
   controlKindID?: Maybe<Scalars['String']['output']>
   /** the kind of the control */
@@ -9761,6 +10338,12 @@ export interface ControlHistory extends Node {
   referenceID?: Maybe<Scalars['String']['output']>
   /** references for the control */
   references?: Maybe<Array<Scalars['Reference']['output']>>
+  /** classes where the control is mandatory */
+  requiredClasses?: Maybe<Array<Scalars['String']['output']>>
+  /** structured requirement details */
+  requirementDetails?: Maybe<Scalars['ControlRequirementDetails']['output']>
+  /** RFC 2119 requirement level */
+  requirementLevel?: Maybe<ControlHistoryRequirementLevel>
   /** the id of the party responsible for the control, usually used when the control is implemented by a third party */
   responsiblePartyID?: Maybe<Scalars['String']['output']>
   /** the scope of the control */
@@ -9816,9 +10399,11 @@ export interface ControlHistoryConnection {
 
 /** ControlHistoryControlImplementationStatus is enum for the field implementation_status */
 export enum ControlHistoryControlImplementationStatus {
+  ALTERNATIVE = 'ALTERNATIVE',
   IMPLEMENTED = 'IMPLEMENTED',
   INHERITED = 'INHERITED',
   NOT_APPLICABLE = 'NOT_APPLICABLE',
+  NOT_IMPLEMENTED = 'NOT_IMPLEMENTED',
   PARTIALLY_IMPLEMENTED = 'PARTIALLY_IMPLEMENTED',
   PLANNED = 'PLANNED',
 }
@@ -9870,6 +10455,7 @@ export interface ControlHistoryOrder {
 /** Properties by which ControlHistory connections can be ordered. */
 export enum ControlHistoryOrderField {
   REFERENCE_FRAMEWORK = 'REFERENCE_FRAMEWORK',
+  REQUIREMENT_LEVEL = 'REQUIREMENT_LEVEL',
   SOURCE = 'SOURCE',
   STATUS = 'STATUS',
   category = 'category',
@@ -9880,6 +10466,15 @@ export enum ControlHistoryOrderField {
   subcategory = 'subcategory',
   title = 'title',
   updated_at = 'updated_at',
+}
+
+/** ControlHistoryRequirementLevel is enum for the field requirement_level */
+export enum ControlHistoryRequirementLevel {
+  MAY = 'MAY',
+  MUST = 'MUST',
+  MUST_NOT = 'MUST_NOT',
+  SHOULD = 'SHOULD',
+  SHOULD_NOT = 'SHOULD_NOT',
 }
 
 /** ControlHistoryTrustCenterControlVisibility is enum for the field trust_center_visibility */
@@ -10051,6 +10646,8 @@ export interface ControlImplementation extends Node {
   sourceInstanceID?: Maybe<Scalars['String']['output']>
   /** key grouping the records runtime ingest wrote from one named source */
   sourceKey?: Maybe<Scalars['String']['output']>
+  /** what the statement describes, how the control is implemented, validated or assessed */
+  statementType?: Maybe<ControlImplementationControlStatementType>
   /** status of the %s, e.g. draft, published, archived, etc. */
   status?: Maybe<ControlImplementationDocumentStatus>
   subcontrols: SubcontrolConnection
@@ -10216,6 +10813,13 @@ export interface ControlImplementationConnection {
   totalCount: Scalars['Int']['output']
 }
 
+/** ControlImplementationControlStatementType is enum for the field statement_type */
+export enum ControlImplementationControlStatementType {
+  ASSESSMENT = 'ASSESSMENT',
+  IMPLEMENTATION = 'IMPLEMENTATION',
+  VALIDATION = 'VALIDATION',
+}
+
 /** Return response for createControlImplementation mutation */
 export interface ControlImplementationCreatePayload {
   __typename?: 'ControlImplementationCreatePayload'
@@ -10297,6 +10901,8 @@ export interface ControlImplementationHistory extends Node {
   sourceInstanceID?: Maybe<Scalars['String']['output']>
   /** key grouping the records runtime ingest wrote from one named source */
   sourceKey?: Maybe<Scalars['String']['output']>
+  /** what the statement describes, how the control is implemented, validated or assessed */
+  statementType?: Maybe<ControlImplementationHistoryControlStatementType>
   /** status of the %s, e.g. draft, published, archived, etc. */
   status?: Maybe<ControlImplementationHistoryDocumentStatus>
   /** an internal identifier for the mapping, this field is only available to system admins */
@@ -10326,6 +10932,13 @@ export interface ControlImplementationHistoryConnection {
   pageInfo: PageInfo
   /** Identifies the total count of items in the connection. */
   totalCount: Scalars['Int']['output']
+}
+
+/** ControlImplementationHistoryControlStatementType is enum for the field statement_type */
+export enum ControlImplementationHistoryControlStatementType {
+  ASSESSMENT = 'ASSESSMENT',
+  IMPLEMENTATION = 'IMPLEMENTATION',
+  VALIDATION = 'VALIDATION',
 }
 
 /** ControlImplementationHistoryDocumentStatus is enum for the field status */
@@ -10823,6 +11436,13 @@ export interface ControlImplementationWhereInput {
   sourceKeyNEQ?: InputMaybe<Scalars['String']['input']>
   sourceKeyNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   sourceKeyNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** statement_type field predicates */
+  statementType?: InputMaybe<ControlImplementationControlStatementType>
+  statementTypeIn?: InputMaybe<Array<ControlImplementationControlStatementType>>
+  statementTypeIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  statementTypeNEQ?: InputMaybe<ControlImplementationControlStatementType>
+  statementTypeNotIn?: InputMaybe<Array<ControlImplementationControlStatementType>>
+  statementTypeNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** status field predicates */
   status?: InputMaybe<ControlImplementationDocumentStatus>
   statusIn?: InputMaybe<Array<ControlImplementationDocumentStatus>>
@@ -11818,6 +12438,7 @@ export enum ControlOrderField {
   CONTROL_OWNER_name = 'CONTROL_OWNER_name',
   DELEGATE_name = 'DELEGATE_name',
   REFERENCE_FRAMEWORK = 'REFERENCE_FRAMEWORK',
+  REQUIREMENT_LEVEL = 'REQUIREMENT_LEVEL',
   RESPONSIBLE_PARTY_name = 'RESPONSIBLE_PARTY_name',
   SOURCE = 'SOURCE',
   STATUS = 'STATUS',
@@ -11928,6 +12549,15 @@ export enum ControlReportOrderField {
   updated_at = 'updated_at',
 }
 
+/** ControlRequirementLevel is enum for the field requirement_level */
+export enum ControlRequirementLevel {
+  MAY = 'MAY',
+  MUST = 'MUST',
+  MUST_NOT = 'MUST_NOT',
+  SHOULD = 'SHOULD',
+  SHOULD_NOT = 'SHOULD_NOT',
+}
+
 /** ControlTrustCenterControlVisibility is enum for the field trust_center_visibility */
 export enum ControlTrustCenterControlVisibility {
   NOT_VISIBLE = 'NOT_VISIBLE',
@@ -11946,9 +12576,13 @@ export interface ControlUpdatePayload {
  * Input was generated by ent.
  */
 export interface ControlWhereInput {
+  /** Filter for affectedPartiesHas to contain a specific value */
+  affectedPartiesHas?: InputMaybe<Scalars['String']['input']>
   /** Filter for aliasesHas to contain a specific value */
   aliasesHas?: InputMaybe<Scalars['String']['input']>
   and?: InputMaybe<Array<ControlWhereInput>>
+  /** Filter for applicableClassesHas to contain a specific value */
+  applicableClassesHas?: InputMaybe<Scalars['String']['input']>
   /** auditor_reference_id field predicates */
   auditorReferenceID?: InputMaybe<Scalars['String']['input']>
   auditorReferenceIDContains?: InputMaybe<Scalars['String']['input']>
@@ -12404,6 +13038,15 @@ export interface ControlWhereInput {
   referenceIDNEQ?: InputMaybe<Scalars['String']['input']>
   referenceIDNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   referenceIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** Filter for requiredClassesHas to contain a specific value */
+  requiredClassesHas?: InputMaybe<Scalars['String']['input']>
+  /** requirement_level field predicates */
+  requirementLevel?: InputMaybe<ControlRequirementLevel>
+  requirementLevelIn?: InputMaybe<Array<ControlRequirementLevel>>
+  requirementLevelIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  requirementLevelNEQ?: InputMaybe<ControlRequirementLevel>
+  requirementLevelNotIn?: InputMaybe<Array<ControlRequirementLevel>>
+  requirementLevelNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** responsible_party_id field predicates */
   responsiblePartyID?: InputMaybe<Scalars['ID']['input']>
   responsiblePartyIDContains?: InputMaybe<Scalars['ID']['input']>
@@ -12627,6 +13270,45 @@ export interface CreateApiTokenInput {
   scopes?: InputMaybe<Array<Scalars['String']['input']>>
   /** tags associated with the object */
   tags?: InputMaybe<Array<Scalars['String']['input']>>
+}
+
+/**
+ * CreateAccessEventInput is used for create AccessEvent object.
+ * Input was generated by ent.
+ */
+export interface CreateAccessEventInput {
+  accessGrantID?: InputMaybe<Scalars['ID']['input']>
+  /** action taken */
+  action: AccessEventAccessEventAction
+  /** identifier assigned where the access was served */
+  eventID?: InputMaybe<Scalars['String']['input']>
+  /** file downloaded */
+  fileID?: InputMaybe<Scalars['String']['input']>
+  /** host the request arrived on */
+  host?: InputMaybe<Scalars['String']['input']>
+  integrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** client address */
+  ipAddress?: InputMaybe<Scalars['String']['input']>
+  /** when the access was served */
+  occurredAt?: InputMaybe<Scalars['Time']['input']>
+  ownerID?: InputMaybe<Scalars['ID']['input']>
+  /** id of content served */
+  resourceID?: InputMaybe<Scalars['String']['input']>
+  /** request path */
+  resourcePath?: InputMaybe<Scalars['String']['input']>
+  /** type of content served */
+  resourceType?: InputMaybe<Scalars['String']['input']>
+  /** caller email */
+  subjectEmail?: InputMaybe<Scalars['String']['input']>
+  /** caller id */
+  subjectID?: InputMaybe<Scalars['String']['input']>
+  /** caller name */
+  subjectName?: InputMaybe<Scalars['String']['input']>
+  /** id of the credential presented */
+  tokenID?: InputMaybe<Scalars['String']['input']>
+  trustCenterID?: InputMaybe<Scalars['ID']['input']>
+  /** client user agent */
+  userAgent?: InputMaybe<Scalars['String']['input']>
 }
 
 /**
@@ -13167,6 +13849,8 @@ export interface CreateControlImplementationInput {
   internalOwnerUserID?: InputMaybe<Scalars['ID']['input']>
   ownerID?: InputMaybe<Scalars['ID']['input']>
   platformIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** what the statement describes, how the control is implemented, validated or assessed */
+  statementType?: InputMaybe<ControlImplementationControlStatementType>
   /** status of the %s, e.g. draft, published, archived, etc. */
   status?: InputMaybe<ControlImplementationDocumentStatus>
   subcontrolIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -13191,8 +13875,12 @@ export interface CreateControlImplementationInput {
  */
 export interface CreateControlInput {
   actionPlanIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** parties the control applies to */
+  affectedParties?: InputMaybe<Array<Scalars['String']['input']>>
   /** additional names (ref_codes) for the control */
   aliases?: InputMaybe<Array<Scalars['String']['input']>>
+  /** classes the control applies to */
+  applicableClasses?: InputMaybe<Array<Scalars['String']['input']>>
   /** methods used to verify the control implementation during an audit */
   assessmentMethods?: InputMaybe<Array<Scalars['AssessmentMethod']['input']>>
   /** objectives of the audit assessment for the control */
@@ -13207,6 +13895,8 @@ export interface CreateControlInput {
   /** category id of the control */
   categoryID?: InputMaybe<Scalars['String']['input']>
   checkResultIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** per-class requirements */
+  classRequirements?: InputMaybe<Array<Scalars['ControlClassRequirement']['input']>>
   commentIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   controlImplementationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   controlKindID?: InputMaybe<Scalars['ID']['input']>
@@ -13270,6 +13960,12 @@ export interface CreateControlInput {
   /** references for the control */
   references?: InputMaybe<Array<Scalars['Reference']['input']>>
   remediationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** classes where the control is mandatory */
+  requiredClasses?: InputMaybe<Array<Scalars['String']['input']>>
+  /** structured requirement details */
+  requirementDetails?: InputMaybe<Scalars['ControlRequirementDetails']['input']>
+  /** RFC 2119 requirement level */
+  requirementLevel?: InputMaybe<ControlRequirementLevel>
   responsiblePartyID?: InputMaybe<Scalars['ID']['input']>
   reviewIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   riskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -13707,6 +14403,41 @@ export interface CreateEmailTemplateInput {
 }
 
 /**
+ * CreateEnrichmentInput is used for create Enrichment object.
+ * Input was generated by ent.
+ */
+export interface CreateEnrichmentInput {
+  /** company profile */
+  company?: InputMaybe<Scalars['EnrichmentCompany']['input']>
+  /** compliance program standing */
+  compliance?: InputMaybe<Array<Scalars['EnrichmentCompliance']['input']>>
+  /** points of contact */
+  contacts?: InputMaybe<Array<Scalars['EnrichmentContact']['input']>>
+  /** contract terms */
+  contract?: InputMaybe<Scalars['EnrichmentContract']['input']>
+  /** third party dependencies */
+  dependencies?: InputMaybe<Array<Scalars['EnrichmentDependency']['input']>>
+  /** published documents */
+  documents?: InputMaybe<Array<Scalars['EnrichmentDocument']['input']>>
+  entityID?: InputMaybe<Scalars['ID']['input']>
+  /** published links */
+  links?: InputMaybe<Array<Scalars['EnrichmentLink']['input']>>
+  /** when the data was last read */
+  observedAt?: InputMaybe<Scalars['DateTime']['input']>
+  ownerID?: InputMaybe<Scalars['ID']['input']>
+  /** products offered */
+  products?: InputMaybe<Array<Scalars['EnrichmentProduct']['input']>>
+  /** sign-in security */
+  security?: InputMaybe<Scalars['EnrichmentSecurity']['input']>
+  /** origin of the data */
+  source: Scalars['String']['input']
+  /** URL the data was read from */
+  sourceURL?: InputMaybe<Scalars['String']['input']>
+  /** tags associated with the object */
+  tags?: InputMaybe<Array<Scalars['String']['input']>>
+}
+
+/**
  * CreateEntityInput is used for create Entity object.
  * Input was generated by ent.
  */
@@ -13745,6 +14476,7 @@ export interface CreateEntityInput {
   domains?: InputMaybe<Array<Scalars['String']['input']>>
   editorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   employerIdentityHolderIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  enrichmentIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   entityCategoryID?: InputMaybe<Scalars['ID']['input']>
   /** the category of the entity */
   entityCategoryName?: InputMaybe<Scalars['String']['input']>
@@ -13907,6 +14639,8 @@ export interface CreateEvidenceInput {
   /** description of how the evidence was collected */
   collectionProcedure?: InputMaybe<Scalars['String']['input']>
   commentIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** the evidence content as text */
+  contentText?: InputMaybe<Scalars['String']['input']>
   controlIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   controlImplementationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   controlObjectiveIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -13917,6 +14651,8 @@ export interface CreateEvidenceInput {
   environmentID?: InputMaybe<Scalars['ID']['input']>
   /** the environment of the evidence */
   environmentName?: InputMaybe<Scalars['String']['input']>
+  /** the type of the evidence */
+  evidenceType?: InputMaybe<EvidenceEvidenceType>
   /** identifier of the record in an external system */
   externalID?: InputMaybe<Scalars['String']['input']>
   /** stable external UUID for deterministic OSCAL export and round-tripping */
@@ -14645,15 +15381,21 @@ export interface CreateNarrativeInput {
  * Input was generated by ent.
  */
 export interface CreateNoteInput {
+  /** details of the change a trust center post announces */
+  changeNotice?: InputMaybe<Scalars['ChangeNotice']['input']>
   controlID?: InputMaybe<Scalars['ID']['input']>
   controlImplementationID?: InputMaybe<Scalars['ID']['input']>
   discussionID?: InputMaybe<Scalars['ID']['input']>
+  /** date shown with a trust center post, required for a compliance progress update as the date it was accomplished */
+  displayDate?: InputMaybe<Scalars['DateTime']['input']>
   evidenceID?: InputMaybe<Scalars['ID']['input']>
   fileIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   findingID?: InputMaybe<Scalars['ID']['input']>
   internalPolicyID?: InputMaybe<Scalars['ID']['input']>
   /** whether the note has been edited */
   isEdited?: InputMaybe<Scalars['Boolean']['input']>
+  /** whether a trust center post is shown to everyone, when false it is shown only to holders of an access grant */
+  isPublic?: InputMaybe<Scalars['Boolean']['input']>
   /** ref location of the note */
   noteRef?: InputMaybe<Scalars['String']['input']>
   /** when set on a trust center post, sends the published update to the trust center's subscribers */
@@ -14672,6 +15414,8 @@ export interface CreateNoteInput {
   title?: InputMaybe<Scalars['String']['input']>
   trustCenterFaqIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   trustCenterID?: InputMaybe<Scalars['ID']['input']>
+  /** kind of update a trust center post is */
+  updateType?: InputMaybe<NoteTrustCenterUpdateType>
   vulnerabilityID?: InputMaybe<Scalars['ID']['input']>
 }
 
@@ -14919,6 +15663,7 @@ export interface CreateOrganizationInput {
   displayName?: InputMaybe<Scalars['String']['input']>
   documentDataCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   emailTemplateCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  enrichmentCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   entityCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   entityTypeCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   eventIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -15805,6 +16550,8 @@ export interface CreateShareLinkInput {
 export interface CreateStandardInput {
   applicablePlatformIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   controlIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** terms the standard defines */
+  definitions?: InputMaybe<Array<Scalars['StandardDefinition']['input']>>
   /** long description of the standard with details of what is covered */
   description?: InputMaybe<Scalars['String']['input']>
   /** domains the standard covers, e.g. availability, confidentiality, etc. */
@@ -15851,8 +16598,12 @@ export interface CreateStandardInput {
  */
 export interface CreateSubcontrolInput {
   actionPlanIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** parties the control applies to */
+  affectedParties?: InputMaybe<Array<Scalars['String']['input']>>
   /** additional names (ref_codes) for the control */
   aliases?: InputMaybe<Array<Scalars['String']['input']>>
+  /** classes the control applies to */
+  applicableClasses?: InputMaybe<Array<Scalars['String']['input']>>
   /** methods used to verify the control implementation during an audit */
   assessmentMethods?: InputMaybe<Array<Scalars['AssessmentMethod']['input']>>
   /** objectives of the audit assessment for the control */
@@ -15864,6 +16615,8 @@ export interface CreateSubcontrolInput {
   category?: InputMaybe<Scalars['String']['input']>
   /** category id of the control */
   categoryID?: InputMaybe<Scalars['String']['input']>
+  /** per-class requirements */
+  classRequirements?: InputMaybe<Array<Scalars['ControlClassRequirement']['input']>>
   commentIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   controlID: Scalars['ID']['input']
   controlImplementationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -15920,6 +16673,12 @@ export interface CreateSubcontrolInput {
   /** references for the control */
   references?: InputMaybe<Array<Scalars['Reference']['input']>>
   remediationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** classes where the control is mandatory */
+  requiredClasses?: InputMaybe<Array<Scalars['String']['input']>>
+  /** structured requirement details */
+  requirementDetails?: InputMaybe<Scalars['ControlRequirementDetails']['input']>
+  /** RFC 2119 requirement level */
+  requirementLevel?: InputMaybe<SubcontrolRequirementLevel>
   responsiblePartyID?: InputMaybe<Scalars['ID']['input']>
   reviewIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   riskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -15984,6 +16743,8 @@ export interface CreateSubscriberInput {
   ownerID?: InputMaybe<Scalars['ID']['input']>
   /** phone number of the subscriber */
   phoneNumber?: InputMaybe<Scalars['String']['input']>
+  /** kinds of trust center update the subscriber chose to receive */
+  subscriptionTypes?: InputMaybe<Array<Scalars['TrustCenterUpdateType']['input']>>
   /** tags associated with the object */
   tags?: InputMaybe<Array<Scalars['String']['input']>>
   trustCenterID?: InputMaybe<Scalars['ID']['input']>
@@ -16015,6 +16776,8 @@ export interface CreateSystemDetailInput {
   oscalMetadataJSON?: InputMaybe<Scalars['Map']['input']>
   ownerID?: InputMaybe<Scalars['ID']['input']>
   platformIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** ports and protocols the system uses */
+  portsAndProtocols?: InputMaybe<Array<Scalars['PortProtocol']['input']>>
   programIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   reviewIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** structured revision history for OSCAL metadata */
@@ -16184,6 +16947,8 @@ export interface CreateTemplateInput {
  */
 export interface CreateTrustCenterComplianceInput {
   blockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** date the compliance with the standard was attained */
+  dateAttained?: InputMaybe<Scalars['DateTime']['input']>
   editorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   standardID: Scalars['ID']['input']
   /** tags associated with the object */
@@ -16203,6 +16968,8 @@ export interface CreateTrustCenterDocInput {
   blockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   editorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   fileID?: InputMaybe<Scalars['ID']['input']>
+  /** date the document was last updated, shown alongside the document on the trust center */
+  lastUpdated?: InputMaybe<Scalars['DateTime']['input']>
   originalFileID?: InputMaybe<Scalars['ID']['input']>
   standardID?: InputMaybe<Scalars['ID']['input']>
   /** tags associated with the object */
@@ -16389,17 +17156,31 @@ export interface CreateTrustCenterSettingInput {
   accessApproverGroupID?: InputMaybe<Scalars['ID']['input']>
   /** whether the trust center accepts new subscriber registrations; when false, subscriber creation for the trust center is blocked */
   allowSubscribers?: InputMaybe<Scalars['Boolean']['input']>
+  /** whether holders of an access grant can create API tokens and read the trust center documents programmatically */
+  apiAccessEnabled?: InputMaybe<Scalars['Boolean']['input']>
   /** rules for approving trust center NDA requests */
   autoApprovalRules?: InputMaybe<Scalars['TrustCenterNDARequestSetting']['input']>
   /** background color for the trust center */
   backgroundColor?: InputMaybe<Scalars['String']['input']>
   blockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** business category the service offering falls in */
+  businessCategory?: InputMaybe<TrustCenterSettingTrustCenterBusinessCategory>
+  /** class of the FedRAMP certification of the service offering */
+  certificationClass?: InputMaybe<TrustCenterSettingTrustCenterCertificationClass>
+  /** route the service offering takes through the FedRAMP program */
+  certificationPath?: InputMaybe<TrustCenterSettingTrustCenterCertificationPath>
+  /** variant of the FedRAMP program the service offering is certified under */
+  certificationType?: InputMaybe<TrustCenterSettingTrustCenterCertificationType>
   /** company description for the trust center */
   companyDescription?: InputMaybe<Scalars['String']['input']>
   /** URL to the company's homepage */
   companyDomain?: InputMaybe<Scalars['String']['input']>
   /** company name for the trust center, defaults to the organization's display name */
   companyName?: InputMaybe<Scalars['String']['input']>
+  /** points of contact shown on the trust center */
+  contacts?: InputMaybe<Array<Scalars['TrustCenterContact']['input']>>
+  /** where the service offering runs */
+  deploymentModel?: InputMaybe<TrustCenterSettingTrustCenterDeploymentModel>
   /** if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing */
   disableDefaultDomain?: InputMaybe<Scalars['Boolean']['input']>
   editorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -16410,6 +17191,8 @@ export interface CreateTrustCenterSettingInput {
   faviconFileID?: InputMaybe<Scalars['ID']['input']>
   /** URL of the favicon */
   faviconRemoteURL?: InputMaybe<Scalars['String']['input']>
+  /** whether the console shows FedRAMP compatibility checks for the trust center settings */
+  fedrampChecksEnabled?: InputMaybe<Scalars['Boolean']['input']>
   /** font for the trust center */
   font?: InputMaybe<Scalars['String']['input']>
   /** foreground color for the trust center */
@@ -16427,14 +17210,28 @@ export interface CreateTrustCenterSettingInput {
   notifySubscribersOnSubprocessorChange?: InputMaybe<Scalars['Boolean']['input']>
   /** overview of the trust center */
   overview?: InputMaybe<Scalars['String']['input']>
+  /** whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported */
+  overviewRichTextEnabled?: InputMaybe<Scalars['Boolean']['input']>
   /** primary color for the trust center */
   primaryColor?: InputMaybe<Scalars['String']['input']>
+  /** URL to the website of the product or service the trust center covers */
+  productURL?: InputMaybe<Scalars['String']['input']>
+  /** URL to the programmatic access to the trust center */
+  programmaticAccessURL?: InputMaybe<Scalars['String']['input']>
   /** secondary background color for the trust center */
   secondaryBackgroundColor?: InputMaybe<Scalars['String']['input']>
   /** secondary foreground color for the trust center */
   secondaryForegroundColor?: InputMaybe<Scalars['String']['input']>
+  /** URL to the guidance for configuring the product or service securely */
+  secureConfigurationURL?: InputMaybe<Scalars['String']['input']>
   /** email address for security contact */
   securityContact?: InputMaybe<Scalars['String']['input']>
+  /** how the service offering is delivered */
+  serviceModel?: InputMaybe<TrustCenterSettingTrustCenterServiceModel>
+  /** overview of the service offering the trust center represents */
+  serviceOverview?: InputMaybe<Scalars['TrustCenterServiceOverview']['input']>
+  /** named services within the offering the trust center represents */
+  services?: InputMaybe<Array<Scalars['TrustCenterService']['input']>>
   /** URL to the company's status page */
   statusPageURL?: InputMaybe<Scalars['String']['input']>
   /** Theme mode for the trust center */
@@ -16635,6 +17432,8 @@ export interface CreateVendorScoringConfigInput {
  * Input was generated by ent.
  */
 export interface CreateVulnerabilityInput {
+  /** why the vulnerability was accepted */
+  acceptanceRationale?: InputMaybe<Scalars['String']['input']>
   actionPlanIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   assetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** who the vulnerability is assigned to when no user, group, or identity holder is linked */
@@ -16669,11 +17468,17 @@ export interface CreateVulnerabilityInput {
   dismissedReason?: InputMaybe<Scalars['String']['input']>
   /** display name for the vulnerability when provided */
   displayName?: InputMaybe<Scalars['String']['input']>
+  /** how the vulnerability was resolved or treated */
+  disposition?: InputMaybe<VulnerabilityVulnerabilityDisposition>
+  /** timestamp when the vulnerability is due to be resolved */
+  dueAt?: InputMaybe<Scalars['DateTime']['input']>
   editorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   entityIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   environmentID?: InputMaybe<Scalars['ID']['input']>
   /** the environment of the vulnerability */
   environmentName?: InputMaybe<Scalars['String']['input']>
+  /** timestamp when evaluation of the vulnerability was completed */
+  evaluatedAt?: InputMaybe<Scalars['DateTime']['input']>
   /** exploitability score or rating for the vulnerability */
   exploitability?: InputMaybe<Scalars['Float']['input']>
   /** identifier of the record in an external system */
@@ -16692,6 +17497,8 @@ export interface CreateVulnerabilityInput {
   fixedAt?: InputMaybe<Scalars['DateTime']['input']>
   /** impact score or rating for the vulnerability */
   impact?: InputMaybe<Scalars['Float']['input']>
+  /** assessed impact of the vulnerability and how it is being reduced */
+  impactAssessment?: InputMaybe<Scalars['VulnerabilityImpactAssessment']['input']>
   /** targets or assets impacted by the vulnerability */
   impacts?: InputMaybe<Array<Scalars['String']['input']>>
   integrationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -16703,6 +17510,10 @@ export interface CreateVulnerabilityInput {
   internalOwnerGroupID?: InputMaybe<Scalars['ID']['input']>
   internalOwnerIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
   internalOwnerUserID?: InputMaybe<Scalars['ID']['input']>
+  /** true when the affected resource is reachable from the internet */
+  internetReachable?: InputMaybe<Scalars['Boolean']['input']>
+  /** true when exploitation of the vulnerability is likely */
+  likelyExploitable?: InputMaybe<Scalars['Boolean']['input']>
   /** path to the manifest file declaring the vulnerable dependency */
   manifestPath?: InputMaybe<Scalars['String']['input']>
   /** raw metadata payload for the vulnerability from the source system */
@@ -21877,6 +22688,461 @@ export interface EmailTemplateWhereInput {
   workflowInstanceIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
 }
 
+export interface Enrichment extends Node {
+  __typename?: 'Enrichment'
+  /** company profile */
+  company?: Maybe<Scalars['EnrichmentCompany']['output']>
+  /** compliance program standing */
+  compliance?: Maybe<Array<Scalars['EnrichmentCompliance']['output']>>
+  /** points of contact */
+  contacts?: Maybe<Array<Scalars['EnrichmentContact']['output']>>
+  /** contract terms */
+  contract?: Maybe<Scalars['EnrichmentContract']['output']>
+  createdAt?: Maybe<Scalars['Time']['output']>
+  createdBy?: Maybe<Scalars['String']['output']>
+  /** third party dependencies */
+  dependencies?: Maybe<Array<Scalars['EnrichmentDependency']['output']>>
+  /** published documents */
+  documents?: Maybe<Array<Scalars['EnrichmentDocument']['output']>>
+  /** entity described */
+  entity?: Maybe<Entity>
+  /** entity described */
+  entityID?: Maybe<Scalars['ID']['output']>
+  id: Scalars['ID']['output']
+  /** published links */
+  links?: Maybe<Array<Scalars['EnrichmentLink']['output']>>
+  /** when the data was last read */
+  observedAt?: Maybe<Scalars['DateTime']['output']>
+  owner?: Maybe<Organization>
+  /** the ID of the organization owner of the object */
+  ownerID?: Maybe<Scalars['ID']['output']>
+  /** products offered */
+  products?: Maybe<Array<Scalars['EnrichmentProduct']['output']>>
+  /** sign-in security */
+  security?: Maybe<Scalars['EnrichmentSecurity']['output']>
+  /** origin of the data */
+  source: Scalars['String']['output']
+  /** URL the data was read from */
+  sourceURL?: Maybe<Scalars['String']['output']>
+  /** tags associated with the object */
+  tags?: Maybe<Array<Scalars['String']['output']>>
+  updatedAt?: Maybe<Scalars['Time']['output']>
+  updatedBy?: Maybe<Scalars['String']['output']>
+  /** the real user acting through an impersonation session when the record was last mutated, if any */
+  updatedByImpersonator?: Maybe<Scalars['String']['output']>
+}
+
+/** Return response for createBulkEnrichment mutation */
+export interface EnrichmentBulkCreatePayload {
+  __typename?: 'EnrichmentBulkCreatePayload'
+  /** Created enrichments */
+  enrichments?: Maybe<Array<Enrichment>>
+}
+
+/** Return response for deleteBulkEnrichment mutation */
+export interface EnrichmentBulkDeletePayload {
+  __typename?: 'EnrichmentBulkDeletePayload'
+  /** Deleted enrichment IDs */
+  deletedIDs: Array<Scalars['ID']['output']>
+  /** Error returned when the bulk delete is only partially applied */
+  error?: Maybe<Scalars['String']['output']>
+  /** IDs of enrichments that were not deleted */
+  notDeletedIDs?: Maybe<Array<Scalars['ID']['output']>>
+}
+
+/** Return response for updateBulkEnrichment mutation */
+export interface EnrichmentBulkUpdatePayload {
+  __typename?: 'EnrichmentBulkUpdatePayload'
+  /** Updated enrichments */
+  enrichments?: Maybe<Array<Enrichment>>
+  /** Error message when the bulk update did not apply to every requested ID */
+  error?: Maybe<Scalars['String']['output']>
+  /** IDs that were not updated */
+  notUpdatedIDs: Array<Scalars['ID']['output']>
+  /** IDs of the updated enrichments */
+  updatedIDs?: Maybe<Array<Scalars['ID']['output']>>
+}
+
+/** A connection to a list of items. */
+export interface EnrichmentConnection {
+  __typename?: 'EnrichmentConnection'
+  /** A list of edges. */
+  edges?: Maybe<Array<Maybe<EnrichmentEdge>>>
+  /** Information to aid in pagination. */
+  pageInfo: PageInfo
+  /** Identifies the total count of items in the connection. */
+  totalCount: Scalars['Int']['output']
+}
+
+/** Return response for createEnrichment mutation */
+export interface EnrichmentCreatePayload {
+  __typename?: 'EnrichmentCreatePayload'
+  /** Created enrichment */
+  enrichment: Enrichment
+}
+
+/** Return response for deleteEnrichment mutation */
+export interface EnrichmentDeletePayload {
+  __typename?: 'EnrichmentDeletePayload'
+  /** Deleted enrichment ID */
+  deletedID: Scalars['ID']['output']
+}
+
+/** An edge in a connection. */
+export interface EnrichmentEdge {
+  __typename?: 'EnrichmentEdge'
+  /** A cursor for use in pagination. */
+  cursor: Scalars['Cursor']['output']
+  /** The item at the end of the edge. */
+  node?: Maybe<Enrichment>
+}
+
+export interface EnrichmentHistory extends Node {
+  __typename?: 'EnrichmentHistory'
+  /** company profile */
+  company?: Maybe<Scalars['EnrichmentCompany']['output']>
+  /** compliance program standing */
+  compliance?: Maybe<Array<Scalars['EnrichmentCompliance']['output']>>
+  /** points of contact */
+  contacts?: Maybe<Array<Scalars['EnrichmentContact']['output']>>
+  /** contract terms */
+  contract?: Maybe<Scalars['EnrichmentContract']['output']>
+  createdAt?: Maybe<Scalars['Time']['output']>
+  createdBy?: Maybe<Scalars['String']['output']>
+  /** third party dependencies */
+  dependencies?: Maybe<Array<Scalars['EnrichmentDependency']['output']>>
+  /** published documents */
+  documents?: Maybe<Array<Scalars['EnrichmentDocument']['output']>>
+  /** entity described */
+  entityID?: Maybe<Scalars['String']['output']>
+  historyTime: Scalars['Time']['output']
+  id: Scalars['ID']['output']
+  /** published links */
+  links?: Maybe<Array<Scalars['EnrichmentLink']['output']>>
+  /** when the data was last read */
+  observedAt?: Maybe<Scalars['DateTime']['output']>
+  operation: EnrichmentHistoryOpType
+  /** the ID of the organization owner of the object */
+  ownerID?: Maybe<Scalars['String']['output']>
+  /** products offered */
+  products?: Maybe<Array<Scalars['EnrichmentProduct']['output']>>
+  ref?: Maybe<Scalars['String']['output']>
+  /** sign-in security */
+  security?: Maybe<Scalars['EnrichmentSecurity']['output']>
+  /** origin of the data */
+  source: Scalars['String']['output']
+  /** URL the data was read from */
+  sourceURL?: Maybe<Scalars['String']['output']>
+  /** tags associated with the object */
+  tags?: Maybe<Array<Scalars['String']['output']>>
+  updatedAt?: Maybe<Scalars['Time']['output']>
+  updatedBy?: Maybe<Scalars['String']['output']>
+  /** the real user acting through an impersonation session when the record was last mutated, if any */
+  updatedByImpersonator?: Maybe<Scalars['String']['output']>
+}
+
+/** A connection to a list of items. */
+export interface EnrichmentHistoryConnection {
+  __typename?: 'EnrichmentHistoryConnection'
+  /** A list of edges. */
+  edges?: Maybe<Array<Maybe<EnrichmentHistoryEdge>>>
+  /** Information to aid in pagination. */
+  pageInfo: PageInfo
+  /** Identifies the total count of items in the connection. */
+  totalCount: Scalars['Int']['output']
+}
+
+/** An edge in a connection. */
+export interface EnrichmentHistoryEdge {
+  __typename?: 'EnrichmentHistoryEdge'
+  /** A cursor for use in pagination. */
+  cursor: Scalars['Cursor']['output']
+  /** The item at the end of the edge. */
+  node?: Maybe<EnrichmentHistory>
+}
+
+/** EnrichmentHistoryOpType is enum for the field operation */
+export enum EnrichmentHistoryOpType {
+  DELETE = 'DELETE',
+  INSERT = 'INSERT',
+  UPDATE = 'UPDATE',
+}
+
+/** Ordering options for EnrichmentHistory connections */
+export interface EnrichmentHistoryOrder {
+  /** The ordering direction. */
+  direction?: OrderDirection
+  /** The field by which to order EnrichmentHistories. */
+  field: EnrichmentHistoryOrderField
+}
+
+/** Properties by which EnrichmentHistory connections can be ordered. */
+export enum EnrichmentHistoryOrderField {
+  created_at = 'created_at',
+  history_time = 'history_time',
+  observed_at = 'observed_at',
+  source = 'source',
+  updated_at = 'updated_at',
+}
+
+/**
+ * EnrichmentHistoryWhereInput is used for filtering EnrichmentHistory objects.
+ * Input was generated by ent.
+ */
+export interface EnrichmentHistoryWhereInput {
+  and?: InputMaybe<Array<EnrichmentHistoryWhereInput>>
+  /** created_at field predicates */
+  createdAt?: InputMaybe<Scalars['Time']['input']>
+  createdAtGT?: InputMaybe<Scalars['Time']['input']>
+  createdAtGTE?: InputMaybe<Scalars['Time']['input']>
+  createdAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  createdAtLT?: InputMaybe<Scalars['Time']['input']>
+  createdAtLTE?: InputMaybe<Scalars['Time']['input']>
+  createdAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** created_by field predicates */
+  createdBy?: InputMaybe<Scalars['String']['input']>
+  createdByContains?: InputMaybe<Scalars['String']['input']>
+  createdByContainsFold?: InputMaybe<Scalars['String']['input']>
+  createdByEqualFold?: InputMaybe<Scalars['String']['input']>
+  createdByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  createdByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  createdByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  createdByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  createdByNEQ?: InputMaybe<Scalars['String']['input']>
+  createdByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  createdByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** history_time field predicates */
+  historyTime?: InputMaybe<Scalars['Time']['input']>
+  historyTimeGT?: InputMaybe<Scalars['Time']['input']>
+  historyTimeGTE?: InputMaybe<Scalars['Time']['input']>
+  historyTimeLT?: InputMaybe<Scalars['Time']['input']>
+  historyTimeLTE?: InputMaybe<Scalars['Time']['input']>
+  /** id field predicates */
+  id?: InputMaybe<Scalars['ID']['input']>
+  idContainsFold?: InputMaybe<Scalars['ID']['input']>
+  idEqualFold?: InputMaybe<Scalars['ID']['input']>
+  idIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  idNEQ?: InputMaybe<Scalars['ID']['input']>
+  idNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  not?: InputMaybe<EnrichmentHistoryWhereInput>
+  /** operation field predicates */
+  operation?: InputMaybe<EnrichmentHistoryOpType>
+  operationIn?: InputMaybe<Array<EnrichmentHistoryOpType>>
+  operationNEQ?: InputMaybe<EnrichmentHistoryOpType>
+  operationNotIn?: InputMaybe<Array<EnrichmentHistoryOpType>>
+  or?: InputMaybe<Array<EnrichmentHistoryWhereInput>>
+  /** owner_id field predicates */
+  ownerID?: InputMaybe<Scalars['String']['input']>
+  ownerIDContains?: InputMaybe<Scalars['String']['input']>
+  ownerIDContainsFold?: InputMaybe<Scalars['String']['input']>
+  ownerIDEqualFold?: InputMaybe<Scalars['String']['input']>
+  ownerIDHasPrefix?: InputMaybe<Scalars['String']['input']>
+  ownerIDHasSuffix?: InputMaybe<Scalars['String']['input']>
+  ownerIDIn?: InputMaybe<Array<Scalars['String']['input']>>
+  ownerIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  ownerIDNEQ?: InputMaybe<Scalars['String']['input']>
+  ownerIDNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  ownerIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** ref field predicates */
+  ref?: InputMaybe<Scalars['String']['input']>
+  refContains?: InputMaybe<Scalars['String']['input']>
+  refContainsFold?: InputMaybe<Scalars['String']['input']>
+  refEqualFold?: InputMaybe<Scalars['String']['input']>
+  refHasPrefix?: InputMaybe<Scalars['String']['input']>
+  refHasSuffix?: InputMaybe<Scalars['String']['input']>
+  refIn?: InputMaybe<Array<Scalars['String']['input']>>
+  refIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  refNEQ?: InputMaybe<Scalars['String']['input']>
+  refNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  refNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** updated_at field predicates */
+  updatedAt?: InputMaybe<Scalars['Time']['input']>
+  updatedAtGT?: InputMaybe<Scalars['Time']['input']>
+  updatedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  updatedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedAtLT?: InputMaybe<Scalars['Time']['input']>
+  updatedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  updatedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** updated_by field predicates */
+  updatedBy?: InputMaybe<Scalars['String']['input']>
+  updatedByContains?: InputMaybe<Scalars['String']['input']>
+  updatedByContainsFold?: InputMaybe<Scalars['String']['input']>
+  updatedByEqualFold?: InputMaybe<Scalars['String']['input']>
+  updatedByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  updatedByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  /** updated_by_impersonator field predicates */
+  updatedByImpersonator?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorContains?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorContainsFold?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorEqualFold?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorHasPrefix?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorHasSuffix?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByImpersonatorIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByImpersonatorNEQ?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByImpersonatorNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByNEQ?: InputMaybe<Scalars['String']['input']>
+  updatedByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+}
+
+/** Ordering options for Enrichment connections */
+export interface EnrichmentOrder {
+  /** The ordering direction. */
+  direction?: OrderDirection
+  /** The field by which to order Enrichments. */
+  field: EnrichmentOrderField
+}
+
+/** Properties by which Enrichment connections can be ordered. */
+export enum EnrichmentOrderField {
+  created_at = 'created_at',
+  observed_at = 'observed_at',
+  source = 'source',
+  updated_at = 'updated_at',
+}
+
+/** Return response for updateEnrichment mutation */
+export interface EnrichmentUpdatePayload {
+  __typename?: 'EnrichmentUpdatePayload'
+  /** Updated enrichment */
+  enrichment: Enrichment
+}
+
+/**
+ * EnrichmentWhereInput is used for filtering Enrichment objects.
+ * Input was generated by ent.
+ */
+export interface EnrichmentWhereInput {
+  and?: InputMaybe<Array<EnrichmentWhereInput>>
+  /** created_at field predicates */
+  createdAt?: InputMaybe<Scalars['Time']['input']>
+  createdAtGT?: InputMaybe<Scalars['Time']['input']>
+  createdAtGTE?: InputMaybe<Scalars['Time']['input']>
+  createdAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  createdAtLT?: InputMaybe<Scalars['Time']['input']>
+  createdAtLTE?: InputMaybe<Scalars['Time']['input']>
+  createdAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** created_by field predicates */
+  createdBy?: InputMaybe<Scalars['String']['input']>
+  createdByContains?: InputMaybe<Scalars['String']['input']>
+  createdByContainsFold?: InputMaybe<Scalars['String']['input']>
+  createdByEqualFold?: InputMaybe<Scalars['String']['input']>
+  createdByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  createdByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  createdByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  createdByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  createdByNEQ?: InputMaybe<Scalars['String']['input']>
+  createdByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  createdByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** entity_id field predicates */
+  entityID?: InputMaybe<Scalars['ID']['input']>
+  entityIDContains?: InputMaybe<Scalars['ID']['input']>
+  entityIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  entityIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  entityIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  entityIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  entityIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  entityIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  entityIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  entityIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  entityIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** entity edge predicates */
+  hasEntity?: InputMaybe<Scalars['Boolean']['input']>
+  hasEntityWith?: InputMaybe<Array<EntityWhereInput>>
+  /** owner edge predicates */
+  hasOwner?: InputMaybe<Scalars['Boolean']['input']>
+  hasOwnerWith?: InputMaybe<Array<OrganizationWhereInput>>
+  /** id field predicates */
+  id?: InputMaybe<Scalars['ID']['input']>
+  idContainsFold?: InputMaybe<Scalars['ID']['input']>
+  idEqualFold?: InputMaybe<Scalars['ID']['input']>
+  idIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  idNEQ?: InputMaybe<Scalars['ID']['input']>
+  idNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  not?: InputMaybe<EnrichmentWhereInput>
+  /** observed_at field predicates */
+  observedAt?: InputMaybe<Scalars['DateTime']['input']>
+  observedAtGT?: InputMaybe<Scalars['DateTime']['input']>
+  observedAtGTE?: InputMaybe<Scalars['DateTime']['input']>
+  observedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  observedAtLT?: InputMaybe<Scalars['DateTime']['input']>
+  observedAtLTE?: InputMaybe<Scalars['DateTime']['input']>
+  observedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  or?: InputMaybe<Array<EnrichmentWhereInput>>
+  /** owner_id field predicates */
+  ownerID?: InputMaybe<Scalars['ID']['input']>
+  ownerIDContains?: InputMaybe<Scalars['ID']['input']>
+  ownerIDContainsFold?: InputMaybe<Scalars['ID']['input']>
+  ownerIDEqualFold?: InputMaybe<Scalars['ID']['input']>
+  ownerIDHasPrefix?: InputMaybe<Scalars['ID']['input']>
+  ownerIDHasSuffix?: InputMaybe<Scalars['ID']['input']>
+  ownerIDIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  ownerIDIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  ownerIDNEQ?: InputMaybe<Scalars['ID']['input']>
+  ownerIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  ownerIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** source field predicates */
+  source?: InputMaybe<Scalars['String']['input']>
+  sourceContains?: InputMaybe<Scalars['String']['input']>
+  sourceContainsFold?: InputMaybe<Scalars['String']['input']>
+  sourceEqualFold?: InputMaybe<Scalars['String']['input']>
+  sourceHasPrefix?: InputMaybe<Scalars['String']['input']>
+  sourceHasSuffix?: InputMaybe<Scalars['String']['input']>
+  sourceIn?: InputMaybe<Array<Scalars['String']['input']>>
+  sourceNEQ?: InputMaybe<Scalars['String']['input']>
+  sourceNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  /** source_url field predicates */
+  sourceURL?: InputMaybe<Scalars['String']['input']>
+  sourceURLContains?: InputMaybe<Scalars['String']['input']>
+  sourceURLContainsFold?: InputMaybe<Scalars['String']['input']>
+  sourceURLEqualFold?: InputMaybe<Scalars['String']['input']>
+  sourceURLHasPrefix?: InputMaybe<Scalars['String']['input']>
+  sourceURLHasSuffix?: InputMaybe<Scalars['String']['input']>
+  sourceURLIn?: InputMaybe<Array<Scalars['String']['input']>>
+  sourceURLIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  sourceURLNEQ?: InputMaybe<Scalars['String']['input']>
+  sourceURLNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  sourceURLNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** Filter for tagsHas to contain a specific value */
+  tagsHas?: InputMaybe<Scalars['String']['input']>
+  /** updated_at field predicates */
+  updatedAt?: InputMaybe<Scalars['Time']['input']>
+  updatedAtGT?: InputMaybe<Scalars['Time']['input']>
+  updatedAtGTE?: InputMaybe<Scalars['Time']['input']>
+  updatedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedAtLT?: InputMaybe<Scalars['Time']['input']>
+  updatedAtLTE?: InputMaybe<Scalars['Time']['input']>
+  updatedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** updated_by field predicates */
+  updatedBy?: InputMaybe<Scalars['String']['input']>
+  updatedByContains?: InputMaybe<Scalars['String']['input']>
+  updatedByContainsFold?: InputMaybe<Scalars['String']['input']>
+  updatedByEqualFold?: InputMaybe<Scalars['String']['input']>
+  updatedByHasPrefix?: InputMaybe<Scalars['String']['input']>
+  updatedByHasSuffix?: InputMaybe<Scalars['String']['input']>
+  /** updated_by_impersonator field predicates */
+  updatedByImpersonator?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorContains?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorContainsFold?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorEqualFold?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorHasPrefix?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorHasSuffix?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByImpersonatorIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByImpersonatorNEQ?: InputMaybe<Scalars['String']['input']>
+  updatedByImpersonatorNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByImpersonatorNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updatedByNEQ?: InputMaybe<Scalars['String']['input']>
+  updatedByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  updatedByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+}
+
 export interface Entity extends Node {
   __typename?: 'Entity'
   /** address of the entity */
@@ -21922,6 +23188,7 @@ export interface Entity extends Node {
   domains?: Maybe<Array<Scalars['String']['output']>>
   editors: GroupConnection
   employerIdentityHolders: IdentityHolderConnection
+  enrichments: EnrichmentConnection
   entityCategory?: Maybe<CustomTypeEnum>
   /** the category of the entity */
   entityCategoryID?: Maybe<Scalars['ID']['output']>
@@ -22182,6 +23449,15 @@ export interface EntityEmployerIdentityHoldersArgs {
   last?: InputMaybe<Scalars['Int']['input']>
   orderBy?: InputMaybe<Array<IdentityHolderOrder>>
   where?: InputMaybe<IdentityHolderWhereInput>
+}
+
+export interface EntityEnrichmentsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<EnrichmentOrder>>
+  where?: InputMaybe<EnrichmentWhereInput>
 }
 
 export interface EntityFilesArgs {
@@ -23619,6 +24895,9 @@ export interface EntityWhereInput {
   /** employer_identity_holders edge predicates */
   hasEmployerIdentityHolders?: InputMaybe<Scalars['Boolean']['input']>
   hasEmployerIdentityHoldersWith?: InputMaybe<Array<IdentityHolderWhereInput>>
+  /** enrichments edge predicates */
+  hasEnrichments?: InputMaybe<Scalars['Boolean']['input']>
+  hasEnrichmentsWith?: InputMaybe<Array<EnrichmentWhereInput>>
   /** entity_category edge predicates */
   hasEntityCategory?: InputMaybe<Scalars['Boolean']['input']>
   hasEntityCategoryWith?: InputMaybe<Array<CustomTypeEnumWhereInput>>
@@ -24547,6 +25826,8 @@ export interface Evidence extends Node {
   /** description of how the evidence was collected */
   collectionProcedure?: Maybe<Scalars['String']['output']>
   comments: NoteConnection
+  /** the evidence content as text */
+  contentText?: Maybe<Scalars['String']['output']>
   controlImplementations: ControlImplementationConnection
   controlObjectives: ControlObjectiveConnection
   controls: ControlConnection
@@ -24563,6 +25844,8 @@ export interface Evidence extends Node {
   environmentID?: Maybe<Scalars['ID']['output']>
   /** the environment of the evidence */
   environmentName?: Maybe<Scalars['String']['output']>
+  /** the type of the evidence */
+  evidenceType?: Maybe<EvidenceEvidenceType>
   /** identifier of the record in an external system */
   externalID?: Maybe<Scalars['String']['output']>
   /** stable external UUID for deterministic OSCAL export and round-tripping */
@@ -24851,6 +26134,17 @@ export enum EvidenceEvidenceStatus {
   SUBMITTED = 'SUBMITTED',
 }
 
+/** EvidenceEvidenceType is enum for the field evidence_type */
+export enum EvidenceEvidenceType {
+  AUDIT_RECORD = 'AUDIT_RECORD',
+  CONFIGURATION = 'CONFIGURATION',
+  LOG = 'LOG',
+  POLICY = 'POLICY',
+  PROCEDURE = 'PROCEDURE',
+  REPORT = 'REPORT',
+  SCREENSHOT = 'SCREENSHOT',
+}
+
 /** EvidenceFrequency is enum for the field review_frequency */
 export enum EvidenceFrequency {
   BIANNUALLY = 'BIANNUALLY',
@@ -24868,6 +26162,8 @@ export interface EvidenceHistory extends Node {
   auditorReferenceID?: Maybe<Scalars['String']['output']>
   /** description of how the evidence was collected */
   collectionProcedure?: Maybe<Scalars['String']['output']>
+  /** the evidence content as text */
+  contentText?: Maybe<Scalars['String']['output']>
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
   /** the date the evidence was retrieved */
@@ -24880,6 +26176,8 @@ export interface EvidenceHistory extends Node {
   environmentID?: Maybe<Scalars['String']['output']>
   /** the environment of the evidence */
   environmentName?: Maybe<Scalars['String']['output']>
+  /** the type of the evidence */
+  evidenceType?: Maybe<EvidenceHistoryEvidenceType>
   /** identifier of the record in an external system */
   externalID?: Maybe<Scalars['String']['output']>
   /** stable external UUID for deterministic OSCAL export and round-tripping */
@@ -24961,6 +26259,17 @@ export enum EvidenceHistoryEvidenceStatus {
   REJECTED = 'REJECTED',
   REQUESTED = 'REQUESTED',
   SUBMITTED = 'SUBMITTED',
+}
+
+/** EvidenceHistoryEvidenceType is enum for the field evidence_type */
+export enum EvidenceHistoryEvidenceType {
+  AUDIT_RECORD = 'AUDIT_RECORD',
+  CONFIGURATION = 'CONFIGURATION',
+  LOG = 'LOG',
+  POLICY = 'POLICY',
+  PROCEDURE = 'PROCEDURE',
+  REPORT = 'REPORT',
+  SCREENSHOT = 'SCREENSHOT',
 }
 
 /** EvidenceHistoryFrequency is enum for the field review_frequency */
@@ -25163,6 +26472,18 @@ export interface EvidenceWhereInput {
   collectionProcedureNEQ?: InputMaybe<Scalars['String']['input']>
   collectionProcedureNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   collectionProcedureNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** content_text field predicates */
+  contentText?: InputMaybe<Scalars['String']['input']>
+  contentTextContains?: InputMaybe<Scalars['String']['input']>
+  contentTextContainsFold?: InputMaybe<Scalars['String']['input']>
+  contentTextEqualFold?: InputMaybe<Scalars['String']['input']>
+  contentTextHasPrefix?: InputMaybe<Scalars['String']['input']>
+  contentTextHasSuffix?: InputMaybe<Scalars['String']['input']>
+  contentTextIn?: InputMaybe<Array<Scalars['String']['input']>>
+  contentTextIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  contentTextNEQ?: InputMaybe<Scalars['String']['input']>
+  contentTextNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  contentTextNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** created_at field predicates */
   createdAt?: InputMaybe<Scalars['Time']['input']>
   createdAtGT?: InputMaybe<Scalars['Time']['input']>
@@ -25235,6 +26556,13 @@ export interface EvidenceWhereInput {
   environmentNameNEQ?: InputMaybe<Scalars['String']['input']>
   environmentNameNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   environmentNameNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** evidence_type field predicates */
+  evidenceType?: InputMaybe<EvidenceEvidenceType>
+  evidenceTypeIn?: InputMaybe<Array<EvidenceEvidenceType>>
+  evidenceTypeIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  evidenceTypeNEQ?: InputMaybe<EvidenceEvidenceType>
+  evidenceTypeNotIn?: InputMaybe<Array<EvidenceEvidenceType>>
+  evidenceTypeNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** external_id field predicates */
   externalID?: InputMaybe<Scalars['String']['input']>
   externalIDContains?: InputMaybe<Scalars['String']['input']>
@@ -25658,6 +26986,8 @@ export enum ExportExportStatus {
 
 /** ExportExportType is enum for the field export_type */
 export enum ExportExportType {
+  ACCESS_EVENT = 'ACCESS_EVENT',
+  ACCESS_GRANT = 'ACCESS_GRANT',
   ASSESSMENT = 'ASSESSMENT',
   ASSET = 'ASSET',
   CAMPAIGN = 'CAMPAIGN',
@@ -36547,6 +37877,8 @@ export interface Mutation {
   adoptEntity: EntityCreatePayload
   /** Approve an accessGrant. The grant becomes active once approved and, when it requires an agreement, the agreement is signed */
   approveAccessGrant: AccessGrantUpdatePayload
+  /** Approve documents of an accessGrant. A document gives access once it is approved and, when it requires an agreement, the agreement is signed */
+  approveAccessGrantDocuments: AccessGrantUpdatePayload
   /** Update multiple existing nda requests as approved */
   approveNDARequests: BulkUpdateStatusPayload
   /** Approve a workflow assignment and apply the proposed changes */
@@ -36559,6 +37891,11 @@ export interface Mutation {
   cancelWorkflowInstance: WorkflowInstanceAdminPayload
   /** Create multiple new controls via a clone from a standard using a CSV */
   cloneBulkCSVControl: ControlBulkCreatePayload
+  /**
+   * Confirm the access request of the link the caller holds. The requested documents are added to the
+   * access grant of the requester and the ones that need no approval are approved
+   */
+  confirmAccessRequest: AccessRequestConfirmPayload
   /** Create a new apiToken */
   createAPIToken: ApiTokenCreatePayload
   /** Create a new accessGrant */
@@ -36619,6 +37956,8 @@ export interface Mutation {
   createBulkCSVDocumentData: DocumentDataBulkCreatePayload
   /** Create multiple new emailTemplates via file upload */
   createBulkCSVEmailTemplate: EmailTemplateBulkCreatePayload
+  /** Create multiple new enrichments via file upload */
+  createBulkCSVEnrichment: EnrichmentBulkCreatePayload
   /** Create multiple new entities via file upload */
   createBulkCSVEntity: EntityBulkCreatePayload
   /** Create multiple new entityTypes via file upload */
@@ -36737,6 +38076,8 @@ export interface Mutation {
   createBulkDocumentData: DocumentDataBulkCreatePayload
   /** Create multiple new emailTemplates */
   createBulkEmailTemplate: EmailTemplateBulkCreatePayload
+  /** Create multiple new enrichments */
+  createBulkEnrichment: EnrichmentBulkCreatePayload
   /** Create multiple new entities */
   createBulkEntity: EntityBulkCreatePayload
   /** Create multiple new entityTypes */
@@ -36869,6 +38210,8 @@ export interface Mutation {
   createDomain: DomainCreatePayload
   /** Create a new emailTemplate */
   createEmailTemplate: EmailTemplateCreatePayload
+  /** Create a new enrichment */
+  createEnrichment: EnrichmentCreatePayload
   /** Create a new entity */
   createEntity: EntityCreatePayload
   /** Create a new entityType */
@@ -37019,6 +38362,8 @@ export interface Mutation {
   createVulnerability: VulnerabilityCreatePayload
   /** Create a new workflowDefinition */
   createWorkflowDefinition: WorkflowDefinitionCreatePayload
+  /** Decline or revoke documents of an accessGrant, access to them is removed immediately */
+  declineAccessGrantDocuments: AccessGrantUpdatePayload
   /** Delete an existing apiToken */
   deleteAPIToken: ApiTokenDeletePayload
   /** Delete an existing accessGrant */
@@ -37059,6 +38404,8 @@ export interface Mutation {
   deleteBulkDocumentData: DocumentDataBulkDeletePayload
   /** Delete multiple emailTemplates */
   deleteBulkEmailTemplate: EmailTemplateBulkDeletePayload
+  /** Delete multiple enrichments */
+  deleteBulkEnrichment: EnrichmentBulkDeletePayload
   /** Delete multiple entities */
   deleteBulkEntity: EntityBulkDeletePayload
   /** Delete multiple entityTypes */
@@ -37173,6 +38520,8 @@ export interface Mutation {
   deleteDocumentData: DocumentDataDeletePayload
   /** Delete an existing emailTemplate */
   deleteEmailTemplate: EmailTemplateDeletePayload
+  /** Delete an existing enrichment */
+  deleteEnrichment: EnrichmentDeletePayload
   /** Delete an existing entity */
   deleteEntity: EntityDeletePayload
   /** Delete an existing entityType */
@@ -37387,6 +38736,8 @@ export interface Mutation {
   updateBulkCSVCustomDomain: CustomDomainBulkUpdatePayload
   /** Update multiple existing documentDatas via file upload */
   updateBulkCSVDocumentData: DocumentDataBulkUpdatePayload
+  /** Update multiple existing enrichments via file upload */
+  updateBulkCSVEnrichment: EnrichmentBulkUpdatePayload
   /** Update multiple existing entitys via file upload */
   updateBulkCSVEntity: EntityBulkUpdatePayload
   /** Update multiple existing entityTypes via file upload */
@@ -37473,6 +38824,8 @@ export interface Mutation {
   updateBulkDocumentData: DocumentDataBulkUpdatePayload
   /** Update multiple existing emailTemplates */
   updateBulkEmailTemplate: EmailTemplateBulkUpdatePayload
+  /** Update multiple existing enrichments */
+  updateBulkEnrichment: EnrichmentBulkUpdatePayload
   /** Update multiple existing entitys */
   updateBulkEntity: EntityBulkUpdatePayload
   /** Update multiple existing entityTypes */
@@ -37579,6 +38932,8 @@ export interface Mutation {
   updateDocumentData: DocumentDataUpdatePayload
   /** Update an existing emailTemplate */
   updateEmailTemplate: EmailTemplateUpdatePayload
+  /** Update an existing enrichment */
+  updateEnrichment: EnrichmentUpdatePayload
   /** Update an existing entity */
   updateEntity: EntityUpdatePayload
   /** Update an existing entityType */
@@ -37749,6 +39104,11 @@ export interface MutationApproveAccessGrantArgs {
   id: Scalars['ID']['input']
 }
 
+export interface MutationApproveAccessGrantDocumentsArgs {
+  id: Scalars['ID']['input']
+  trustCenterDocIDs: Array<Scalars['ID']['input']>
+}
+
 export interface MutationApproveNdaRequestsArgs {
   ids: Array<Scalars['ID']['input']>
 }
@@ -37894,6 +39254,10 @@ export interface MutationCreateBulkCsvDocumentDataArgs {
 }
 
 export interface MutationCreateBulkCsvEmailTemplateArgs {
+  input: Scalars['Upload']['input']
+}
+
+export interface MutationCreateBulkCsvEnrichmentArgs {
   input: Scalars['Upload']['input']
 }
 
@@ -38132,6 +39496,10 @@ export interface MutationCreateBulkDocumentDataArgs {
 
 export interface MutationCreateBulkEmailTemplateArgs {
   input?: InputMaybe<Array<CreateEmailTemplateInput>>
+}
+
+export interface MutationCreateBulkEnrichmentArgs {
+  input?: InputMaybe<Array<CreateEnrichmentInput>>
 }
 
 export interface MutationCreateBulkEntityArgs {
@@ -38400,6 +39768,10 @@ export interface MutationCreateDomainArgs {
 
 export interface MutationCreateEmailTemplateArgs {
   input: CreateEmailTemplateInput
+}
+
+export interface MutationCreateEnrichmentArgs {
+  input: CreateEnrichmentInput
 }
 
 export interface MutationCreateEntityArgs {
@@ -38776,6 +40148,11 @@ export interface MutationCreateWorkflowDefinitionArgs {
   input: CreateWorkflowDefinitionInput
 }
 
+export interface MutationDeclineAccessGrantDocumentsArgs {
+  id: Scalars['ID']['input']
+  trustCenterDocIDs: Array<Scalars['ID']['input']>
+}
+
 export interface MutationDeleteApiTokenArgs {
   id: Scalars['ID']['input']
 }
@@ -38853,6 +40230,10 @@ export interface MutationDeleteBulkDocumentDataArgs {
 }
 
 export interface MutationDeleteBulkEmailTemplateArgs {
+  ids: Array<Scalars['ID']['input']>
+}
+
+export interface MutationDeleteBulkEnrichmentArgs {
   ids: Array<Scalars['ID']['input']>
 }
 
@@ -39073,6 +40454,10 @@ export interface MutationDeleteDocumentDataArgs {
 }
 
 export interface MutationDeleteEmailTemplateArgs {
+  id: Scalars['ID']['input']
+}
+
+export interface MutationDeleteEnrichmentArgs {
   id: Scalars['ID']['input']
 }
 
@@ -39507,6 +40892,10 @@ export interface MutationUpdateBulkCsvDocumentDataArgs {
   input: Scalars['Upload']['input']
 }
 
+export interface MutationUpdateBulkCsvEnrichmentArgs {
+  input: Scalars['Upload']['input']
+}
+
 export interface MutationUpdateBulkCsvEntityArgs {
   input: Scalars['Upload']['input']
 }
@@ -39685,6 +41074,11 @@ export interface MutationUpdateBulkDocumentDataArgs {
 export interface MutationUpdateBulkEmailTemplateArgs {
   ids: Array<Scalars['ID']['input']>
   input: UpdateEmailTemplateInput
+}
+
+export interface MutationUpdateBulkEnrichmentArgs {
+  ids: Array<Scalars['ID']['input']>
+  input: UpdateEnrichmentInput
 }
 
 export interface MutationUpdateBulkEntityArgs {
@@ -39958,6 +41352,11 @@ export interface MutationUpdateDocumentDataArgs {
 export interface MutationUpdateEmailTemplateArgs {
   id: Scalars['ID']['input']
   input: UpdateEmailTemplateInput
+}
+
+export interface MutationUpdateEnrichmentArgs {
+  id: Scalars['ID']['input']
+  input: UpdateEnrichmentInput
 }
 
 export interface MutationUpdateEntityArgs {
@@ -41115,6 +42514,8 @@ export interface Node {
 
 export interface Note extends Node {
   __typename?: 'Note'
+  /** details of the change a trust center post announces */
+  changeNotice?: Maybe<Scalars['ChangeNotice']['output']>
   control?: Maybe<Control>
   controlImplementation?: Maybe<ControlImplementation>
   createdAt?: Maybe<Scalars['Time']['output']>
@@ -41122,6 +42523,8 @@ export interface Note extends Node {
   discussion?: Maybe<Discussion>
   /** the external discussion id this note is associated with */
   discussionID?: Maybe<Scalars['ID']['output']>
+  /** date shown with a trust center post, required for a compliance progress update as the date it was accomplished */
+  displayDate?: Maybe<Scalars['DateTime']['output']>
   /** a shortened prefixed id field to use as a human readable identifier */
   displayID: Scalars['String']['output']
   evidence?: Maybe<Evidence>
@@ -41131,6 +42534,8 @@ export interface Note extends Node {
   internalPolicy?: Maybe<InternalPolicy>
   /** whether the note has been edited */
   isEdited: Scalars['Boolean']['output']
+  /** whether a trust center post is shown to everyone, when false it is shown only to holders of an access grant */
+  isPublic?: Maybe<Scalars['Boolean']['output']>
   /** ref location of the note */
   noteRef?: Maybe<Scalars['String']['output']>
   /** when subscribers were notified about this post */
@@ -41155,6 +42560,8 @@ export interface Note extends Node {
   trustCenterFaqs: TrustCenterFaqConnection
   /** the trust center this note belongs to, if applicable */
   trustCenterID?: Maybe<Scalars['ID']['output']>
+  /** kind of update a trust center post is */
+  updateType?: Maybe<NoteTrustCenterUpdateType>
   updatedAt?: Maybe<Scalars['Time']['output']>
   updatedBy?: Maybe<Scalars['String']['output']>
   /** the real user acting through an impersonation session when the record was last mutated, if any */
@@ -41209,16 +42616,22 @@ export interface NoteEdge {
 
 export interface NoteHistory extends Node {
   __typename?: 'NoteHistory'
+  /** details of the change a trust center post announces */
+  changeNotice?: Maybe<Scalars['ChangeNotice']['output']>
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
   /** the external discussion id this note is associated with */
   discussionID?: Maybe<Scalars['String']['output']>
+  /** date shown with a trust center post, required for a compliance progress update as the date it was accomplished */
+  displayDate?: Maybe<Scalars['DateTime']['output']>
   /** a shortened prefixed id field to use as a human readable identifier */
   displayID: Scalars['String']['output']
   historyTime: Scalars['Time']['output']
   id: Scalars['ID']['output']
   /** whether the note has been edited */
   isEdited: Scalars['Boolean']['output']
+  /** whether a trust center post is shown to everyone, when false it is shown only to holders of an access grant */
+  isPublic?: Maybe<Scalars['Boolean']['output']>
   /** ref location of the note */
   noteRef?: Maybe<Scalars['String']['output']>
   /** when subscribers were notified about this post */
@@ -41237,6 +42650,8 @@ export interface NoteHistory extends Node {
   title?: Maybe<Scalars['String']['output']>
   /** the trust center this note belongs to, if applicable */
   trustCenterID?: Maybe<Scalars['String']['output']>
+  /** kind of update a trust center post is */
+  updateType?: Maybe<NoteHistoryTrustCenterUpdateType>
   updatedAt?: Maybe<Scalars['Time']['output']>
   updatedBy?: Maybe<Scalars['String']['output']>
   /** the real user acting through an impersonation session when the record was last mutated, if any */
@@ -41283,6 +42698,17 @@ export enum NoteHistoryOrderField {
   created_at = 'created_at',
   history_time = 'history_time',
   updated_at = 'updated_at',
+}
+
+/** NoteHistoryTrustCenterUpdateType is enum for the field update_type */
+export enum NoteHistoryTrustCenterUpdateType {
+  CHANGE = 'CHANGE',
+  COMPLIANCE_PROGRESS = 'COMPLIANCE_PROGRESS',
+  GENERAL = 'GENERAL',
+  PLANNED_CHANGE = 'PLANNED_CHANGE',
+  RECOMMENDATION = 'RECOMMENDATION',
+  SECURITY = 'SECURITY',
+  SUBPROCESSOR = 'SUBPROCESSOR',
 }
 
 /**
@@ -41403,6 +42829,17 @@ export enum NoteOrderField {
   updated_at = 'updated_at',
 }
 
+/** NoteTrustCenterUpdateType is enum for the field update_type */
+export enum NoteTrustCenterUpdateType {
+  CHANGE = 'CHANGE',
+  COMPLIANCE_PROGRESS = 'COMPLIANCE_PROGRESS',
+  GENERAL = 'GENERAL',
+  PLANNED_CHANGE = 'PLANNED_CHANGE',
+  RECOMMENDATION = 'RECOMMENDATION',
+  SECURITY = 'SECURITY',
+  SUBPROCESSOR = 'SUBPROCESSOR',
+}
+
 /**
  * NoteWhereInput is used for filtering Note objects.
  * Input was generated by ent.
@@ -41441,6 +42878,14 @@ export interface NoteWhereInput {
   discussionIDNEQ?: InputMaybe<Scalars['ID']['input']>
   discussionIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
   discussionIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** display_date field predicates */
+  displayDate?: InputMaybe<Scalars['DateTime']['input']>
+  displayDateGT?: InputMaybe<Scalars['DateTime']['input']>
+  displayDateGTE?: InputMaybe<Scalars['DateTime']['input']>
+  displayDateIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  displayDateLT?: InputMaybe<Scalars['DateTime']['input']>
+  displayDateLTE?: InputMaybe<Scalars['DateTime']['input']>
+  displayDateNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** display_id field predicates */
   displayID?: InputMaybe<Scalars['String']['input']>
   displayIDContains?: InputMaybe<Scalars['String']['input']>
@@ -41509,6 +42954,11 @@ export interface NoteWhereInput {
   /** is_edited field predicates */
   isEdited?: InputMaybe<Scalars['Boolean']['input']>
   isEditedNEQ?: InputMaybe<Scalars['Boolean']['input']>
+  /** is_public field predicates */
+  isPublic?: InputMaybe<Scalars['Boolean']['input']>
+  isPublicIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  isPublicNEQ?: InputMaybe<Scalars['Boolean']['input']>
+  isPublicNotNil?: InputMaybe<Scalars['Boolean']['input']>
   not?: InputMaybe<NoteWhereInput>
   /** note_ref field predicates */
   noteRef?: InputMaybe<Scalars['String']['input']>
@@ -41582,6 +43032,13 @@ export interface NoteWhereInput {
   trustCenterIDNEQ?: InputMaybe<Scalars['ID']['input']>
   trustCenterIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
   trustCenterIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** update_type field predicates */
+  updateType?: InputMaybe<NoteTrustCenterUpdateType>
+  updateTypeIn?: InputMaybe<Array<NoteTrustCenterUpdateType>>
+  updateTypeIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  updateTypeNEQ?: InputMaybe<NoteTrustCenterUpdateType>
+  updateTypeNotIn?: InputMaybe<Array<NoteTrustCenterUpdateType>>
+  updateTypeNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** updated_at field predicates */
   updatedAt?: InputMaybe<Scalars['Time']['input']>
   updatedAtGT?: InputMaybe<Scalars['Time']['input']>
@@ -44290,6 +45747,7 @@ export interface Organization extends Node {
   displayName: Scalars['String']['output']
   documentDataCreators: GroupConnection
   emailTemplateCreators: GroupConnection
+  enrichmentCreators: GroupConnection
   entityCreators: GroupConnection
   entityTypeCreators: GroupConnection
   events: EventConnection
@@ -44583,6 +46041,15 @@ export interface OrganizationDocumentDataCreatorsArgs {
 }
 
 export interface OrganizationEmailTemplateCreatorsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<GroupOrder>>
+  where?: InputMaybe<GroupWhereInput>
+}
+
+export interface OrganizationEnrichmentCreatorsArgs {
   after?: InputMaybe<Scalars['Cursor']['input']>
   before?: InputMaybe<Scalars['Cursor']['input']>
   first?: InputMaybe<Scalars['Int']['input']>
@@ -45959,7 +47426,7 @@ export interface OrganizationSettingEdge {
 
 export interface OrganizationSettingHistory extends Node {
   __typename?: 'OrganizationSettingHistory'
-  /** allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization */
+  /** allow users with a confirmed email on one of the organization's allowed domains to request to join the organization; every request requires approval and no one is added automatically */
   allowMatchingDomainsAutojoin?: Maybe<Scalars['Boolean']['output']>
   /** allow Openlane support to access this organization without a directory account */
   allowSupportAccess?: Maybe<Scalars['Boolean']['output']>
@@ -46672,6 +48139,9 @@ export interface OrganizationWhereInput {
   /** email_template_creators edge predicates */
   hasEmailTemplateCreators?: InputMaybe<Scalars['Boolean']['input']>
   hasEmailTemplateCreatorsWith?: InputMaybe<Array<GroupWhereInput>>
+  /** enrichment_creators edge predicates */
+  hasEnrichmentCreators?: InputMaybe<Scalars['Boolean']['input']>
+  hasEnrichmentCreatorsWith?: InputMaybe<Array<GroupWhereInput>>
   /** entity_creators edge predicates */
   hasEntityCreators?: InputMaybe<Scalars['Boolean']['input']>
   hasEntityCreatorsWith?: InputMaybe<Array<GroupWhereInput>>
@@ -51588,6 +53058,7 @@ export interface ProgramWhereInput {
 
 export interface Query {
   __typename?: 'Query'
+  accessEvents: AccessEventConnection
   /** Look up accessGrant by ID */
   accessGrant: AccessGrant
   accessGrantDocumentHistories: AccessGrantDocumentHistoryConnection
@@ -51720,6 +53191,10 @@ export interface Query {
   /** Search across EmailTemplate objects */
   emailTemplateSearch?: Maybe<EmailTemplateConnection>
   emailTemplates: EmailTemplateConnection
+  /** Look up enrichment by ID */
+  enrichment: Enrichment
+  enrichmentHistories: EnrichmentHistoryConnection
+  enrichments: EnrichmentConnection
   entities: EntityConnection
   /** entitiesCatalog lists the externally visible system-owned entities available for adoption */
   entitiesCatalog: EntityConnection
@@ -52083,6 +53558,15 @@ export interface Query {
   workflowProposal: WorkflowProposal
   /** List workflow proposals for a specific object */
   workflowProposalsForObject: Array<WorkflowProposal>
+}
+
+export interface QueryAccessEventsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<AccessEventOrder>>
+  where?: InputMaybe<AccessEventWhereInput>
 }
 
 export interface QueryAccessGrantArgs {
@@ -52697,6 +54181,28 @@ export interface QueryEmailTemplatesArgs {
   last?: InputMaybe<Scalars['Int']['input']>
   orderBy?: InputMaybe<Array<EmailTemplateOrder>>
   where?: InputMaybe<EmailTemplateWhereInput>
+}
+
+export interface QueryEnrichmentArgs {
+  id: Scalars['ID']['input']
+}
+
+export interface QueryEnrichmentHistoriesArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<EnrichmentHistoryOrder>
+  where?: InputMaybe<EnrichmentHistoryWhereInput>
+}
+
+export interface QueryEnrichmentsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<EnrichmentOrder>>
+  where?: InputMaybe<EnrichmentWhereInput>
 }
 
 export interface QueryEntitiesArgs {
@@ -61362,6 +62868,8 @@ export interface Standard extends Node {
   controls: ControlConnection
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
+  /** terms the standard defines */
+  definitions?: Maybe<Array<Scalars['StandardDefinition']['output']>>
   /** long description of the standard with details of what is covered */
   description?: Maybe<Scalars['String']['output']>
   /** domains the standard covers, e.g. availability, confidentiality, etc. */
@@ -61494,6 +63002,8 @@ export interface StandardHistory extends Node {
   __typename?: 'StandardHistory'
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
+  /** terms the standard defines */
+  definitions?: Maybe<Array<Scalars['StandardDefinition']['output']>>
   /** long description of the standard with details of what is covered */
   description?: Maybe<Scalars['String']['output']>
   /** domains the standard covers, e.g. availability, confidentiality, etc. */
@@ -62035,8 +63545,12 @@ export interface Subcontrol extends Node {
   actionPlans: ActionPlanConnection
   /** Returns active workflow instances for this subcontrol (RUNNING or PAUSED) */
   activeWorkflowInstances: Array<WorkflowInstance>
+  /** parties the control applies to */
+  affectedParties?: Maybe<Array<Scalars['String']['output']>>
   /** additional names (ref_codes) for the control */
   aliases?: Maybe<Array<Scalars['String']['output']>>
+  /** classes the control applies to */
+  applicableClasses?: Maybe<Array<Scalars['String']['output']>>
   /** methods used to verify the control implementation during an audit */
   assessmentMethods?: Maybe<Array<Scalars['AssessmentMethod']['output']>>
   /** objectives of the audit assessment for the control */
@@ -62048,6 +63562,8 @@ export interface Subcontrol extends Node {
   category?: Maybe<Scalars['String']['output']>
   /** category id of the control */
   categoryID?: Maybe<Scalars['String']['output']>
+  /** per-class requirements */
+  classRequirements?: Maybe<Array<Scalars['ControlClassRequirement']['output']>>
   comments: NoteConnection
   control: Control
   /** the id of the parent control */
@@ -62131,6 +63647,12 @@ export interface Subcontrol extends Node {
   /** relatedControls show the controls and frameworks mapped to this control */
   relatedControls?: Maybe<Array<ControlInfo>>
   remediations: RemediationConnection
+  /** classes where the control is mandatory */
+  requiredClasses?: Maybe<Array<Scalars['String']['output']>>
+  /** structured requirement details */
+  requirementDetails?: Maybe<Scalars['ControlRequirementDetails']['output']>
+  /** RFC 2119 requirement level */
+  requirementLevel?: Maybe<SubcontrolRequirementLevel>
   /** the entity who is responsible for the control implementation when it is a third party */
   responsibleParty?: Maybe<Entity>
   /** the id of the party responsible for the control, usually used when the control is implemented by a third party */
@@ -62423,9 +63945,11 @@ export interface SubcontrolConnection {
 
 /** SubcontrolControlImplementationStatus is enum for the field implementation_status */
 export enum SubcontrolControlImplementationStatus {
+  ALTERNATIVE = 'ALTERNATIVE',
   IMPLEMENTED = 'IMPLEMENTED',
   INHERITED = 'INHERITED',
   NOT_APPLICABLE = 'NOT_APPLICABLE',
+  NOT_IMPLEMENTED = 'NOT_IMPLEMENTED',
   PARTIALLY_IMPLEMENTED = 'PARTIALLY_IMPLEMENTED',
   PLANNED = 'PLANNED',
 }
@@ -62521,8 +64045,12 @@ export enum SubcontrolGroupByField {
 
 export interface SubcontrolHistory extends Node {
   __typename?: 'SubcontrolHistory'
+  /** parties the control applies to */
+  affectedParties?: Maybe<Array<Scalars['String']['output']>>
   /** additional names (ref_codes) for the control */
   aliases?: Maybe<Array<Scalars['String']['output']>>
+  /** classes the control applies to */
+  applicableClasses?: Maybe<Array<Scalars['String']['output']>>
   /** methods used to verify the control implementation during an audit */
   assessmentMethods?: Maybe<Array<Scalars['AssessmentMethod']['output']>>
   /** objectives of the audit assessment for the control */
@@ -62533,6 +64061,8 @@ export interface SubcontrolHistory extends Node {
   category?: Maybe<Scalars['String']['output']>
   /** category id of the control */
   categoryID?: Maybe<Scalars['String']['output']>
+  /** per-class requirements */
+  classRequirements?: Maybe<Array<Scalars['ControlClassRequirement']['output']>>
   /** the id of the parent control */
   controlID: Scalars['String']['output']
   /** the control_origin of the subcontrol */
@@ -62593,6 +64123,12 @@ export interface SubcontrolHistory extends Node {
   referenceID?: Maybe<Scalars['String']['output']>
   /** references for the control */
   references?: Maybe<Array<Scalars['Reference']['output']>>
+  /** classes where the control is mandatory */
+  requiredClasses?: Maybe<Array<Scalars['String']['output']>>
+  /** structured requirement details */
+  requirementDetails?: Maybe<Scalars['ControlRequirementDetails']['output']>
+  /** RFC 2119 requirement level */
+  requirementLevel?: Maybe<SubcontrolHistoryRequirementLevel>
   /** the id of the party responsible for the control, usually used when the control is implemented by a third party */
   responsiblePartyID?: Maybe<Scalars['String']['output']>
   /** source of the control, e.g. framework, template, custom, etc. */
@@ -62644,9 +64180,11 @@ export interface SubcontrolHistoryConnection {
 
 /** SubcontrolHistoryControlImplementationStatus is enum for the field implementation_status */
 export enum SubcontrolHistoryControlImplementationStatus {
+  ALTERNATIVE = 'ALTERNATIVE',
   IMPLEMENTED = 'IMPLEMENTED',
   INHERITED = 'INHERITED',
   NOT_APPLICABLE = 'NOT_APPLICABLE',
+  NOT_IMPLEMENTED = 'NOT_IMPLEMENTED',
   PARTIALLY_IMPLEMENTED = 'PARTIALLY_IMPLEMENTED',
   PLANNED = 'PLANNED',
 }
@@ -62698,6 +64236,7 @@ export interface SubcontrolHistoryOrder {
 /** Properties by which SubcontrolHistory connections can be ordered. */
 export enum SubcontrolHistoryOrderField {
   REFERENCE_FRAMEWORK = 'REFERENCE_FRAMEWORK',
+  REQUIREMENT_LEVEL = 'REQUIREMENT_LEVEL',
   SOURCE = 'SOURCE',
   STATUS = 'STATUS',
   category = 'category',
@@ -62708,6 +64247,15 @@ export enum SubcontrolHistoryOrderField {
   subcategory = 'subcategory',
   title = 'title',
   updated_at = 'updated_at',
+}
+
+/** SubcontrolHistoryRequirementLevel is enum for the field requirement_level */
+export enum SubcontrolHistoryRequirementLevel {
+  MAY = 'MAY',
+  MUST = 'MUST',
+  MUST_NOT = 'MUST_NOT',
+  SHOULD = 'SHOULD',
+  SHOULD_NOT = 'SHOULD_NOT',
 }
 
 /**
@@ -62827,6 +64375,7 @@ export enum SubcontrolOrderField {
   CONTROL_OWNER_name = 'CONTROL_OWNER_name',
   DELEGATE_name = 'DELEGATE_name',
   REFERENCE_FRAMEWORK = 'REFERENCE_FRAMEWORK',
+  REQUIREMENT_LEVEL = 'REQUIREMENT_LEVEL',
   RESPONSIBLE_PARTY_name = 'RESPONSIBLE_PARTY_name',
   SOURCE = 'SOURCE',
   STATUS = 'STATUS',
@@ -62837,6 +64386,15 @@ export enum SubcontrolOrderField {
   subcategory = 'subcategory',
   title = 'title',
   updated_at = 'updated_at',
+}
+
+/** SubcontrolRequirementLevel is enum for the field requirement_level */
+export enum SubcontrolRequirementLevel {
+  MAY = 'MAY',
+  MUST = 'MUST',
+  MUST_NOT = 'MUST_NOT',
+  SHOULD = 'SHOULD',
+  SHOULD_NOT = 'SHOULD_NOT',
 }
 
 /** Return response for updateSubcontrol mutation */
@@ -62851,9 +64409,13 @@ export interface SubcontrolUpdatePayload {
  * Input was generated by ent.
  */
 export interface SubcontrolWhereInput {
+  /** Filter for affectedPartiesHas to contain a specific value */
+  affectedPartiesHas?: InputMaybe<Scalars['String']['input']>
   /** Filter for aliasesHas to contain a specific value */
   aliasesHas?: InputMaybe<Scalars['String']['input']>
   and?: InputMaybe<Array<SubcontrolWhereInput>>
+  /** Filter for applicableClassesHas to contain a specific value */
+  applicableClassesHas?: InputMaybe<Scalars['String']['input']>
   /** auditor_reference_id field predicates */
   auditorReferenceID?: InputMaybe<Scalars['String']['input']>
   auditorReferenceIDContains?: InputMaybe<Scalars['String']['input']>
@@ -63236,6 +64798,15 @@ export interface SubcontrolWhereInput {
   referenceIDNEQ?: InputMaybe<Scalars['String']['input']>
   referenceIDNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   referenceIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** Filter for requiredClassesHas to contain a specific value */
+  requiredClassesHas?: InputMaybe<Scalars['String']['input']>
+  /** requirement_level field predicates */
+  requirementLevel?: InputMaybe<SubcontrolRequirementLevel>
+  requirementLevelIn?: InputMaybe<Array<SubcontrolRequirementLevel>>
+  requirementLevelIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  requirementLevelNEQ?: InputMaybe<SubcontrolRequirementLevel>
+  requirementLevelNotIn?: InputMaybe<Array<SubcontrolRequirementLevel>>
+  requirementLevelNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** responsible_party_id field predicates */
   responsiblePartyID?: InputMaybe<Scalars['ID']['input']>
   responsiblePartyIDContains?: InputMaybe<Scalars['ID']['input']>
@@ -63936,6 +65507,8 @@ export interface Subscriber extends Node {
   phoneNumber?: Maybe<Scalars['String']['output']>
   /** the number of attempts made to perform email send of the subscription, maximum of 5 */
   sendAttempts: Scalars['Int']['output']
+  /** kinds of trust center update the subscriber chose to receive */
+  subscriptionTypes?: Maybe<Array<Scalars['TrustCenterUpdateType']['output']>>
   /** tags associated with the object */
   tags?: Maybe<Array<Scalars['String']['output']>>
   trustCenter?: Maybe<TrustCenter>
@@ -64253,6 +65826,8 @@ export interface SystemDetail extends Node {
   /** the ID of the organization owner of the object */
   ownerID?: Maybe<Scalars['ID']['output']>
   platforms: PlatformConnection
+  /** ports and protocols the system uses */
+  portsAndProtocols?: Maybe<Array<Scalars['PortProtocol']['output']>>
   programs: ProgramConnection
   reviews: ReviewConnection
   /** structured revision history for OSCAL metadata */
@@ -64432,6 +66007,8 @@ export interface SystemDetailHistory extends Node {
   oscalMetadataJSON?: Maybe<Scalars['Map']['output']>
   /** the ID of the organization owner of the object */
   ownerID?: Maybe<Scalars['String']['output']>
+  /** ports and protocols the system uses */
+  portsAndProtocols?: Maybe<Array<Scalars['PortProtocol']['output']>>
   ref?: Maybe<Scalars['String']['output']>
   /** structured revision history for OSCAL metadata */
   revisionHistory?: Maybe<Array<Scalars['Any']['output']>>
@@ -67354,6 +68931,7 @@ export interface TemplateWhereInput {
 
 export interface TrustCenter extends Node {
   __typename?: 'TrustCenter'
+  accessEvents: AccessEventConnection
   accessGrants: AccessGrantConnection
   blockedGroups: GroupConnection
   campaigns: CampaignConnection
@@ -67401,6 +68979,15 @@ export interface TrustCenter extends Node {
   /** the real user acting through an impersonation session when the record was last mutated, if any */
   updatedByImpersonator?: Maybe<Scalars['String']['output']>
   watermarkConfig?: Maybe<TrustCenterWatermarkConfig>
+}
+
+export interface TrustCenterAccessEventsArgs {
+  after?: InputMaybe<Scalars['Cursor']['input']>
+  before?: InputMaybe<Scalars['Cursor']['input']>
+  first?: InputMaybe<Scalars['Int']['input']>
+  last?: InputMaybe<Scalars['Int']['input']>
+  orderBy?: InputMaybe<Array<AccessEventOrder>>
+  where?: InputMaybe<AccessEventWhereInput>
 }
 
 export interface TrustCenterAccessGrantsArgs {
@@ -67540,6 +69127,8 @@ export interface TrustCenterCompliance extends Node {
   blockedGroups: GroupConnection
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
+  /** date the compliance with the standard was attained */
+  dateAttained?: Maybe<Scalars['DateTime']['output']>
   editors: GroupConnection
   id: Scalars['ID']['output']
   standard: Standard
@@ -67643,6 +69232,8 @@ export interface TrustCenterComplianceHistory extends Node {
   __typename?: 'TrustCenterComplianceHistory'
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
+  /** date the compliance with the standard was attained */
+  dateAttained?: Maybe<Scalars['DateTime']['output']>
   historyTime: Scalars['Time']['output']
   id: Scalars['ID']['output']
   operation: TrustCenterComplianceHistoryOpType
@@ -67840,6 +69431,14 @@ export interface TrustCenterComplianceWhereInput {
   createdByNEQ?: InputMaybe<Scalars['String']['input']>
   createdByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   createdByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** date_attained field predicates */
+  dateAttained?: InputMaybe<Scalars['DateTime']['input']>
+  dateAttainedGT?: InputMaybe<Scalars['DateTime']['input']>
+  dateAttainedGTE?: InputMaybe<Scalars['DateTime']['input']>
+  dateAttainedIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  dateAttainedLT?: InputMaybe<Scalars['DateTime']['input']>
+  dateAttainedLTE?: InputMaybe<Scalars['DateTime']['input']>
+  dateAttainedNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** blocked_groups edge predicates */
   hasBlockedGroups?: InputMaybe<Scalars['Boolean']['input']>
   hasBlockedGroupsWith?: InputMaybe<Array<GroupWhereInput>>
@@ -67959,6 +69558,8 @@ export interface TrustCenterDoc extends Node {
   /** ID of the file containing the document */
   fileID?: Maybe<Scalars['ID']['output']>
   id: Scalars['ID']['output']
+  /** date the document was last updated, shown alongside the document on the trust center */
+  lastUpdated?: Maybe<Scalars['DateTime']['output']>
   /** the file containing the document content, pre watermarking */
   originalFile?: Maybe<File>
   /** ID of the file containing the document, before any watermarking */
@@ -68091,6 +69692,8 @@ export interface TrustCenterDocHistory extends Node {
   fileID?: Maybe<Scalars['String']['output']>
   historyTime: Scalars['Time']['output']
   id: Scalars['ID']['output']
+  /** date the document was last updated, shown alongside the document on the trust center */
+  lastUpdated?: Maybe<Scalars['DateTime']['output']>
   operation: TrustCenterDocHistoryOpType
   /** ID of the file containing the document, before any watermarking */
   originalFileID?: Maybe<Scalars['String']['output']>
@@ -68386,6 +69989,14 @@ export interface TrustCenterDocWhereInput {
   idIn?: InputMaybe<Array<Scalars['ID']['input']>>
   idNEQ?: InputMaybe<Scalars['ID']['input']>
   idNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** last_updated field predicates */
+  lastUpdated?: InputMaybe<Scalars['DateTime']['input']>
+  lastUpdatedGT?: InputMaybe<Scalars['DateTime']['input']>
+  lastUpdatedGTE?: InputMaybe<Scalars['DateTime']['input']>
+  lastUpdatedIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  lastUpdatedLT?: InputMaybe<Scalars['DateTime']['input']>
+  lastUpdatedLTE?: InputMaybe<Scalars['DateTime']['input']>
+  lastUpdatedNotNil?: InputMaybe<Scalars['Boolean']['input']>
   not?: InputMaybe<TrustCenterDocWhereInput>
   or?: InputMaybe<Array<TrustCenterDocWhereInput>>
   /** original_file_id field predicates */
@@ -70218,19 +71829,33 @@ export interface TrustCenterSetting extends Node {
   accessApproverGroupID?: Maybe<Scalars['ID']['output']>
   /** whether the trust center accepts new subscriber registrations; when false, subscriber creation for the trust center is blocked */
   allowSubscribers?: Maybe<Scalars['Boolean']['output']>
+  /** whether holders of an access grant can create API tokens and read the trust center documents programmatically */
+  apiAccessEnabled?: Maybe<Scalars['Boolean']['output']>
   /** rules for approving trust center NDA requests */
   autoApprovalRules?: Maybe<Scalars['TrustCenterNDARequestSetting']['output']>
   /** background color for the trust center */
   backgroundColor?: Maybe<Scalars['String']['output']>
   blockedGroups: GroupConnection
+  /** business category the service offering falls in */
+  businessCategory?: Maybe<TrustCenterSettingTrustCenterBusinessCategory>
+  /** class of the FedRAMP certification of the service offering */
+  certificationClass?: Maybe<TrustCenterSettingTrustCenterCertificationClass>
+  /** route the service offering takes through the FedRAMP program */
+  certificationPath?: Maybe<TrustCenterSettingTrustCenterCertificationPath>
+  /** variant of the FedRAMP program the service offering is certified under */
+  certificationType?: Maybe<TrustCenterSettingTrustCenterCertificationType>
   /** company description for the trust center */
   companyDescription?: Maybe<Scalars['String']['output']>
   /** URL to the company's homepage */
   companyDomain?: Maybe<Scalars['String']['output']>
   /** company name for the trust center, defaults to the organization's display name */
   companyName?: Maybe<Scalars['String']['output']>
+  /** points of contact shown on the trust center */
+  contacts?: Maybe<Array<Scalars['TrustCenterContact']['output']>>
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
+  /** where the service offering runs */
+  deploymentModel?: Maybe<TrustCenterSettingTrustCenterDeploymentModel>
   /** if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing */
   disableDefaultDomain?: Maybe<Scalars['Boolean']['output']>
   editors: GroupConnection
@@ -70243,6 +71868,8 @@ export interface TrustCenterSetting extends Node {
   faviconLocalFileID?: Maybe<Scalars['ID']['output']>
   /** URL of the favicon */
   faviconRemoteURL?: Maybe<Scalars['String']['output']>
+  /** whether the console shows FedRAMP compatibility checks for the trust center settings */
+  fedrampChecksEnabled?: Maybe<Scalars['Boolean']['output']>
   /** font for the trust center */
   font?: Maybe<Scalars['String']['output']>
   /** foreground color for the trust center */
@@ -70267,16 +71894,30 @@ export interface TrustCenterSetting extends Node {
   notifySubscribersOnSubprocessorChange?: Maybe<Scalars['Boolean']['output']>
   /** overview of the trust center */
   overview?: Maybe<Scalars['String']['output']>
+  /** whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported */
+  overviewRichTextEnabled?: Maybe<Scalars['Boolean']['output']>
   /** primary color for the trust center */
   primaryColor?: Maybe<Scalars['String']['output']>
+  /** URL to the website of the product or service the trust center covers */
+  productURL?: Maybe<Scalars['String']['output']>
+  /** URL to the programmatic access to the trust center */
+  programmaticAccessURL?: Maybe<Scalars['String']['output']>
   /** whether to remove branding from the trust center */
   removeBranding?: Maybe<Scalars['Boolean']['output']>
   /** secondary background color for the trust center */
   secondaryBackgroundColor?: Maybe<Scalars['String']['output']>
   /** secondary foreground color for the trust center */
   secondaryForegroundColor?: Maybe<Scalars['String']['output']>
+  /** URL to the guidance for configuring the product or service securely */
+  secureConfigurationURL?: Maybe<Scalars['String']['output']>
   /** email address for security contact */
   securityContact?: Maybe<Scalars['String']['output']>
+  /** how the service offering is delivered */
+  serviceModel?: Maybe<TrustCenterSettingTrustCenterServiceModel>
+  /** overview of the service offering the trust center represents */
+  serviceOverview?: Maybe<Scalars['TrustCenterServiceOverview']['output']>
+  /** named services within the offering the trust center represents */
+  services?: Maybe<Array<Scalars['TrustCenterService']['output']>>
   /** URL to the company's status page */
   statusPageURL?: Maybe<Scalars['String']['output']>
   /** watermark of the most recent subprocessor change subscribers have been notified about */
@@ -70362,18 +72003,32 @@ export interface TrustCenterSettingHistory extends Node {
   accessApproverGroupID?: Maybe<Scalars['String']['output']>
   /** whether the trust center accepts new subscriber registrations; when false, subscriber creation for the trust center is blocked */
   allowSubscribers?: Maybe<Scalars['Boolean']['output']>
+  /** whether holders of an access grant can create API tokens and read the trust center documents programmatically */
+  apiAccessEnabled?: Maybe<Scalars['Boolean']['output']>
   /** rules for approving trust center NDA requests */
   autoApprovalRules?: Maybe<Scalars['TrustCenterNDARequestSetting']['output']>
   /** background color for the trust center */
   backgroundColor?: Maybe<Scalars['String']['output']>
+  /** business category the service offering falls in */
+  businessCategory?: Maybe<TrustCenterSettingHistoryTrustCenterBusinessCategory>
+  /** class of the FedRAMP certification of the service offering */
+  certificationClass?: Maybe<TrustCenterSettingHistoryTrustCenterCertificationClass>
+  /** route the service offering takes through the FedRAMP program */
+  certificationPath?: Maybe<TrustCenterSettingHistoryTrustCenterCertificationPath>
+  /** variant of the FedRAMP program the service offering is certified under */
+  certificationType?: Maybe<TrustCenterSettingHistoryTrustCenterCertificationType>
   /** company description for the trust center */
   companyDescription?: Maybe<Scalars['String']['output']>
   /** URL to the company's homepage */
   companyDomain?: Maybe<Scalars['String']['output']>
   /** company name for the trust center, defaults to the organization's display name */
   companyName?: Maybe<Scalars['String']['output']>
+  /** points of contact shown on the trust center */
+  contacts?: Maybe<Array<Scalars['TrustCenterContact']['output']>>
   createdAt?: Maybe<Scalars['Time']['output']>
   createdBy?: Maybe<Scalars['String']['output']>
+  /** where the service offering runs */
+  deploymentModel?: Maybe<TrustCenterSettingHistoryTrustCenterDeploymentModel>
   /** if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing */
   disableDefaultDomain?: Maybe<Scalars['Boolean']['output']>
   /** enable auto approval rules provides configurable settings to skip manual approvals */
@@ -70384,6 +72039,8 @@ export interface TrustCenterSettingHistory extends Node {
   faviconLocalFileID?: Maybe<Scalars['String']['output']>
   /** URL of the favicon */
   faviconRemoteURL?: Maybe<Scalars['String']['output']>
+  /** whether the console shows FedRAMP compatibility checks for the trust center settings */
+  fedrampChecksEnabled?: Maybe<Scalars['Boolean']['output']>
   /** font for the trust center */
   font?: Maybe<Scalars['String']['output']>
   /** foreground color for the trust center */
@@ -70407,8 +72064,14 @@ export interface TrustCenterSettingHistory extends Node {
   operation: TrustCenterSettingHistoryOpType
   /** overview of the trust center */
   overview?: Maybe<Scalars['String']['output']>
+  /** whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported */
+  overviewRichTextEnabled?: Maybe<Scalars['Boolean']['output']>
   /** primary color for the trust center */
   primaryColor?: Maybe<Scalars['String']['output']>
+  /** URL to the website of the product or service the trust center covers */
+  productURL?: Maybe<Scalars['String']['output']>
+  /** URL to the programmatic access to the trust center */
+  programmaticAccessURL?: Maybe<Scalars['String']['output']>
   ref?: Maybe<Scalars['String']['output']>
   /** whether to remove branding from the trust center */
   removeBranding?: Maybe<Scalars['Boolean']['output']>
@@ -70416,8 +72079,16 @@ export interface TrustCenterSettingHistory extends Node {
   secondaryBackgroundColor?: Maybe<Scalars['String']['output']>
   /** secondary foreground color for the trust center */
   secondaryForegroundColor?: Maybe<Scalars['String']['output']>
+  /** URL to the guidance for configuring the product or service securely */
+  secureConfigurationURL?: Maybe<Scalars['String']['output']>
   /** email address for security contact */
   securityContact?: Maybe<Scalars['String']['output']>
+  /** how the service offering is delivered */
+  serviceModel?: Maybe<TrustCenterSettingHistoryTrustCenterServiceModel>
+  /** overview of the service offering the trust center represents */
+  serviceOverview?: Maybe<Scalars['TrustCenterServiceOverview']['output']>
+  /** named services within the offering the trust center represents */
+  services?: Maybe<Array<Scalars['TrustCenterService']['output']>>
   /** URL to the company's status page */
   statusPageURL?: Maybe<Scalars['String']['output']>
   /** watermark of the most recent subprocessor change subscribers have been notified about */
@@ -70476,10 +72147,86 @@ export enum TrustCenterSettingHistoryOrderField {
   updated_at = 'updated_at',
 }
 
+/** TrustCenterSettingHistoryTrustCenterBusinessCategory is enum for the field business_category */
+export enum TrustCenterSettingHistoryTrustCenterBusinessCategory {
+  ACCOUNTING = 'ACCOUNTING',
+  ANALYTICS = 'ANALYTICS',
+  ARTIFICIAL_INTELLIGENCE = 'ARTIFICIAL_INTELLIGENCE',
+  COLLABORATION = 'COLLABORATION',
+  COMMUNICATION = 'COMMUNICATION',
+  CONSTRUCTION = 'CONSTRUCTION',
+  CONTACT_CENTER = 'CONTACT_CENTER',
+  CONTENT_MANAGEMENT_SYSTEM = 'CONTENT_MANAGEMENT_SYSTEM',
+  CUSTOMER_RELATIONS_MANAGEMENT = 'CUSTOMER_RELATIONS_MANAGEMENT',
+  CUSTOMER_SERVICE = 'CUSTOMER_SERVICE',
+  CYBERSECURITY_AND_RISK_MANAGEMENT = 'CYBERSECURITY_AND_RISK_MANAGEMENT',
+  DATA_MANAGEMENT = 'DATA_MANAGEMENT',
+  DESIGN_AND_MULTIMEDIA = 'DESIGN_AND_MULTIMEDIA',
+  DEVELOPMENT_TOOLS = 'DEVELOPMENT_TOOLS',
+  EDUCATION_AND_TRAINING = 'EDUCATION_AND_TRAINING',
+  FINANCE = 'FINANCE',
+  FLEET_MANAGEMENT = 'FLEET_MANAGEMENT',
+  GOVERNANCE_RISK_AND_COMPLIANCE = 'GOVERNANCE_RISK_AND_COMPLIANCE',
+  GRANT_MANAGEMENT = 'GRANT_MANAGEMENT',
+  HEALTH_AND_WELLNESS = 'HEALTH_AND_WELLNESS',
+  HUMAN_RESOURCES = 'HUMAN_RESOURCES',
+  LAW_ENFORCEMENT = 'LAW_ENFORCEMENT',
+  LEARNING_MANAGEMENT = 'LEARNING_MANAGEMENT',
+  LEGAL_AND_POLICY = 'LEGAL_AND_POLICY',
+  MARKETING_AND_SALES = 'MARKETING_AND_SALES',
+  MEDIA = 'MEDIA',
+  MOBILE_DEVICE_MANAGEMENT = 'MOBILE_DEVICE_MANAGEMENT',
+  NETWORK_MANAGEMENT = 'NETWORK_MANAGEMENT',
+  OPERATIONS_MANAGEMENT = 'OPERATIONS_MANAGEMENT',
+  RESEARCH = 'RESEARCH',
+  STORAGE = 'STORAGE',
+  SYSTEM_ADMINISTRATION = 'SYSTEM_ADMINISTRATION',
+  TALENT_DEVELOPMENT = 'TALENT_DEVELOPMENT',
+  TALENT_MANAGEMENT = 'TALENT_MANAGEMENT',
+  TRAVEL_MANAGEMENT = 'TRAVEL_MANAGEMENT',
+  VIRTUAL_PRIVATE_NETWORK = 'VIRTUAL_PRIVATE_NETWORK',
+}
+
+/** TrustCenterSettingHistoryTrustCenterCertificationClass is enum for the field certification_class */
+export enum TrustCenterSettingHistoryTrustCenterCertificationClass {
+  A = 'A',
+  B = 'B',
+  C = 'C',
+  D = 'D',
+}
+
+/** TrustCenterSettingHistoryTrustCenterCertificationPath is enum for the field certification_path */
+export enum TrustCenterSettingHistoryTrustCenterCertificationPath {
+  AGENCY = 'AGENCY',
+  PROGRAM = 'PROGRAM',
+}
+
+/** TrustCenterSettingHistoryTrustCenterCertificationType is enum for the field certification_type */
+export enum TrustCenterSettingHistoryTrustCenterCertificationType {
+  REV5 = 'REV5',
+  TWENTY_X = 'TWENTY_X',
+}
+
+/** TrustCenterSettingHistoryTrustCenterDeploymentModel is enum for the field deployment_model */
+export enum TrustCenterSettingHistoryTrustCenterDeploymentModel {
+  COMMUNITY_CLOUD = 'COMMUNITY_CLOUD',
+  GOVERNMENT_COMMUNITY_CLOUD = 'GOVERNMENT_COMMUNITY_CLOUD',
+  GOVERNMENT_ONLY_CLOUD = 'GOVERNMENT_ONLY_CLOUD',
+  HYBRID_CLOUD = 'HYBRID_CLOUD',
+  PUBLIC_CLOUD = 'PUBLIC_CLOUD',
+}
+
 /** TrustCenterSettingHistoryTrustCenterEnvironment is enum for the field environment */
 export enum TrustCenterSettingHistoryTrustCenterEnvironment {
   LIVE = 'LIVE',
   PREVIEW = 'PREVIEW',
+}
+
+/** TrustCenterSettingHistoryTrustCenterServiceModel is enum for the field service_model */
+export enum TrustCenterSettingHistoryTrustCenterServiceModel {
+  IAAS = 'IAAS',
+  PAAS = 'PAAS',
+  SAAS = 'SAAS',
 }
 
 /** TrustCenterSettingHistoryTrustCenterThemeMode is enum for the field theme_mode */
@@ -70594,10 +72341,86 @@ export enum TrustCenterSettingOrderField {
   updated_at = 'updated_at',
 }
 
+/** TrustCenterSettingTrustCenterBusinessCategory is enum for the field business_category */
+export enum TrustCenterSettingTrustCenterBusinessCategory {
+  ACCOUNTING = 'ACCOUNTING',
+  ANALYTICS = 'ANALYTICS',
+  ARTIFICIAL_INTELLIGENCE = 'ARTIFICIAL_INTELLIGENCE',
+  COLLABORATION = 'COLLABORATION',
+  COMMUNICATION = 'COMMUNICATION',
+  CONSTRUCTION = 'CONSTRUCTION',
+  CONTACT_CENTER = 'CONTACT_CENTER',
+  CONTENT_MANAGEMENT_SYSTEM = 'CONTENT_MANAGEMENT_SYSTEM',
+  CUSTOMER_RELATIONS_MANAGEMENT = 'CUSTOMER_RELATIONS_MANAGEMENT',
+  CUSTOMER_SERVICE = 'CUSTOMER_SERVICE',
+  CYBERSECURITY_AND_RISK_MANAGEMENT = 'CYBERSECURITY_AND_RISK_MANAGEMENT',
+  DATA_MANAGEMENT = 'DATA_MANAGEMENT',
+  DESIGN_AND_MULTIMEDIA = 'DESIGN_AND_MULTIMEDIA',
+  DEVELOPMENT_TOOLS = 'DEVELOPMENT_TOOLS',
+  EDUCATION_AND_TRAINING = 'EDUCATION_AND_TRAINING',
+  FINANCE = 'FINANCE',
+  FLEET_MANAGEMENT = 'FLEET_MANAGEMENT',
+  GOVERNANCE_RISK_AND_COMPLIANCE = 'GOVERNANCE_RISK_AND_COMPLIANCE',
+  GRANT_MANAGEMENT = 'GRANT_MANAGEMENT',
+  HEALTH_AND_WELLNESS = 'HEALTH_AND_WELLNESS',
+  HUMAN_RESOURCES = 'HUMAN_RESOURCES',
+  LAW_ENFORCEMENT = 'LAW_ENFORCEMENT',
+  LEARNING_MANAGEMENT = 'LEARNING_MANAGEMENT',
+  LEGAL_AND_POLICY = 'LEGAL_AND_POLICY',
+  MARKETING_AND_SALES = 'MARKETING_AND_SALES',
+  MEDIA = 'MEDIA',
+  MOBILE_DEVICE_MANAGEMENT = 'MOBILE_DEVICE_MANAGEMENT',
+  NETWORK_MANAGEMENT = 'NETWORK_MANAGEMENT',
+  OPERATIONS_MANAGEMENT = 'OPERATIONS_MANAGEMENT',
+  RESEARCH = 'RESEARCH',
+  STORAGE = 'STORAGE',
+  SYSTEM_ADMINISTRATION = 'SYSTEM_ADMINISTRATION',
+  TALENT_DEVELOPMENT = 'TALENT_DEVELOPMENT',
+  TALENT_MANAGEMENT = 'TALENT_MANAGEMENT',
+  TRAVEL_MANAGEMENT = 'TRAVEL_MANAGEMENT',
+  VIRTUAL_PRIVATE_NETWORK = 'VIRTUAL_PRIVATE_NETWORK',
+}
+
+/** TrustCenterSettingTrustCenterCertificationClass is enum for the field certification_class */
+export enum TrustCenterSettingTrustCenterCertificationClass {
+  A = 'A',
+  B = 'B',
+  C = 'C',
+  D = 'D',
+}
+
+/** TrustCenterSettingTrustCenterCertificationPath is enum for the field certification_path */
+export enum TrustCenterSettingTrustCenterCertificationPath {
+  AGENCY = 'AGENCY',
+  PROGRAM = 'PROGRAM',
+}
+
+/** TrustCenterSettingTrustCenterCertificationType is enum for the field certification_type */
+export enum TrustCenterSettingTrustCenterCertificationType {
+  REV5 = 'REV5',
+  TWENTY_X = 'TWENTY_X',
+}
+
+/** TrustCenterSettingTrustCenterDeploymentModel is enum for the field deployment_model */
+export enum TrustCenterSettingTrustCenterDeploymentModel {
+  COMMUNITY_CLOUD = 'COMMUNITY_CLOUD',
+  GOVERNMENT_COMMUNITY_CLOUD = 'GOVERNMENT_COMMUNITY_CLOUD',
+  GOVERNMENT_ONLY_CLOUD = 'GOVERNMENT_ONLY_CLOUD',
+  HYBRID_CLOUD = 'HYBRID_CLOUD',
+  PUBLIC_CLOUD = 'PUBLIC_CLOUD',
+}
+
 /** TrustCenterSettingTrustCenterEnvironment is enum for the field environment */
 export enum TrustCenterSettingTrustCenterEnvironment {
   LIVE = 'LIVE',
   PREVIEW = 'PREVIEW',
+}
+
+/** TrustCenterSettingTrustCenterServiceModel is enum for the field service_model */
+export enum TrustCenterSettingTrustCenterServiceModel {
+  IAAS = 'IAAS',
+  PAAS = 'PAAS',
+  SAAS = 'SAAS',
 }
 
 /** TrustCenterSettingTrustCenterThemeMode is enum for the field theme_mode */
@@ -70648,6 +72471,11 @@ export interface TrustCenterSettingWhereInput {
   allowSubscribersNEQ?: InputMaybe<Scalars['Boolean']['input']>
   allowSubscribersNotNil?: InputMaybe<Scalars['Boolean']['input']>
   and?: InputMaybe<Array<TrustCenterSettingWhereInput>>
+  /** api_access_enabled field predicates */
+  apiAccessEnabled?: InputMaybe<Scalars['Boolean']['input']>
+  apiAccessEnabledIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  apiAccessEnabledNEQ?: InputMaybe<Scalars['Boolean']['input']>
+  apiAccessEnabledNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** background_color field predicates */
   backgroundColor?: InputMaybe<Scalars['String']['input']>
   backgroundColorContains?: InputMaybe<Scalars['String']['input']>
@@ -70660,6 +72488,34 @@ export interface TrustCenterSettingWhereInput {
   backgroundColorNEQ?: InputMaybe<Scalars['String']['input']>
   backgroundColorNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   backgroundColorNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** business_category field predicates */
+  businessCategory?: InputMaybe<TrustCenterSettingTrustCenterBusinessCategory>
+  businessCategoryIn?: InputMaybe<Array<TrustCenterSettingTrustCenterBusinessCategory>>
+  businessCategoryIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  businessCategoryNEQ?: InputMaybe<TrustCenterSettingTrustCenterBusinessCategory>
+  businessCategoryNotIn?: InputMaybe<Array<TrustCenterSettingTrustCenterBusinessCategory>>
+  businessCategoryNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** certification_class field predicates */
+  certificationClass?: InputMaybe<TrustCenterSettingTrustCenterCertificationClass>
+  certificationClassIn?: InputMaybe<Array<TrustCenterSettingTrustCenterCertificationClass>>
+  certificationClassIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  certificationClassNEQ?: InputMaybe<TrustCenterSettingTrustCenterCertificationClass>
+  certificationClassNotIn?: InputMaybe<Array<TrustCenterSettingTrustCenterCertificationClass>>
+  certificationClassNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** certification_path field predicates */
+  certificationPath?: InputMaybe<TrustCenterSettingTrustCenterCertificationPath>
+  certificationPathIn?: InputMaybe<Array<TrustCenterSettingTrustCenterCertificationPath>>
+  certificationPathIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  certificationPathNEQ?: InputMaybe<TrustCenterSettingTrustCenterCertificationPath>
+  certificationPathNotIn?: InputMaybe<Array<TrustCenterSettingTrustCenterCertificationPath>>
+  certificationPathNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** certification_type field predicates */
+  certificationType?: InputMaybe<TrustCenterSettingTrustCenterCertificationType>
+  certificationTypeIn?: InputMaybe<Array<TrustCenterSettingTrustCenterCertificationType>>
+  certificationTypeIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  certificationTypeNEQ?: InputMaybe<TrustCenterSettingTrustCenterCertificationType>
+  certificationTypeNotIn?: InputMaybe<Array<TrustCenterSettingTrustCenterCertificationType>>
+  certificationTypeNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** company_description field predicates */
   companyDescription?: InputMaybe<Scalars['String']['input']>
   companyDescriptionContains?: InputMaybe<Scalars['String']['input']>
@@ -70716,6 +72572,13 @@ export interface TrustCenterSettingWhereInput {
   createdByNEQ?: InputMaybe<Scalars['String']['input']>
   createdByNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   createdByNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** deployment_model field predicates */
+  deploymentModel?: InputMaybe<TrustCenterSettingTrustCenterDeploymentModel>
+  deploymentModelIn?: InputMaybe<Array<TrustCenterSettingTrustCenterDeploymentModel>>
+  deploymentModelIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  deploymentModelNEQ?: InputMaybe<TrustCenterSettingTrustCenterDeploymentModel>
+  deploymentModelNotIn?: InputMaybe<Array<TrustCenterSettingTrustCenterDeploymentModel>>
+  deploymentModelNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** disable_default_domain field predicates */
   disableDefaultDomain?: InputMaybe<Scalars['Boolean']['input']>
   disableDefaultDomainIsNil?: InputMaybe<Scalars['Boolean']['input']>
@@ -70757,6 +72620,11 @@ export interface TrustCenterSettingWhereInput {
   faviconRemoteURLNEQ?: InputMaybe<Scalars['String']['input']>
   faviconRemoteURLNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   faviconRemoteURLNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** fedramp_checks_enabled field predicates */
+  fedrampChecksEnabled?: InputMaybe<Scalars['Boolean']['input']>
+  fedrampChecksEnabledIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  fedrampChecksEnabledNEQ?: InputMaybe<Scalars['Boolean']['input']>
+  fedrampChecksEnabledNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** font field predicates */
   font?: InputMaybe<Scalars['String']['input']>
   fontContains?: InputMaybe<Scalars['String']['input']>
@@ -70886,6 +72754,11 @@ export interface TrustCenterSettingWhereInput {
   overviewNEQ?: InputMaybe<Scalars['String']['input']>
   overviewNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   overviewNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** overview_rich_text_enabled field predicates */
+  overviewRichTextEnabled?: InputMaybe<Scalars['Boolean']['input']>
+  overviewRichTextEnabledIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  overviewRichTextEnabledNEQ?: InputMaybe<Scalars['Boolean']['input']>
+  overviewRichTextEnabledNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** primary_color field predicates */
   primaryColor?: InputMaybe<Scalars['String']['input']>
   primaryColorContains?: InputMaybe<Scalars['String']['input']>
@@ -70898,6 +72771,30 @@ export interface TrustCenterSettingWhereInput {
   primaryColorNEQ?: InputMaybe<Scalars['String']['input']>
   primaryColorNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   primaryColorNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** product_url field predicates */
+  productURL?: InputMaybe<Scalars['String']['input']>
+  productURLContains?: InputMaybe<Scalars['String']['input']>
+  productURLContainsFold?: InputMaybe<Scalars['String']['input']>
+  productURLEqualFold?: InputMaybe<Scalars['String']['input']>
+  productURLHasPrefix?: InputMaybe<Scalars['String']['input']>
+  productURLHasSuffix?: InputMaybe<Scalars['String']['input']>
+  productURLIn?: InputMaybe<Array<Scalars['String']['input']>>
+  productURLIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  productURLNEQ?: InputMaybe<Scalars['String']['input']>
+  productURLNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  productURLNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** programmatic_access_url field predicates */
+  programmaticAccessURL?: InputMaybe<Scalars['String']['input']>
+  programmaticAccessURLContains?: InputMaybe<Scalars['String']['input']>
+  programmaticAccessURLContainsFold?: InputMaybe<Scalars['String']['input']>
+  programmaticAccessURLEqualFold?: InputMaybe<Scalars['String']['input']>
+  programmaticAccessURLHasPrefix?: InputMaybe<Scalars['String']['input']>
+  programmaticAccessURLHasSuffix?: InputMaybe<Scalars['String']['input']>
+  programmaticAccessURLIn?: InputMaybe<Array<Scalars['String']['input']>>
+  programmaticAccessURLIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  programmaticAccessURLNEQ?: InputMaybe<Scalars['String']['input']>
+  programmaticAccessURLNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  programmaticAccessURLNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** remove_branding field predicates */
   removeBranding?: InputMaybe<Scalars['Boolean']['input']>
   removeBrandingIsNil?: InputMaybe<Scalars['Boolean']['input']>
@@ -70927,6 +72824,18 @@ export interface TrustCenterSettingWhereInput {
   secondaryForegroundColorNEQ?: InputMaybe<Scalars['String']['input']>
   secondaryForegroundColorNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   secondaryForegroundColorNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** secure_configuration_url field predicates */
+  secureConfigurationURL?: InputMaybe<Scalars['String']['input']>
+  secureConfigurationURLContains?: InputMaybe<Scalars['String']['input']>
+  secureConfigurationURLContainsFold?: InputMaybe<Scalars['String']['input']>
+  secureConfigurationURLEqualFold?: InputMaybe<Scalars['String']['input']>
+  secureConfigurationURLHasPrefix?: InputMaybe<Scalars['String']['input']>
+  secureConfigurationURLHasSuffix?: InputMaybe<Scalars['String']['input']>
+  secureConfigurationURLIn?: InputMaybe<Array<Scalars['String']['input']>>
+  secureConfigurationURLIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  secureConfigurationURLNEQ?: InputMaybe<Scalars['String']['input']>
+  secureConfigurationURLNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  secureConfigurationURLNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** security_contact field predicates */
   securityContact?: InputMaybe<Scalars['String']['input']>
   securityContactContains?: InputMaybe<Scalars['String']['input']>
@@ -70939,6 +72848,13 @@ export interface TrustCenterSettingWhereInput {
   securityContactNEQ?: InputMaybe<Scalars['String']['input']>
   securityContactNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   securityContactNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** service_model field predicates */
+  serviceModel?: InputMaybe<TrustCenterSettingTrustCenterServiceModel>
+  serviceModelIn?: InputMaybe<Array<TrustCenterSettingTrustCenterServiceModel>>
+  serviceModelIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  serviceModelNEQ?: InputMaybe<TrustCenterSettingTrustCenterServiceModel>
+  serviceModelNotIn?: InputMaybe<Array<TrustCenterSettingTrustCenterServiceModel>>
+  serviceModelNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** status_page_url field predicates */
   statusPageURL?: InputMaybe<Scalars['String']['input']>
   statusPageURLContains?: InputMaybe<Scalars['String']['input']>
@@ -72019,6 +73935,9 @@ export interface TrustCenterWhereInput {
   customDomainIDNEQ?: InputMaybe<Scalars['ID']['input']>
   customDomainIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
   customDomainIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** access_events edge predicates */
+  hasAccessEvents?: InputMaybe<Scalars['Boolean']['input']>
+  hasAccessEventsWith?: InputMaybe<Array<AccessEventWhereInput>>
   /** access_grants edge predicates */
   hasAccessGrants?: InputMaybe<Scalars['Boolean']['input']>
   hasAccessGrantsWith?: InputMaybe<Array<AccessGrantWhereInput>>
@@ -72249,6 +74168,16 @@ export interface UpdateApiTokenInput {
   scopes?: InputMaybe<Array<Scalars['String']['input']>>
   /** tags associated with the object */
   tags?: InputMaybe<Array<Scalars['String']['input']>>
+}
+
+/**
+ * UpdateAccessEventInput is used for update AccessEvent object.
+ * Input was generated by ent.
+ */
+export interface UpdateAccessEventInput {
+  addIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  clearIntegrationRuns?: InputMaybe<Scalars['Boolean']['input']>
+  removeIntegrationRunIDs?: InputMaybe<Array<Scalars['ID']['input']>>
 }
 
 /**
@@ -73023,6 +74952,7 @@ export interface UpdateControlImplementationInput {
   clearInternalOwnerIdentityHolder?: InputMaybe<Scalars['Boolean']['input']>
   clearInternalOwnerUser?: InputMaybe<Scalars['Boolean']['input']>
   clearPlatforms?: InputMaybe<Scalars['Boolean']['input']>
+  clearStatementType?: InputMaybe<Scalars['Boolean']['input']>
   clearStatus?: InputMaybe<Scalars['Boolean']['input']>
   clearSubcontrols?: InputMaybe<Scalars['Boolean']['input']>
   clearSystemDetails?: InputMaybe<Scalars['Boolean']['input']>
@@ -73065,6 +74995,8 @@ export interface UpdateControlImplementationInput {
   removeSystemDetailIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeTaskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeViewerIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** what the statement describes, how the control is implemented, validated or assessed */
+  statementType?: InputMaybe<ControlImplementationControlStatementType>
   /** status of the %s, e.g. draft, published, archived, etc. */
   status?: InputMaybe<ControlImplementationDocumentStatus>
   /** an internal identifier for the mapping, this field is only available to system admins */
@@ -73113,11 +75045,16 @@ export interface UpdateControlInput {
   addTaskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addVulnerabilityIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addWorkflowObjectRefIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** parties the control applies to */
+  affectedParties?: InputMaybe<Array<Scalars['String']['input']>>
   /** additional names (ref_codes) for the control */
   aliases?: InputMaybe<Array<Scalars['String']['input']>>
+  appendAffectedParties?: InputMaybe<Array<Scalars['String']['input']>>
   appendAliases?: InputMaybe<Array<Scalars['String']['input']>>
+  appendApplicableClasses?: InputMaybe<Array<Scalars['String']['input']>>
   appendAssessmentMethods?: InputMaybe<Array<Scalars['AssessmentMethod']['input']>>
   appendAssessmentObjectives?: InputMaybe<Array<Scalars['AssessmentObjective']['input']>>
+  appendClassRequirements?: InputMaybe<Array<Scalars['ControlClassRequirement']['input']>>
   appendControlQuestions?: InputMaybe<Array<Scalars['String']['input']>>
   appendDescriptionJSON?: InputMaybe<Array<Scalars['Any']['input']>>
   appendEvidenceRequests?: InputMaybe<Array<Scalars['EvidenceRequests']['input']>>
@@ -73125,8 +75062,11 @@ export interface UpdateControlInput {
   appendImplementationGuidance?: InputMaybe<Array<Scalars['ImplementationGuidance']['input']>>
   appendMappedCategories?: InputMaybe<Array<Scalars['String']['input']>>
   appendReferences?: InputMaybe<Array<Scalars['Reference']['input']>>
+  appendRequiredClasses?: InputMaybe<Array<Scalars['String']['input']>>
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
   appendTestingProcedures?: InputMaybe<Array<Scalars['TestingProcedures']['input']>>
+  /** classes the control applies to */
+  applicableClasses?: InputMaybe<Array<Scalars['String']['input']>>
   /** methods used to verify the control implementation during an audit */
   assessmentMethods?: InputMaybe<Array<Scalars['AssessmentMethod']['input']>>
   /** objectives of the audit assessment for the control */
@@ -73137,8 +75077,12 @@ export interface UpdateControlInput {
   category?: InputMaybe<Scalars['String']['input']>
   /** category id of the control */
   categoryID?: InputMaybe<Scalars['String']['input']>
+  /** per-class requirements */
+  classRequirements?: InputMaybe<Array<Scalars['ControlClassRequirement']['input']>>
   clearActionPlans?: InputMaybe<Scalars['Boolean']['input']>
+  clearAffectedParties?: InputMaybe<Scalars['Boolean']['input']>
   clearAliases?: InputMaybe<Scalars['Boolean']['input']>
+  clearApplicableClasses?: InputMaybe<Scalars['Boolean']['input']>
   clearAssessmentMethods?: InputMaybe<Scalars['Boolean']['input']>
   clearAssessmentObjectives?: InputMaybe<Scalars['Boolean']['input']>
   clearAssets?: InputMaybe<Scalars['Boolean']['input']>
@@ -73148,6 +75092,7 @@ export interface UpdateControlInput {
   clearCategory?: InputMaybe<Scalars['Boolean']['input']>
   clearCategoryID?: InputMaybe<Scalars['Boolean']['input']>
   clearCheckResults?: InputMaybe<Scalars['Boolean']['input']>
+  clearClassRequirements?: InputMaybe<Scalars['Boolean']['input']>
   clearComments?: InputMaybe<Scalars['Boolean']['input']>
   clearControlImplementations?: InputMaybe<Scalars['Boolean']['input']>
   clearControlKind?: InputMaybe<Scalars['Boolean']['input']>
@@ -73187,6 +75132,9 @@ export interface UpdateControlInput {
   clearReferenceID?: InputMaybe<Scalars['Boolean']['input']>
   clearReferences?: InputMaybe<Scalars['Boolean']['input']>
   clearRemediations?: InputMaybe<Scalars['Boolean']['input']>
+  clearRequiredClasses?: InputMaybe<Scalars['Boolean']['input']>
+  clearRequirementDetails?: InputMaybe<Scalars['Boolean']['input']>
+  clearRequirementLevel?: InputMaybe<Scalars['Boolean']['input']>
   clearResponsibleParty?: InputMaybe<Scalars['Boolean']['input']>
   clearReviews?: InputMaybe<Scalars['Boolean']['input']>
   clearRisks?: InputMaybe<Scalars['Boolean']['input']>
@@ -73281,6 +75229,12 @@ export interface UpdateControlInput {
   removeTaskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeVulnerabilityIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeWorkflowObjectRefIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** classes where the control is mandatory */
+  requiredClasses?: InputMaybe<Array<Scalars['String']['input']>>
+  /** structured requirement details */
+  requirementDetails?: InputMaybe<Scalars['ControlRequirementDetails']['input']>
+  /** RFC 2119 requirement level */
+  requirementLevel?: InputMaybe<ControlRequirementLevel>
   responsiblePartyID?: InputMaybe<Scalars['ID']['input']>
   scopeID?: InputMaybe<Scalars['ID']['input']>
   /** the scope of the control */
@@ -73878,6 +75832,60 @@ export interface UpdateEmailTemplateInput {
 }
 
 /**
+ * UpdateEnrichmentInput is used for update Enrichment object.
+ * Input was generated by ent.
+ */
+export interface UpdateEnrichmentInput {
+  appendCompliance?: InputMaybe<Array<Scalars['EnrichmentCompliance']['input']>>
+  appendContacts?: InputMaybe<Array<Scalars['EnrichmentContact']['input']>>
+  appendDependencies?: InputMaybe<Array<Scalars['EnrichmentDependency']['input']>>
+  appendDocuments?: InputMaybe<Array<Scalars['EnrichmentDocument']['input']>>
+  appendLinks?: InputMaybe<Array<Scalars['EnrichmentLink']['input']>>
+  appendProducts?: InputMaybe<Array<Scalars['EnrichmentProduct']['input']>>
+  appendTags?: InputMaybe<Array<Scalars['String']['input']>>
+  clearCompany?: InputMaybe<Scalars['Boolean']['input']>
+  clearCompliance?: InputMaybe<Scalars['Boolean']['input']>
+  clearContacts?: InputMaybe<Scalars['Boolean']['input']>
+  clearContract?: InputMaybe<Scalars['Boolean']['input']>
+  clearDependencies?: InputMaybe<Scalars['Boolean']['input']>
+  clearDocuments?: InputMaybe<Scalars['Boolean']['input']>
+  clearEntity?: InputMaybe<Scalars['Boolean']['input']>
+  clearLinks?: InputMaybe<Scalars['Boolean']['input']>
+  clearObservedAt?: InputMaybe<Scalars['Boolean']['input']>
+  clearProducts?: InputMaybe<Scalars['Boolean']['input']>
+  clearSecurity?: InputMaybe<Scalars['Boolean']['input']>
+  clearSourceURL?: InputMaybe<Scalars['Boolean']['input']>
+  clearTags?: InputMaybe<Scalars['Boolean']['input']>
+  /** company profile */
+  company?: InputMaybe<Scalars['EnrichmentCompany']['input']>
+  /** compliance program standing */
+  compliance?: InputMaybe<Array<Scalars['EnrichmentCompliance']['input']>>
+  /** points of contact */
+  contacts?: InputMaybe<Array<Scalars['EnrichmentContact']['input']>>
+  /** contract terms */
+  contract?: InputMaybe<Scalars['EnrichmentContract']['input']>
+  /** third party dependencies */
+  dependencies?: InputMaybe<Array<Scalars['EnrichmentDependency']['input']>>
+  /** published documents */
+  documents?: InputMaybe<Array<Scalars['EnrichmentDocument']['input']>>
+  entityID?: InputMaybe<Scalars['ID']['input']>
+  /** published links */
+  links?: InputMaybe<Array<Scalars['EnrichmentLink']['input']>>
+  /** when the data was last read */
+  observedAt?: InputMaybe<Scalars['DateTime']['input']>
+  /** products offered */
+  products?: InputMaybe<Array<Scalars['EnrichmentProduct']['input']>>
+  /** sign-in security */
+  security?: InputMaybe<Scalars['EnrichmentSecurity']['input']>
+  /** origin of the data */
+  source?: InputMaybe<Scalars['String']['input']>
+  /** URL the data was read from */
+  sourceURL?: InputMaybe<Scalars['String']['input']>
+  /** tags associated with the object */
+  tags?: InputMaybe<Array<Scalars['String']['input']>>
+}
+
+/**
  * UpdateEntityInput is used for update Entity object.
  * Input was generated by ent.
  */
@@ -73892,6 +75900,7 @@ export interface UpdateEntityInput {
   addDocumentIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addEditorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addEmployerIdentityHolderIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  addEnrichmentIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addFileIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addFindingIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addIdentityHolderIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -73951,6 +75960,7 @@ export interface UpdateEntityInput {
   clearDomains?: InputMaybe<Scalars['Boolean']['input']>
   clearEditors?: InputMaybe<Scalars['Boolean']['input']>
   clearEmployerIdentityHolders?: InputMaybe<Scalars['Boolean']['input']>
+  clearEnrichments?: InputMaybe<Scalars['Boolean']['input']>
   clearEntityCategory?: InputMaybe<Scalars['Boolean']['input']>
   clearEntityCategoryName?: InputMaybe<Scalars['Boolean']['input']>
   clearEntityRelationshipState?: InputMaybe<Scalars['Boolean']['input']>
@@ -74097,6 +76107,7 @@ export interface UpdateEntityInput {
   removeDocumentIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeEditorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeEmployerIdentityHolderIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  removeEnrichmentIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeFileIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeFindingIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeIdentityHolderIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -74249,12 +76260,14 @@ export interface UpdateEvidenceInput {
   clearAuditorReferenceID?: InputMaybe<Scalars['Boolean']['input']>
   clearCollectionProcedure?: InputMaybe<Scalars['Boolean']['input']>
   clearComments?: InputMaybe<Scalars['Boolean']['input']>
+  clearContentText?: InputMaybe<Scalars['Boolean']['input']>
   clearControlImplementations?: InputMaybe<Scalars['Boolean']['input']>
   clearControlObjectives?: InputMaybe<Scalars['Boolean']['input']>
   clearControls?: InputMaybe<Scalars['Boolean']['input']>
   clearDescription?: InputMaybe<Scalars['Boolean']['input']>
   clearEnvironment?: InputMaybe<Scalars['Boolean']['input']>
   clearEnvironmentName?: InputMaybe<Scalars['Boolean']['input']>
+  clearEvidenceType?: InputMaybe<Scalars['Boolean']['input']>
   clearExternalID?: InputMaybe<Scalars['Boolean']['input']>
   clearExternalUUID?: InputMaybe<Scalars['Boolean']['input']>
   clearFiles?: InputMaybe<Scalars['Boolean']['input']>
@@ -74279,6 +76292,8 @@ export interface UpdateEvidenceInput {
   clearWorkflowObjectRefs?: InputMaybe<Scalars['Boolean']['input']>
   /** description of how the evidence was collected */
   collectionProcedure?: InputMaybe<Scalars['String']['input']>
+  /** the evidence content as text */
+  contentText?: InputMaybe<Scalars['String']['input']>
   /** the date the evidence was retrieved */
   creationDate?: InputMaybe<Scalars['DateTime']['input']>
   deleteComment?: InputMaybe<Scalars['ID']['input']>
@@ -74287,6 +76302,8 @@ export interface UpdateEvidenceInput {
   environmentID?: InputMaybe<Scalars['ID']['input']>
   /** the environment of the evidence */
   environmentName?: InputMaybe<Scalars['String']['input']>
+  /** the type of the evidence */
+  evidenceType?: InputMaybe<EvidenceEvidenceType>
   /** identifier of the record in an external system */
   externalID?: InputMaybe<Scalars['String']['input']>
   /** stable external UUID for deterministic OSCAL export and round-tripping */
@@ -75493,13 +77510,18 @@ export interface UpdateNoteInput {
   addFileIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addTrustCenterFaqIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   appendTextJSON?: InputMaybe<Array<Scalars['Any']['input']>>
+  /** details of the change a trust center post announces */
+  changeNotice?: InputMaybe<Scalars['ChangeNotice']['input']>
+  clearChangeNotice?: InputMaybe<Scalars['Boolean']['input']>
   clearControl?: InputMaybe<Scalars['Boolean']['input']>
   clearControlImplementation?: InputMaybe<Scalars['Boolean']['input']>
   clearDiscussion?: InputMaybe<Scalars['Boolean']['input']>
+  clearDisplayDate?: InputMaybe<Scalars['Boolean']['input']>
   clearEvidence?: InputMaybe<Scalars['Boolean']['input']>
   clearFiles?: InputMaybe<Scalars['Boolean']['input']>
   clearFinding?: InputMaybe<Scalars['Boolean']['input']>
   clearInternalPolicy?: InputMaybe<Scalars['Boolean']['input']>
+  clearIsPublic?: InputMaybe<Scalars['Boolean']['input']>
   clearNoteRef?: InputMaybe<Scalars['Boolean']['input']>
   clearProcedure?: InputMaybe<Scalars['Boolean']['input']>
   clearReview?: InputMaybe<Scalars['Boolean']['input']>
@@ -75510,15 +77532,20 @@ export interface UpdateNoteInput {
   clearTitle?: InputMaybe<Scalars['Boolean']['input']>
   clearTrustCenter?: InputMaybe<Scalars['Boolean']['input']>
   clearTrustCenterFaqs?: InputMaybe<Scalars['Boolean']['input']>
+  clearUpdateType?: InputMaybe<Scalars['Boolean']['input']>
   clearVulnerability?: InputMaybe<Scalars['Boolean']['input']>
   controlID?: InputMaybe<Scalars['ID']['input']>
   controlImplementationID?: InputMaybe<Scalars['ID']['input']>
   discussionID?: InputMaybe<Scalars['ID']['input']>
+  /** date shown with a trust center post, required for a compliance progress update as the date it was accomplished */
+  displayDate?: InputMaybe<Scalars['DateTime']['input']>
   evidenceID?: InputMaybe<Scalars['ID']['input']>
   findingID?: InputMaybe<Scalars['ID']['input']>
   internalPolicyID?: InputMaybe<Scalars['ID']['input']>
   /** whether the note has been edited */
   isEdited?: InputMaybe<Scalars['Boolean']['input']>
+  /** whether a trust center post is shown to everyone, when false it is shown only to holders of an access grant */
+  isPublic?: InputMaybe<Scalars['Boolean']['input']>
   /** ref location of the note */
   noteRef?: InputMaybe<Scalars['String']['input']>
   procedureID?: InputMaybe<Scalars['ID']['input']>
@@ -75535,6 +77562,8 @@ export interface UpdateNoteInput {
   /** the title of the note */
   title?: InputMaybe<Scalars['String']['input']>
   trustCenterID?: InputMaybe<Scalars['ID']['input']>
+  /** kind of update a trust center post is */
+  updateType?: InputMaybe<NoteTrustCenterUpdateType>
   vulnerabilityID?: InputMaybe<Scalars['ID']['input']>
 }
 
@@ -75783,6 +77812,7 @@ export interface UpdateOrganizationInput {
   addDiscussionCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addDocumentDataCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addEmailTemplateCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  addEnrichmentCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addEntityCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addEntityTypeCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addEventIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -75882,6 +77912,7 @@ export interface UpdateOrganizationInput {
   clearDiscussionCreators?: InputMaybe<Scalars['Boolean']['input']>
   clearDocumentDataCreators?: InputMaybe<Scalars['Boolean']['input']>
   clearEmailTemplateCreators?: InputMaybe<Scalars['Boolean']['input']>
+  clearEnrichmentCreators?: InputMaybe<Scalars['Boolean']['input']>
   clearEntityCreators?: InputMaybe<Scalars['Boolean']['input']>
   clearEntityTypeCreators?: InputMaybe<Scalars['Boolean']['input']>
   clearEvents?: InputMaybe<Scalars['Boolean']['input']>
@@ -75975,6 +78006,7 @@ export interface UpdateOrganizationInput {
   removeDiscussionCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeDocumentDataCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeEmailTemplateCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  removeEnrichmentCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeEntityCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeEntityTypeCreatorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeEventIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -77435,10 +79467,12 @@ export interface UpdateStandardInput {
   addControlIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addTrustCenterComplianceIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addTrustCenterDocIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  appendDefinitions?: InputMaybe<Array<Scalars['StandardDefinition']['input']>>
   appendDomains?: InputMaybe<Array<Scalars['String']['input']>>
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
   clearApplicablePlatforms?: InputMaybe<Scalars['Boolean']['input']>
   clearControls?: InputMaybe<Scalars['Boolean']['input']>
+  clearDefinitions?: InputMaybe<Scalars['Boolean']['input']>
   clearDescription?: InputMaybe<Scalars['Boolean']['input']>
   clearDomains?: InputMaybe<Scalars['Boolean']['input']>
   clearFramework?: InputMaybe<Scalars['Boolean']['input']>
@@ -77458,6 +79492,8 @@ export interface UpdateStandardInput {
   clearTrustCenterCompliances?: InputMaybe<Scalars['Boolean']['input']>
   clearTrustCenterDocs?: InputMaybe<Scalars['Boolean']['input']>
   clearVersion?: InputMaybe<Scalars['Boolean']['input']>
+  /** terms the standard defines */
+  definitions?: InputMaybe<Array<Scalars['StandardDefinition']['input']>>
   /** long description of the standard with details of what is covered */
   description?: InputMaybe<Scalars['String']['input']>
   /** domains the standard covers, e.g. availability, confidentiality, etc. */
@@ -77527,11 +79563,16 @@ export interface UpdateSubcontrolInput {
   addTaskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addVulnerabilityIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addWorkflowObjectRefIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** parties the control applies to */
+  affectedParties?: InputMaybe<Array<Scalars['String']['input']>>
   /** additional names (ref_codes) for the control */
   aliases?: InputMaybe<Array<Scalars['String']['input']>>
+  appendAffectedParties?: InputMaybe<Array<Scalars['String']['input']>>
   appendAliases?: InputMaybe<Array<Scalars['String']['input']>>
+  appendApplicableClasses?: InputMaybe<Array<Scalars['String']['input']>>
   appendAssessmentMethods?: InputMaybe<Array<Scalars['AssessmentMethod']['input']>>
   appendAssessmentObjectives?: InputMaybe<Array<Scalars['AssessmentObjective']['input']>>
+  appendClassRequirements?: InputMaybe<Array<Scalars['ControlClassRequirement']['input']>>
   appendControlQuestions?: InputMaybe<Array<Scalars['String']['input']>>
   appendDescriptionJSON?: InputMaybe<Array<Scalars['Any']['input']>>
   appendEvidenceRequests?: InputMaybe<Array<Scalars['EvidenceRequests']['input']>>
@@ -77539,8 +79580,11 @@ export interface UpdateSubcontrolInput {
   appendImplementationGuidance?: InputMaybe<Array<Scalars['ImplementationGuidance']['input']>>
   appendMappedCategories?: InputMaybe<Array<Scalars['String']['input']>>
   appendReferences?: InputMaybe<Array<Scalars['Reference']['input']>>
+  appendRequiredClasses?: InputMaybe<Array<Scalars['String']['input']>>
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
   appendTestingProcedures?: InputMaybe<Array<Scalars['TestingProcedures']['input']>>
+  /** classes the control applies to */
+  applicableClasses?: InputMaybe<Array<Scalars['String']['input']>>
   /** methods used to verify the control implementation during an audit */
   assessmentMethods?: InputMaybe<Array<Scalars['AssessmentMethod']['input']>>
   /** objectives of the audit assessment for the control */
@@ -77551,14 +79595,19 @@ export interface UpdateSubcontrolInput {
   category?: InputMaybe<Scalars['String']['input']>
   /** category id of the control */
   categoryID?: InputMaybe<Scalars['String']['input']>
+  /** per-class requirements */
+  classRequirements?: InputMaybe<Array<Scalars['ControlClassRequirement']['input']>>
   clearActionPlans?: InputMaybe<Scalars['Boolean']['input']>
+  clearAffectedParties?: InputMaybe<Scalars['Boolean']['input']>
   clearAliases?: InputMaybe<Scalars['Boolean']['input']>
+  clearApplicableClasses?: InputMaybe<Scalars['Boolean']['input']>
   clearAssessmentMethods?: InputMaybe<Scalars['Boolean']['input']>
   clearAssessmentObjectives?: InputMaybe<Scalars['Boolean']['input']>
   clearAssets?: InputMaybe<Scalars['Boolean']['input']>
   clearAuditorReferenceID?: InputMaybe<Scalars['Boolean']['input']>
   clearCategory?: InputMaybe<Scalars['Boolean']['input']>
   clearCategoryID?: InputMaybe<Scalars['Boolean']['input']>
+  clearClassRequirements?: InputMaybe<Scalars['Boolean']['input']>
   clearComments?: InputMaybe<Scalars['Boolean']['input']>
   clearControlImplementations?: InputMaybe<Scalars['Boolean']['input']>
   clearControlObjectives?: InputMaybe<Scalars['Boolean']['input']>
@@ -77592,6 +79641,9 @@ export interface UpdateSubcontrolInput {
   clearReferenceID?: InputMaybe<Scalars['Boolean']['input']>
   clearReferences?: InputMaybe<Scalars['Boolean']['input']>
   clearRemediations?: InputMaybe<Scalars['Boolean']['input']>
+  clearRequiredClasses?: InputMaybe<Scalars['Boolean']['input']>
+  clearRequirementDetails?: InputMaybe<Scalars['Boolean']['input']>
+  clearRequirementLevel?: InputMaybe<Scalars['Boolean']['input']>
   clearResponsibleParty?: InputMaybe<Scalars['Boolean']['input']>
   clearReviews?: InputMaybe<Scalars['Boolean']['input']>
   clearRisks?: InputMaybe<Scalars['Boolean']['input']>
@@ -77672,6 +79724,12 @@ export interface UpdateSubcontrolInput {
   removeTaskIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeVulnerabilityIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeWorkflowObjectRefIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** classes where the control is mandatory */
+  requiredClasses?: InputMaybe<Array<Scalars['String']['input']>>
+  /** structured requirement details */
+  requirementDetails?: InputMaybe<Scalars['ControlRequirementDetails']['input']>
+  /** RFC 2119 requirement level */
+  requirementLevel?: InputMaybe<SubcontrolRequirementLevel>
   responsiblePartyID?: InputMaybe<Scalars['ID']['input']>
   /** source of the control, e.g. framework, template, custom, etc. */
   source?: InputMaybe<SubcontrolControlSource>
@@ -77735,11 +79793,13 @@ export interface UpdateSubprocessorInput {
 export interface UpdateSubscriberInput {
   addCampaignTargetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addEventIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  appendSubscriptionTypes?: InputMaybe<Array<Scalars['TrustCenterUpdateType']['input']>>
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
   clearCampaignTargets?: InputMaybe<Scalars['Boolean']['input']>
   clearContact?: InputMaybe<Scalars['Boolean']['input']>
   clearEvents?: InputMaybe<Scalars['Boolean']['input']>
   clearPhoneNumber?: InputMaybe<Scalars['Boolean']['input']>
+  clearSubscriptionTypes?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
   clearUser?: InputMaybe<Scalars['Boolean']['input']>
   contactID?: InputMaybe<Scalars['ID']['input']>
@@ -77749,6 +79809,8 @@ export interface UpdateSubscriberInput {
   phoneNumber?: InputMaybe<Scalars['String']['input']>
   removeCampaignTargetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeEventIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  /** kinds of trust center update the subscriber chose to receive */
+  subscriptionTypes?: InputMaybe<Array<Scalars['TrustCenterUpdateType']['input']>>
   /** tags associated with the object */
   tags?: InputMaybe<Array<Scalars['String']['input']>>
   /** indicates if the subscriber has unsubscribed from communications */
@@ -77768,6 +79830,7 @@ export interface UpdateSystemDetailInput {
   addPlatformIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addProgramIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addReviewIDs?: InputMaybe<Array<Scalars['ID']['input']>>
+  appendPortsAndProtocols?: InputMaybe<Array<Scalars['PortProtocol']['input']>>
   appendRevisionHistory?: InputMaybe<Array<Scalars['Any']['input']>>
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
   /** authorization boundary narrative for OSCAL export */
@@ -77782,6 +79845,7 @@ export interface UpdateSystemDetailInput {
   clearLastReviewed?: InputMaybe<Scalars['Boolean']['input']>
   clearOscalMetadataJSON?: InputMaybe<Scalars['Boolean']['input']>
   clearPlatforms?: InputMaybe<Scalars['Boolean']['input']>
+  clearPortsAndProtocols?: InputMaybe<Scalars['Boolean']['input']>
   clearPrograms?: InputMaybe<Scalars['Boolean']['input']>
   clearReviews?: InputMaybe<Scalars['Boolean']['input']>
   clearRevisionHistory?: InputMaybe<Scalars['Boolean']['input']>
@@ -77796,6 +79860,8 @@ export interface UpdateSystemDetailInput {
   lastReviewed?: InputMaybe<Scalars['DateTime']['input']>
   /** optional escape hatch for additional OSCAL metadata fields */
   oscalMetadataJSON?: InputMaybe<Scalars['Map']['input']>
+  /** ports and protocols the system uses */
+  portsAndProtocols?: InputMaybe<Array<Scalars['PortProtocol']['input']>>
   removeAssetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeControlImplementationIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeEntityIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -78073,8 +80139,11 @@ export interface UpdateTrustCenterComplianceInput {
   addEditorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   appendTags?: InputMaybe<Array<Scalars['String']['input']>>
   clearBlockedGroups?: InputMaybe<Scalars['Boolean']['input']>
+  clearDateAttained?: InputMaybe<Scalars['Boolean']['input']>
   clearEditors?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
+  /** date the compliance with the standard was attained */
+  dateAttained?: InputMaybe<Scalars['DateTime']['input']>
   removeBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeEditorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   standardID?: InputMaybe<Scalars['ID']['input']>
@@ -78097,6 +80166,7 @@ export interface UpdateTrustCenterDocInput {
   clearBlockedGroups?: InputMaybe<Scalars['Boolean']['input']>
   clearEditors?: InputMaybe<Scalars['Boolean']['input']>
   clearFile?: InputMaybe<Scalars['Boolean']['input']>
+  clearLastUpdated?: InputMaybe<Scalars['Boolean']['input']>
   clearOriginalFile?: InputMaybe<Scalars['Boolean']['input']>
   clearStandard?: InputMaybe<Scalars['Boolean']['input']>
   clearTags?: InputMaybe<Scalars['Boolean']['input']>
@@ -78106,6 +80176,8 @@ export interface UpdateTrustCenterDocInput {
   clearWatermarkStatus?: InputMaybe<Scalars['Boolean']['input']>
   clearWatermarkingEnabled?: InputMaybe<Scalars['Boolean']['input']>
   fileID?: InputMaybe<Scalars['ID']['input']>
+  /** date the document was last updated, shown alongside the document on the trust center */
+  lastUpdated?: InputMaybe<Scalars['DateTime']['input']>
   originalFileID?: InputMaybe<Scalars['ID']['input']>
   removeBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeEditorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -78309,10 +80381,23 @@ export interface UpdateTrustCenterSettingInput {
   addEditorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** whether the trust center accepts new subscriber registrations; when false, subscriber creation for the trust center is blocked */
   allowSubscribers?: InputMaybe<Scalars['Boolean']['input']>
+  /** whether holders of an access grant can create API tokens and read the trust center documents programmatically */
+  apiAccessEnabled?: InputMaybe<Scalars['Boolean']['input']>
+  appendContacts?: InputMaybe<Array<Scalars['TrustCenterContact']['input']>>
+  appendServices?: InputMaybe<Array<Scalars['TrustCenterService']['input']>>
   /** rules for approving trust center NDA requests */
   autoApprovalRules?: InputMaybe<Scalars['TrustCenterNDARequestSetting']['input']>
   /** background color for the trust center */
   backgroundColor?: InputMaybe<Scalars['String']['input']>
+  /** business category the service offering falls in */
+  businessCategory?: InputMaybe<TrustCenterSettingTrustCenterBusinessCategory>
+  /** class of the FedRAMP certification of the service offering */
+  certificationClass?: InputMaybe<TrustCenterSettingTrustCenterCertificationClass>
+  /** route the service offering takes through the FedRAMP program */
+  certificationPath?: InputMaybe<TrustCenterSettingTrustCenterCertificationPath>
+  /** variant of the FedRAMP program the service offering is certified under */
+  certificationType?: InputMaybe<TrustCenterSettingTrustCenterCertificationType>
+  clearAPIAccessEnabled?: InputMaybe<Scalars['Boolean']['input']>
   clearAccentColor?: InputMaybe<Scalars['Boolean']['input']>
   clearAccessApprovalRules?: InputMaybe<Scalars['Boolean']['input']>
   clearAccessApproverGroup?: InputMaybe<Scalars['Boolean']['input']>
@@ -78320,14 +80405,21 @@ export interface UpdateTrustCenterSettingInput {
   clearAutoApprovalRules?: InputMaybe<Scalars['Boolean']['input']>
   clearBackgroundColor?: InputMaybe<Scalars['Boolean']['input']>
   clearBlockedGroups?: InputMaybe<Scalars['Boolean']['input']>
+  clearBusinessCategory?: InputMaybe<Scalars['Boolean']['input']>
+  clearCertificationClass?: InputMaybe<Scalars['Boolean']['input']>
+  clearCertificationPath?: InputMaybe<Scalars['Boolean']['input']>
+  clearCertificationType?: InputMaybe<Scalars['Boolean']['input']>
   clearCompanyDescription?: InputMaybe<Scalars['Boolean']['input']>
   clearCompanyDomain?: InputMaybe<Scalars['Boolean']['input']>
   clearCompanyName?: InputMaybe<Scalars['Boolean']['input']>
+  clearContacts?: InputMaybe<Scalars['Boolean']['input']>
+  clearDeploymentModel?: InputMaybe<Scalars['Boolean']['input']>
   clearDisableDefaultDomain?: InputMaybe<Scalars['Boolean']['input']>
   clearEditors?: InputMaybe<Scalars['Boolean']['input']>
   clearEnableAutoApproval?: InputMaybe<Scalars['Boolean']['input']>
   clearFaviconFile?: InputMaybe<Scalars['Boolean']['input']>
   clearFaviconRemoteURL?: InputMaybe<Scalars['Boolean']['input']>
+  clearFedrampChecksEnabled?: InputMaybe<Scalars['Boolean']['input']>
   clearFont?: InputMaybe<Scalars['Boolean']['input']>
   clearForegroundColor?: InputMaybe<Scalars['Boolean']['input']>
   clearHeroImageFile?: InputMaybe<Scalars['Boolean']['input']>
@@ -78338,10 +80430,17 @@ export interface UpdateTrustCenterSettingInput {
   clearNoindexDefaultDomain?: InputMaybe<Scalars['Boolean']['input']>
   clearNotifySubscribersOnSubprocessorChange?: InputMaybe<Scalars['Boolean']['input']>
   clearOverview?: InputMaybe<Scalars['Boolean']['input']>
+  clearOverviewRichTextEnabled?: InputMaybe<Scalars['Boolean']['input']>
   clearPrimaryColor?: InputMaybe<Scalars['Boolean']['input']>
+  clearProductURL?: InputMaybe<Scalars['Boolean']['input']>
+  clearProgrammaticAccessURL?: InputMaybe<Scalars['Boolean']['input']>
   clearSecondaryBackgroundColor?: InputMaybe<Scalars['Boolean']['input']>
   clearSecondaryForegroundColor?: InputMaybe<Scalars['Boolean']['input']>
+  clearSecureConfigurationURL?: InputMaybe<Scalars['Boolean']['input']>
   clearSecurityContact?: InputMaybe<Scalars['Boolean']['input']>
+  clearServiceModel?: InputMaybe<Scalars['Boolean']['input']>
+  clearServiceOverview?: InputMaybe<Scalars['Boolean']['input']>
+  clearServices?: InputMaybe<Scalars['Boolean']['input']>
   clearStatusPageURL?: InputMaybe<Scalars['Boolean']['input']>
   clearThemeMode?: InputMaybe<Scalars['Boolean']['input']>
   clearTitle?: InputMaybe<Scalars['Boolean']['input']>
@@ -78351,6 +80450,10 @@ export interface UpdateTrustCenterSettingInput {
   companyDomain?: InputMaybe<Scalars['String']['input']>
   /** company name for the trust center, defaults to the organization's display name */
   companyName?: InputMaybe<Scalars['String']['input']>
+  /** points of contact shown on the trust center */
+  contacts?: InputMaybe<Array<Scalars['TrustCenterContact']['input']>>
+  /** where the service offering runs */
+  deploymentModel?: InputMaybe<TrustCenterSettingTrustCenterDeploymentModel>
   /** if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing */
   disableDefaultDomain?: InputMaybe<Scalars['Boolean']['input']>
   /** enable auto approval rules provides configurable settings to skip manual approvals */
@@ -78358,6 +80461,8 @@ export interface UpdateTrustCenterSettingInput {
   faviconFileID?: InputMaybe<Scalars['ID']['input']>
   /** URL of the favicon */
   faviconRemoteURL?: InputMaybe<Scalars['String']['input']>
+  /** whether the console shows FedRAMP compatibility checks for the trust center settings */
+  fedrampChecksEnabled?: InputMaybe<Scalars['Boolean']['input']>
   /** font for the trust center */
   font?: InputMaybe<Scalars['String']['input']>
   /** foreground color for the trust center */
@@ -78375,16 +80480,30 @@ export interface UpdateTrustCenterSettingInput {
   notifySubscribersOnSubprocessorChange?: InputMaybe<Scalars['Boolean']['input']>
   /** overview of the trust center */
   overview?: InputMaybe<Scalars['String']['input']>
+  /** whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported */
+  overviewRichTextEnabled?: InputMaybe<Scalars['Boolean']['input']>
   /** primary color for the trust center */
   primaryColor?: InputMaybe<Scalars['String']['input']>
+  /** URL to the website of the product or service the trust center covers */
+  productURL?: InputMaybe<Scalars['String']['input']>
+  /** URL to the programmatic access to the trust center */
+  programmaticAccessURL?: InputMaybe<Scalars['String']['input']>
   removeBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   removeEditorIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   /** secondary background color for the trust center */
   secondaryBackgroundColor?: InputMaybe<Scalars['String']['input']>
   /** secondary foreground color for the trust center */
   secondaryForegroundColor?: InputMaybe<Scalars['String']['input']>
+  /** URL to the guidance for configuring the product or service securely */
+  secureConfigurationURL?: InputMaybe<Scalars['String']['input']>
   /** email address for security contact */
   securityContact?: InputMaybe<Scalars['String']['input']>
+  /** how the service offering is delivered */
+  serviceModel?: InputMaybe<TrustCenterSettingTrustCenterServiceModel>
+  /** overview of the service offering the trust center represents */
+  serviceOverview?: InputMaybe<Scalars['TrustCenterServiceOverview']['input']>
+  /** named services within the offering the trust center represents */
+  services?: InputMaybe<Array<Scalars['TrustCenterService']['input']>>
   /** URL to the company's status page */
   statusPageURL?: InputMaybe<Scalars['String']['input']>
   /** Theme mode for the trust center */
@@ -78678,6 +80797,8 @@ export interface UpdateVendorScoringConfigInput {
  * Input was generated by ent.
  */
 export interface UpdateVulnerabilityInput {
+  /** why the vulnerability was accepted */
+  acceptanceRationale?: InputMaybe<Scalars['String']['input']>
   addActionPlanIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addAssetIDs?: InputMaybe<Array<Scalars['ID']['input']>>
   addBlockedGroupIDs?: InputMaybe<Array<Scalars['ID']['input']>>
@@ -78714,6 +80835,7 @@ export interface UpdateVulnerabilityInput {
   blocking?: InputMaybe<Scalars['Boolean']['input']>
   /** category of the vulnerability such as application or infrastructure */
   category?: InputMaybe<Scalars['String']['input']>
+  clearAcceptanceRationale?: InputMaybe<Scalars['Boolean']['input']>
   clearActionPlans?: InputMaybe<Scalars['Boolean']['input']>
   clearAssets?: InputMaybe<Scalars['Boolean']['input']>
   clearAssignedTo?: InputMaybe<Scalars['Boolean']['input']>
@@ -78735,10 +80857,13 @@ export interface UpdateVulnerabilityInput {
   clearDismissedComment?: InputMaybe<Scalars['Boolean']['input']>
   clearDismissedReason?: InputMaybe<Scalars['Boolean']['input']>
   clearDisplayName?: InputMaybe<Scalars['Boolean']['input']>
+  clearDisposition?: InputMaybe<Scalars['Boolean']['input']>
+  clearDueAt?: InputMaybe<Scalars['Boolean']['input']>
   clearEditors?: InputMaybe<Scalars['Boolean']['input']>
   clearEntities?: InputMaybe<Scalars['Boolean']['input']>
   clearEnvironment?: InputMaybe<Scalars['Boolean']['input']>
   clearEnvironmentName?: InputMaybe<Scalars['Boolean']['input']>
+  clearEvaluatedAt?: InputMaybe<Scalars['Boolean']['input']>
   clearExploitability?: InputMaybe<Scalars['Boolean']['input']>
   clearExternalOwnerID?: InputMaybe<Scalars['Boolean']['input']>
   clearExternalURI?: InputMaybe<Scalars['Boolean']['input']>
@@ -78748,6 +80873,7 @@ export interface UpdateVulnerabilityInput {
   clearFixAvailable?: InputMaybe<Scalars['Boolean']['input']>
   clearFixedAt?: InputMaybe<Scalars['Boolean']['input']>
   clearImpact?: InputMaybe<Scalars['Boolean']['input']>
+  clearImpactAssessment?: InputMaybe<Scalars['Boolean']['input']>
   clearImpacts?: InputMaybe<Scalars['Boolean']['input']>
   clearIntegrationRuns?: InputMaybe<Scalars['Boolean']['input']>
   clearIntegrations?: InputMaybe<Scalars['Boolean']['input']>
@@ -78756,6 +80882,8 @@ export interface UpdateVulnerabilityInput {
   clearInternalOwnerGroup?: InputMaybe<Scalars['Boolean']['input']>
   clearInternalOwnerIdentityHolder?: InputMaybe<Scalars['Boolean']['input']>
   clearInternalOwnerUser?: InputMaybe<Scalars['Boolean']['input']>
+  clearInternetReachable?: InputMaybe<Scalars['Boolean']['input']>
+  clearLikelyExploitable?: InputMaybe<Scalars['Boolean']['input']>
   clearManifestPath?: InputMaybe<Scalars['Boolean']['input']>
   clearMetadata?: InputMaybe<Scalars['Boolean']['input']>
   clearOpen?: InputMaybe<Scalars['Boolean']['input']>
@@ -78815,9 +80943,15 @@ export interface UpdateVulnerabilityInput {
   dismissedReason?: InputMaybe<Scalars['String']['input']>
   /** display name for the vulnerability when provided */
   displayName?: InputMaybe<Scalars['String']['input']>
+  /** how the vulnerability was resolved or treated */
+  disposition?: InputMaybe<VulnerabilityVulnerabilityDisposition>
+  /** timestamp when the vulnerability is due to be resolved */
+  dueAt?: InputMaybe<Scalars['DateTime']['input']>
   environmentID?: InputMaybe<Scalars['ID']['input']>
   /** the environment of the vulnerability */
   environmentName?: InputMaybe<Scalars['String']['input']>
+  /** timestamp when evaluation of the vulnerability was completed */
+  evaluatedAt?: InputMaybe<Scalars['DateTime']['input']>
   /** exploitability score or rating for the vulnerability */
   exploitability?: InputMaybe<Scalars['Float']['input']>
   /** identifier of the record in an external system */
@@ -78834,6 +80968,8 @@ export interface UpdateVulnerabilityInput {
   fixedAt?: InputMaybe<Scalars['DateTime']['input']>
   /** impact score or rating for the vulnerability */
   impact?: InputMaybe<Scalars['Float']['input']>
+  /** assessed impact of the vulnerability and how it is being reduced */
+  impactAssessment?: InputMaybe<Scalars['VulnerabilityImpactAssessment']['input']>
   /** targets or assets impacted by the vulnerability */
   impacts?: InputMaybe<Array<Scalars['String']['input']>>
   /** internal notes about the object creation, this field is only available to system admins */
@@ -78843,6 +80979,10 @@ export interface UpdateVulnerabilityInput {
   internalOwnerGroupID?: InputMaybe<Scalars['ID']['input']>
   internalOwnerIdentityHolderID?: InputMaybe<Scalars['ID']['input']>
   internalOwnerUserID?: InputMaybe<Scalars['ID']['input']>
+  /** true when the affected resource is reachable from the internet */
+  internetReachable?: InputMaybe<Scalars['Boolean']['input']>
+  /** true when exploitation of the vulnerability is likely */
+  likelyExploitable?: InputMaybe<Scalars['Boolean']['input']>
   /** path to the manifest file declaring the vulnerable dependency */
   manifestPath?: InputMaybe<Scalars['String']['input']>
   /** raw metadata payload for the vulnerability from the source system */
@@ -81429,6 +83569,8 @@ export interface VendorScoringConfigWhereInput {
 
 export interface Vulnerability extends Node {
   __typename?: 'Vulnerability'
+  /** why the vulnerability was accepted */
+  acceptanceRationale?: Maybe<Scalars['String']['output']>
   actionPlans: ActionPlanConnection
   /** Returns active workflow instances for this vulnerability (RUNNING or PAUSED) */
   activeWorkflowInstances: Array<WorkflowInstance>
@@ -81475,6 +83617,10 @@ export interface Vulnerability extends Node {
   displayID: Scalars['String']['output']
   /** display name for the vulnerability when provided */
   displayName?: Maybe<Scalars['String']['output']>
+  /** how the vulnerability was resolved or treated */
+  disposition?: Maybe<VulnerabilityVulnerabilityDisposition>
+  /** timestamp when the vulnerability is due to be resolved */
+  dueAt?: Maybe<Scalars['DateTime']['output']>
   editors: GroupConnection
   entities: EntityConnection
   environment?: Maybe<CustomTypeEnum>
@@ -81482,6 +83628,8 @@ export interface Vulnerability extends Node {
   environmentID?: Maybe<Scalars['ID']['output']>
   /** the environment of the vulnerability */
   environmentName?: Maybe<Scalars['String']['output']>
+  /** timestamp when evaluation of the vulnerability was completed */
+  evaluatedAt?: Maybe<Scalars['DateTime']['output']>
   /** exploitability score or rating for the vulnerability */
   exploitability?: Maybe<Scalars['Float']['output']>
   /** identifier of the record in an external system */
@@ -81505,6 +83653,8 @@ export interface Vulnerability extends Node {
   id: Scalars['ID']['output']
   /** impact score or rating for the vulnerability */
   impact?: Maybe<Scalars['Float']['output']>
+  /** assessed impact of the vulnerability and how it is being reduced */
+  impactAssessment?: Maybe<Scalars['VulnerabilityImpactAssessment']['output']>
   /** targets or assets impacted by the vulnerability */
   impacts?: Maybe<Array<Scalars['String']['output']>>
   /** id of the integration run that last wrote this record */
@@ -81524,6 +83674,10 @@ export interface Vulnerability extends Node {
   internalOwnerUser?: Maybe<User>
   /** the internal owner user id for the vulnerability */
   internalOwnerUserID?: Maybe<Scalars['ID']['output']>
+  /** true when the affected resource is reachable from the internet */
+  internetReachable?: Maybe<Scalars['Boolean']['output']>
+  /** true when exploitation of the vulnerability is likely */
+  likelyExploitable?: Maybe<Scalars['Boolean']['output']>
   /** id of the integration installation managing the record, empty when the record is unclaimed */
   managedBy?: Maybe<Scalars['String']['output']>
   /** path to the manifest file declaring the vulnerable dependency */
@@ -81931,6 +84085,8 @@ export enum VulnerabilityGroupByField {
 
 export interface VulnerabilityHistory extends Node {
   __typename?: 'VulnerabilityHistory'
+  /** why the vulnerability was accepted */
+  acceptanceRationale?: Maybe<Scalars['String']['output']>
   /** who the vulnerability is assigned to when no user, group, or identity holder is linked */
   assignedTo?: Maybe<Scalars['String']['output']>
   /** the group id assigned to the vulnerability */
@@ -81967,10 +84123,16 @@ export interface VulnerabilityHistory extends Node {
   displayID: Scalars['String']['output']
   /** display name for the vulnerability when provided */
   displayName?: Maybe<Scalars['String']['output']>
+  /** how the vulnerability was resolved or treated */
+  disposition?: Maybe<VulnerabilityHistoryVulnerabilityDisposition>
+  /** timestamp when the vulnerability is due to be resolved */
+  dueAt?: Maybe<Scalars['DateTime']['output']>
   /** the environment of the vulnerability */
   environmentID?: Maybe<Scalars['String']['output']>
   /** the environment of the vulnerability */
   environmentName?: Maybe<Scalars['String']['output']>
+  /** timestamp when evaluation of the vulnerability was completed */
+  evaluatedAt?: Maybe<Scalars['DateTime']['output']>
   /** exploitability score or rating for the vulnerability */
   exploitability?: Maybe<Scalars['Float']['output']>
   /** identifier of the record in an external system */
@@ -81989,6 +84151,8 @@ export interface VulnerabilityHistory extends Node {
   id: Scalars['ID']['output']
   /** impact score or rating for the vulnerability */
   impact?: Maybe<Scalars['Float']['output']>
+  /** assessed impact of the vulnerability and how it is being reduced */
+  impactAssessment?: Maybe<Scalars['VulnerabilityImpactAssessment']['output']>
   /** targets or assets impacted by the vulnerability */
   impacts?: Maybe<Array<Scalars['String']['output']>>
   /** id of the integration run that last wrote this record */
@@ -82003,6 +84167,10 @@ export interface VulnerabilityHistory extends Node {
   internalOwnerIdentityHolderID?: Maybe<Scalars['String']['output']>
   /** the internal owner user id for the vulnerability */
   internalOwnerUserID?: Maybe<Scalars['String']['output']>
+  /** true when the affected resource is reachable from the internet */
+  internetReachable?: Maybe<Scalars['Boolean']['output']>
+  /** true when exploitation of the vulnerability is likely */
+  likelyExploitable?: Maybe<Scalars['Boolean']['output']>
   /** id of the integration installation managing the record, empty when the record is unclaimed */
   managedBy?: Maybe<Scalars['String']['output']>
   /** path to the manifest file declaring the vulnerable dependency */
@@ -82146,6 +84314,15 @@ export enum VulnerabilityHistorySecurityLevel {
   LOW = 'LOW',
   MEDIUM = 'MEDIUM',
   NONE = 'NONE',
+}
+
+/** VulnerabilityHistoryVulnerabilityDisposition is enum for the field disposition */
+export enum VulnerabilityHistoryVulnerabilityDisposition {
+  ACCEPTED = 'ACCEPTED',
+  FALSE_POSITIVE = 'FALSE_POSITIVE',
+  FULLY_MITIGATED = 'FULLY_MITIGATED',
+  PARTIALLY_MITIGATED = 'PARTIALLY_MITIGATED',
+  REMEDIATED = 'REMEDIATED',
 }
 
 /**
@@ -82299,11 +84476,32 @@ export interface VulnerabilityUpdatePayload {
   vulnerability: Vulnerability
 }
 
+/** VulnerabilityVulnerabilityDisposition is enum for the field disposition */
+export enum VulnerabilityVulnerabilityDisposition {
+  ACCEPTED = 'ACCEPTED',
+  FALSE_POSITIVE = 'FALSE_POSITIVE',
+  FULLY_MITIGATED = 'FULLY_MITIGATED',
+  PARTIALLY_MITIGATED = 'PARTIALLY_MITIGATED',
+  REMEDIATED = 'REMEDIATED',
+}
+
 /**
  * VulnerabilityWhereInput is used for filtering Vulnerability objects.
  * Input was generated by ent.
  */
 export interface VulnerabilityWhereInput {
+  /** acceptance_rationale field predicates */
+  acceptanceRationale?: InputMaybe<Scalars['String']['input']>
+  acceptanceRationaleContains?: InputMaybe<Scalars['String']['input']>
+  acceptanceRationaleContainsFold?: InputMaybe<Scalars['String']['input']>
+  acceptanceRationaleEqualFold?: InputMaybe<Scalars['String']['input']>
+  acceptanceRationaleHasPrefix?: InputMaybe<Scalars['String']['input']>
+  acceptanceRationaleHasSuffix?: InputMaybe<Scalars['String']['input']>
+  acceptanceRationaleIn?: InputMaybe<Array<Scalars['String']['input']>>
+  acceptanceRationaleIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  acceptanceRationaleNEQ?: InputMaybe<Scalars['String']['input']>
+  acceptanceRationaleNotIn?: InputMaybe<Array<Scalars['String']['input']>>
+  acceptanceRationaleNotNil?: InputMaybe<Scalars['Boolean']['input']>
   and?: InputMaybe<Array<VulnerabilityWhereInput>>
   /** assigned_to field predicates */
   assignedTo?: InputMaybe<Scalars['String']['input']>
@@ -82498,6 +84696,21 @@ export interface VulnerabilityWhereInput {
   displayNameNEQ?: InputMaybe<Scalars['String']['input']>
   displayNameNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   displayNameNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** disposition field predicates */
+  disposition?: InputMaybe<VulnerabilityVulnerabilityDisposition>
+  dispositionIn?: InputMaybe<Array<VulnerabilityVulnerabilityDisposition>>
+  dispositionIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  dispositionNEQ?: InputMaybe<VulnerabilityVulnerabilityDisposition>
+  dispositionNotIn?: InputMaybe<Array<VulnerabilityVulnerabilityDisposition>>
+  dispositionNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** due_at field predicates */
+  dueAt?: InputMaybe<Scalars['DateTime']['input']>
+  dueAtGT?: InputMaybe<Scalars['DateTime']['input']>
+  dueAtGTE?: InputMaybe<Scalars['DateTime']['input']>
+  dueAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  dueAtLT?: InputMaybe<Scalars['DateTime']['input']>
+  dueAtLTE?: InputMaybe<Scalars['DateTime']['input']>
+  dueAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** environment_id field predicates */
   environmentID?: InputMaybe<Scalars['ID']['input']>
   environmentIDContains?: InputMaybe<Scalars['ID']['input']>
@@ -82522,6 +84735,14 @@ export interface VulnerabilityWhereInput {
   environmentNameNEQ?: InputMaybe<Scalars['String']['input']>
   environmentNameNotIn?: InputMaybe<Array<Scalars['String']['input']>>
   environmentNameNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** evaluated_at field predicates */
+  evaluatedAt?: InputMaybe<Scalars['DateTime']['input']>
+  evaluatedAtGT?: InputMaybe<Scalars['DateTime']['input']>
+  evaluatedAtGTE?: InputMaybe<Scalars['DateTime']['input']>
+  evaluatedAtIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  evaluatedAtLT?: InputMaybe<Scalars['DateTime']['input']>
+  evaluatedAtLTE?: InputMaybe<Scalars['DateTime']['input']>
+  evaluatedAtNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** exploitability field predicates */
   exploitability?: InputMaybe<Scalars['Float']['input']>
   exploitabilityGT?: InputMaybe<Scalars['Float']['input']>
@@ -82783,6 +85004,16 @@ export interface VulnerabilityWhereInput {
   internalOwnerUserIDNEQ?: InputMaybe<Scalars['ID']['input']>
   internalOwnerUserIDNotIn?: InputMaybe<Array<Scalars['ID']['input']>>
   internalOwnerUserIDNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** internet_reachable field predicates */
+  internetReachable?: InputMaybe<Scalars['Boolean']['input']>
+  internetReachableIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  internetReachableNEQ?: InputMaybe<Scalars['Boolean']['input']>
+  internetReachableNotNil?: InputMaybe<Scalars['Boolean']['input']>
+  /** likely_exploitable field predicates */
+  likelyExploitable?: InputMaybe<Scalars['Boolean']['input']>
+  likelyExploitableIsNil?: InputMaybe<Scalars['Boolean']['input']>
+  likelyExploitableNEQ?: InputMaybe<Scalars['Boolean']['input']>
+  likelyExploitableNotNil?: InputMaybe<Scalars['Boolean']['input']>
   /** managed_by field predicates */
   managedBy?: InputMaybe<Scalars['String']['input']>
   managedByContains?: InputMaybe<Scalars['String']['input']>

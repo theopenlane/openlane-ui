@@ -8,7 +8,7 @@ import {
   optionLabel,
   SERVICE_MODEL_OPTIONS,
 } from '@/components/pages/protected/trust-center/shared/service-options'
-import { type TTrustCenterServiceOverview } from '@/components/pages/protected/trust-center/shared/setting-json-types'
+import { type TTrustCenterContact, type TTrustCenterService, type TTrustCenterServiceOverview } from '@/components/pages/protected/trust-center/shared/setting-json-types'
 import { createGuidance, type TGuidanceMapping } from './guidance'
 // FedRAMP Certification Package Overview schema 0.5.0 and the common definitions it references,
 // vendored unmodified from https://github.com/FedRAMP/schemas (release 2026-06-24)
@@ -20,7 +20,7 @@ export type TOverviewSource = {
   companyDomain?: string | null
   productURL?: string | null
   securityContact?: string | null
-  contacts?: { type: string; name?: string; email?: string }[] | null
+  contacts?: TTrustCenterContact[] | null
   secureConfigurationURL?: string | null
   programmaticAccessURL?: string | null
   serviceOverview?: TTrustCenterServiceOverview | null
@@ -30,7 +30,7 @@ export type TOverviewSource = {
   certificationType?: string | null
   certificationPath?: string | null
   certificationClass?: string | null
-  services?: { name: string; description?: string; dateAvailable?: string }[] | null
+  services?: TTrustCenterService[] | null
   logoFile?: { id: string } | null
   logoRemoteURL?: string | null
 }
