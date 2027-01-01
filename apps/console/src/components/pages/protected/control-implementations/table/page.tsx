@@ -2,6 +2,7 @@
 
 import React, { useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 import { type UpdateControlImplementationInput } from '@repo/codegen/src/schema'
 import { GenericTablePage } from '@/components/shared/crud-base/page'
 import { useBulkDeleteControlImplementation, useBulkEditControlImplementation } from '@/lib/graphql-hooks/control-implementation'
@@ -15,7 +16,17 @@ import CreateControlImplementationSheet from '../../controls/tabs/implementation
 import useFormSchema from '../../controls/tabs/implementation/control-implementation-components/form/use-form-schema'
 import { getColumns } from './columns'
 import TableComponent from './table'
-import { breadcrumbs, bulkEditFieldLabels, bulkEditFieldSchema, getFilterFields, mapFilterKey, statusOptions, transformFilters, visibilityFields } from './table-config'
+import {
+  breadcrumbs,
+  bulkEditFieldLabels,
+  bulkEditFieldSchema,
+  getControlImplementationQuickFilters,
+  getFilterFields,
+  mapFilterKey,
+  statusOptions,
+  transformFilters,
+  visibilityFields,
+} from './table-config'
 import { ControlImplementationBulkResponsibilityPicker } from './bulk-responsibility-picker'
 import { CONTROL_IMPLEMENTATION_DELEGATE, CONTROL_IMPLEMENTATION_OWNER } from '../control-implementation-responsibility'
 import { type ResponsibilityFieldsMap } from '@/components/shared/crud-base/dialog/bulk-edit'
@@ -32,6 +43,9 @@ const ControlImplementationsPage: React.FC = () => {
   const router = useRouter()
   const { form } = useFormSchema()
   const { currentOrgId } = useOrganization()
+  const { data: session } = useSession()
+  const userId = session?.user?.userId
+  const quickFilters = useMemo(() => getControlImplementationQuickFilters(userId), [userId])
   const { standardOptions, isPending: isLoadingStandards } = useStandardsSelect({ where: organizationStandardsWhere(currentOrgId), enabled: !!currentOrgId })
   const filterFields = useMemo(() => getFilterFields(standardOptions), [standardOptions])
   const { mutateAsync: bulkDelete } = useBulkDeleteControlImplementation()
@@ -51,6 +65,7 @@ const ControlImplementationsPage: React.FC = () => {
     filterFields,
     mapFilterKey,
     transformFilters,
+    quickFilters,
     searchFields: ['titleContainsFold', 'detailsContainsFold'],
     buildSearchWhere: controlImplementationLinkedControlSearchWhere,
     breadcrumbs,

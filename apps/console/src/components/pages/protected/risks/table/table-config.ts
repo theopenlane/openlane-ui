@@ -1,10 +1,11 @@
 import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
 import { FilterIcons, RiskImpactOptions, RiskLikelihoodOptions } from '@/components/shared/enum-mapper/risk-enum'
 import { defineFilterFields } from '@/types'
-import { type ControlWhereInput, RiskOrderField, RiskRiskStatus, type RiskWhereInput, type SubcontrolWhereInput } from '@repo/codegen/src/schema.ts'
+import { RiskOrderField, RiskRiskStatus, type RiskWhereInput } from '@repo/codegen/src/schema.ts'
 import { getProgramFilterFields } from '@/components/shared/table-filter/program-filter-field'
 import { FilterIcons as SharedFilterIcons } from '@/components/shared/enum-mapper/filter-icons'
 import { identityFilterKey } from '@/components/shared/table-filter/where-generator'
+import { hasLinkedControlWhere, linkedToControlWhere, noLinkedControlWhere } from '@/lib/control-where'
 
 const LINKED_CONTROL_REF_CODE_KEY = 'linkedControlRefCode'
 const HAS_LINKED_CONTROLS_KEY = 'hasLinkedControls'
@@ -93,22 +94,11 @@ export const getRisksFilterFields = (
     },
   ])
 
-const ANY_EXISTING_RECORD = { idNEQ: '' }
-
-const linkedControlsWhere = (predicate: ControlWhereInput & SubcontrolWhereInput): RiskWhereInput => ({
-  or: [{ hasControlsWith: [predicate] }, { hasSubcontrolsWith: [predicate] }],
-})
-
-const hasLinkedControlsWhere = (hasLinkedControls: boolean): RiskWhereInput => {
-  const where = linkedControlsWhere(ANY_EXISTING_RECORD)
-  return hasLinkedControls ? where : { not: where }
-}
-
 export const mapRiskFilterKey = (key: string, value: unknown): RiskWhereInput => {
-  if (key === HAS_LINKED_CONTROLS_KEY) return hasLinkedControlsWhere(value === true)
+  if (key === HAS_LINKED_CONTROLS_KEY) return value === true ? hasLinkedControlWhere() : noLinkedControlWhere()
   if (key !== LINKED_CONTROL_REF_CODE_KEY) return identityFilterKey<RiskWhereInput>(key, value)
   const refCode = typeof value === 'string' ? value.trim() : ''
-  return refCode ? linkedControlsWhere({ refCodeContainsFold: refCode }) : {}
+  return refCode ? linkedToControlWhere({ refCodeContainsFold: refCode }) : {}
 }
 
 export const RISKS_SORT_FIELDS = [

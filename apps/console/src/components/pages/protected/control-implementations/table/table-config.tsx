@@ -5,8 +5,11 @@ import { FilterIcons } from '@/components/shared/enum-mapper/filter-icons'
 import { enumValuesToOptions } from '@/components/shared/enum-mapper/common-enum'
 import { enumToSortFields } from '@/components/shared/crud-base/utils'
 import { buildCustomStandardFilterWhere, CUSTOM_STANDARD_FILTER_OPTION, CUSTOM_STANDARD_FILTER_VALUE } from '@/components/shared/table-filter/custom-standard-filter'
+import { type TQuickFilter } from '@/components/shared/table-filter/table-filter-helper'
 import { identityFilterKey } from '@/components/shared/table-filter/where-generator'
 import { responsibilityFieldSchema } from '@/components/shared/crud-base/form-fields/responsibility-field-utils'
+import { ANY_EXISTING_RECORD, noLinkedControlWhere } from '@/lib/control-where'
+import { internallyOwnedByWhere } from '@/lib/internal-owner-where'
 import { CONTROL_IMPLEMENTATIONS_HREF, getVerifiedLabel } from '@/utils/control-implementation'
 
 export const breadcrumbs = [
@@ -55,6 +58,22 @@ export const getFilterFields = (standardOptions: { value: string; label: string 
       icon: FilterIcons.RefCode,
     },
   ])
+
+const noOwnerWhere = () => {
+  const neverNamed = { internalOwnerIsNil: true } satisfies ControlImplementationWhereInput
+  const blankName = { internalOwner: '' } satisfies ControlImplementationWhereInput
+  const ownedByUser = { hasInternalOwnerUserWith: [ANY_EXISTING_RECORD] } satisfies ControlImplementationWhereInput
+  const ownedByGroup = { hasInternalOwnerGroupWith: [ANY_EXISTING_RECORD] } satisfies ControlImplementationWhereInput
+  const ownedByPersonnel = { hasInternalOwnerIdentityHolderWith: [ANY_EXISTING_RECORD] } satisfies ControlImplementationWhereInput
+  return { or: [neverNamed, blankName], not: { or: [ownedByUser, ownedByGroup, ownedByPersonnel] } }
+}
+
+export const getControlImplementationQuickFilters = (userId: string | undefined): TQuickFilter[] => [
+  { label: 'No Owner', key: 'noOwner', type: 'custom', isActive: false, getCondition: noOwnerWhere },
+  ...(userId ? [{ label: 'Owned by Me', key: 'ownedByMe', type: 'custom' as const, isActive: false, getCondition: () => internallyOwnedByWhere(userId) }] : []),
+  { label: 'Not Verified', key: 'notVerified', type: 'custom', isActive: false, getCondition: () => ({ verified: false }) },
+  { label: 'No Linked Control', key: 'noLinkedControl', type: 'custom', isActive: false, getCondition: noLinkedControlWhere },
+]
 
 export const bulkEditFieldSchema = z.object({
   internalOwner: responsibilityFieldSchema,

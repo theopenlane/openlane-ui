@@ -220,6 +220,7 @@ export const useDeleteSubcontrol = () => {
       queryClient.invalidateQueries({ queryKey: ['mappedControls'] })
       queryClient.invalidateQueries({ queryKey: CONTROL_GROUP_KEYS_QUERY_KEY })
       queryClient.invalidateQueries({ queryKey: ['risks'] })
+      queryClient.invalidateQueries({ queryKey: ['controlImplementations'] })
     },
   })
 }
