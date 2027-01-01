@@ -207,9 +207,23 @@ export const TASK_TEMPLATES = gql`
 `
 
 export const GET_TASK_ASSOCIATIONS = gql`
-  query GetTaskAssociations($taskId: ID!) {
+  query GetTaskAssociations(
+    $taskId: ID!
+    $withSubcontrols: Boolean!
+    $withControls: Boolean!
+    $withRisks: Boolean!
+    $withPrograms: Boolean!
+    $withProcedures: Boolean!
+    $withInternalPolicies: Boolean!
+    $withEvidence: Boolean!
+    $withControlObjectives: Boolean!
+    $withScans: Boolean!
+    $withIdentityHolders: Boolean!
+    $withFindings: Boolean!
+    $withVulnerabilities: Boolean!
+  ) {
     task(id: $taskId) {
-      subcontrols {
+      subcontrols @include(if: $withSubcontrols) {
         edges {
           node {
             id
@@ -221,7 +235,7 @@ export const GET_TASK_ASSOCIATIONS = gql`
           }
         }
       }
-      controls {
+      controls @include(if: $withControls) {
         edges {
           node {
             id
@@ -232,7 +246,7 @@ export const GET_TASK_ASSOCIATIONS = gql`
           }
         }
       }
-      risks {
+      risks @include(if: $withRisks) {
         edges {
           node {
             id
@@ -242,7 +256,7 @@ export const GET_TASK_ASSOCIATIONS = gql`
           }
         }
       }
-      programs {
+      programs @include(if: $withPrograms) {
         edges {
           node {
             id
@@ -252,7 +266,7 @@ export const GET_TASK_ASSOCIATIONS = gql`
           }
         }
       }
-      procedures {
+      procedures @include(if: $withProcedures) {
         edges {
           node {
             id
@@ -262,7 +276,7 @@ export const GET_TASK_ASSOCIATIONS = gql`
           }
         }
       }
-      internalPolicies {
+      internalPolicies @include(if: $withInternalPolicies) {
         edges {
           node {
             id
@@ -272,7 +286,7 @@ export const GET_TASK_ASSOCIATIONS = gql`
           }
         }
       }
-      evidence {
+      evidence @include(if: $withEvidence) {
         edges {
           node {
             id
@@ -292,7 +306,7 @@ export const GET_TASK_ASSOCIATIONS = gql`
           }
         }
       }
-      controlObjectives {
+      controlObjectives @include(if: $withControlObjectives) {
         edges {
           node {
             id
@@ -306,6 +320,43 @@ export const GET_TASK_ASSOCIATIONS = gql`
                 }
               }
             }
+          }
+        }
+      }
+      scans @include(if: $withScans) {
+        edges {
+          node {
+            id
+            target
+          }
+        }
+      }
+      identityHolders @include(if: $withIdentityHolders) {
+        edges {
+          node {
+            id
+            fullName
+            displayID
+          }
+        }
+      }
+      findings @include(if: $withFindings) {
+        edges {
+          node {
+            id
+            displayName
+            displayID
+          }
+        }
+      }
+      vulnerabilities @include(if: $withVulnerabilities) {
+        edges {
+          node {
+            id
+            displayName
+            cveID
+            externalID
+            displayID
           }
         }
       }

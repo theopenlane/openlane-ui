@@ -43,9 +43,11 @@ import {
   TaskOrderField,
 } from '@repo/codegen/src/schema'
 import { useMemo } from 'react'
+import { ObjectTypes } from '@repo/codegen/src/type-names'
+import { useModuleAccess } from '@/lib/subscription-plan/hooks/use-module-access'
 import { fetchGraphQLWithUpload } from '@/lib/fetchGraphql'
 import { type TPagination } from '@theopenlane/ui/pagination-types'
-import { invalidateTaskAssociations } from '@/components/shared/object-association/object-association-config'
+import { invalidateEdgeUpdateTargets, invalidateTaskAssociations } from '@/components/shared/object-association/object-association-config'
 import { resolveTasksWhere } from '@/lib/graphql-hooks/task-where'
 import { overdueTaskDueCutoff } from '@/components/pages/protected/tasks/util/task'
 
@@ -165,8 +167,9 @@ export const useUpdateTask = () => {
 
   return useMutation<UpdateTaskMutation, unknown, UpdateTaskMutationVariables>({
     mutationFn: async (variables) => client.request(UPDATE_TASK, variables),
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] })
+      invalidateEdgeUpdateTargets(variables.input, queryClient)
     },
   })
 }
@@ -283,13 +286,25 @@ export const useTaskTemplates = ({ searchTerm }: { searchTerm?: string }) => {
 
 export const useTaskAssociations = (taskId?: GetTaskAssociationsQueryVariables['taskId']) => {
   const { client } = useGraphQLClient()
+  const { hasObjectType, isLoading: isModuleAccessLoading } = useModuleAccess()
+  const edgeAccess = {
+    withSubcontrols: hasObjectType(ObjectTypes.SUBCONTROL),
+    withControls: hasObjectType(ObjectTypes.CONTROL),
+    withRisks: hasObjectType(ObjectTypes.RISK),
+    withPrograms: hasObjectType(ObjectTypes.PROGRAM),
+    withProcedures: hasObjectType(ObjectTypes.PROCEDURE),
+    withInternalPolicies: hasObjectType(ObjectTypes.INTERNAL_POLICY),
+    withEvidence: hasObjectType(ObjectTypes.EVIDENCE),
+    withControlObjectives: hasObjectType(ObjectTypes.CONTROL_OBJECTIVE),
+    withScans: hasObjectType(ObjectTypes.SCAN),
+    withIdentityHolders: hasObjectType(ObjectTypes.IDENTITY_HOLDER),
+    withFindings: hasObjectType(ObjectTypes.FINDING),
+    withVulnerabilities: hasObjectType(ObjectTypes.VULNERABILITY),
+  } satisfies Omit<GetTaskAssociationsQueryVariables, 'taskId'>
 
   return useQuery<GetTaskAssociationsQuery, unknown>({
-    queryKey: ['tasks', taskId, 'associations'],
-    enabled: !!taskId,
-    queryFn: async (): Promise<GetTaskAssociationsQuery> => {
-      const result = await client.request(GET_TASK_ASSOCIATIONS, { taskId })
-      return result as GetTaskAssociationsQuery
-    },
+    queryKey: ['tasks', taskId, 'associations', edgeAccess],
+    enabled: !!taskId && !isModuleAccessLoading,
+    queryFn: async () => client.request<GetTaskAssociationsQuery>(GET_TASK_ASSOCIATIONS, { taskId, ...edgeAccess }),
   })
 }

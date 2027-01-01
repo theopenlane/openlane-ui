@@ -14,3 +14,14 @@ export const openCreateTaskDialog = async (page: Page): Promise<Locator> => {
   await expect(dialog).toBeVisible({ timeout: 10_000 })
   return dialog
 }
+
+export const linkObject = async (page: Page, scope: Locator, railName: RegExp, objectName: string): Promise<void> => {
+  await scope.getByRole('button', { name: 'Link Object' }).click()
+
+  const picker = page.getByRole('dialog', { name: 'Associate Related Objects' })
+  await picker.getByRole('navigation', { name: 'Object types' }).getByRole('button', { name: railName }).click()
+  await picker.getByPlaceholder(/^Search by/).fill(objectName)
+  await picker.getByRole('row').filter({ hasText: objectName }).getByRole('checkbox').check({ timeout: 30_000 })
+  await picker.getByRole('button', { name: /^Save( Changes)?$/ }).click()
+  await expect(picker).toBeHidden({ timeout: 30_000 })
+}

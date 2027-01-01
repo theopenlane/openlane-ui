@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type SetStateAction } from 'react'
-import { useQuery, type Query } from '@tanstack/react-query'
+import { useQuery, type Query, type QueryClient } from '@tanstack/react-query'
 import { useSession } from 'next-auth/react'
 import { type TPagination } from '@theopenlane/ui/pagination-types'
 import { useGraphQLClient } from '@/hooks/useGraphQLClient'
@@ -37,13 +37,19 @@ export const associationRowsByIdsQuery = ({ client, objectType, ids, currentOrg,
     queryKey: [config?.responseObjectKey, 'objectAssociation', 'pinned', extraVariables, orderBy, [...ids].sort().join(','), currentOrg],
     queryFn: () =>
       client.request<QueryResponse>(config?.queryDocument ?? '', {
-        where: { ...generateWhere(objectType, '', currentOrg), idIn: ids },
+        where: { idIn: ids },
         orderBy,
         ...extraVariables,
         first: ids.length,
       }),
   }
 }
+
+export const findCachedRowsByIds = (queryClient: QueryClient, objectType: ObjectTypeObjects) =>
+  queryClient
+    .getQueriesData<QueryResponse>({ queryKey: [OBJECT_QUERY_CONFIG[objectType].responseObjectKey, 'objectAssociation', 'pinned'] })
+    .map(([, data]) => data)
+    .findLast(Boolean)
 
 export const useAssociationRows = ({ objectType, search, linkedIds, pageSize, filterWheres = [], hideLinked = false, refetchEmptyOnFocus = false, extraVariables }: TUseAssociationRowsArgs) => {
   const { client } = useGraphQLClient()

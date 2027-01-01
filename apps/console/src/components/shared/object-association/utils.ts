@@ -140,6 +140,16 @@ export const getAssociationDiffs = <TFieldKey extends string>(
   return { added, removed }
 }
 
+export const getChangedAssociationIds = (current: TObjectAssociationMap<string>, input: TAssociationUpdateInput<string>, associationKeys: readonly string[]): TObjectAssociationMap<string> =>
+  Object.fromEntries(
+    associationKeys.flatMap((key) => {
+      const added = input[buildMutationKey('add', key)] ?? []
+      const removed = new Set(input[buildMutationKey('remove', key)] ?? [])
+      if (added.length === 0 && removed.size === 0) return []
+      return [[key, [...new Set([...(current[key] ?? []), ...added])].filter((id) => !removed.has(id))]]
+    }),
+  )
+
 export const hasAssociationChanges = <TFieldKey extends string>(initial: TObjectAssociationMap<TFieldKey>, current: TObjectAssociationMap<TFieldKey>): boolean => {
   const { added, removed } = getAssociationDiffs(initial, current)
 

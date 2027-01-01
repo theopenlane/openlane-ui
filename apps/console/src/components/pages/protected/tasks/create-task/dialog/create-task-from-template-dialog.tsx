@@ -62,7 +62,6 @@ const CreateTaskFromTemplateDialog: React.FC<TProps> = ({ open, onOpenChange, on
           onOpenChange={closeCreateDialog}
           initialValues={preparedTemplate.initialValues}
           initialData={preparedTemplate.initialData}
-          objectAssociationItems={preparedTemplate.objectAssociationItems}
           onSuccessWithId={onSuccessWithId}
         />
       )}

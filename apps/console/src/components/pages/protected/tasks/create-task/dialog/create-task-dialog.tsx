@@ -7,14 +7,12 @@ import type { CreateTaskFormData } from '@/components/pages/protected/tasks/hook
 import React, { useRef, useState } from 'react'
 import { Button } from '@theopenlane/ui/button'
 import { type TObjectAssociationMap } from '@/components/shared/object-association/types/TObjectAssociationMap'
-import { ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
-import { type TAssociationItem } from '@/components/shared/object-association/association-items'
+import { type ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
 import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog'
 
 interface Props {
   defaultSelectedObject?: ObjectTypeObjects
   initialData?: TObjectAssociationMap
-  objectAssociationItems?: TAssociationItem[]
   initialValues?: Partial<CreateTaskFormData>
   hideObjectAssociation?: boolean
   fromTemplate?: boolean
@@ -28,7 +26,6 @@ interface Props {
 const CreateTaskDialog = ({
   defaultSelectedObject,
   initialData,
-  objectAssociationItems,
   initialValues,
   hideObjectAssociation,
   fromTemplate,
@@ -94,25 +91,7 @@ const CreateTaskDialog = ({
           </DialogHeader>
           <CreateTaskForm
             defaultSelectedObject={defaultSelectedObject}
-            allowedObjectTypes={[
-              ObjectTypeObjects.CONTROL,
-              ObjectTypeObjects.SUB_CONTROL,
-              ObjectTypeObjects.CONTROL_OBJECTIVE,
-              ObjectTypeObjects.PROGRAM,
-              ObjectTypeObjects.TASK,
-              ObjectTypeObjects.INTERNAL_POLICY,
-              ObjectTypeObjects.PROCEDURE,
-              ObjectTypeObjects.RISK,
-              ObjectTypeObjects.SCAN,
-              ObjectTypeObjects.CAMPAIGN,
-              ObjectTypeObjects.ASSET,
-              ObjectTypeObjects.ENTITY,
-              ObjectTypeObjects.IDENTITY_HOLDER,
-              ObjectTypeObjects.FINDING,
-              ObjectTypeObjects.VULNERABILITY,
-            ]}
             initialData={initialData}
-            objectAssociationItems={objectAssociationItems}
             initialValues={initialValues}
             hideObjectAssociation={hideObjectAssociation}
             fromTemplate={fromTemplate}

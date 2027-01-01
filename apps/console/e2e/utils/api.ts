@@ -158,7 +158,7 @@ export const deleteActionPlan = async (sess: ApiSession, id: string): Promise<vo
   await gql(sess, `mutation($id: ID!){ deleteActionPlan(id: $id){ deletedID } }`, { id })
 }
 
-export const createTask = (sess: ApiSession, title: string): Promise<string> => seedEntity(sess, 'createTask', 'CreateTaskInput', 'task', { title })
+export const createTask = (sess: ApiSession, title: string, extra: Record<string, unknown> = {}): Promise<string> => seedEntity(sess, 'createTask', 'CreateTaskInput', 'task', { title, ...extra })
 
 export const createGroup = (sess: ApiSession, name: string): Promise<string> => seedEntity(sess, 'createGroup', 'CreateGroupInput', 'group', { name })
 
