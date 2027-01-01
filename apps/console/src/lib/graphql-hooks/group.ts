@@ -201,6 +201,7 @@ export const useDeleteGroup = () => {
     mutationFn: (variables) => client.request(DELETE_GROUP, variables),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['groups'] })
+      queryClient.invalidateQueries({ queryKey: ['controlImplementations'] })
     },
   })
 }

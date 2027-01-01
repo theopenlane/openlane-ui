@@ -18,6 +18,7 @@ import { type TNullState } from '@/components/shared/table-filter/null-filter'
 import { identityFilterKey } from '@/components/shared/table-filter/where-generator'
 import { HAS_VENDOR_WHERE } from '@/lib/graphql-hooks/entity'
 import { isStringArray } from '@/utils/type-guards'
+import { internallyOwnedByWhere } from '@/lib/internal-owner-where'
 
 export const formId = 'edit' + ObjectNames.ASSET
 
@@ -42,13 +43,6 @@ export const mapAssetFilterKey = (key: string, value: unknown): AssetWhereInput 
   return identityFilterKey<AssetWhereInput>(key, value)
 }
 
-const assetOwnedByWhere = (userId: string) => {
-  const ownedByUser = { internalOwnerUserID: userId } satisfies AssetWhereInput
-  const ownedByUsersGroup = { hasInternalOwnerGroupWith: [{ hasMembersWith: [{ userID: userId }] }] } satisfies AssetWhereInput
-  const ownedByUsersPersonnel = { hasInternalOwnerIdentityHolderWith: [{ userID: userId }] } satisfies AssetWhereInput
-  return { or: [ownedByUser, ownedByUsersGroup, ownedByUsersPersonnel] }
-}
-
 export const getAssetQuickFilters = (userId: string | undefined): TQuickFilter[] => [
   { label: 'Contains PII', key: 'containsPii', type: 'boolean', isActive: false },
   ...(userId
@@ -58,7 +52,7 @@ export const getAssetQuickFilters = (userId: string | undefined): TQuickFilter[]
           key: 'ownedByMe',
           type: 'custom' as const,
           isActive: false,
-          getCondition: () => assetOwnedByWhere(userId),
+          getCondition: () => internallyOwnedByWhere(userId),
         },
       ]
     : []),

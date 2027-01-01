@@ -6,6 +6,7 @@ import { type TFilterState } from './filter-storage'
 import { type FilterField } from '@/types'
 
 import { getFilterFields as getAssetFilterFields, getAssetQuickFilters, mapAssetFilterKey } from '@/components/pages/protected/assets/table/table-config'
+import { getControlImplementationQuickFilters, mapFilterKey as mapControlImplementationFilterKey } from '@/components/pages/protected/control-implementations/table/table-config'
 import { getFilterFields as getContactFilterFields } from '@/components/pages/protected/contacts/table/table-config'
 import { getFilterFields as getFindingFilterFields } from '@/components/pages/protected/findings/table/table-config'
 import { getFilterFields as getPersonnelFilterFields } from '@/components/pages/protected/personnel/table/table-config'
@@ -238,6 +239,12 @@ describe('a filter that is offered actually reaches the query', () => {
 const quickFilterSuites: { page: string; whereInput: string; quickFilters: TQuickFilter[]; mapper?: FilterKeyMapper }[] = [
   { page: 'tasks', whereInput: 'TaskWhereInput', quickFilters: getTaskQuickFilters('user_1', false) },
   { page: 'assets', whereInput: 'AssetWhereInput', quickFilters: getAssetQuickFilters('user_1'), mapper: mapAssetFilterKey },
+  {
+    page: 'control-implementations',
+    whereInput: 'ControlImplementationWhereInput',
+    quickFilters: getControlImplementationQuickFilters('user_1'),
+    mapper: mapControlImplementationFilterKey,
+  },
   {
     page: 'auditor-dashboard',
     whereInput: 'ControlWhereInput',

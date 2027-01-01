@@ -410,6 +410,7 @@ export const useDeleteControl = () => {
     onSuccess: () => {
       invalidateControlQueries(queryClient)
       queryClient.invalidateQueries({ queryKey: ['risks'] })
+      queryClient.invalidateQueries({ queryKey: ['controlImplementations'] })
     },
   })
 }
@@ -765,6 +766,7 @@ export const useBulkDeleteControls = () => {
     onSuccess: () => {
       invalidateControlQueries(queryClient)
       queryClient.invalidateQueries({ queryKey: ['risks'] })
+      queryClient.invalidateQueries({ queryKey: ['controlImplementations'] })
     },
   })
 }
