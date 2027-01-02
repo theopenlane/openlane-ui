@@ -44,12 +44,17 @@ import { fetchGraphQLWithUpload } from '../fetchGraphql'
 
 export const TRUST_CENTER_QUERY_KEY = ['trustCenter'] as const
 
-export const useGetTrustCenter = () => {
+type TUseGetTrustCenterParams = {
+  refetchOnWindowFocus?: 'always' | false
+}
+
+export const useGetTrustCenter = ({ refetchOnWindowFocus = false }: TUseGetTrustCenterParams = {}) => {
   const { client } = useGraphQLClient()
 
   const queryResult = useQuery({
     queryKey: TRUST_CENTER_QUERY_KEY,
     queryFn: async () => client.request<GetTrustCenterQuery>(GET_ALL_TRUST_CENTERS),
+    refetchOnWindowFocus,
   })
 
   return {

@@ -1,5 +1,5 @@
-import { type TTrustCenterStatus } from '@/types/trust-center-status'
 import { cn } from '@theopenlane/ui/lib/utils'
+import { type TTrustCenterStatus } from '../shared/trust-center-urls'
 
 type TStatusDisplay = {
   label: string
@@ -8,15 +8,13 @@ type TStatusDisplay = {
   description?: string
 }
 
-const CHECKING_DISPLAY: TStatusDisplay = { label: 'Checking...', dotClassName: 'bg-muted-foreground', textClassName: 'text-muted-foreground' }
-
 const STATUS_DISPLAY: Record<TTrustCenterStatus, TStatusDisplay> = {
   LIVE: { label: 'Live', dotClassName: 'bg-trust-center-green-dot', textClassName: 'text-trust-center-green-dot' },
   NOT_LIVE: {
     label: 'Not live',
     dotClassName: 'bg-trust-center-red-dot',
     textClassName: 'text-trust-center-red-dot',
-    description: "This address doesn't open your trust center.",
+    description: "Your domain isn't active. Check the DNS setup in Domain settings.",
   },
   PENDING: {
     label: 'Pending',
@@ -24,16 +22,10 @@ const STATUS_DISPLAY: Record<TTrustCenterStatus, TStatusDisplay> = {
     textClassName: 'text-warning',
     description: "Your domain isn't verified yet. Finish the DNS setup in Domain settings.",
   },
-  UNKNOWN: {
-    label: "Couldn't check",
-    dotClassName: 'bg-muted-foreground',
-    textClassName: 'text-muted-foreground',
-    description: "We couldn't reach this address. It may still work.",
-  },
 }
 
-export const TrustCenterStatusRow = ({ status }: { status: TTrustCenterStatus | undefined }) => {
-  const { label, dotClassName, textClassName, description } = status ? STATUS_DISPLAY[status] : CHECKING_DISPLAY
+export const TrustCenterStatusRow = ({ status }: { status: TTrustCenterStatus }) => {
+  const { label, dotClassName, textClassName, description } = STATUS_DISPLAY[status]
 
   return (
     <div role="status" className="flex flex-col gap-1">
