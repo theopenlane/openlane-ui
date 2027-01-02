@@ -10,6 +10,8 @@ import { usePlateHydration } from '@/components/shared/plate/usePlateHydration'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { type Value } from 'platejs'
 import { FormMessage } from '@theopenlane/ui/form'
+import { Switch } from '@theopenlane/ui/switch'
+import { SettingField, SettingValue } from '../../shared/setting-field'
 
 interface BrandingTextSectionProps {
   isReadOnly: boolean
@@ -21,11 +23,13 @@ export const BrandingTextSection = ({ isReadOnly, warning, setting }: BrandingTe
   const {
     register,
     control,
+    watch,
     resetField,
     formState: { errors },
   } = useFormContext<BrandFormValues>()
   const hydrate = usePlateHydration({ resetField })
   const { convertToReadOnly } = usePlateEditor()
+  const overviewVariant = watch('overviewRichTextEnabled') ? 'trustCenter' : 'plain'
 
   return (
     <Card>
@@ -45,6 +49,21 @@ export const BrandingTextSection = ({ isReadOnly, warning, setting }: BrandingTe
             {!isReadOnly && <FormMessage error={errors.title} />}
           </div>
 
+          <SettingField
+            label="Overview formatting"
+            description="Show the headings, bulleted lists, links, quotes and inline code from your overview on your trust center. When off, your overview keeps its current appearance."
+          >
+            {isReadOnly ? (
+              <SettingValue value={setting?.overviewRichTextEnabled ? 'Enabled' : 'Disabled'} />
+            ) : (
+              <Controller
+                control={control}
+                name="overviewRichTextEnabled"
+                render={({ field }) => <Switch aria-label="Show overview formatting on your trust center" checked={!!field.value} onCheckedChange={field.onChange} />}
+              />
+            )}
+          </SettingField>
+
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
               <p className="text-base font-medium">Overview</p>
@@ -58,7 +77,16 @@ export const BrandingTextSection = ({ isReadOnly, warning, setting }: BrandingTe
               <Controller
                 control={control}
                 name="overview"
-                render={({ field }) => <PlateEditor initialValue={field.value as string | Value} onChange={field.onChange} onHydrate={hydrate(field.name)} placeholder="Overview" />}
+                render={({ field }) => (
+                  <PlateEditor
+                    key={overviewVariant}
+                    initialValue={field.value as string | Value}
+                    onChange={field.onChange}
+                    onHydrate={hydrate(field.name)}
+                    variant={overviewVariant}
+                    placeholder="Overview"
+                  />
+                )}
               />
             )}
             {!isReadOnly && <FormMessage error={errors.overview} />}

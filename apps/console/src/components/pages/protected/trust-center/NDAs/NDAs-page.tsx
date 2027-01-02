@@ -10,17 +10,13 @@ import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import { Card, CardContent } from '@theopenlane/ui/cardpanel'
 import { formatDate } from '@/utils/date'
 import FilePreviewDialog from '@/components/shared/file-preview/file-preview-dialog'
-import { Callout } from '@/components/shared/callout/callout'
 import { useGetTrustCenter } from '@/lib/graphql-hooks/trust-center'
 import { useHandleUpdateSetting } from '../branding/helpers/useHandleUpdateSetting'
 import { useAccountRoles } from '@/lib/query-hooks/permissions'
 import { canEdit, hasPermission } from '@/lib/authz/utils'
 import { AccessEnum } from '@/lib/authz/enums/access-enum'
 import NdaRequestsTable from './table/nda-requests-table.tsx'
-import { NdaAutoApprovalSettings } from './components/nda-auto-approval-settings'
 import { NdaApprovalGroupCard } from './components/nda-approval-group-card'
-import { NdaSwitchRow } from './components/nda-switch-row'
-import { resolveAutoApprovalRules } from './auto-approval-rules'
 import { ObjectTypes } from '@repo/codegen/src/type-names.ts'
 import { type UpdateTrustCenterSettingInput } from '@repo/codegen/src/schema'
 import { useSession } from 'next-auth/react'
@@ -29,6 +25,8 @@ import { DisabledReasonTooltip } from '@/components/shared/disabled-reason-toolt
 import { IMPORT_ROUTES } from '@/components/shared/record-import/lib/import-routes'
 import { useOpenImport } from '@/components/shared/record-import/lib/use-open-import'
 import AccessGrantsTable from '../access-grants/access-grants-table'
+import { Link } from '@/components/shared/link/link'
+import { TRUST_CENTER_FEDRAMP_REQUIREMENTS_DOCS_URL } from '@/constants/docs'
 
 const NDAsPage = () => {
   const { latestFile, isLoading, latestTemplate } = useGetTrustCenterNDAFiles()
@@ -45,22 +43,11 @@ const NDAsPage = () => {
   const canEditNdaRequest = hasPermission(tcPermission?.roles, AccessEnum.CanEditTrustCenterNdaRequest, session)
   const trustCenterSetting = trustCenter?.setting
   const ndaApprovalRequired = !!trustCenterSetting?.ndaApprovalRequired
-  const cannotEditSetting = !trustCenterSetting?.id || !canEditTc
-  const isSettingLocked = cannotEditSetting || isUpdatingSetting
 
   const handleUpdateSetting = async (input: UpdateTrustCenterSettingInput) => {
     if (!trustCenterSetting?.id) return false
     return !!(await updateTrustCenterSetting({ id: trustCenterSetting.id, input }))
   }
-
-  const approvalCallout = (() => {
-    if (!ndaApprovalRequired) return { variant: 'info' as const, text: 'Approval required: OFF — Auto-send NDA immediately upon request' }
-    if (!trustCenterSetting?.enableAutoApproval) return { variant: 'info' as const, text: 'Approval requests will appear in the Needs Approval queue.' }
-    if (!resolveAutoApprovalRules(trustCenterSetting).manualApprovalOnFailure) {
-      return { variant: 'warning' as const, text: 'Requests that do not match an automatic approval rule are declined without manual review.' }
-    }
-    return { variant: 'info' as const, text: 'Automatic approval rules will be applied to incoming NDA requests.' }
-  })()
 
   useEffect(() => {
     setCrumbs([
@@ -145,25 +132,10 @@ const NDAsPage = () => {
         <FilePreviewDialog file={latestFile ? { ...latestFile, providedFileExtension: '' } : null} open={isPreviewOpen} onOpenChange={setIsPreviewOpen} />
 
         <div className="mt-4">
-          <h3 className="text-lg font-medium">Access Rules</h3>
-          <Card className="mt-3">
-            <CardContent className="space-y-4">
-              <NdaSwitchRow
-                label="Require approval before NDA signing"
-                description="When enabled, users must be approved before receiving the NDA signing link."
-                checked={ndaApprovalRequired}
-                onCheckedChange={(checked) => void handleUpdateSetting({ ndaApprovalRequired: checked })}
-                disabled={isSettingLocked}
-              />
-              {ndaApprovalRequired && <NdaAutoApprovalSettings setting={trustCenterSetting} readOnly={cannotEditSetting} isSaving={isUpdatingSetting} onUpdate={handleUpdateSetting} />}
-              <Callout variant={approvalCallout.variant} compact>
-                {approvalCallout.text}
-              </Callout>
-            </CardContent>
-          </Card>
-        </div>
-        <div className="mt-4">
           <h3 className="text-lg font-medium">Approval Notification Recipients</h3>
+          <p className="mt-1 mb-3 text-sm text-muted-foreground">
+            Approval and access rules are on the <Link href="/trust-center/config">Config</Link> page.
+          </p>
           <NdaApprovalGroupCard selectedGroup={trustCenterSetting?.ndaApproverGroup} canEdit={canEditTc} disabled={isUpdatingSetting} onSelect={handleUpdateSetting} />
         </div>
         <div className="mt-4 min-w-0">
@@ -182,7 +154,13 @@ const NDAsPage = () => {
         </div>
         <div className="mt-4 min-w-0">
           <h3 className="text-lg font-medium">Document Access</h3>
-          <p className="mt-1 mb-3 text-sm text-muted-foreground">Everyone who has been given access to protected documents, and the documents each person can open.</p>
+          <p className="mt-1 mb-3 text-sm text-muted-foreground">
+            Everyone who has been given access to protected documents, and the documents each person can open. Choose Details and Events on a row to see the agency, the status, and every access event
+            for that person. When programmatic access is on, each person listed here with approved access can create an API token on your trust center.{' '}
+            <Link href={`${TRUST_CENTER_FEDRAMP_REQUIREMENTS_DOCS_URL}#programmatic-access`} newTab>
+              How programmatic access works
+            </Link>
+          </p>
           <AccessGrantsTable canEdit={canEditTc} />
         </div>
       </div>

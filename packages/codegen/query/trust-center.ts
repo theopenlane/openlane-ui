@@ -31,6 +31,7 @@ export const GET_ALL_TRUST_CENTERS = gql`
             id
             title
             overview
+            overviewRichTextEnabled
             noindexDefaultDomain
             disableDefaultDomain
             primaryColor
@@ -45,6 +46,20 @@ export const GET_ALL_TRUST_CENTERS = gql`
             companyDescription
             companyDomain
             statusPageURL
+            productURL
+            secureConfigurationURL
+            programmaticAccessURL
+            apiAccessEnabled
+            fedrampChecksEnabled
+            contacts
+            serviceOverview
+            serviceModel
+            deploymentModel
+            businessCategory
+            certificationType
+            certificationPath
+            certificationClass
+            services
             logoFile {
               id
             }
@@ -57,6 +72,7 @@ export const GET_ALL_TRUST_CENTERS = gql`
             ndaApprovalRequired
             enableAutoApproval
             autoApprovalRules
+            accessApprovalRules
             notifySubscribersOnSubprocessorChange
             allowSubscribers
             ndaApproverGroupID
@@ -70,6 +86,7 @@ export const GET_ALL_TRUST_CENTERS = gql`
             id
             title
             overview
+            overviewRichTextEnabled
             primaryColor
             themeMode
             foregroundColor
@@ -82,6 +99,18 @@ export const GET_ALL_TRUST_CENTERS = gql`
             companyDescription
             companyDomain
             statusPageURL
+            productURL
+            secureConfigurationURL
+            programmaticAccessURL
+            contacts
+            serviceOverview
+            serviceModel
+            deploymentModel
+            businessCategory
+            certificationType
+            certificationPath
+            certificationClass
+            services
             logoFile {
               id
             }
@@ -199,6 +228,9 @@ export const GET_ALL_TRUST_CENTER_POSTS = gql`
             id
             text
             title
+            updateType
+            displayDate
+            isPublic
             updatedAt
           }
         }

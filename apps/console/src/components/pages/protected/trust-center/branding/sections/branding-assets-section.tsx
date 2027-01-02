@@ -9,6 +9,7 @@ import { type TUploadedFile } from '../../../evidence/upload/types/TUploadedFile
 import { useGetTrustCenter } from '@/lib/graphql-hooks/trust-center'
 import { normalizeUrl } from '@/utils/normalizeUrl'
 import { storedLogoUrl } from '@/lib/stored-image'
+import { fedrampAnchor } from '../../shared/fedramp-guidance'
 
 export enum InputTypeEnum {
   URL = 'url',
@@ -81,25 +82,27 @@ export const BrandingAssetsSection = ({ isReadOnly, warning }: BrandingAssetsSec
             <p className="text-sm text-inverted-muted-foreground font-medium leading-6">Upload your logo and favicon to brand your Trust Center.</p>
           </div>
 
-          <AssetInputGroup
-            label="Logo"
-            previewSources={logoPreviews}
-            link={logoRemoteURL ?? ''}
-            setLink={(v) => {
-              if (isReadOnly) return
-              setValue('logoRemoteURL', v, { shouldDirty: true })
-            }}
-            onUpload={(file) => handleUpload('logo', file)}
-            inputType={logoInputType}
-            setInputType={isReadOnly ? () => {} : setLogoInputType}
-            isReadOnly={isReadOnly}
-            fileConfigs={{
-              types: ['image/jpeg', 'image/png', 'image/svg+xml'],
-              shortTypes: ['PNG', 'JPG', 'SVG'],
-              maxSize: 5,
-            }}
-            enableCrop
-          />
+          <div id={fedrampAnchor('logo')} className="scroll-mt-40">
+            <AssetInputGroup
+              label="Logo"
+              previewSources={logoPreviews}
+              link={logoRemoteURL ?? ''}
+              setLink={(v) => {
+                if (isReadOnly) return
+                setValue('logoRemoteURL', v, { shouldDirty: true })
+              }}
+              onUpload={(file) => handleUpload('logo', file)}
+              inputType={logoInputType}
+              setInputType={isReadOnly ? () => {} : setLogoInputType}
+              isReadOnly={isReadOnly}
+              fileConfigs={{
+                types: ['image/jpeg', 'image/png', 'image/svg+xml'],
+                shortTypes: ['PNG', 'JPG', 'SVG'],
+                maxSize: 5,
+              }}
+              enableCrop
+            />
+          </div>
 
           <div className="border-b my-2" />
 

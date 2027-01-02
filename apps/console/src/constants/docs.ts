@@ -16,3 +16,5 @@ export const GROUP_PERMISSIONS_DOCS_URL = `${PLATFORM_DOCS_URL}/basics/groups/pe
 export const BILLING_PAYMENT_METHOD_DOCS_URL = `${PLATFORM_DOCS_URL}/settings/organizations/billing#payment-method`
 export const PROGRAM_DOCS_URL = `${COMPLIANCE_MANAGEMENT_DOCS_URL}/programs/overview`
 export const PERMISSIONS_MODEL_DOCS_URL = `${PLATFORM_DOCS_URL}/settings/authorization/overview`
+export const TRUST_CENTER_FEDRAMP_DATA_DOCS_URL = `${PLATFORM_DOCS_URL}/trust-center/fedramp-certification-data`
+export const TRUST_CENTER_FEDRAMP_REQUIREMENTS_DOCS_URL = `${PLATFORM_DOCS_URL}/trust-center/fedramp-requirements`

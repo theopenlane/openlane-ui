@@ -31,6 +31,7 @@ import DocumentsWatermarkStatusChip from '../../documents-watermark-status-chip.
 import { deleteMenuAction, copyLinkMenuAction, SlideoutHeader, type SlideoutMenuAction } from '@/components/shared/crud-base/slideout-header'
 import { SlideoutFormActions } from '@/components/shared/crud-base/slideout-form-actions'
 import { StandardField } from './form-fields/standard-field'
+import { LastUpdatedField } from './form-fields/last-updated-field'
 import { Callout } from '@/components/shared/callout/callout'
 import { useGetTrustCenterNDAFiles } from '@/lib/graphql-hooks/trust-center-nda-request'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
@@ -51,6 +52,7 @@ const buildSchema = (requireCategory: boolean) =>
     file: z.instanceof(File).optional(),
     status: z.enum(TrustCenterDocWatermarkStatus).optional(),
     standardID: z.string().optional(),
+    lastUpdated: z.string().optional(),
   })
 
 type FormData = z.infer<ReturnType<typeof buildSchema>>
@@ -62,6 +64,7 @@ const DOCUMENT_UPDATE_FIELDS = {
   file: omit,
   status: omit,
   standardID: orClear('clearStandard'),
+  lastUpdated: orClear('clearLastUpdated'),
   title: passthrough,
   approvalMethod: passthrough,
 } satisfies TFieldMappers<FormData, UpdateTrustCenterDocInput>
@@ -114,6 +117,7 @@ export const CreateDocumentSheet: React.FC = () => {
       approvalMethod: TrustCenterDocAccessGrantApprovalMethod.AUTOMATIC,
       tags: [],
       file: undefined,
+      lastUpdated: '',
     },
   })
 
@@ -176,6 +180,7 @@ export const CreateDocumentSheet: React.FC = () => {
             trustCenterID,
             watermarkingEnabled: isWatermarkEnabled,
             standardID: data.standardID || undefined,
+            lastUpdated: data.lastUpdated || undefined,
           },
           trustCenterDocFile: data.file,
         })
@@ -206,6 +211,7 @@ export const CreateDocumentSheet: React.FC = () => {
       file: undefined,
       status: doc?.watermarkStatus ?? undefined,
       standardID: doc?.standardID ?? undefined,
+      lastUpdated: doc?.lastUpdated ?? '',
     })
   }, [documentData, reset])
 
@@ -243,6 +249,7 @@ export const CreateDocumentSheet: React.FC = () => {
         approvalMethod: TrustCenterDocAccessGrantApprovalMethod.AUTOMATIC,
         tags: [],
         file: undefined,
+        lastUpdated: '',
       })
     }
   }, [isEditMode, documentData, documentId, reset, prefillForm])
@@ -311,6 +318,7 @@ export const CreateDocumentSheet: React.FC = () => {
                 </Callout>
               )}
               <StandardField isEditing={isEditing || isCreateMode} />
+              <LastUpdatedField isEditing={isEditing || isCreateMode} />
               <TagsField isEditing={isEditing || isCreateMode} />
               {isCreateMode && (
                 <div className="flex flex-col gap-2">

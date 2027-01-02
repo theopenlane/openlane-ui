@@ -62,6 +62,8 @@ export enum AdditionalTableKeyEnum {
   TRUST_CENTER_REPORTS_AND_CERTS = 'trust-center-reports-and-certs',
   TRUST_CENTER_NDA_REQUESTS = 'trust-center-nda-requests',
   TRUST_CENTER_ACCESS_GRANTS = 'trust-center-access-grants',
+  TRUST_CENTER_ACCESS_GRANT_EVENTS = 'trust-center-access-grant-events',
+  TRUST_CENTER_ACCESS_EVENTS = 'trust-center-access-events',
   TRUST_CENTER_SUBSCRIBERS = 'trust-center-subscribers',
   TRUST_CENTER_SUBPROCESSORS = 'subprocessors',
   CUSTOM_TAGS = 'custom-tags',

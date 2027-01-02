@@ -40,6 +40,7 @@ import { BasicFixedToolbarKit } from '@theopenlane/ui/components/editor/plugins/
 import { BasicFloatingToolbarKit } from '@theopenlane/ui/components/editor/plugins/basic-floating-toolbar-kit.tsx'
 import { MinimalisticFixedToolbarKit } from '@theopenlane/ui/components/editor/plugins/minimalistic-fixed-toolbar-kit.tsx'
 import { MinimalisticFloatingToolbarKit } from '@theopenlane/ui/components/editor/plugins/minimalistic-floating-toolbar-kit.tsx'
+import { TrustCenterFixedToolbarKit } from '@theopenlane/ui/components/editor/plugins/trust-center-fixed-toolbar-kit.tsx'
 import { createReadOnlyToolbarKit } from './plugins/read-only-toolbar-kit.tsx'
 import { ReadOnlyFloatingToolbarKit } from './plugins/read-only-floating-toolbar-kit.tsx'
 import { DocxExportKit } from './plugins/docx-export-kit.tsx'
@@ -96,6 +97,8 @@ export const EditorKit = [
 
 export const MinimalisticKit = [...EditorKit, ...MinimalisticFixedToolbarKit, ...MinimalisticFloatingToolbarKit]
 
+export const TrustCenterKit = [...EditorKit, ...TrustCenterFixedToolbarKit, ...MinimalisticFloatingToolbarKit]
+
 export const BasicKit = [...EditorKit, ...BasicFixedToolbarKit, ...BasicFloatingToolbarKit]
 
 export const AdvancedKit = [...EditorKit, ...FixedToolbarKit, ...FloatingToolbarKit]
@@ -104,7 +107,7 @@ export const ReadonlyKit = [...EditorKit]
 
 export type MyEditor = TPlateEditor<Value, (typeof EditorKit)[number]>
 
-export type TPlateEditorVariants = 'basic' | 'standard' | 'advanced' | 'minimal' | 'readonly'
+export type TPlateEditorVariants = 'basic' | 'standard' | 'advanced' | 'minimal' | 'trustCenter' | 'plain' | 'readonly'
 
 type EditorKitOptions = {
   toolbarClassName?: string
@@ -112,6 +115,8 @@ type EditorKitOptions = {
 
 export const EditorKitVariant = {
   minimal: (_options?: EditorKitOptions) => MinimalisticKit,
+  trustCenter: (_options?: EditorKitOptions) => TrustCenterKit,
+  plain: (_options?: EditorKitOptions) => EditorKit,
   basic: (_options?: EditorKitOptions) => BasicKit,
   standard: (_options?: EditorKitOptions) => AdvancedKit,
   advanced: (_options?: EditorKitOptions) => AdvancedKit,

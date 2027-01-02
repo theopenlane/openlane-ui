@@ -9,8 +9,7 @@ export const DEFAULT_BRAND_COLOR = '#f0f0e0'
 export const brandSchema = z.object({
   title: z.string().min(1, 'Title is required').optional(),
   overview: z.custom<Value | string>().optional(),
-  securityContact: z.string().email('Invalid email format').optional().or(z.literal('')),
-  statusPageURL: z.string().optional(),
+  overviewRichTextEnabled: z.boolean().optional(),
   primaryColor: z.string().optional(),
   foregroundColor: z.string().optional(),
   backgroundColor: z.string().optional(),
@@ -23,9 +22,6 @@ export const brandSchema = z.object({
   faviconRemoteURL: z.string().optional(),
   logoFile: z.instanceof(File).nullable().optional(),
   faviconFile: z.instanceof(File).nullable().optional(),
-  companyName: z.string().optional(),
-  companyDescription: z.string().optional(),
-  companyDomain: z.string().optional(),
 })
 
 export type BrandFormValues = z.infer<typeof brandSchema>
@@ -36,8 +32,7 @@ export const useBrandForm = () => {
     defaultValues: {
       title: '',
       overview: '',
-      securityContact: '',
-      statusPageURL: '',
+      overviewRichTextEnabled: false,
       primaryColor: DEFAULT_BRAND_COLOR,
       foregroundColor: DEFAULT_BRAND_COLOR,
       backgroundColor: DEFAULT_BRAND_COLOR,
@@ -50,9 +45,6 @@ export const useBrandForm = () => {
       faviconRemoteURL: '',
       logoFile: null,
       faviconFile: null,
-      companyName: '',
-      companyDescription: '',
-      companyDomain: '',
     },
   })
 }

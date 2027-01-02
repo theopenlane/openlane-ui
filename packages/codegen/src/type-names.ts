@@ -81,6 +81,7 @@ import { GET_ALL_WORKFLOW_EVENTS } from '@repo/codegen/query/workflow-event'
 
 export enum ObjectTypes {
   API_TOKEN = 'ApiToken',
+  ACCESS_EVENT = 'AccessEvent',
   ACCESS_GRANT = 'AccessGrant',
   ACCESS_GRANT_DOCUMENT = 'AccessGrantDocument',
   ACTION_PLAN = 'ActionPlan',
@@ -105,6 +106,7 @@ export enum ObjectTypes {
   DISCUSSION = 'Discussion',
   DOCUMENT_DATA = 'DocumentData',
   EMAIL_TEMPLATE = 'EmailTemplate',
+  ENRICHMENT = 'Enrichment',
   ENTITY = 'Entity',
   ENTITY_TYPE = 'EntityType',
   EVENT = 'Event',
@@ -187,6 +189,7 @@ export enum ObjectTypes {
 
 export enum ObjectNames {
   API_TOKEN = 'Api Token',
+  ACCESS_EVENT = 'Access Event',
   ACCESS_GRANT = 'Access Grant',
   ACCESS_GRANT_DOCUMENT = 'Access Grant Document',
   ACTION_PLAN = 'Action Plan',
@@ -211,6 +214,7 @@ export enum ObjectNames {
   DISCUSSION = 'Discussion',
   DOCUMENT_DATA = 'Document Data',
   EMAIL_TEMPLATE = 'Email Template',
+  ENRICHMENT = 'Enrichment',
   ENTITY = 'Entity',
   ENTITY_TYPE = 'Entity Type',
   EVENT = 'Event',

@@ -3,25 +3,13 @@ import { normalizeHexColor } from '@/utils/normalizeHexColor'
 import { isEmptyInputValue, orClear, richTextOrClear, type TFieldMappers } from '@/hooks/useDirtyInput'
 import { type BrandFormValues } from '../brand-schema'
 
-const CLEARABLE_SETTING_FIELDS = [
-  'primaryColor',
-  'foregroundColor',
-  'backgroundColor',
-  'secondaryForegroundColor',
-  'secondaryBackgroundColor',
-  'accentColor',
-  'securityContact',
-  'statusPageURL',
-  'companyName',
-  'companyDescription',
-  'companyDomain',
-] as const
+const CLEARABLE_SETTING_FIELDS = ['primaryColor', 'foregroundColor', 'backgroundColor', 'secondaryForegroundColor', 'secondaryBackgroundColor', 'accentColor'] as const
 
 type TClearableSettingField = (typeof CLEARABLE_SETTING_FIELDS)[number]
 
 type TClearableSettingSource = Partial<Record<TClearableSettingField, string | null>>
 
-const valueOrClear = (value: string | null | undefined, set: (value: string) => UpdateTrustCenterSettingInput, clear: UpdateTrustCenterSettingInput): UpdateTrustCenterSettingInput =>
+export const valueOrClear = (value: string | null | undefined, set: (value: string) => UpdateTrustCenterSettingInput, clear: UpdateTrustCenterSettingInput): UpdateTrustCenterSettingInput =>
   value === null || value === undefined || isEmptyInputValue(value) ? clear : set(value)
 
 const CLEARABLE_SETTING_INPUTS = {
@@ -31,11 +19,6 @@ const CLEARABLE_SETTING_INPUTS = {
   secondaryForegroundColor: (value) => valueOrClear(normalizeHexColor(value), (secondaryForegroundColor) => ({ secondaryForegroundColor }), { clearSecondaryForegroundColor: true }),
   secondaryBackgroundColor: (value) => valueOrClear(normalizeHexColor(value), (secondaryBackgroundColor) => ({ secondaryBackgroundColor }), { clearSecondaryBackgroundColor: true }),
   accentColor: (value) => valueOrClear(normalizeHexColor(value), (accentColor) => ({ accentColor }), { clearAccentColor: true }),
-  securityContact: (value) => valueOrClear(value, (securityContact) => ({ securityContact }), { clearSecurityContact: true }),
-  statusPageURL: (value) => valueOrClear(value, (statusPageURL) => ({ statusPageURL }), { clearStatusPageURL: true }),
-  companyName: (value) => valueOrClear(value, (companyName) => ({ companyName }), { clearCompanyName: true }),
-  companyDescription: (value) => valueOrClear(value, (companyDescription) => ({ companyDescription }), { clearCompanyDescription: true }),
-  companyDomain: (value) => valueOrClear(value, (companyDomain) => ({ companyDomain }), { clearCompanyDomain: true }),
 } satisfies Record<TClearableSettingField, (value: string | null | undefined) => UpdateTrustCenterSettingInput>
 
 export const clearableSettingInput = (source: TClearableSettingSource): UpdateTrustCenterSettingInput =>
@@ -88,6 +71,7 @@ export const BRANDING_PREVIEW_FIELDS = {
   ...CLEARABLE_SETTING_INPUTS,
   title: orClear('clearTitle'),
   overview: richTextOrClear('clearOverview'),
+  overviewRichTextEnabled: (overviewRichTextEnabled) => ({ overviewRichTextEnabled }),
   font: orClear('clearFont'),
   themeMode: orClear('clearThemeMode'),
   logoFile: previewAssetFieldInput(LOGO_ASSET, 'logoFile', 'logoRemoteURL'),

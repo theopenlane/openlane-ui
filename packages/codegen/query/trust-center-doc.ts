@@ -99,6 +99,7 @@ export const GET_ALL_TRUST_CENTER_DOC_BY_ID = gql`
       watermarkingEnabled
       watermarkStatus
       standardID
+      lastUpdated
     }
   }
 `

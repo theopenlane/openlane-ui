@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect, use, useCallback } from 'react'
 import { Button } from '@theopenlane/ui/button'
 import { Loading } from '@/components/shared/loading/loading'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
-import { useCreateBulkTrustCenterCompliance, useDeleteBulkTrustCenterCompliance, useGetTrustCenterCompliances } from '@/lib/graphql-hooks/trust-center-compliance'
+import { useCreateBulkTrustCenterCompliance, useDeleteBulkTrustCenterCompliance, useGetTrustCenterCompliances, useUpdateTrustCenterCompliance } from '@/lib/graphql-hooks/trust-center-compliance'
 import { Badge } from '@theopenlane/ui/badge'
 import { useDeleteStandard, useGetAllStandardsInfinite, useGetRecommendedStandards, type StandardNode } from '@/lib/graphql-hooks/standard'
 import { organizationStandardsWhere } from '@/constants/standards'
@@ -34,6 +34,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@theop
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { useSession } from 'next-auth/react'
 import { entityActionAnchor } from '@/components/shared/element-anchor/element-anchor'
+import { DATE_ONLY_LENGTH, formatDateOnly } from '@/utils/date'
+import { DateInput } from '../shared/date-input'
 
 export default function FrameworksPage() {
   const { successNotification, errorNotification } = useNotification()
@@ -45,6 +47,7 @@ export default function FrameworksPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [standardToDelete, setStandardToDelete] = useState<string | null>(null)
   const [draftData, setDraftData] = useState<{ standardID: string; value: boolean }[]>([])
+  const [draftDates, setDraftDates] = useState<Record<string, string>>({})
   const [isChecked, setIsChecked] = useState(false)
 
   const { mutateAsync: deleteStandard } = useDeleteStandard()
@@ -85,10 +88,11 @@ export default function FrameworksPage() {
 
   const { mutateAsync: createBulkCompliance, isPending: isCreatingBulk } = useCreateBulkTrustCenterCompliance()
   const { mutateAsync: deleteBulkCompliance, isPending: isDeletingBulk } = useDeleteBulkTrustCenterCompliance()
+  const { mutateAsync: updateCompliance, isPending: isUpdatingCompliance } = useUpdateTrustCenterCompliance()
 
-  const isDirty = useMemo(() => !!draftData.length, [draftData])
+  const isDirty = useMemo(() => !!draftData.length || Object.keys(draftDates).length > 0, [draftData, draftDates])
 
-  const publishDisabled = !isDirty || isCreatingBulk || isDeletingBulk
+  const publishDisabled = !isDirty || isCreatingBulk || isDeletingBulk || isUpdatingCompliance
 
   const complianceMap = useMemo(() => {
     const map = new Map<string, string>()
@@ -100,10 +104,31 @@ export default function FrameworksPage() {
     return map
   }, [compliances])
 
+  const dateAttainedMap = useMemo(() => {
+    const map = new Map<string, string>()
+    compliances?.forEach((c) => {
+      if (c?.standard?.id && c?.dateAttained) {
+        map.set(c.standard.id, c.dateAttained.slice(0, DATE_ONLY_LENGTH))
+      }
+    })
+    return map
+  }, [compliances])
+
+  const handleDateAttainedChange = useCallback(
+    (standardID: string, value: string) => {
+      setDraftDates((prev) => {
+        const { [standardID]: _replaced, ...rest } = prev
+        return value === (dateAttainedMap.get(standardID) ?? '') ? rest : { ...rest, [standardID]: value }
+      })
+    },
+    [dateAttainedMap],
+  )
+
   const handleToggle = useCallback(
     (standardID: string, checked: boolean) => {
       const isAlreadyAdded = draftData.find((data) => data.standardID === standardID)
       if (isAlreadyAdded) {
+        setDraftDates(({ [standardID]: _dropped, ...rest }) => rest)
         return setDraftData((prev) => prev.filter((d) => d.standardID !== standardID))
       }
       setDraftData((prev) => [...prev, { standardID, value: checked }])
@@ -133,8 +158,17 @@ export default function FrameworksPage() {
           input: createStandardIDs.map((standardID) => ({
             standardID,
             trustCenterID,
+            dateAttained: draftDates[standardID] || undefined,
           })),
         })
+      }
+
+      const deletedComplianceIDs = new Set(deleteComplianceIDs)
+      for (const [standardID, dateAttained] of Object.entries(draftDates)) {
+        const complianceID = complianceMap.get(standardID)
+        if (!complianceID || deletedComplianceIDs.has(complianceID)) continue
+
+        await updateCompliance({ updateTrustCenterComplianceId: complianceID, input: dateAttained ? { dateAttained } : { clearDateAttained: true } })
       }
 
       if (deleteComplianceIDs.length) {
@@ -157,6 +191,7 @@ export default function FrameworksPage() {
       })
       setTimeout(() => {
         setDraftData([])
+        setDraftDates({})
       }, 100)
     } catch (err) {
       errorNotification({
@@ -164,7 +199,7 @@ export default function FrameworksPage() {
         description: parseErrorMessage(err),
       })
     }
-  }, [draftData, complianceMap, createBulkCompliance, deleteBulkCompliance, trustCenterID, successNotification, errorNotification])
+  }, [draftData, draftDates, complianceMap, createBulkCompliance, deleteBulkCompliance, updateCompliance, trustCenterID, successNotification, errorNotification])
 
   const handlePaginationChange = (pagination: TPagination) => {
     setCardPagination(pagination)
@@ -204,6 +239,8 @@ export default function FrameworksPage() {
     const complianceID = complianceMap.get(standard.id)
     const defaultIsAssociated = !!complianceID
     const isAssociated = draftData.find((data) => data.standardID === standard.id)?.value ?? defaultIsAssociated
+    const dateAttained = draftDates[standard.id] ?? dateAttainedMap.get(standard.id) ?? ''
+    const canEditDateAttained = canEditCompliance || canEditTc
 
     return (
       <Card key={standard.id} className="transition p-6">
@@ -275,6 +312,19 @@ export default function FrameworksPage() {
             </div>
           </div>
         </CardContent>
+
+        {isAssociated && (canEditDateAttained || dateAttained) && (
+          <div className="mt-4 flex items-center gap-3">
+            <Label className="text-sm">Date attained</Label>
+            {canEditDateAttained ? (
+              <div className="w-48">
+                <DateInput name={`date-attained-${standard.id}`} value={dateAttained} onChange={(value) => handleDateAttainedChange(standard.id, value)} />
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">{formatDateOnly(dateAttained)}</p>
+            )}
+          </div>
+        )}
       </Card>
     )
   }

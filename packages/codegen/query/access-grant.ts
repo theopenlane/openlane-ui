@@ -9,6 +9,8 @@ export const GET_ACCESS_GRANTS = gql`
           email
           name
           companyName
+          agency
+          subAgency
           status
           scope
           approvalMethod

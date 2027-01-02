@@ -17,7 +17,6 @@ import { BrandingAssetsSection } from './sections/branding-assets-section'
 import { FormProvider } from 'react-hook-form'
 import { type BrandFormValues, DEFAULT_BRAND_COLOR, useBrandForm } from './brand-schema'
 import { TrustCenterSkeleton } from '../skeleton/trust-center-skeleton'
-import { BrandingCompanyInfoSection } from './sections/branding-company-info-section'
 import { BrandingDomainPull } from './sections/branding-domain-pull'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { normalizeHexColor } from '@/utils/normalizeHexColor'
@@ -44,8 +43,7 @@ const toBrandFormSeed = (previewSetting: TrustCenterPreviewSetting) => {
   const values: BrandFormValues = {
     title: previewSetting.title ?? '',
     overview: previewSetting.overview ?? '',
-    securityContact: previewSetting.securityContact ?? '',
-    statusPageURL: previewSetting.statusPageURL ?? '',
+    overviewRichTextEnabled: previewSetting.overviewRichTextEnabled ?? false,
     primaryColor: brandColor(previewSetting.primaryColor),
     foregroundColor: brandColor(previewSetting.foregroundColor),
     backgroundColor: brandColor(previewSetting.backgroundColor),
@@ -58,9 +56,6 @@ const toBrandFormSeed = (previewSetting: TrustCenterPreviewSetting) => {
     faviconRemoteURL: previewSetting.faviconRemoteURL ?? '',
     logoFile: null,
     faviconFile: null,
-    companyName: previewSetting.companyName ?? '',
-    companyDescription: previewSetting.companyDescription ?? '',
-    companyDomain: previewSetting.companyDomain ?? '',
   }
 
   return { id: previewSetting.id, values, logoFileId: previewSetting.logoFile?.id ?? null, faviconFileId: previewSetting.faviconFile?.id ?? null }
@@ -137,6 +132,7 @@ const BrandPage: React.FC = () => {
     themeMode: values.themeMode,
     title: values.title,
     overview: typeof values.overview === 'string' ? values.overview.trim() : values.overview ? await convertToHtml(values.overview) : '',
+    overviewRichTextEnabled: values.overviewRichTextEnabled,
   })
 
   const buildPublishInput = async (values: BrandFormValues): Promise<UpdateTrustCenterSettingInput> => ({
@@ -199,6 +195,7 @@ const BrandPage: React.FC = () => {
         ...clearableSettingInput(setting),
         title: setting.title,
         overview: setting.overview,
+        overviewRichTextEnabled: setting.overviewRichTextEnabled,
         ...(setting.font ? { font: setting.font } : { clearFont: true }),
         themeMode: setting.themeMode,
         ...revertAssetInput(LOGO_ASSET, setting.logoFile?.id, setting.logoRemoteURL),
@@ -235,7 +232,6 @@ const BrandPage: React.FC = () => {
               <TabsTrigger value="published">Published</TabsTrigger>
             </TabsList>
           </Tabs>
-          <BrandingCompanyInfoSection warning={hasPreviewDifference.companyInfo ? unpublishedWarning : null} isReadOnly={isReadOnly} setting={setting} />
           <BrandingTextSection warning={hasPreviewDifference.text ? unpublishedWarning : null} isReadOnly={isReadOnly} setting={setting} />
 
           <BrandingThemeSection
