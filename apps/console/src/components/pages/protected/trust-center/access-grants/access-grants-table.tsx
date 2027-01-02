@@ -21,6 +21,7 @@ import { TableEmptyStateProvider } from '@/components/shared/table-empty-state/t
 import { AccessGrantOrderField, OrderDirection, type AccessGrantWhereInput } from '@repo/codegen/src/schema'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { type AccessGrantNode, useApproveAccessGrant, useGetAccessGrants, useRevokeAccessGrant } from '@/lib/graphql-hooks/access-grant'
+import { useCanViewAccessEvents } from '@/lib/authz/use-can-view-access-events'
 import { canApproveGrant, canRevokeGrant } from './access-grant-status'
 import { AccessGrantDocumentsDialog } from './access-grant-documents-dialog'
 import { AccessGrantDetailsDialog } from './access-grant-details-dialog'
@@ -30,6 +31,7 @@ import { ACCESS_GRANT_COLUMNS, ACCESS_GRANT_DEFAULT_VISIBILITY, accessGrantSearc
 const ACCESS_GRANT_ORDER = [{ field: AccessGrantOrderField.created_at, direction: OrderDirection.DESC }]
 
 const AccessGrantsTable = ({ canEdit }: { canEdit: boolean }) => {
+  const { canViewAccessEvents } = useCanViewAccessEvents()
   const [searchTerm, setSearchTerm] = useStorageSearch(ObjectTypes.ACCESS_GRANT)
   const { searchText, setSearchText, debouncedTerm, getIsSearching } = useAsyncCommandSearch({ controlled: { value: searchTerm, onValueChange: setSearchTerm } })
   const [filters, setFilters] = useState<AccessGrantWhereInput | null>(null)
@@ -72,12 +74,12 @@ const AccessGrantsTable = ({ canEdit }: { canEdit: boolean }) => {
         actions: [
           { label: 'Approve', icon: <CheckCheck size={16} />, onClick: (grant) => void handleApprove(grant), disabled: isApproving, hidden: (grant) => !canEdit || !canApproveGrant(grant) },
           { label: 'Documents', icon: <FileText size={16} />, onClick: setEditingGrant, hidden: !canEdit },
-          { label: 'Details and Events', icon: <ScrollText size={16} />, onClick: setDetailsGrant },
+          { label: canViewAccessEvents ? 'Details and Events' : 'Details', icon: <ScrollText size={16} />, onClick: setDetailsGrant },
           { label: 'Revoke', icon: <ShieldOff size={16} />, onClick: setRevokingGrant, hidden: (grant) => !canEdit || !canRevokeGrant(grant) },
         ],
       }),
     ]
-  }, [approveGrant, canEdit, errorNotification, isApproving, successNotification])
+  }, [approveGrant, canEdit, canViewAccessEvents, errorNotification, isApproving, successNotification])
 
   const handleRevoke = async () => {
     const grant = revokingGrant

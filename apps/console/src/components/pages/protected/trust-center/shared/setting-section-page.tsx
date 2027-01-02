@@ -1,9 +1,11 @@
 'use client'
 
-import { use, useEffect, useMemo, useState } from 'react'
+import { use, useEffect, useMemo, useRef, useState } from 'react'
 import { type FieldValues, FormProvider, type UseFormReturn } from 'react-hook-form'
 import { useNavigationGuard } from 'nextjs-nav-guard'
+import { useSession } from 'next-auth/react'
 import { type UpdateTrustCenterSettingInput } from '@repo/codegen/src/schema'
+import { ObjectTypes } from '@repo/codegen/src/type-names'
 import { PageHeading } from '@theopenlane/ui/page-heading'
 import { ConfirmationDialog } from '@theopenlane/ui/confirmation-dialog'
 import { Tabs, TabsList, TabsTrigger } from '@theopenlane/ui/tabs'
@@ -11,6 +13,9 @@ import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog'
 import { BreadcrumbContext } from '@/providers/BreadcrumbContext'
 import { type TFieldMappers, useDirtyInput } from '@/hooks/useDirtyInput'
 import { useFixedToolbarOffset } from '@/hooks/useFixedToolbarOffset'
+import { useNotification } from '@/hooks/useNotification'
+import { canEdit } from '@/lib/authz/utils'
+import { useAccountRoles } from '@/lib/query-hooks/permissions'
 import { isDeepEqual } from '@/utils/input-diff'
 import { type TrustCenterPreviewSetting, type TrustCenterSetting, useGetTrustCenter } from '@/lib/graphql-hooks/trust-center'
 import { TrustCenterSkeleton } from '../skeleton/trust-center-skeleton'
@@ -44,6 +49,10 @@ type TSettingSectionPageProps<TForm extends FieldValues> = {
 
 type TSettingTab = 'preview' | 'published'
 
+const CHECKING_PERMISSIONS = 'Checking your permissions.'
+const CANNOT_EDIT = 'You do not have permission to edit this Trust Center.'
+const SAVING = 'Your changes are being saved.'
+
 export const SettingSectionPage = <TForm extends FieldValues>({ heading, href, methods, toFormValues, fieldInputs, children }: TSettingSectionPageProps<TForm>) => {
   const { setCrumbs } = use(BreadcrumbContext)
   const { updateTrustCenterSetting } = useHandleUpdateSetting()
@@ -56,7 +65,18 @@ export const SettingSectionPage = <TForm extends FieldValues>({ heading, href, m
   const setting: TrustCenterSetting = trustCenter?.setting
   const previewSetting: TrustCenterPreviewSetting = trustCenter?.previewSetting
   const previewUrl = buildPreviewUrl(trustCenter?.previewDomain?.cnameRecord)
-  const { needsSetup } = getTrustCenterUrlState(trustCenter)
+  const { isDefaultDomainDisabled, needsSetup, defaultUrl } = getTrustCenterUrlState(trustCenter)
+
+  const { errorNotification } = useNotification()
+  const { data: session } = useSession()
+  const { data: tcPermission, isLoading: isLoadingPermission } = useAccountRoles(ObjectTypes.TRUST_CENTER, trustCenter?.id)
+  const canEditTc = canEdit(tcPermission?.roles, session)
+
+  const isSavingRef = useRef(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const permissionBlockedReason = isLoadingPermission ? CHECKING_PERMISSIONS : CANNOT_EDIT
+  const savingBlockedReason = isSaving ? SAVING : null
+  const blockedReason = canEditTc ? savingBlockedReason : permissionBlockedReason
 
   const {
     handleSubmit,
@@ -91,10 +111,29 @@ export const SettingSectionPage = <TForm extends FieldValues>({ heading, href, m
       .filter((name) => !current || !isDeepEqual(values[name], current[name]))
       .reduce<UpdateTrustCenterSettingInput>((input, name) => ({ ...input, ...fieldInputs[name](values[name]) }), {})
 
-  const updateChanged = async (id: string, values: TForm, current: TForm | null) => {
-    const input = toChangedInput(values, current)
+  const updateChanged = async (id: string, values: TForm, current: TForm | null, extra: UpdateTrustCenterSettingInput = {}) => {
+    const input = { ...toChangedInput(values, current), ...extra }
 
     return Object.keys(input).length === 0 || (await updateTrustCenterSetting({ id, input }))
+  }
+
+  const runExclusive = async (action: () => Promise<unknown>) => {
+    if (isSavingRef.current) return
+
+    isSavingRef.current = true
+    setIsSaving(true)
+    try {
+      await action()
+    } finally {
+      isSavingRef.current = false
+      setIsSaving(false)
+    }
+  }
+
+  const handleInvalid = () => {
+    setIsConfirmationDialogOpen(false)
+    setActiveTab('preview')
+    errorNotification({ title: 'Some fields need attention', description: 'Fix the fields marked with an error on the Preview tab, then try again.' })
   }
 
   const savePreview = async (values: TForm) => {
@@ -113,7 +152,7 @@ export const SettingSectionPage = <TForm extends FieldValues>({ heading, href, m
   const publish = async (values: TForm) => {
     if (!setting?.id) return
 
-    const published = await updateChanged(setting.id, values, publishedValues)
+    const published = await updateChanged(setting.id, values, publishedValues, isDefaultDomainDisabled ? { disableDefaultDomain: false } : {})
     if (!published) return
 
     setIsConfirmationDialogOpen(false)
@@ -122,9 +161,9 @@ export const SettingSectionPage = <TForm extends FieldValues>({ heading, href, m
     reset(values)
   }
 
-  const handleRevert = () => {
+  const handleRevert = async () => {
     if (!previewSetting?.id || !publishedValues) return
-    void updateChanged(previewSetting.id, publishedValues, previewValues)
+    await updateChanged(previewSetting.id, publishedValues, previewValues)
   }
 
   if (isLoading) return <TrustCenterSkeleton />
@@ -141,10 +180,11 @@ export const SettingSectionPage = <TForm extends FieldValues>({ heading, href, m
             hasUnsavedChanges={isDirty}
             hasPreviewChanges={hasPreviewChanges}
             isPreviewAvailable={isComparable}
-            isFirstPublish={false}
+            isFirstPublish={isDefaultDomainDisabled}
             needsUrlSetup={needsSetup}
-            onPreview={handleSubmit(savePreview)}
-            onRevert={handleRevert}
+            blockedReason={blockedReason}
+            onPreview={() => void runExclusive(handleSubmit(savePreview, handleInvalid))}
+            onRevert={() => void runExclusive(handleRevert)}
             onPublish={() => setIsConfirmationDialogOpen(true)}
           />
           <TrustCenterPreviewStatusNote status={trustCenter?.previewStatus} />
@@ -155,16 +195,24 @@ export const SettingSectionPage = <TForm extends FieldValues>({ heading, href, m
             </TabsList>
           </Tabs>
           {hasPreviewChanges && <UnpublishedChangesWarning previewUrl={previewUrl} />}
-          {children({ isReadOnly: activeTab === 'published', setting, previewSetting })}
+          <fieldset disabled={activeTab === 'preview' && !!blockedReason} className="contents">
+            {children({ isReadOnly: activeTab === 'published', setting, previewSetting })}
+          </fieldset>
         </div>
 
         <ConfirmationDialog
           open={isConfirmationDialogOpen}
           onOpenChange={setIsConfirmationDialogOpen}
-          onConfirm={handleSubmit(publish)}
+          onConfirm={() => void runExclusive(handleSubmit(publish, handleInvalid))}
+          closeOnConfirm={false}
+          loading={isSaving}
           confirmationText="Publish"
           title="Publish"
-          description="Publishing will apply these changes to your live site."
+          description={
+            isDefaultDomainDisabled
+              ? `Publishing will apply these changes to your live site and make your Trust Center publicly available at ${defaultUrl}.`
+              : 'Publishing will apply these changes to your live site.'
+          }
         />
         <CancelDialog isOpen={navGuard.active} onConfirm={navGuard.accept} onCancel={() => navGuard.reject()} />
       </form>

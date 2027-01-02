@@ -125,7 +125,7 @@ export function TurnIntoToolbarButton({ items = turnIntoItems, ...props }: Dropd
     defaultValue: KEYS.p,
     getProp: (node) => getBlockType(node as TElement),
   })
-  const selectedItem = React.useMemo(() => items.find((item) => item.value === (value ?? KEYS.p)) ?? items[0], [items, value])
+  const selectedItem = React.useMemo(() => turnIntoItems.find((item) => item.value === (value ?? KEYS.p)) ?? turnIntoItems[0], [value])
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen} {...props}>

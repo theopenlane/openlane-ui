@@ -14,6 +14,7 @@ interface BrandingHeaderProps {
   isPreviewAvailable: boolean
   isFirstPublish: boolean
   needsUrlSetup: boolean
+  blockedReason?: string | null
   onPreview: () => void
   onRevert: () => void
   onPublish: () => void
@@ -26,10 +27,30 @@ const CREATE_URLS_FIRST = 'Create your Trust Center URLs before publishing.'
 
 const SCROLL_GUTTER_COVER = "before:content-[''] before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-secondary before:pointer-events-none"
 
-export const BrandingHeader = ({ ref, previewUrl, hasUnsavedChanges, hasPreviewChanges, isPreviewAvailable, isFirstPublish, needsUrlSetup, onPreview, onRevert, onPublish }: BrandingHeaderProps) => {
+export const BrandingHeader = ({
+  ref,
+  previewUrl,
+  hasUnsavedChanges,
+  hasPreviewChanges,
+  isPreviewAvailable,
+  isFirstPublish,
+  needsUrlSetup,
+  blockedReason = null,
+  onPreview,
+  onRevert,
+  onPublish,
+}: BrandingHeaderProps) => {
   const urls = useCreateTrustCenterUrls()
-  const savePreviewBlockedReason = !isPreviewAvailable ? PREVIEW_UNAVAILABLE : hasUnsavedChanges ? null : NOTHING_TO_SAVE
-  const publishBlockedReason = !isPreviewAvailable ? PREVIEW_UNAVAILABLE : needsUrlSetup ? CREATE_URLS_FIRST : hasUnsavedChanges || hasPreviewChanges || isFirstPublish ? null : NOTHING_TO_PUBLISH
+  const savePreviewBlockedReason = blockedReason ? blockedReason : !isPreviewAvailable ? PREVIEW_UNAVAILABLE : hasUnsavedChanges ? null : NOTHING_TO_SAVE
+  const publishBlockedReason = blockedReason
+    ? blockedReason
+    : !isPreviewAvailable
+      ? PREVIEW_UNAVAILABLE
+      : needsUrlSetup
+        ? CREATE_URLS_FIRST
+        : hasUnsavedChanges || hasPreviewChanges || isFirstPublish
+          ? null
+          : NOTHING_TO_PUBLISH
 
   return (
     <div ref={ref} className={cn('sticky top-0 z-(--z-page-sticky-bar) flex flex-wrap items-start gap-4 w-full bg-secondary py-3', SCROLL_GUTTER_COVER)}>
@@ -45,7 +66,7 @@ export const BrandingHeader = ({ ref, previewUrl, hasUnsavedChanges, hasPreviewC
           </div>
         )}
         {hasPreviewChanges && (
-          <Button onClick={onRevert} type="button" variant="secondary" icon={<RotateCcw size={16} />}>
+          <Button onClick={onRevert} type="button" variant="secondary" icon={<RotateCcw size={16} />} disabled={!!blockedReason}>
             Revert Changes
           </Button>
         )}

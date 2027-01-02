@@ -10,6 +10,8 @@ import { useStorageSearch } from '@/hooks/useStorageSearch'
 import { DEFAULT_PAGINATION } from '@/constants/pagination'
 import { useQueryErrorNotification } from '@/hooks/useQueryErrorNotification'
 import { getInitialVisibility } from '@/components/shared/column-visibility-menu/column-visibility-menu'
+import ProtectedArea from '@/components/shared/protected-area/protected-area'
+import { useCanViewAccessEvents } from '@/lib/authz/use-can-view-access-events'
 import useFileExport from '@/components/shared/export/use-file-export'
 import { whereGenerator } from '@/components/shared/table-filter/where-generator'
 import { TableEmptyState } from '@/components/shared/table-empty-state/table-empty-state'
@@ -23,13 +25,13 @@ import { AccessEventsNote } from './access-events-note'
 import { AccessEventsTableToolbar } from './access-events-table-toolbar'
 import { ACCESS_EVENT_COLUMNS, ACCESS_EVENT_ORDER, ACCESS_EVENT_SORT_FIELDS, accessEventExport, accessEventSearchWhere, mapAccessEventFilterKey } from './table-config'
 
-const AccessEventsPage = () => {
+const AccessEvents = () => {
   const { setCrumbs } = use(BreadcrumbContext)
   const [searchTerm, setSearchTerm] = useStorageSearch(ObjectTypes.ACCESS_EVENT)
   const { searchText, setSearchText, debouncedTerm, getIsSearching } = useAsyncCommandSearch({ controlled: { value: searchTerm, onValueChange: setSearchTerm } })
   const [filters, setFilters] = useState<AccessEventWhereInput | null>(null)
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => getInitialVisibility(TableKeyEnum.TRUST_CENTER_ACCESS_EVENTS, {}))
-  const { handleExport } = useFileExport()
+  const { handleExport, isPending: isExporting } = useFileExport()
 
   const { trustCenter, isPending: isTrustCenterPending, error: trustCenterError } = useGetTrustCenter()
   const trustCenterID = trustCenter?.id ?? ''
@@ -76,6 +78,7 @@ const AccessEventsPage = () => {
           setColumnVisibility={setColumnVisibility}
           onFilterChange={setFilters}
           onExport={handleExportFile}
+          isExporting={isExporting}
           exportEnabled={ready && events.length > 0}
         />
         <DataTable
@@ -90,11 +93,19 @@ const AccessEventsPage = () => {
           sorting={orderBy}
           columnVisibility={columnVisibility}
           tableKey={TableKeyEnum.TRUST_CENTER_ACCESS_EVENTS}
-          noDataMarkup={<TableEmptyState />}
+          noDataMarkup={error || trustCenterError ? <p className="text-sm text-muted-foreground">Access events could not be loaded. Refresh the page to try again.</p> : <TableEmptyState />}
         />
       </TableEmptyStateProvider>
     </div>
   )
+}
+
+const AccessEventsPage = () => {
+  const { canViewAccessEvents, isLoading } = useCanViewAccessEvents()
+
+  if (isLoading) return null
+
+  return canViewAccessEvents ? <AccessEvents /> : <ProtectedArea />
 }
 
 export default AccessEventsPage

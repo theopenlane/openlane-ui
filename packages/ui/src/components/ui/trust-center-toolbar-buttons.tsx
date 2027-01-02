@@ -16,7 +16,7 @@ const TRUST_CENTER_BLOCK_TYPES: string[] = [KEYS.p, 'h1', 'h2', 'h3', KEYS.block
 
 const trustCenterTurnIntoItems = turnIntoItems.filter((item) => TRUST_CENTER_BLOCK_TYPES.includes(item.value))
 
-function BulletedListButton() {
+const BulletedListButton = () => {
   const state = useListToolbarButtonState({ nodeType: ListStyleType.Disc })
   const { props } = useListToolbarButton(state)
 
@@ -27,8 +27,7 @@ function BulletedListButton() {
   )
 }
 
-// TrustCenterToolbarButtons offers only the formatting the public trust center renders
-export function TrustCenterToolbarButtons() {
+export const TrustCenterToolbarButtons = () => {
   const readOnly = useEditorReadOnly()
   const { suffix } = useShortcutSuffix()
 

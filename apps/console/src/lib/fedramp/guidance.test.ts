@@ -71,7 +71,7 @@ describe('overviewGuidance.evaluate', () => {
     })
 
     expect(issues.map(({ field, kind, message }) => `${field}:${kind}:${message}`)).toEqual([
-      'logo:invalid:The logo URL must point to a PNG, JPEG, GIF, SVG, WebP, ICO, BMP, or TIFF file.',
+      'logo:invalid:The logo URL must be a full address starting with https:// that points to a PNG, JPEG, GIF, SVG, WebP, ICO, BMP, or TIFF file.',
       'contacts.2.email:invalid:Enter a valid email address.',
       'overview.assessorId:invalid:Enter the six-digit ID FedRAMP assigned to your assessor.',
     ])

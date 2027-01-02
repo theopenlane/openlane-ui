@@ -128,7 +128,7 @@ export default function FrameworksPage() {
     (standardID: string, checked: boolean) => {
       const isAlreadyAdded = draftData.find((data) => data.standardID === standardID)
       if (isAlreadyAdded) {
-        setDraftDates(({ [standardID]: _dropped, ...rest }) => rest)
+        if (isAlreadyAdded.value) setDraftDates(({ [standardID]: _dropped, ...rest }) => rest)
         return setDraftData((prev) => prev.filter((d) => d.standardID !== standardID))
       }
       setDraftData((prev) => [...prev, { standardID, value: checked }])
@@ -139,6 +139,13 @@ export default function FrameworksPage() {
   const handlePublish = useCallback(async () => {
     const createStandardIDs: string[] = []
     const deleteComplianceIDs: string[] = []
+    const publishedDraftIDs = new Set<string>()
+    const publishedDateIDs = new Set<string>()
+
+    const dropPublishedDrafts = () => {
+      setDraftData((prev) => prev.filter(({ standardID }) => !publishedDraftIDs.has(standardID)))
+      setDraftDates((prev) => Object.fromEntries(Object.entries(prev).filter(([standardID]) => !publishedDateIDs.has(standardID))))
+    }
 
     try {
       draftData.forEach(({ standardID, value }) => {
@@ -161,6 +168,10 @@ export default function FrameworksPage() {
             dateAttained: draftDates[standardID] || undefined,
           })),
         })
+        createStandardIDs.forEach((standardID) => {
+          publishedDraftIDs.add(standardID)
+          publishedDateIDs.add(standardID)
+        })
       }
 
       const deletedComplianceIDs = new Set(deleteComplianceIDs)
@@ -169,12 +180,14 @@ export default function FrameworksPage() {
         if (!complianceID || deletedComplianceIDs.has(complianceID)) continue
 
         await updateCompliance({ updateTrustCenterComplianceId: complianceID, input: dateAttained ? { dateAttained } : { clearDateAttained: true } })
+        publishedDateIDs.add(standardID)
       }
 
       if (deleteComplianceIDs.length) {
         const result = await deleteBulkCompliance({ ids: deleteComplianceIDs })
 
         if (result.deleteBulkTrustCenterCompliance.notDeletedIDs.length > 0 || result.deleteBulkTrustCenterCompliance.error) {
+          dropPublishedDrafts()
           const failedCount = result.deleteBulkTrustCenterCompliance.notDeletedIDs.length
 
           errorNotification({
@@ -194,6 +207,7 @@ export default function FrameworksPage() {
         setDraftDates({})
       }, 100)
     } catch (err) {
+      dropPublishedDrafts()
       errorNotification({
         title: 'Error publishing',
         description: parseErrorMessage(err),
@@ -248,7 +262,9 @@ export default function FrameworksPage() {
           <div className="flex gap-3 items-center">
             <StandardsIconMapper height={32} width={32} shortName={standard.shortName ?? ''} logoFileId={standard.logoFileID} isCustom={!standard.systemOwned} />
 
-            <p className="text-base">{standard.shortName}</p>
+            <p id={`framework-name-${standard.id}`} className="text-base">
+              {standard.shortName}
+            </p>
 
             <div className="flex gap-2 items-center">
               {isRecommended && <Badge variant="green">Recommended</Badge>}
@@ -315,10 +331,18 @@ export default function FrameworksPage() {
 
         {isAssociated && (canEditDateAttained || dateAttained) && (
           <div className="mt-4 flex items-center gap-3">
-            <Label className="text-sm">Date attained</Label>
+            <Label className="text-sm" id={`date-attained-${standard.id}-label`} htmlFor={canEditDateAttained ? `date-attained-${standard.id}` : undefined}>
+              Date attained
+            </Label>
             {canEditDateAttained ? (
               <div className="w-48">
-                <DateInput name={`date-attained-${standard.id}`} value={dateAttained} onChange={(value) => handleDateAttainedChange(standard.id, value)} />
+                <DateInput
+                  id={`date-attained-${standard.id}`}
+                  labelId={`framework-name-${standard.id} date-attained-${standard.id}-label`}
+                  name={`date-attained-${standard.id}`}
+                  value={dateAttained}
+                  onChange={(value) => handleDateAttainedChange(standard.id, value)}
+                />
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">{formatDateOnly(dateAttained)}</p>

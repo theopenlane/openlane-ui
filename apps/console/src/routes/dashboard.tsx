@@ -62,7 +62,8 @@ import {
 } from '@theopenlane/animated-icons'
 import { type NavHeading, type NavItem, type Separator } from '@/types'
 import { PlanEnum } from '@/lib/subscription-plan/plan-enum.ts'
-import { canEdit, canManageBilling, canManageIntegrations } from '@/lib/authz/utils'
+import { AccessEnum } from '@/lib/authz/enums/access-enum'
+import { canEdit, canManageBilling, canManageIntegrations, hasPermission } from '@/lib/authz/utils'
 import { type TPermissionData } from '@/types/authz'
 import type { Session } from 'next-auth'
 import { OrgMembershipRole } from '@repo/codegen/src/schema'
@@ -275,6 +276,7 @@ export const topNavigationItems = (session: Session | null, currentUserRole?: Or
           href: '/trust-center/access-events',
           icon: HistoryIcon,
           objectType: ObjectTypes.TRUST_CENTER,
+          hidden: !hasPermission(orgPermission?.roles, AccessEnum.CanViewAccessEvent, session),
         },
         {
           title: 'Frameworks',

@@ -36,9 +36,9 @@ const ContactBlocks = ({ contacts, errors, onChange }: TContactBlocksProps) => {
         <div key={index} className="flex flex-col gap-3 rounded-md border p-4">
           <div className="flex items-center justify-between">
             <Badge variant="blue">{contact.type.trim() || 'New contact'}</Badge>
-            <button type="button" aria-label="Remove contact" className="text-muted-foreground" onClick={() => onChange(contacts.filter((_, position) => position !== index))}>
+            <Button type="button" variant="icon" aria-label="Remove contact" onClick={() => onChange(contacts.filter((_, position) => position !== index))}>
               <Trash2 aria-hidden size={16} />
-            </button>
+            </Button>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div id={fedrampAnchor(`contacts.${index}.type`)} className="flex scroll-mt-40 flex-col gap-2">

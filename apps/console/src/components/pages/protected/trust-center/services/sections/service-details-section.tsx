@@ -80,16 +80,22 @@ const ServiceBlocks = ({ services, errors, onChange }: TServiceBlocksProps) => {
         <div key={index} className="flex flex-col gap-4 rounded-md border p-4">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium">{service.name.trim() || 'New service'}</p>
-            <button type="button" aria-label="Remove service" className="text-muted-foreground" onClick={() => onChange(services.filter((_, position) => position !== index))}>
+            <Button type="button" variant="icon" aria-label="Remove service" onClick={() => onChange(services.filter((_, position) => position !== index))}>
               <Trash2 aria-hidden size={16} />
-            </button>
+            </Button>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div id={fedrampAnchor(`services.${index}.name`)} className="flex scroll-mt-40 flex-col gap-2">
               <FedrampLabel field={`services.${index}.name`} htmlFor={`service-name-${index}`}>
                 Service name
               </FedrampLabel>
-              <Input id={`service-name-${index}`} placeholder="Service name" value={service.name} onChange={(event) => updateService(index, { name: event.target.value })} />
+              <Input
+                id={`service-name-${index}`}
+                placeholder="Service name"
+                value={service.name}
+                aria-describedby={fedrampIssuesId(`services.${index}.name`)}
+                onChange={(event) => updateService(index, { name: event.target.value })}
+              />
               <FormMessage error={errors?.[index]?.name} />
               <FedrampIssues field={`services.${index}.name`} />
             </div>
@@ -118,8 +124,16 @@ const ServiceBlocks = ({ services, errors, onChange }: TServiceBlocksProps) => {
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="flex flex-col gap-2">
-              <FedrampLabel field={`services.${index}.dateAvailable`}>Date available</FedrampLabel>
-              <DateInput name={`service-date-available-${index}`} value={service.dateAvailable} onChange={(dateAvailable) => updateService(index, { dateAvailable })} />
+              <FedrampLabel field={`services.${index}.dateAvailable`} htmlFor={`service-date-available-${index}`}>
+                Date available
+              </FedrampLabel>
+              <DateInput
+                id={`service-date-available-${index}`}
+                labelId={`service-date-available-${index}-label`}
+                name={`service-date-available-${index}`}
+                value={service.dateAvailable}
+                onChange={(dateAvailable) => updateService(index, { dateAvailable })}
+              />
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor={`service-scope-${index}`}>Scope</Label>
@@ -173,7 +187,7 @@ export const ServiceDetailsSection = ({ isReadOnly, setting }: TSettingSectionPr
   const publishedServices: TTrustCenterService[] = setting.services ?? []
 
   return (
-    <Card>
+    <Card id={fedrampAnchor('services')} className="scroll-mt-40">
       <CardContent>
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">

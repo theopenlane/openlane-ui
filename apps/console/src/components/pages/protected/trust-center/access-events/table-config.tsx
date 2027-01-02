@@ -34,7 +34,6 @@ const ACCESS_EVENT_EXPORT_FIELDS = [
   'eventID',
 ]
 
-// accessEventExport is the CSV export of the access events a filter matches
 export const accessEventExport = (where: AccessEventWhereInput) => ({
   exportType: ExportExportType.ACCESS_EVENT,
   filters: JSON.stringify(where),

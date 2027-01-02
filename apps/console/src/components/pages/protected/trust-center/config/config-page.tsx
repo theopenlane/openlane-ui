@@ -78,11 +78,10 @@ const ConfigPage: React.FC = () => {
               />
               {ndaApprovalRequired && <NdaAutoApprovalSettings setting={trustCenterSetting} readOnly={cannotEditSetting} isSaving={isUpdatingSetting} onUpdate={handleUpdateSetting} />}
               <NdaSwitchRow
-                label="Approve federal agency requests"
+                label="Approve FedRAMP and GSA requests"
                 description={
                   <>
-                    Openlane matches each request against the list of federal agency domains FedRAMP publishes. A person whose verified email address is on that list gets access without your approval
-                    or a signed NDA, so agency reviewers are not left waiting.{' '}
+                    A person with a verified email address at fedramp.gov or gsa.gov gets access without your approval or a signed NDA. Requests from other agencies follow your usual access rules.{' '}
                     <Link href={`${TRUST_CENTER_FEDRAMP_REQUIREMENTS_DOCS_URL}#uninterrupted-sharing`} newTab>
                       How uninterrupted sharing works
                     </Link>
@@ -114,8 +113,8 @@ const ConfigPage: React.FC = () => {
                 label="Programmatic access to documents"
                 description={
                   <>
-                    Let a person with approved document access create an API token on your trust center and read the documents they can open through the API. Protected documents stay behind the same
-                    access rules, and every request is recorded as an access event.{' '}
+                    Let a person with approved document access and an email address at fedramp.gov or gsa.gov create an API token on your trust center and read the documents they can open through the
+                    API. Protected documents stay behind the same access rules, and every request is recorded as an access event.{' '}
                     <Link href={`${TRUST_CENTER_FEDRAMP_REQUIREMENTS_DOCS_URL}#programmatic-access`} newTab>
                       How programmatic access meets FedRAMP requirements
                     </Link>
