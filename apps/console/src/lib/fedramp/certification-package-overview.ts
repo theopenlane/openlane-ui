@@ -9,9 +9,8 @@ import {
   SERVICE_MODEL_OPTIONS,
 } from '@/components/pages/protected/trust-center/shared/service-options'
 import { type TTrustCenterContact, type TTrustCenterService, type TTrustCenterServiceOverview } from '@/components/pages/protected/trust-center/shared/setting-json-types'
+import { parseDateOnly, toDateOnly } from '@/utils/date'
 import { createGuidance, type TGuidanceMapping } from './guidance'
-// FedRAMP Certification Package Overview schema 0.5.0 and the common definitions it references,
-// vendored unmodified from https://github.com/FedRAMP/schemas (release 2026-06-24)
 import overviewSchema from './schemas/fedramp-certification-package-overview-schema-2026-06-24.json'
 import commonSchema from './schemas/fedramp-common-definitions-schema-2026-06-24.json'
 
@@ -53,9 +52,9 @@ const externalUrl = (value?: string | null) => {
 }
 
 const dateOnly = (value?: string | null) => {
-  const parsed = new Date(value || NaN)
+  const parsed = parseDateOnly(value)
 
-  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString().slice(0, 'YYYY-MM-DD'.length)
+  return parsed ? toDateOnly(parsed) : undefined
 }
 
 const repository = (value: string | null | undefined, repositoryType: string, repositoryDescription: string) => {
@@ -71,8 +70,7 @@ const contactInformation = ({ contacts, securityContact }: TOverviewSource) => {
   return security && !listed.some((contact) => contact.contactType === 'Security') ? [...listed, { contactType: 'Security', contactEmail: security }] : listed
 }
 
-// Each row names the form field that fills one part of the document the trust center publishes,
-// following buildOverview in the trust center
+// OVERVIEW_MAPPINGS names the form field that fills each part of the document the trust center publishes
 export const OVERVIEW_MAPPINGS: TGuidanceMapping<TOverviewSource>[] = [
   { field: 'companyName', path: '/serviceIdentification/providerName', label: 'Company name', ...COMPANY, docs: SERVICE_IDENTIFICATION_DOCS, value: (source) => text(source.companyName) },
   {
@@ -90,7 +88,6 @@ export const OVERVIEW_MAPPINGS: TGuidanceMapping<TOverviewSource>[] = [
     label: 'Logo',
     ...BRANDING,
     docs: SERVICE_IDENTIFICATION_DOCS,
-    // an uploaded logo is served by the trust center from an address the schema accepts
     value: (source) => (source.logoFile ? `https://trust-center.invalid/api/logo/${source.logoFile.id}.png` : text(source.logoRemoteURL)),
     missing: 'FedRAMP requires a logo. Upload one or set a logo URL.',
     invalid: 'The logo URL must point to a PNG, JPEG, GIF, SVG, WebP, ICO, BMP, or TIFF file.',

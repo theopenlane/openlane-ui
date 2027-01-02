@@ -12,7 +12,6 @@ import { ToolbarButton, ToolbarGroup } from './toolbar'
 import { TurnIntoToolbarButton, turnIntoItems } from './turn-into-toolbar-button'
 import { useShortcutSuffix } from 'console/src/components/shared/shortcut-suffix/shortcut-suffix.tsx'
 
-// the block types the trust center keeps when it sanitizes stored rich text
 const TRUST_CENTER_BLOCK_TYPES: string[] = [KEYS.p, 'h1', 'h2', 'h3', KEYS.blockquote]
 
 const trustCenterTurnIntoItems = turnIntoItems.filter((item) => TRUST_CENTER_BLOCK_TYPES.includes(item.value))

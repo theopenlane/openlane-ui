@@ -334,6 +334,11 @@
     "hidden": true
   },
   {
+    "route": "/trust-center/config",
+    "name": "Config",
+    "hidden": true
+  },
+  {
     "route": "/trust-center/controls",
     "name": "Controls"
   },

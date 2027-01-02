@@ -242,6 +242,13 @@ export const topNavigationItems = (session: Session | null, currentUserRole?: Or
           objectType: ObjectTypes.TRUST_CENTER,
         },
         {
+          title: 'Config',
+          anchor: 'config',
+          href: '/trust-center/config',
+          icon: Settings2,
+          objectType: ObjectTypes.TRUST_CENTER,
+        },
+        {
           title: 'Domain',
           anchor: 'domain',
           href: '/trust-center/domain',

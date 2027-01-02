@@ -45,7 +45,6 @@ const FORMAT_MESSAGES: Record<string, string> = {
 
 const segments = (path: string) => path.split('/').slice(1)
 
-// containsRule is the property value a list must hold at least once, as its contains rule words it
 const containsRule = ({ keyword, parentSchema }: ErrorObject): AnySchemaObject | undefined =>
   keyword === 'contains' ? Object.values<AnySchemaObject>(parentSchema?.contains?.properties ?? {})[0] : undefined
 
@@ -70,8 +69,7 @@ const keywordMessage = (error: ErrorObject): string => {
   }
 }
 
-// createGuidance compares the values of a form against a FedRAMP schema. The schema supplies the rules
-// and the wording, the mappings say which form field fills which part of the published document
+// createGuidance compares the values of a form against a FedRAMP schema
 export const createGuidance = <TSource>({ schema, references, mappings }: TGuidanceConfig<TSource>) => {
   const ajv = new Ajv2020({ allErrors: true, verbose: true, strict: false })
   addFormats(ajv)
@@ -95,7 +93,6 @@ export const createGuidance = <TSource>({ schema, references, mappings }: TGuida
     return { node, required, within }
   }
 
-  // containers the schema always requires are created empty, so the values missing inside them are reported one by one
   const assemble = (source: TSource) => {
     const document: Record<string, unknown> = {}
 
@@ -145,14 +142,12 @@ export const createGuidance = <TSource>({ schema, references, mappings }: TGuida
     ]
   }
 
-  // evaluate returns what the schema still needs from the values, none when the document they produce conforms
   const evaluate = (source: TSource): TGuidanceIssue[] => {
     validate(assemble(source))
 
     return (validate.errors ?? []).flatMap(toIssue).filter((issue, index, issues) => issues.findIndex((other) => other.field === issue.field && other.message === issue.message) === index)
   }
 
-  // describe returns how the schema defines the value a form field fills, null for a field the schema does not use
   const describe = (field: string): TGuidanceInfo | null => {
     const mapping = mappings.find((candidate) => field === candidate.field || (candidate.items && field.startsWith(`${candidate.field}.`)))
     if (!mapping) return null

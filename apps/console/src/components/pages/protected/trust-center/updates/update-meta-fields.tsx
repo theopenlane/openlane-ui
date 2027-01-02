@@ -17,7 +17,7 @@ interface UpdateMetaFieldsProps {
 }
 
 export const UpdateMetaFields = ({ form }: UpdateMetaFieldsProps) => {
-  const { control, formState } = form
+  const { control, formState, trigger } = form
   const updateType = useWatch({ control, name: 'updateType' })
   const isComplianceProgress = updateType === NoteTrustCenterUpdateType.COMPLIANCE_PROGRESS
 
@@ -29,7 +29,13 @@ export const UpdateMetaFields = ({ form }: UpdateMetaFieldsProps) => {
           control={control}
           name="updateType"
           render={({ field }) => (
-            <Select value={field.value} onValueChange={field.onChange}>
+            <Select
+              value={field.value}
+              onValueChange={(value) => {
+                field.onChange(value)
+                if (formState.errors.displayDate) void trigger('displayDate')
+              }}
+            >
               <SelectTrigger aria-label="Update type" className="bg-background">
                 <SelectValue />
               </SelectTrigger>

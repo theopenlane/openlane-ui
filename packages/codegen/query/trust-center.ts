@@ -50,6 +50,7 @@ export const GET_ALL_TRUST_CENTERS = gql`
             secureConfigurationURL
             programmaticAccessURL
             apiAccessEnabled
+            fedrampChecksEnabled
             contacts
             serviceOverview
             serviceModel
@@ -101,7 +102,6 @@ export const GET_ALL_TRUST_CENTERS = gql`
             productURL
             secureConfigurationURL
             programmaticAccessURL
-            apiAccessEnabled
             contacts
             serviceOverview
             serviceModel

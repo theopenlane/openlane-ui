@@ -12,7 +12,7 @@ import { overviewGuidance } from '@/lib/fedramp/certification-package-overview'
 import { type TGuidanceInfo, type TGuidanceIssue } from '@/lib/fedramp/guidance'
 import { type TSettingSectionProps } from './setting-section-page'
 
-const FedrampGuidanceContext = createContext<TGuidanceIssue[]>([])
+const FedrampGuidanceContext = createContext<TGuidanceIssue[] | null>(null)
 
 export const fedrampAnchor = (field: string) => `fedramp-${field.replaceAll('.', '-')}`
 
@@ -20,10 +20,11 @@ export const fedrampIssuesId = (field: string) => `${fedrampAnchor(field)}-guida
 
 export const FedrampGuidanceProvider = ({ isReadOnly, setting, previewSetting, children }: TSettingSectionProps & { children: React.ReactNode }) => {
   const values = useWatch()
-  const issues = useMemo(
-    () => overviewGuidance.evaluate(isReadOnly ? setting : { ...previewSetting, ...values, serviceOverview: values.overview ?? previewSetting?.serviceOverview }),
-    [isReadOnly, setting, previewSetting, values],
-  )
+  const issues = useMemo(() => {
+    if (!setting.fedrampChecksEnabled) return null
+
+    return overviewGuidance.evaluate(isReadOnly ? setting : { ...previewSetting, ...values, serviceOverview: values.overview ?? previewSetting?.serviceOverview })
+  }, [isReadOnly, setting, previewSetting, values])
 
   return <FedrampGuidanceContext value={issues}>{children}</FedrampGuidanceContext>
 }
@@ -34,8 +35,9 @@ const requirement = ({ required, within }: TGuidanceInfo) => {
 }
 
 export const FedrampInfo = ({ field, label }: { field: string; label: string }) => {
+  const issues = use(FedrampGuidanceContext)
   const info = overviewGuidance.describe(field)
-  if (!info) return null
+  if (!issues || !info) return null
 
   return (
     <SystemTooltip
@@ -64,7 +66,7 @@ export const FedrampLabel = ({ field, htmlFor, children }: { field: string; html
 )
 
 export const FedrampIssues = ({ field }: { field: string }) => {
-  const issues = use(FedrampGuidanceContext).filter((issue) => issue.field === field)
+  const issues = (use(FedrampGuidanceContext) ?? []).filter((issue) => issue.field === field)
   if (issues.length === 0) return null
 
   return (
@@ -86,6 +88,8 @@ export const FedrampReadiness = ({ href }: { href: string }) => {
       How these fields become your FedRAMP certification data
     </Link>
   )
+
+  if (!issues) return null
 
   if (issues.length === 0) {
     return (

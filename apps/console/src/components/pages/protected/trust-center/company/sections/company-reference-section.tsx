@@ -1,15 +1,12 @@
-import { Controller, useFormContext } from 'react-hook-form'
+import { useFormContext } from 'react-hook-form'
 import { Card, CardContent } from '@theopenlane/ui/cardpanel'
-import { Switch } from '@theopenlane/ui/switch'
 import { type CompanyFormValues } from '../company-schema'
 import { RenderBrandField } from '../../shared/render-field'
-import { SettingField, SettingValue } from '../../shared/setting-field'
+import { SettingField } from '../../shared/setting-field'
 import { type TSettingSectionProps } from '../../shared/setting-section-page'
-import { Link } from '@/components/shared/link/link'
-import { TRUST_CENTER_FEDRAMP_REQUIREMENTS_DOCS_URL } from '@/constants/docs'
 
 export const CompanyReferenceSection = ({ isReadOnly, setting }: TSettingSectionProps) => {
-  const { register, control } = useFormContext<CompanyFormValues>()
+  const { register } = useFormContext<CompanyFormValues>()
 
   return (
     <Card>
@@ -34,29 +31,6 @@ export const CompanyReferenceSection = ({ isReadOnly, setting }: TSettingSection
 
           <SettingField label="Trust center programmatic access URL" description="Link to where your trust center can be read programmatically." fedramp="programmaticAccessURL">
             <RenderBrandField name="programmaticAccessURL" label="https://example.com/trust/api" component="input" isReadOnly={isReadOnly} setting={setting} register={register} />
-          </SettingField>
-
-          <SettingField
-            label="Programmatic access to documents"
-            description={
-              <>
-                Let a person with approved document access create an API token on your trust center and read the documents they can open through the API. Protected documents stay behind the same
-                access rules, and every request is recorded as an access event.{' '}
-                <Link href={`${TRUST_CENTER_FEDRAMP_REQUIREMENTS_DOCS_URL}#programmatic-access`} newTab>
-                  How programmatic access meets FedRAMP requirements
-                </Link>
-              </>
-            }
-          >
-            {isReadOnly ? (
-              <SettingValue value={setting.apiAccessEnabled ? 'Enabled' : 'Disabled'} />
-            ) : (
-              <Controller
-                control={control}
-                name="apiAccessEnabled"
-                render={({ field }) => <Switch aria-label="Enable programmatic access to documents for access grant holders" checked={field.value} onCheckedChange={field.onChange} />}
-              />
-            )}
           </SettingField>
         </div>
       </CardContent>

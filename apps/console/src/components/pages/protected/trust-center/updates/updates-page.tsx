@@ -32,8 +32,6 @@ import { UpdateMetaFields } from './update-meta-fields'
 import { createFormSchema, DEFAULT_UPDATE_META, editFormSchema, type UpdateFormValues } from './update-schema'
 import { optionLabel, UPDATE_TYPE_OPTIONS } from '../shared/service-options'
 
-type TPost = TrustCenterPostNode
-
 const POST_UPDATE_FIELDS = {
   title: orClear('clearTitle'),
   notifySubscribers: omit,
@@ -131,7 +129,7 @@ export default function UpdatesSection() {
     }
   }
 
-  const startEditing = (post: TPost) => {
+  const startEditing = (post: TrustCenterPostNode) => {
     setEditingPostId(post.id)
     editForm.reset({
       text: post.text,

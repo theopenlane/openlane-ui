@@ -21,7 +21,6 @@ export const companySchema = z.object({
   productURL: z.string(),
   secureConfigurationURL: z.string(),
   programmaticAccessURL: z.string(),
-  apiAccessEnabled: z.boolean(),
 })
 
 export type CompanyFormValues = z.infer<typeof companySchema>
@@ -43,7 +42,6 @@ export const toCompanyFormValues = (source: TSettingSource): CompanyFormValues =
     productURL: source.productURL ?? '',
     secureConfigurationURL: source.secureConfigurationURL ?? '',
     programmaticAccessURL: source.programmaticAccessURL ?? '',
-    apiAccessEnabled: source.apiAccessEnabled ?? false,
   }
 }
 
@@ -63,7 +61,6 @@ export const COMPANY_FIELD_INPUTS = {
   productURL: (value) => valueOrClear(value, (productURL) => ({ productURL }), { clearProductURL: true }),
   secureConfigurationURL: (value) => valueOrClear(value, (secureConfigurationURL) => ({ secureConfigurationURL }), { clearSecureConfigurationURL: true }),
   programmaticAccessURL: (value) => valueOrClear(value, (programmaticAccessURL) => ({ programmaticAccessURL }), { clearProgrammaticAccessURL: true }),
-  apiAccessEnabled: (apiAccessEnabled) => ({ apiAccessEnabled }),
 } satisfies TSettingFieldInputs<CompanyFormValues>
 
 export const useCompanyForm = () =>
@@ -79,6 +76,5 @@ export const useCompanyForm = () =>
       productURL: '',
       secureConfigurationURL: '',
       programmaticAccessURL: '',
-      apiAccessEnabled: false,
     },
   })

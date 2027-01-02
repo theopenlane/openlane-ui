@@ -12488,6 +12488,7 @@ export interface GetTrustCenterQuery {
           secureConfigurationURL: string | null
           programmaticAccessURL: string | null
           apiAccessEnabled: boolean | null
+          fedrampChecksEnabled: boolean | null
           contacts: Array<any> | null
           serviceOverview: any
           serviceModel: Types.TrustCenterSettingTrustCenterServiceModel | null
@@ -12531,7 +12532,6 @@ export interface GetTrustCenterQuery {
           productURL: string | null
           secureConfigurationURL: string | null
           programmaticAccessURL: string | null
-          apiAccessEnabled: boolean | null
           contacts: Array<any> | null
           serviceOverview: any
           serviceModel: Types.TrustCenterSettingTrustCenterServiceModel | null

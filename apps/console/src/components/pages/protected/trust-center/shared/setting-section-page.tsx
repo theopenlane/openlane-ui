@@ -86,7 +86,6 @@ export const SettingSectionPage = <TForm extends FieldValues>({ heading, href, m
   const isComparable = !!publishedValues && !!previewValues
   const hasPreviewChanges = isComparable && !isDeepEqual(publishedValues, previewValues)
 
-  // toChangedInput is the input for the fields whose values differ from what a setting already holds
   const toChangedInput = (values: TForm, current: TForm | null): UpdateTrustCenterSettingInput =>
     (Object.keys(fieldInputs) as Extract<keyof TForm, string>[])
       .filter((name) => !current || !isDeepEqual(values[name], current[name]))
@@ -117,7 +116,6 @@ export const SettingSectionPage = <TForm extends FieldValues>({ heading, href, m
     const published = await updateChanged(setting.id, values, publishedValues)
     if (!published) return
 
-    // the live site has changed, a failed preview update leaves the form dirty to save again
     setIsConfirmationDialogOpen(false)
     if (previewSetting?.id && !(await updateChanged(previewSetting.id, values, previewValues))) return
 
