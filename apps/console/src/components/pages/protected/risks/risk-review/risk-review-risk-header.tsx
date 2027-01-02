@@ -7,6 +7,7 @@ import { ObjectAssociationMap } from '@/components/shared/enum-mapper/object-ass
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { htmlToText } from '@/lib/html/html-to-text'
+import { type TRiskScoreFields } from '@/lib/risk-scoring'
 import { PreferredRiskScoreBadge } from '../scoring/preferred-risk-score'
 import { type TRiskReviewRisk } from './risk-review-utils'
 
@@ -14,9 +15,10 @@ const COLLAPSE_THRESHOLD_CHARS = 280
 
 type TRiskReviewRiskHeaderProps = {
   risk: TRiskReviewRisk
+  scores?: TRiskScoreFields
 }
 
-export const RiskReviewRiskHeader: React.FC<TRiskReviewRiskHeaderProps> = ({ risk }) => {
+export const RiskReviewRiskHeader: React.FC<TRiskReviewRiskHeaderProps> = ({ risk, scores = risk }) => {
   const { convertToReadOnly } = usePlateEditor()
   const [isExpanded, setIsExpanded] = useState(false)
   const { icon: RiskIcon, color } = ObjectAssociationMap[ObjectAssociationNodeEnum.RISKS]
@@ -31,7 +33,7 @@ export const RiskReviewRiskHeader: React.FC<TRiskReviewRiskHeaderProps> = ({ ris
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-medium break-words">{risk.name}</p>
-          <PreferredRiskScoreBadge risk={risk} />
+          <PreferredRiskScoreBadge risk={scores} />
         </div>
         {details && (
           <>

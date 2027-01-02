@@ -11,7 +11,7 @@ import { type RemediationQuery } from '@repo/codegen/src/schema'
 import { ExternalLinkValue } from '@/components/shared/external-link/external-link-value'
 import { isNavigableUrl } from '@/utils/normalizeUrl'
 import { type RemediationFormData } from '../hooks/use-form-schema'
-import { CollapsiblePanel } from './collapsible-panel'
+import { CollapsiblePanel } from '@/components/shared/collapsible-panel/collapsible-panel'
 
 type TReferenceField = 'repositoryURI' | 'pullRequestURI' | 'ticketReference' | 'externalURI'
 

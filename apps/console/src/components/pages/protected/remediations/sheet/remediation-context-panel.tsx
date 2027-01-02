@@ -11,7 +11,7 @@ import Skeleton from '@/components/shared/skeleton/skeleton'
 import { isPlateValueEmpty } from '@/components/shared/plate/plate-utils'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { getSeverityStyle } from '@/utils/severity'
-import { CollapsiblePanel } from './collapsible-panel'
+import { CollapsiblePanel } from '@/components/shared/collapsible-panel/collapsible-panel'
 import { remediationContextTypeLabel, type TRemediationContext } from './remediation-context'
 
 type TRemediationContextPanelProps = {

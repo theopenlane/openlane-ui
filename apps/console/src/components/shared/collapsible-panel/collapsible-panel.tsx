@@ -12,10 +12,11 @@ type TCollapsiblePanelProps = {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   action?: React.ReactNode
+  summary?: React.ReactNode
   children: React.ReactNode
 }
 
-export const CollapsiblePanel: React.FC<TCollapsiblePanelProps> = ({ title, defaultOpen = true, open, onOpenChange, action, children }) => (
+export const CollapsiblePanel: React.FC<TCollapsiblePanelProps> = ({ title, defaultOpen = true, open, onOpenChange, action, summary, children }) => (
   <Panel className="p-4 flex flex-col gap-0">
     <Collapsible defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange} className="group/collapsible">
       <div className="flex items-center justify-between gap-2">
@@ -29,6 +30,7 @@ export const CollapsiblePanel: React.FC<TCollapsiblePanelProps> = ({ title, defa
           </CollapsibleTrigger>
         </div>
       </div>
+      {summary && <div className="mt-3">{summary}</div>}
       <CollapsibleContent className="mt-3 flex flex-col gap-3">{children}</CollapsibleContent>
     </Collapsible>
   </Panel>
