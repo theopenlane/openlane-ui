@@ -17,6 +17,10 @@ import { type TObjectAssociationMap } from '@/components/shared/object-associati
 import { useModuleAccess } from '@/lib/subscription-plan/hooks/use-module-access'
 import { formatList, toLowerLabel } from '@/utils/strings'
 import { getAssociationColumns, getColumnVisibility } from './association-columns'
+import { SheetHandoff } from '@theopenlane/ui/sheet'
+import { LoadingSheet } from '@/components/shared/sheet-skeleton/loading-sheet'
+import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
+import type { SheetKind } from '@/providers/sheet-navigation-provider'
 import AssociationFilterButton from './association-filter-button'
 import { getAssociationFilters, type TAssociationFilterValues, useAssociationFilterWheres } from './association-filters'
 import AssociationRow from './association-row'
@@ -26,9 +30,21 @@ import { type TAssociationChanges } from './use-association-changes'
 
 const PAGE_SIZE = 25
 const SKELETON_ROWS = 6
-const DETAILS_SHEETS: Partial<Record<ObjectTypeObjects, ComponentType<{ entityId?: string | null; onClose?: () => void }>>> = {
-  [ObjectTypeObjects.CONTROL_OBJECTIVE]: dynamic(() => import('@/components/pages/protected/controls/tabs/implementation/control-objectives-components/control-objective-details-sheet')),
-  [ObjectTypeObjects.CONTROL_IMPLEMENTATION]: dynamic(() => import('@/components/pages/protected/controls/tabs/implementation/control-implementation-components/control-implementation-details-sheet')),
+
+type TDetailsSheet = {
+  kind: SheetKind
+  Component: ComponentType<{ entityId?: string | null; onClose?: () => void }>
+}
+
+const DETAILS_SHEETS: Partial<Record<ObjectTypeObjects, TDetailsSheet>> = {
+  [ObjectTypeObjects.CONTROL_OBJECTIVE]: {
+    kind: ObjectAssociationNodeEnum.CONTROL_OBJECTIVE,
+    Component: dynamic(() => import('@/components/pages/protected/controls/tabs/implementation/control-objectives-components/control-objective-details-sheet')),
+  },
+  [ObjectTypeObjects.CONTROL_IMPLEMENTATION]: {
+    kind: ObjectAssociationNodeEnum.CONTROL_IMPLEMENTATION,
+    Component: dynamic(() => import('@/components/pages/protected/controls/tabs/implementation/control-implementation-components/control-implementation-details-sheet')),
+  },
 }
 
 export type TAssociationView = { search: string; filters: TAssociationFilterValues; onlySelected?: boolean }
@@ -67,7 +83,7 @@ const AssociationResults = ({
   const toggleId = useId()
   const { hasObjectType } = useModuleAccess()
   const { data: session } = useSession()
-  const DetailsSheet = DETAILS_SHEETS[objectType]
+  const detailsSheet = DETAILS_SHEETS[objectType]
   const [expandedIds, setExpandedIds] = useState<string[]>([])
   const [detailsId, setDetailsId] = useState<string | null>(null)
 
@@ -184,7 +200,7 @@ const AssociationResults = ({
                   state={changes.getState(candidate)}
                   columns={columns}
                   onToggle={(selected) => changes.setSelected([candidate], selected)}
-                  onViewDetails={DetailsSheet ? () => setDetailsId(candidate.id) : undefined}
+                  onViewDetails={detailsSheet ? () => setDetailsId(candidate.id) : undefined}
                   expansion={canExpand ? { isExpanded, onToggle: () => toggleExpanded(candidate.id) } : undefined}
                   hasExpansionGutter={hasExpansionGutter}
                 />
@@ -202,7 +218,11 @@ const AssociationResults = ({
           <Pagination currentPage={pagination.page} totalPages={totalPages} pageSize={pagination.pageSize} onPageChange={handlePageChange} onPageSizeChange={handlePageSizeChange} />
         </div>
       </div>
-      {detailsId && DetailsSheet && <DetailsSheet entityId={detailsId} onClose={() => setDetailsId(null)} />}
+      {detailsId && detailsSheet && (
+        <SheetHandoff fallback={<LoadingSheet kind={detailsSheet.kind} onClose={() => setDetailsId(null)} />}>
+          <detailsSheet.Component entityId={detailsId} onClose={() => setDetailsId(null)} />
+        </SheetHandoff>
+      )}
     </div>
   )
 }

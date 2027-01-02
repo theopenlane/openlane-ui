@@ -14,6 +14,7 @@ import { type Value } from 'platejs'
 import { GenericDetailsSheet, type GenericDetailsSheetConfig, type RenderFieldsProps, type RenderHeaderProps } from '@/components/shared/crud-base/generic-sheet'
 import { SlideoutPreviewHeader } from '@/components/shared/crud-base/slideout-preview-header'
 import PastDueBadge from '@/components/shared/past-due-badge/past-due-badge'
+import { RiskSheetSkeleton } from '@/components/shared/sheet-skeleton/detail-sheet-skeletons'
 
 type Props = {
   entityId: string | null
@@ -101,6 +102,7 @@ const ViewRiskSheet: React.FC<Props> = ({ entityId, onClose }) => {
     basePath: '/exposure/risks',
     data: entityId ? data?.risk : undefined,
     isFetching: isLoading,
+    skeleton: <RiskSheetSkeleton />,
     onClose,
     buildPayload,
     normalizeData,

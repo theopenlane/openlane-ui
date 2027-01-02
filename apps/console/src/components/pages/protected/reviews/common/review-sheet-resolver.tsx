@@ -9,7 +9,7 @@ import { useGetRiskById } from '@/lib/graphql-hooks/risk'
 import { useObjectPermission } from '@/components/shared/crud-base/use-object-permission'
 import { canEdit } from '@/lib/authz/utils'
 import { getEdgeIds, getEdgeNodes } from '@/components/shared/object-association/utils'
-import { GenericDetailsSheetSkeleton } from '@/components/shared/crud-base/skeleton/details-sheet-skeleton'
+import { FieldCardsSheetSkeleton } from '@/components/shared/sheet-skeleton/detail-sheet-skeletons'
 import ControlReviewSheetBody from '@/components/pages/protected/controls/control-review/control-review-sheet-body'
 import RiskReviewSheetBody from '@/components/pages/protected/risks/risk-review/risk-review-sheet-body'
 import VendorReviewSheetBody from '@/components/pages/protected/vendors/detail/tabs/risk-review/vendor-review/vendor-review-sheet-body'
@@ -53,7 +53,7 @@ const ReviewSheetResolver: React.FC<TReviewSheetResolverProps> = ({ reviewId, on
     }
 
     if (!review || !target) {
-      return !review && !isError ? <GenericDetailsSheetSkeleton /> : undefined
+      return !review && !isError ? <FieldCardsSheetSkeleton /> : undefined
     }
 
     const guardProps = { onClose: requestClose, onDone: close, onUnsavedChangesChange: setHasUnsavedChanges }
@@ -61,11 +61,11 @@ const ReviewSheetResolver: React.FC<TReviewSheetResolverProps> = ({ reviewId, on
     switch (target.kind) {
       case 'vendor':
         if (isVendorError) return undefined
-        if (!vendor || isLoadingVendorPermission) return <GenericDetailsSheetSkeleton />
+        if (!vendor || isLoadingVendorPermission) return <FieldCardsSheetSkeleton />
         return <VendorReviewSheetBody key={review.id} vendor={vendor} review={review} canEditVendor={canEdit(vendorRoles, session)} onSeeAllFields={onSeeAllFields} {...guardProps} />
       case 'risk':
         if (isRiskError) return undefined
-        if (!risk || isLoadingRiskPermission) return <GenericDetailsSheetSkeleton />
+        if (!risk || isLoadingRiskPermission) return <FieldCardsSheetSkeleton />
         return <RiskReviewSheetBody key={review.id} risk={risk} review={review} canEditRisk={canEdit(riskRoles, session)} onSeeAllFields={onSeeAllFields} {...guardProps} />
       case 'control':
         return <ControlReviewSheetBody controlId={target.id} reviewId={reviewId} onClose={requestClose} onUnsavedChangesChange={setHasUnsavedChanges} onSeeAllFields={onSeeAllFields} />

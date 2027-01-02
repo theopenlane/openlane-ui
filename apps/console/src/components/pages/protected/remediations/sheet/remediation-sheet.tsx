@@ -4,7 +4,9 @@ import React, { useRef } from 'react'
 import { Sheet, SheetContent, SheetTitle } from '@theopenlane/ui/sheet'
 import { useRemediation } from '@/lib/graphql-hooks/remediation'
 import { useRetainedWhileOpen } from '@/hooks/useRetainedWhileOpen'
-import { GenericDetailsSheetSkeleton } from '@/components/shared/crud-base/skeleton/details-sheet-skeleton'
+import { SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
+import { RemediationSheetSkeleton } from '@/components/shared/sheet-skeleton/detail-sheet-skeletons'
+import { DETAIL_SHEET_WIDTH } from '@/components/shared/sheet-skeleton/sheet-widths'
 import RemediationSheetBody, { type TRemediationCloseGuard } from './remediation-sheet-body'
 import { type TRemediationContextRef } from './remediation-context'
 
@@ -30,8 +32,8 @@ const RemediationDetail: React.FC<{ remediationId: string; onClose: () => void; 
   if (isLoading || isPlaceholderData) {
     return (
       <>
-        <SheetTitle className="sr-only">Loading remediation</SheetTitle>
-        <GenericDetailsSheetSkeleton />
+        <SlideoutHeader title="Remediation" onClose={onClose} />
+        <RemediationSheetSkeleton />
       </>
     )
   }
@@ -51,7 +53,7 @@ const RemediationSheet: React.FC<TRemediationSheetProps> = ({ open, remediationI
 
   return (
     <Sheet open={open} onOpenChange={(next) => (next ? undefined : closeGuardRef.current ? closeGuardRef.current(onClose) : onClose())}>
-      <SheetContent minWidth="40vw" initialWidth="60vw" className="flex flex-col">
+      <SheetContent {...DETAIL_SHEET_WIDTH} className="flex flex-col">
         {shownRemediationId ? (
           <RemediationDetail remediationId={shownRemediationId} onClose={onClose} closeGuardRef={closeGuardRef} />
         ) : (

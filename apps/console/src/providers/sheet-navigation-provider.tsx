@@ -1,10 +1,12 @@
 'use client'
 
-import React, { createContext, Suspense, use, useCallback, useMemo, useState } from 'react'
+import React, { createContext, use, useCallback, useMemo, useState } from 'react'
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
-import { SheetLoading, SheetLoadFailed } from '@/components/shared/sheet-fallback/sheet-fallback'
+import { SheetHandoff } from '@theopenlane/ui/sheet'
+import { SheetLoadFailed } from '@/components/shared/sheet-fallback/sheet-fallback'
+import { LoadingSheet } from '@/components/shared/sheet-skeleton/loading-sheet'
 import { getHrefForObjectType } from '@/utils/getHrefForObjectType'
 
 const noop = () => {}
@@ -136,12 +138,6 @@ const renderSheetContent = (id: string, kind: SheetKind, onClose: () => void) =>
   }
 }
 
-const renderSheet = (activeSheet: ActiveSheet, onClose: () => void) => {
-  if (!activeSheet) return null
-
-  return <React.Fragment key={`${activeSheet.kind}:${activeSheet.id}`}>{renderSheetContent(activeSheet.id, activeSheet.kind, onClose)}</React.Fragment>
-}
-
 export const SheetNavigationProvider = ({ children }: { children: React.ReactNode }) => {
   const [activeSheet, setActiveSheet] = useState<ActiveSheet>(null)
   const closeSheet = useCallback(() => setActiveSheet(null), [])
@@ -153,7 +149,11 @@ export const SheetNavigationProvider = ({ children }: { children: React.ReactNod
   return (
     <SheetNavigationContext value={contextValue}>
       {children}
-      <Suspense fallback={<SheetLoading onClose={closeSheet} />}>{renderSheet(activeSheet, closeSheet)}</Suspense>
+      {activeSheet && (
+        <SheetHandoff key={`${activeSheet.kind}:${activeSheet.id}`} fallback={<LoadingSheet kind={activeSheet.kind} onClose={closeSheet} />}>
+          {renderSheetContent(activeSheet.id, activeSheet.kind, closeSheet)}
+        </SheetHandoff>
+      )}
     </SheetNavigationContext>
   )
 }

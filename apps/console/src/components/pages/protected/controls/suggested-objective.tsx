@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useDismissible } from '@/hooks/useDismissible'
 import { parseDocBullets } from '@/lib/docs-help/parse'
 import { BookText, Check, Sparkles, X } from 'lucide-react'
@@ -44,7 +44,7 @@ export function useSuggestedObjective(control?: TDocsEvidenceControl, enabled = 
   const active = enabled && docsHelpAvailable && isResolved && !dismissed && hasNoExisting
   const { section, target } = useControlDocsSection(active ? control : undefined, 'Example Control Objectives')
 
-  const suggestion = section ? parseFirstObjective(section) : null
+  const suggestion = useMemo(() => (section ? parseFirstObjective(section) : null), [section])
   if (!docsHelpAvailable || !control || !suggestion || !target) return null
   return { control, suggestion, target, dismissed, dismiss }
 }

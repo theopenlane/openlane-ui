@@ -129,7 +129,11 @@ export const CreateControlObjectiveForm = ({
           <Controller
             control={control}
             name="desiredOutcome"
-            render={({ field }) => <PlateEditor initialValue={defaultValues?.desiredOutcome ?? suggestedValues?.desiredOutcome} onChange={field.onChange} onHydrate={hydrate('desiredOutcome')} />}
+            render={({ field }) => (
+              <div className="flex-1 min-w-0">
+                <PlateEditor initialValue={defaultValues?.desiredOutcome ?? suggestedValues?.desiredOutcome} onChange={field.onChange} onHydrate={hydrate('desiredOutcome')} />
+              </div>
+            )}
           />
         </div>
 

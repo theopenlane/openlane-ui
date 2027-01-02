@@ -20,7 +20,8 @@ import useEscapeKey from '@/hooks/useEscapeKey'
 import useClickOutsideWithPortal from '@/hooks/useClickOutsideWithPortal'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { associationsInput, dateOrClear, omit, orClear, richTextOrClear, useDirtyInput, type TFieldMappers, passthrough } from '@/hooks/useDirtyInput'
-import { EvidenceDetailsSheetSkeleton } from './skeleton/evidence-details-skeleton'
+import { EvidenceSheetSkeleton } from '@/components/shared/sheet-skeleton/detail-sheet-skeletons'
+import { EVIDENCE_SHEET_WIDTH } from '@/components/shared/sheet-skeleton/sheet-widths'
 import EvidenceFiles from './evidence-files'
 import { useAccountRoles } from '@/lib/query-hooks/permissions'
 import { EDIT_ASSOCIATIONS_PARAM, type CustomEvidenceControl, type EvidenceEditableField } from './evidence-sheet-config'
@@ -410,7 +411,7 @@ const EvidenceDetailsSheetContent: React.FC<TEvidenceDetailsSheetContent> = ({ e
           }
         }}
         className="flex flex-col"
-        minWidth={600}
+        {...EVIDENCE_SHEET_WIDTH}
         header={
           <EvidenceDetailHeader
             evidenceId={evidence?.id}
@@ -434,7 +435,7 @@ const EvidenceDetailsSheetContent: React.FC<TEvidenceDetailsSheetContent> = ({ e
         }
       >
         {fetching ? (
-          <EvidenceDetailsSheetSkeleton />
+          <EvidenceSheetSkeleton />
         ) : !evidence ? (
           <div role="alert" className="flex flex-col gap-2 py-10 text-center">
             <p className="text-sm font-medium">Evidence could not be loaded</p>

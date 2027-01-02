@@ -5,7 +5,8 @@ import { Check, MessageSquare, Pencil } from 'lucide-react'
 import { Badge } from '@theopenlane/ui/badge'
 import { Button } from '@theopenlane/ui/button'
 import { Input } from '@theopenlane/ui/input'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@theopenlane/ui/sheet'
+import { Sheet, SheetContent } from '@theopenlane/ui/sheet'
+import { SlideoutHeader } from '@/components/shared/crud-base/slideout-header'
 import { ReviewReviewStatus, type UpdateReviewInput } from '@repo/codegen/src/schema'
 import { ReviewStatusIconMapper } from '@/components/shared/enum-mapper/review-enum'
 import { getEnumLabel } from '@/components/shared/enum-mapper/common-enum'
@@ -122,10 +123,7 @@ const ReviewCommentsSheet: React.FC<{ reviewId: string }> = ({ reviewId }) => {
         {comments.totalCount > 0 && <Badge variant="secondary">{comments.totalCount}</Badge>}
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent initialWidth={480} minWidth={360}>
-          <SheetHeader>
-            <SheetTitle>Comments</SheetTitle>
-          </SheetHeader>
+        <SheetContent initialWidth={480} minWidth={360} header={<SlideoutHeader title="Comments" onClose={() => setOpen(false)} />}>
           <CommentsSection {...comments} showHeading={false} />
         </SheetContent>
       </Sheet>

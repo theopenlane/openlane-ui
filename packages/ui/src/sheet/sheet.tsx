@@ -6,6 +6,66 @@ import { cn } from '../../lib/utils'
 import { guardInteractOutside } from '../../lib/dismissable-outside'
 import { PINNED_PANEL_WIDTH, PINNED_PANEL_WIDTH_VAR } from '../../lib/pinned-panel'
 
+type TSheetHandoff = {
+  role: 'loading' | 'loaded'
+  entrance: React.RefObject<{ startedAt: number } | null>
+}
+
+const SheetHandoffContext = React.createContext<TSheetHandoff | null>(null)
+
+type TSheetHandoffProps = {
+  fallback: React.ReactNode
+  children: React.ReactNode
+}
+
+function SheetHandoff({ fallback, children }: TSheetHandoffProps) {
+  const entrance = React.useRef<{ startedAt: number } | null>(null)
+  const loading = React.useMemo<TSheetHandoff>(() => ({ role: 'loading', entrance }), [])
+  const loaded = React.useMemo<TSheetHandoff>(() => ({ role: 'loaded', entrance }), [])
+
+  return (
+    <React.Suspense fallback={<SheetHandoffContext value={loading}>{fallback}</SheetHandoffContext>}>
+      <SheetHandoffContext value={loaded}>{children}</SheetHandoffContext>
+    </React.Suspense>
+  )
+}
+
+const ENTER_DELAY_CLASS_NAME = 'data-[state=open]:[--tw-animation-delay:var(--sheet-enter-delay,0s)]'
+
+const useSheetEntrance = (ref?: React.Ref<HTMLDivElement>) => {
+  const handoff = React.use(SheetHandoffContext)
+  const elementRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => elementRef.current!, [])
+
+  const attachRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      elementRef.current = node
+      if (!node || !handoff) return
+
+      const { role, entrance } = handoff
+
+      if (role === 'loaded') {
+        if (entrance.current) {
+          node.style.setProperty('--sheet-enter-delay', `${entrance.current.startedAt - performance.now()}ms`)
+        }
+        return
+      }
+
+      const started = { startedAt: performance.now() }
+      entrance.current = started
+
+      return () => {
+        setTimeout(() => {
+          if (entrance.current === started) entrance.current = null
+        }, 0)
+      }
+    },
+    [handoff],
+  )
+
+  return { elementRef, attachRef }
+}
+
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
 }
@@ -22,11 +82,18 @@ function SheetPortal({ ...props }: React.ComponentProps<typeof SheetPrimitive.Po
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
 }
 
-function SheetOverlay({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
+function SheetOverlay({ className, ref, ...props }: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
+  const { attachRef } = useSheetEntrance(ref)
+
   return (
     <SheetPrimitive.Overlay
+      ref={attachRef}
       data-slot="sheet-overlay"
-      className={cn('data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50', className)}
+      className={cn(
+        ENTER_DELAY_CLASS_NAME,
+        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50',
+        className,
+      )}
       {...props}
     />
   )
@@ -66,8 +133,7 @@ function SheetContent({
   TSheetContentProps & {
     side?: 'top' | 'right' | 'bottom' | 'left'
   }) {
-  const localRef = React.useRef<HTMLDivElement>(null)
-  React.useImperativeHandle(ref, () => localRef.current!)
+  const { elementRef: localRef, attachRef } = useSheetEntrance(ref)
 
   const defaultWidth = typeof initialWidth === 'number' ? `${initialWidth}px` : initialWidth
   const [width, setWidth] = React.useState<string | undefined>(defaultWidth)
@@ -129,7 +195,7 @@ function SheetContent({
     <SheetPortal>
       {overlay && <SheetOverlay className={overlayClassName} style={{ marginRight: reservedSpace }} />}
       <SheetPrimitive.Content
-        ref={localRef}
+        ref={attachRef}
         style={{
           width,
           marginRight: side === 'right' ? reservedSpace : undefined,
@@ -138,6 +204,7 @@ function SheetContent({
         }}
         data-slot="sheet-content"
         className={cn(
+          ENTER_DELAY_CLASS_NAME,
           'gap-4 p-[24px] pt-[12px] bg-secondary outline-none data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500',
           side === 'right' && 'data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l ',
           side === 'left' && 'data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-3/4 border-r',
@@ -185,4 +252,4 @@ function SheetDescription({ className, ...props }: React.ComponentProps<typeof S
   return <SheetPrimitive.Description data-slot="sheet-description" className={cn('text-muted-foreground text-sm', className)} {...props} />
 }
 
-export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription }
+export { Sheet, SheetHandoff, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription }

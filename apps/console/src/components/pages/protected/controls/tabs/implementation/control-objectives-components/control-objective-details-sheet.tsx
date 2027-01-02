@@ -22,6 +22,7 @@ import { CONTROL_OBJECTIVE_UPDATE_FIELDS, revisionBumpExtras } from './form/cont
 import { VersionBump } from '@/lib/enums/revision-enum'
 import { enumToOptions } from '@/components/shared/enum-mapper/common-enum'
 import { FormMessage } from '@theopenlane/ui/form'
+import { SummarySheetSkeleton } from '@/components/shared/sheet-skeleton/detail-sheet-skeletons'
 
 type Props = {
   queryParamKey?: string
@@ -117,7 +118,11 @@ const ControlObjectiveDetailsSheet: React.FC<Props> = ({ queryParamKey = 'contro
             <Controller
               control={control}
               name="desiredOutcome"
-              render={({ field }) => <PlateEditor initialValue={isFormInitialized ? (data?.desiredOutcome ?? undefined) : undefined} onChange={field.onChange} onHydrate={hydrate(field.name)} />}
+              render={({ field }) => (
+                <div className="flex-1 min-w-0">
+                  <PlateEditor initialValue={isFormInitialized ? (data?.desiredOutcome ?? undefined) : undefined} onChange={field.onChange} onHydrate={hydrate(field.name)} />
+                </div>
+              )}
             />
           </div>
 
@@ -230,6 +235,7 @@ const ControlObjectiveDetailsSheet: React.FC<Props> = ({ queryParamKey = 'contro
       entityId={entityId}
       data={node}
       isFetching={isLoading}
+      skeleton={<SummarySheetSkeleton columnCount={5} />}
       deleteMutation={deleteMutation}
       update={{ mutation: updateMutation, fields: DETAILS_SHEET_UPDATE_FIELDS, buildChangeExtras: revisionBumpExtras }}
       normalizeData={normalizeData}

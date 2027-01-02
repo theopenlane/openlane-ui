@@ -11,6 +11,7 @@ import { getHrefForObjectType } from '@/utils/getHrefForObjectType'
 import { ControlImplementationCard } from './control-implementation-card'
 import { ControlImplementationOwner } from './control-implementation-owner'
 import useFormSchema from './form/use-form-schema'
+import { SummarySheetSkeleton } from '@/components/shared/sheet-skeleton/detail-sheet-skeletons'
 
 type Props = {
   queryParamKey?: string
@@ -46,6 +47,7 @@ const ControlImplementationDetailsSheet: React.FC<Props> = ({ queryParamKey = 'c
       entityId={entityId}
       data={node}
       isFetching={isLoading}
+      skeleton={<SummarySheetSkeleton columnCount={3} />}
       getName={() => null}
       onClose={handleClose}
       renderHeader={({ close }) => <SlideoutPreviewHeader title={title} close={close} fullPagePath={node ? getHrefForObjectType('controlImplementations', { id: node.id }) : null} />}
