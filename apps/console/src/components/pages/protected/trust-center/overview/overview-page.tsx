@@ -19,7 +19,7 @@ import { useCreateTrustCenterUrls } from '../shared/use-create-trust-center-urls
 
 const OverviewPage: React.FC = () => {
   const { setCrumbs } = use(BreadcrumbContext)
-  const { data: trustCenterData } = useGetTrustCenter()
+  const { data: trustCenterData } = useGetTrustCenter({ refetchOnWindowFocus: 'always' })
 
   const { trustCenterSubprocessors, isLoading: isLoadingSubprocessors } = useGetTrustCenterSubprocessors({})
   const { docs, isLoading: isLoadingDocs } = useGetTrustCenterDocs({})
@@ -42,7 +42,7 @@ const OverviewPage: React.FC = () => {
   const mostRecentUpdatedAt = updatedAtValues.length > 0 ? new Date(Math.max(...updatedAtValues.map((d) => new Date(d).getTime()))).toISOString() : null
 
   const urls = useCreateTrustCenterUrls()
-  const { publicUrl, isPublicUrlVerified, needsSetup, isDefaultDomainDisabled } = getTrustCenterUrlState(trustCenter)
+  const { publicUrl, publicUrlStatus, needsSetup, isDefaultDomainDisabled } = getTrustCenterUrlState(trustCenter)
 
   const { posts, isLoadingPosts, error: postsError } = useGetTrustCenterPosts()
 
@@ -149,7 +149,7 @@ const OverviewPage: React.FC = () => {
           {trustCenter && (
             <div className="basis-[35%]">
               {publicUrl ? (
-                <LivePreview trustCenterId={trustCenter.id} publicUrl={publicUrl} isPublicUrlVerified={isPublicUrlVerified} updatedAt={mostRecentUpdatedAt ?? new Date(0).toISOString()} />
+                <LivePreview publicUrl={publicUrl} status={publicUrlStatus} updatedAt={mostRecentUpdatedAt ?? new Date(0).toISOString()} />
               ) : (
                 <div className={OVERVIEW_URL_CARD_WIDTH}>
                   {needsSetup && <TrustCenterUrlsCard urls={urls} description="Create your Trust Center URLs to preview your changes and publish when you're ready." />}

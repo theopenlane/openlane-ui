@@ -6,26 +6,24 @@ import { Card, CardContent } from '@theopenlane/ui/cardpanel'
 import { ExternalLink, Shield } from 'lucide-react'
 import { useState } from 'react'
 import { useSnapshot } from '@/lib/query-hooks/snapshot'
-import { useTrustCenterStatus } from '@/lib/query-hooks/trust-center-status'
+import { type TTrustCenterStatus } from '../shared/trust-center-urls'
 import { TrustCenterStatusRow } from './trust-center-status-row'
 
 export const OVERVIEW_URL_CARD_WIDTH = 'w-[550px] shrink-0'
 
 interface LivePreviewProps {
-  trustCenterId: string
   publicUrl: string
-  isPublicUrlVerified: boolean
+  status: TTrustCenterStatus
   updatedAt: string
 }
 
-export const LivePreview = ({ trustCenterId, publicUrl, isPublicUrlVerified, updatedAt }: LivePreviewProps) => {
+export const LivePreview = ({ publicUrl, status, updatedAt }: LivePreviewProps) => {
   const normalizedUrl = normalizeUrl(publicUrl)
+  const isLive = status === 'LIVE'
   const [showModal, setShowModal] = useState(false)
 
-  const { data, isLoading: snapshotLoading } = useSnapshot({ url: isPublicUrlVerified ? normalizedUrl : '' })
-  const snapshot = isPublicUrlVerified ? data : undefined
-  const status = useTrustCenterStatus({ trustCenterId, publicUrl, isPublicUrlVerified })
-  const canOpenSite = isPublicUrlVerified && (status === 'LIVE' || status === 'UNKNOWN')
+  const { data, isLoading: snapshotLoading } = useSnapshot({ url: isLive ? normalizedUrl : '' })
+  const snapshot = isLive ? data : undefined
 
   return (
     <Card className={OVERVIEW_URL_CARD_WIDTH}>
@@ -74,7 +72,7 @@ export const LivePreview = ({ trustCenterId, publicUrl, isPublicUrlVerified, upd
           <p>{formatDate(updatedAt)}</p>
         </div>
         <TrustCenterStatusRow status={status} />
-        {canOpenSite ? (
+        {isLive ? (
           <Button asChild variant="secondary" iconPosition="left" icon={<ExternalLink />} className="w-full">
             <a href={normalizedUrl} rel="noopener noreferrer" target="_blank">
               View live site
