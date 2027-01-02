@@ -8,6 +8,10 @@ export const MarkdownKit = [
     options: {
       disallowedNodes: [KEYS.suggestion],
       remarkPlugins: [remarkMath, remarkGfm, remarkMdx, remarkMention],
+      rules: {
+        mdxFlowExpression: { deserialize: () => [] },
+        mdxTextExpression: { deserialize: () => [] },
+      },
     },
   }),
 ]

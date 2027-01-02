@@ -6,7 +6,7 @@ import type { VariantProps } from 'class-variance-authority'
 import type { PlateContentProps, PlateViewProps } from 'platejs/react'
 
 import { cva } from 'class-variance-authority'
-import { PlateContainer, PlateContent, PlateView } from 'platejs/react'
+import { PlateContainer, PlateContent, PlateView, useEditorReadOnly } from 'platejs/react'
 
 import { cn } from '@theopenlane/ui/lib/utils'
 
@@ -82,7 +82,21 @@ const editorVariants = cva(
 
 export type EditorProps = PlateContentProps & VariantProps<typeof editorVariants>
 
+const renderReadOnlyPlaceholder: NonNullable<PlateContentProps['renderPlaceholder']> = ({ attributes, children }) => (
+  <span {...attributes} aria-hidden={undefined}>
+    {children}
+  </span>
+)
+
+const READ_ONLY_PLACEHOLDER_PROPS = {
+  'aria-placeholder': undefined,
+  renderPlaceholder: renderReadOnlyPlaceholder,
+} satisfies Partial<PlateContentProps>
+
 export const Editor = ({ className, disabled, focused, variant, ref, ...props }: EditorProps & { ref?: React.Ref<HTMLDivElement> }) => {
+  const storeReadOnly = useEditorReadOnly()
+  const isReadOnly = disabled || (props.readOnly ?? storeReadOnly)
+
   return (
     <PlateContent
       ref={ref}
@@ -96,6 +110,7 @@ export const Editor = ({ className, disabled, focused, variant, ref, ...props }:
       )}
       disabled={disabled}
       disableDefaultStyles
+      {...(isReadOnly ? READ_ONLY_PLACEHOLDER_PROPS : {})}
       {...props}
     />
   )

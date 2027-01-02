@@ -402,14 +402,10 @@ export const MERGEABLE_FIELDS_BY_TYPE = {
     { name: 'systemInternalID', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
   ],
   DNSVerification: [
-    { name: 'acmeChallengePath', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'acmeChallengeStatus', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'DnsVerificationSslVerificationStatus' },
-    { name: 'acmeChallengeStatusReason', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'dnsTxtRecord', kind: 'string', list: false, nonNull: true, listItemNonNull: false },
     { name: 'dnsTxtValue', kind: 'string', list: false, nonNull: true, listItemNonNull: false },
     { name: 'dnsVerificationStatus', kind: 'enum', list: false, nonNull: true, listItemNonNull: false, enumName: 'DnsVerificationDnsVerificationStatus' },
     { name: 'dnsVerificationStatusReason', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
-    { name: 'expectedAcmeChallengeValue', kind: 'string', list: false, nonNull: false, listItemNonNull: false },
     { name: 'tags', kind: 'string', list: true, nonNull: false, listItemNonNull: true },
   ],
   DirectoryAccount: [

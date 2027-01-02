@@ -3,7 +3,7 @@
 import Header from '@/components/shared/header/header'
 import { dashboardStyles } from './dashboard.styles'
 import { CommandMenu } from '@/components/shared/search/command'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useElementHeight } from '@/hooks/useElementHeight'
 import SessionExpiredModal from '@/components/shared/session-expired-modal/session-expired-modal'
 import { useSession } from 'next-auth/react'
@@ -125,7 +125,7 @@ export function DashboardLayout({ children, error }: DashboardLayoutProps) {
     return 'title' in item
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (currentActivePanel) {
       setOpenPanel(currentActivePanel)
     }

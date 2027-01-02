@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import React, { useLayoutEffect } from 'react'
 import Link from 'next/link'
 import { NavigationGuardLink } from 'nextjs-nav-guard'
 import { usePathname } from 'next/navigation'
@@ -106,7 +106,7 @@ export default function SideNav({
   const sidebarItems = [...navItems, ...footerNavItems]
   const billingExpired = useBillingExpired()
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (sessionStatus === 'loading' || openPanel) {
       return
     }
