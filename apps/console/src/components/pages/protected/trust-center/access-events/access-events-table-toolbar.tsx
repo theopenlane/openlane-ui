@@ -25,10 +25,21 @@ type AccessEventsTableToolbarProps = {
   setColumnVisibility: React.Dispatch<React.SetStateAction<VisibilityState>>
   onFilterChange: (filters: AccessEventWhereInput) => void
   onExport: () => void
+  isExporting: boolean
   exportEnabled: boolean
 }
 
-export const AccessEventsTableToolbar = ({ searching, searchText, onSearchChange, columnVisibility, setColumnVisibility, onFilterChange, onExport, exportEnabled }: AccessEventsTableToolbarProps) => (
+export const AccessEventsTableToolbar = ({
+  searching,
+  searchText,
+  onSearchChange,
+  columnVisibility,
+  setColumnVisibility,
+  onFilterChange,
+  onExport,
+  isExporting,
+  exportEnabled,
+}: AccessEventsTableToolbarProps) => (
   <div className="my-3 flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
     <Input
       icon={searching ? <LoaderCircle className="animate-spin" size={16} /> : <SearchIcon size={16} />}
@@ -43,7 +54,9 @@ export const AccessEventsTableToolbar = ({ searching, searchText, onSearchChange
       <Menu
         closeOnSelect={true}
         triggerAnchor={tableActionAnchor(ObjectTypes.ACCESS_EVENT, 'actions-menu')}
-        content={(close) => <ExportMenuItem onExport={onExport} onSelected={close} disabled={!exportEnabled} anchor={tableActionAnchor(ObjectTypes.ACCESS_EVENT, 'export')} />}
+        content={(close) => (
+          <ExportMenuItem onExport={onExport} onSelected={close} isExporting={isExporting} disabled={!exportEnabled} anchor={tableActionAnchor(ObjectTypes.ACCESS_EVENT, 'export')} />
+        )}
       />
       <ColumnVisibilityMenu mappedColumns={MAPPED_COLUMNS} columnVisibility={columnVisibility} setColumnVisibility={setColumnVisibility} storageKey={TableKeyEnum.TRUST_CENTER_ACCESS_EVENTS} />
       <TableFilter filterFields={accessEventFilterFields} onFilterChange={onFilterChange} pageKey={TableKeyEnum.TRUST_CENTER_ACCESS_EVENTS} />

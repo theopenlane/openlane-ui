@@ -73,6 +73,7 @@ export default function UpdatesSection() {
   const buildDirtyEditInput = useDirtyInput(editForm)
 
   const createTextValue = useWatch({ control: createForm.control, name: 'text' })
+  const isCreatingPublicUpdate = useWatch({ control: createForm.control, name: 'isPublic' })
   const editTextValue = useWatch({ control: editForm.control, name: 'text' })
 
   const createCharsRemaining = 280 - (createTextValue?.length || 0)
@@ -88,7 +89,7 @@ export default function UpdatesSection() {
           addPost: {
             text: values.text,
             title: values.title,
-            notifySubscribers: values.notifySubscribers,
+            notifySubscribers: values.isPublic && values.notifySubscribers,
             updateType: values.updateType,
             isPublic: values.isPublic,
             displayDate: values.displayDate || undefined,
@@ -206,7 +207,7 @@ export default function UpdatesSection() {
                     <FormItem className="mt-6">
                       <div className="flex items-center gap-2">
                         <FormControl>
-                          <Checkbox checked={!!field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
+                          <Checkbox checked={isCreatingPublicUpdate && !!field.value} disabled={!isCreatingPublicUpdate} onCheckedChange={(checked) => field.onChange(checked === true)} />
                         </FormControl>
                         <FormLabel className="!mt-0 cursor-pointer">Email subscribers about this update</FormLabel>
                       </div>

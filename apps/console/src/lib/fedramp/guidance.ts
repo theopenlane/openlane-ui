@@ -69,7 +69,6 @@ const keywordMessage = (error: ErrorObject): string => {
   }
 }
 
-// createGuidance compares the values of a form against a FedRAMP schema
 export const createGuidance = <TSource>({ schema, references, mappings }: TGuidanceConfig<TSource>) => {
   const ajv = new Ajv2020({ allErrors: true, verbose: true, strict: false })
   addFormats(ajv)

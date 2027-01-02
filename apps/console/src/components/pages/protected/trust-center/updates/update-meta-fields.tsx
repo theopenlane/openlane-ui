@@ -1,5 +1,6 @@
 'use client'
 
+import { useId } from 'react'
 import { Controller, type UseFormReturn, useWatch } from 'react-hook-form'
 import { NoteTrustCenterUpdateType } from '@repo/codegen/src/schema'
 import { FormMessage } from '@theopenlane/ui/form'
@@ -18,6 +19,7 @@ interface UpdateMetaFieldsProps {
 
 export const UpdateMetaFields = ({ form }: UpdateMetaFieldsProps) => {
   const { control, formState, trigger } = form
+  const displayDateId = useId()
   const updateType = useWatch({ control, name: 'updateType' })
   const isComplianceProgress = updateType === NoteTrustCenterUpdateType.COMPLIANCE_PROGRESS
 
@@ -52,8 +54,14 @@ export const UpdateMetaFields = ({ form }: UpdateMetaFieldsProps) => {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>{isComplianceProgress ? 'Date accomplished' : 'Display date'}</Label>
-        <Controller control={control} name="displayDate" render={({ field }) => <DateInput name={field.name} value={field.value} onChange={field.onChange} />} />
+        <Label id={`${displayDateId}-label`} htmlFor={displayDateId}>
+          {isComplianceProgress ? 'Date accomplished' : 'Display date'}
+        </Label>
+        <Controller
+          control={control}
+          name="displayDate"
+          render={({ field }) => <DateInput id={displayDateId} labelId={`${displayDateId}-label`} name={field.name} value={field.value} onChange={field.onChange} />}
+        />
         <FormMessage error={formState.errors.displayDate} />
       </div>
 
@@ -76,7 +84,9 @@ export const UpdateMetaFields = ({ form }: UpdateMetaFieldsProps) => {
         />
       </div>
 
-      <p className="text-xs text-muted-foreground md:col-span-3">Private updates are visible only to holders of an API token.</p>
+      <p className="text-xs text-muted-foreground md:col-span-3">
+        Private updates are visible only to people with approved document access, in the browser or through the API. Subscribers are not emailed about them.
+      </p>
     </div>
   )
 }

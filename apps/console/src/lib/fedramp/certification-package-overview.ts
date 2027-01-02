@@ -70,7 +70,6 @@ const contactInformation = ({ contacts, securityContact }: TOverviewSource) => {
   return security && !listed.some((contact) => contact.contactType === 'Security') ? [...listed, { contactType: 'Security', contactEmail: security }] : listed
 }
 
-// OVERVIEW_MAPPINGS names the form field that fills each part of the document the trust center publishes
 export const OVERVIEW_MAPPINGS: TGuidanceMapping<TOverviewSource>[] = [
   { field: 'companyName', path: '/serviceIdentification/providerName', label: 'Company name', ...COMPANY, docs: SERVICE_IDENTIFICATION_DOCS, value: (source) => text(source.companyName) },
   {
@@ -90,7 +89,7 @@ export const OVERVIEW_MAPPINGS: TGuidanceMapping<TOverviewSource>[] = [
     docs: SERVICE_IDENTIFICATION_DOCS,
     value: (source) => (source.logoFile ? `https://trust-center.invalid/api/logo/${source.logoFile.id}.png` : text(source.logoRemoteURL)),
     missing: 'FedRAMP requires a logo. Upload one or set a logo URL.',
-    invalid: 'The logo URL must point to a PNG, JPEG, GIF, SVG, WebP, ICO, BMP, or TIFF file.',
+    invalid: 'The logo URL must be a full address starting with https:// that points to a PNG, JPEG, GIF, SVG, WebP, ICO, BMP, or TIFF file.',
   },
   {
     field: 'contacts',

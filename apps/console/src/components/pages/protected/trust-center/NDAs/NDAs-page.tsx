@@ -155,8 +155,8 @@ const NDAsPage = () => {
         <div className="mt-4 min-w-0">
           <h3 className="text-lg font-medium">Document Access</h3>
           <p className="mt-1 mb-3 text-sm text-muted-foreground">
-            Everyone who has been given access to protected documents, and the documents each person can open. Choose Details and Events on a row to see the agency, the status, and every access event
-            for that person. When programmatic access is on, each person listed here with approved access can create an API token on your trust center.{' '}
+            Everyone who has been given access to protected documents, and the documents each person can open. Open the details on a row to see the agency and the status. When programmatic access is
+            on, people with approved access and an email address at fedramp.gov or gsa.gov can create an API token on your trust center.{' '}
             <Link href={`${TRUST_CENTER_FEDRAMP_REQUIREMENTS_DOCS_URL}#programmatic-access`} newTab>
               How programmatic access works
             </Link>
