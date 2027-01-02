@@ -27,9 +27,6 @@ export const buildAssociationIds = (sectionKeys: readonly AssociationSectionKey[
 
 export const getAssociationItemKey = (item: TAssociationItem): string => `${item.kind}:${item.id}`
 
-export const isAssociationItemSelected = (associations: TObjectAssociationMap, item: TAssociationItem): boolean =>
-  (associations[ASSOCIATION_SECTION_CONFIG[item.kind].inputName] ?? []).includes(item.id)
-
 export const removeAssociationItem = (associations: TObjectAssociationMap, item: TAssociationItem): TObjectAssociationMap => {
   const { inputName } = ASSOCIATION_SECTION_CONFIG[item.kind]
 

@@ -7,12 +7,13 @@ import { getHrefForObjectType } from '@/utils/getHrefForObjectType'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@theopenlane/ui/tooltip'
 import ObjectsChip from '@/components/shared/objects-chip/objects-chip'
 import { type ObjectAssociationType } from '@/components/shared/enum-mapper/object-association-enum'
+import { buildAssociationItems, getAssociationItemTypeLabel } from '@/components/shared/object-association/association-items'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import { Link } from '@/components/shared/link/link'
 import { useTaskAssociations } from '@/lib/graphql-hooks/task'
 import { ObjectTypes } from '@repo/codegen/src/type-names'
 
-type TRelatedItem = { id: string; value: string; controlId?: string; details?: string | null; kind: ObjectAssociationType }
+type TRelatedItem = { id: string; name: string; value: string; controlId?: string; details?: string | null; kind: ObjectAssociationType }
 
 type RelatedObjectsProps = {
   taskData: TaskQuery['task'] | undefined
@@ -26,11 +27,11 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
     const itemsDictionary: Record<string, TRelatedItem> = {
       ...associationData?.task?.controlObjectives?.edges?.reduce(
         (acc: Record<string, TRelatedItem>, item) => {
-          const key = item?.node?.name || item?.node?.displayID
+          const name = item?.node?.name || item?.node?.displayID
           const id = item?.node?.id
           const details = item?.node?.desiredOutcome
           const controlId = item?.node?.controls?.edges?.[0]?.node?.id
-          if (key && id) acc[key] = { id, value: 'Control objective', controlId, details: details, kind: 'controlObjectives' }
+          if (name && id) acc[id] = { id, name, value: 'Control objective', controlId, details: details, kind: 'controlObjectives' }
           return acc
         },
         {} as Record<string, TRelatedItem>,
@@ -38,10 +39,10 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
 
       ...associationData?.task?.controls?.edges?.reduce(
         (acc, item) => {
-          const key = item?.node?.refCode || item?.node?.displayID
+          const name = item?.node?.refCode || item?.node?.displayID
           const id = item?.node?.id
           const details = item?.node?.description
-          if (key && id) acc[key] = { id, value: ObjectTypes.CONTROL, details: details, kind: 'controls' }
+          if (name && id) acc[id] = { id, name, value: ObjectTypes.CONTROL, details: details, kind: 'controls' }
           return acc
         },
         {} as Record<string, TRelatedItem>,
@@ -49,12 +50,12 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
 
       ...associationData?.task?.subcontrols?.edges?.reduce(
         (acc: Record<string, TRelatedItem>, item) => {
-          const key = item?.node?.refCode || item?.node?.displayID
+          const name = item?.node?.refCode || item?.node?.displayID
           const id = item?.node?.id
           const controlId = item?.node?.controlID
           const details = item?.node?.description
-          if (key && id) {
-            acc[key] = { id, value: ObjectTypes.SUBCONTROL, controlId, details: details, kind: 'subcontrols' }
+          if (name && id) {
+            acc[id] = { id, name, value: ObjectTypes.SUBCONTROL, controlId, details: details, kind: 'subcontrols' }
           }
           return acc
         },
@@ -63,10 +64,10 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
 
       ...associationData?.task?.programs?.edges?.reduce(
         (acc, item) => {
-          const key = item?.node?.name || item?.node?.displayID
+          const name = item?.node?.name || item?.node?.displayID
           const id = item?.node?.id
           const details = item?.node?.description
-          if (key && id) acc[key] = { id, value: 'Program', details: details, kind: 'programs' }
+          if (name && id) acc[id] = { id, name, value: 'Program', details: details, kind: 'programs' }
           return acc
         },
         {} as Record<string, TRelatedItem>,
@@ -74,10 +75,10 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
 
       ...associationData?.task?.procedures?.edges?.reduce(
         (acc, item) => {
-          const key = item?.node?.name || item?.node?.displayID
+          const name = item?.node?.name || item?.node?.displayID
           const id = item?.node?.id
           const details = item?.node?.summary
-          if (key && id) acc[key] = { id, value: 'Procedure', details: details, kind: 'procedures' }
+          if (name && id) acc[id] = { id, name, value: 'Procedure', details: details, kind: 'procedures' }
           return acc
         },
         {} as Record<string, TRelatedItem>,
@@ -85,10 +86,10 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
 
       ...associationData?.task?.internalPolicies?.edges?.reduce(
         (acc, item) => {
-          const key = item?.node?.name || item?.node?.displayID
+          const name = item?.node?.name || item?.node?.displayID
           const id = item?.node?.id
           const details = item?.node?.summary
-          if (key && id) acc[key] = { id, value: 'Policy', details: details, kind: 'policies' }
+          if (name && id) acc[id] = { id, name, value: 'Policy', details: details, kind: 'policies' }
           return acc
         },
         {} as Record<string, TRelatedItem>,
@@ -96,10 +97,10 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
 
       ...associationData?.task?.evidence?.edges?.reduce(
         (acc, item) => {
-          const key = item?.node?.name || item?.node?.displayID
+          const name = item?.node?.name || item?.node?.displayID
           const id = item?.node?.id
           const details = item?.node?.description
-          if (key && id) acc[key] = { id, value: 'Evidence', details: details, kind: 'evidences' }
+          if (name && id) acc[id] = { id, name, value: 'Evidence', details: details, kind: 'evidences' }
           return acc
         },
         {} as Record<string, TRelatedItem>,
@@ -107,10 +108,10 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
 
       ...associationData?.task?.groups?.edges?.reduce(
         (acc, item) => {
-          const key = item?.node?.name || item?.node?.displayID
+          const name = item?.node?.name || item?.node?.displayID
           const id = item?.node?.id
           const details = item?.node?.description
-          if (key && id) acc[key] = { id, value: 'Group', details: details, kind: 'groups' }
+          if (name && id) acc[id] = { id, name, value: 'Group', details: details, kind: 'groups' }
           return acc
         },
         {} as Record<string, TRelatedItem>,
@@ -118,10 +119,10 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
 
       ...associationData?.task?.risks?.edges?.reduce(
         (acc, item) => {
-          const key = item?.node?.name || item?.node?.displayID
+          const name = item?.node?.name || item?.node?.displayID
           const id = item?.node?.id
           const details = item?.node?.details
-          if (key && id) acc[key] = { id, value: 'Risk', details: details, kind: 'risks' }
+          if (name && id) acc[id] = { id, name, value: 'Risk', details: details, kind: 'risks' }
           return acc
         },
         {} as Record<string, TRelatedItem>,
@@ -129,19 +130,26 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
 
       ...taskData?.tasks?.reduce(
         (acc, item) => {
-          const key = item?.title || item?.displayID
+          const name = item?.title || item?.displayID
           const id = item?.id
           const details = item?.details
-          if (key && id) acc[key] = { id, value: 'Task', details: details, kind: 'tasks' }
+          if (name && id) acc[id] = { id, name, value: 'Task', details: details, kind: 'tasks' }
           return acc
         },
         {} as Record<string, TRelatedItem>,
+      ),
+
+      ...Object.fromEntries(
+        buildAssociationItems(['scans', 'identityHolders', 'findings', 'vulnerabilities'], associationData?.task).map(({ id, name, kind }) => [
+          id,
+          { id, name, value: getAssociationItemTypeLabel(kind), kind } satisfies TRelatedItem,
+        ]),
       ),
     }
 
     return (
       <div className="flex flex-wrap gap-2">
-        {Object.entries(itemsDictionary).map(([key, { id, value, controlId, details, kind }]) => {
+        {Object.values(itemsDictionary).map(({ id, name, value, controlId, details, kind }) => {
           const href = getHrefForObjectType(kind, {
             id,
             control: controlId ? { id: controlId } : undefined,
@@ -149,10 +157,10 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
 
           const isLinkable = !!href && !((value === 'Subcontrol' || value === 'Control objective') && !controlId)
           return (
-            <TooltipProvider key={key}>
+            <TooltipProvider key={id}>
               <Tooltip>
                 <TooltipTrigger onClick={(e) => e.preventDefault()} className="bg-unset">
-                  <ObjectsChip name={key} objectType={kind} />
+                  <ObjectsChip name={name} objectType={kind} />
                 </TooltipTrigger>
                 <TooltipContent>
                   <div>
@@ -163,10 +171,10 @@ const RelatedObjects: React.FC<RelatedObjectsProps> = ({ taskData }) => {
                       </div>
                       {isLinkable ? (
                         <Link href={href} prefetch={false} className="pl-3">
-                          {key}
+                          {name}
                         </Link>
                       ) : (
-                        <span className="pl-3">{key}</span>
+                        <span className="pl-3">{name}</span>
                       )}
                     </div>
                     <div className="flex flex-row gap-4 items-center border-b pb-2 pt-2">

@@ -19,7 +19,7 @@ import { type ReviewDetailNode } from '@/lib/graphql-hooks/review'
 import { type ReviewFormData } from '../../../hooks/use-form-schema'
 import { type EnumCreateHandlers, type EnumOptions } from '../../../table/types'
 import { REVIEW_DELEGATE, REVIEW_INTERNAL_OWNER, REVIEW_REVIEWER } from '../../../review-responsibility'
-import ReviewSectionCard from './review-section-card'
+import SectionCard from '@/components/shared/section-card/section-card'
 import NameField from './name-field'
 import DescriptionField from './description-field'
 import Properties from './properties'
@@ -55,7 +55,7 @@ export const ReviewFieldsCard: React.FC<TReviewFieldsCardProps> = ({ enumOptions
   const editingProps = { isEditing, isEditAllowed, internalEditing, setInternalEditing, handleUpdateField }
 
   return (
-    <ReviewSectionCard title="Review">
+    <SectionCard title="Review">
       <NameField {...editingProps} initialValue={isCreate ? '' : (data?.title ?? '')} />
       <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
         <SelectField name="status" label="Status" options={ReviewStatusOptions} {...shared} />
@@ -71,7 +71,7 @@ export const ReviewFieldsCard: React.FC<TReviewFieldsCardProps> = ({ enumOptions
       <TextField name="summary" label="Summary" {...shared} />
       <DescriptionField key={isCreate ? 'create-details' : `${data?.id}-details`} isEditing={isEditing} isCreate={isCreate} initialValue={isCreate ? '' : (data?.details ?? '')} />
       <Properties {...editingProps} data={data} />
-    </ReviewSectionCard>
+    </SectionCard>
   )
 }
 
@@ -79,14 +79,14 @@ export const ReviewResponsibilityCard: React.FC<TReviewFieldCardProps> = (props)
   const shared = toSharedFieldProps(props)
 
   return (
-    <ReviewSectionCard title="Responsibility">
+    <SectionCard title="Responsibility">
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         <ResponsibilityField name="internalOwner" {...REVIEW_INTERNAL_OWNER} label="Owner" tooltipContent="Who owns this review internally" {...shared} />
         <ResponsibilityField name="delegate" {...REVIEW_DELEGATE} label="Delegate" tooltipContent="Who this review is delegated to" {...shared} />
         <ResponsibilityField name="reviewedBy" {...REVIEW_REVIEWER} label="Reviewed By" tooltipContent="Who performed this review" {...shared} />
         <DateField name="reviewedAt" label="Reviewed At" disableFuture {...shared} />
       </div>
-    </ReviewSectionCard>
+    </SectionCard>
   )
 }
 

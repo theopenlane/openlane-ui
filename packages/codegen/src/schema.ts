@@ -11572,23 +11572,39 @@ export interface TaskTemplatesQuery {
 
 export type GetTaskAssociationsQueryVariables = Exact<{
   taskId: string
+  withSubcontrols: boolean
+  withControls: boolean
+  withRisks: boolean
+  withPrograms: boolean
+  withProcedures: boolean
+  withInternalPolicies: boolean
+  withEvidence: boolean
+  withControlObjectives: boolean
+  withScans: boolean
+  withIdentityHolders: boolean
+  withFindings: boolean
+  withVulnerabilities: boolean
 }>
 
 export interface GetTaskAssociationsQuery {
   task: {
-    subcontrols: { edges: Array<{ node: { id: string; refCode: string; controlID: string; description: string | null; displayID: string; referenceFramework: string | null } | null } | null> | null }
-    controls: { edges: Array<{ node: { id: string; refCode: string; description: string | null; displayID: string; referenceFramework: string | null } | null } | null> | null }
-    risks: { edges: Array<{ node: { id: string; name: string; details: string | null; displayID: string } | null } | null> | null }
-    programs: { edges: Array<{ node: { id: string; displayID: string; description: string | null; name: string } | null } | null> | null }
-    procedures: { edges: Array<{ node: { id: string; displayID: string; name: string; summary: string | null } | null } | null> | null }
-    internalPolicies: { edges: Array<{ node: { id: string; displayID: string; name: string; summary: string | null } | null } | null> | null }
-    evidence: { edges: Array<{ node: { id: string; displayID: string; description: string | null; name: string } | null } | null> | null }
+    subcontrols?: { edges: Array<{ node: { id: string; refCode: string; controlID: string; description: string | null; displayID: string; referenceFramework: string | null } | null } | null> | null }
+    controls?: { edges: Array<{ node: { id: string; refCode: string; description: string | null; displayID: string; referenceFramework: string | null } | null } | null> | null }
+    risks?: { edges: Array<{ node: { id: string; name: string; details: string | null; displayID: string } | null } | null> | null }
+    programs?: { edges: Array<{ node: { id: string; displayID: string; description: string | null; name: string } | null } | null> | null }
+    procedures?: { edges: Array<{ node: { id: string; displayID: string; name: string; summary: string | null } | null } | null> | null }
+    internalPolicies?: { edges: Array<{ node: { id: string; displayID: string; name: string; summary: string | null } | null } | null> | null }
+    evidence?: { edges: Array<{ node: { id: string; displayID: string; description: string | null; name: string } | null } | null> | null }
     groups: { edges: Array<{ node: { id: string; displayID: string; description: string | null; name: string } | null } | null> | null }
-    controlObjectives: {
+    controlObjectives?: {
       edges: Array<{
         node: { id: string; displayID: string; name: string; desiredOutcome: string | null; controls: { edges: Array<{ node: { id: string } | null } | null> | null } } | null
       } | null> | null
     }
+    scans?: { edges: Array<{ node: { id: string; target: string } | null } | null> | null }
+    identityHolders?: { edges: Array<{ node: { id: string; fullName: string; displayID: string } | null } | null> | null }
+    findings?: { edges: Array<{ node: { id: string; displayName: string | null; displayID: string } | null } | null> | null }
+    vulnerabilities?: { edges: Array<{ node: { id: string; displayName: string | null; cveID: string | null; externalID: string; displayID: string } | null } | null> | null }
   }
 }
 

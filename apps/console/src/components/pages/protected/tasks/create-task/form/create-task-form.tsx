@@ -18,13 +18,11 @@ import PlateEditor from '@/components/shared/plate/plate-editor'
 import usePlateEditor from '@/components/shared/plate/usePlateEditor'
 import MultipleSelector, { type Option } from '@theopenlane/ui/multiple-selector'
 import { dialogStyles } from '@/components/pages/protected/programs/dialog.styles'
-import ObjectAssociation from '@/components/shared/object-association/object-association'
-import { Panel, PanelHeader } from '@theopenlane/ui/panel'
 import { type TObjectAssociationMap } from '@/components/shared/object-association/types/TObjectAssociationMap'
 import { type ObjectTypeObjects } from '@/components/shared/object-association/object-association-config'
-import HeadsUpDisplay from '@/components/shared/heads-up/heads-up'
-import { isAssociationItemSelected, removeAssociationItem, type TAssociationItem } from '@/components/shared/object-association/association-items'
-import { hasAssociationChanges } from '@/components/shared/object-association/utils'
+import LinkedObjects from './fields/linked-objects'
+import { hasAssociationChanges, splitAssociationFields } from '@/components/shared/object-association/utils'
+import { TASK_ASSOCIATION_KEYS } from '../utils'
 import { type Value } from 'platejs'
 import { parseErrorMessage } from '@/utils/graphQlErrorMatcher'
 import { useOpenObjectSheet } from '@/providers/sheet-navigation-provider'
@@ -52,9 +50,7 @@ type TProps = {
   onSuccess: () => void
   onSuccessWithId?: (id: string) => void
   defaultSelectedObject?: ObjectTypeObjects
-  allowedObjectTypes?: ObjectTypeObjects[]
   initialData?: TObjectAssociationMap
-  objectAssociationItems?: TAssociationItem[]
   initialValues?: Partial<CreateTaskFormData>
   hideObjectAssociation?: boolean
   isOpen?: boolean
@@ -76,9 +72,7 @@ const CreateTaskForm: React.FC<TProps> = ({ ref, ...props }: TProps) => {
 
   const initialAssociations = React.useMemo(() => props.initialData ?? {}, [props.initialData])
   const [associations, setAssociations] = useState<TObjectAssociationMap>(initialAssociations)
-  const [associationSeed, setAssociationSeed] = useState<TObjectAssociationMap>(initialAssociations)
   const appliedInitialAssociationsRef = React.useRef<TObjectAssociationMap | null>(null)
-  const [associationResetTrigger, setAssociationResetTrigger] = useState(0)
   const [submittingAction, setSubmittingAction] = useState<TSubmitAction | null>(null)
   const detailsBaselineRef = useRef<string | null>(props.initialValues?.details ? null : '')
   const detailsDirtyRef = useRef(false)
@@ -88,7 +82,7 @@ const CreateTaskForm: React.FC<TProps> = ({ ref, ...props }: TProps) => {
   const isTemplate = !props.fromTemplate && !!form.watch('isTemplate')
 
   const organizationId = session?.user.activeOrganizationId
-  const isBlankCreate = !props.fromTemplate && !props.initialValues && !props.initialData && !props.objectAssociationItems
+  const isBlankCreate = !props.fromTemplate && !props.initialValues && !props.initialData
 
   const subscribeAssociations = useCallback((listener: () => void) => {
     associationListenerRef.current = listener
@@ -99,25 +93,6 @@ const CreateTaskForm: React.FC<TProps> = ({ ref, ...props }: TProps) => {
 
   const { enumOptions: taskKindOptions, onCreateOption: createTaskKind } = useCreatableEnumOptions(TASK_KIND_ENUM)
 
-  const headsUpItems = React.useMemo(() => (props.objectAssociationItems ?? []).filter((item) => isAssociationItemSelected(associations, item)), [props.objectAssociationItems, associations])
-
-  const seedAssociations = (next: TObjectAssociationMap) => {
-    setAssociationSeed(next)
-    setAssociations(next)
-  }
-
-  const handleRemoveAssociationItem = (item: TAssociationItem) => seedAssociations(removeAssociationItem(associations, item))
-
-  const resetAssociations = () => {
-    seedAssociations(initialAssociations)
-    setAssociationResetTrigger((prev) => prev + 1)
-  }
-
-  const applyAssociationSnapshot = (snapshot: TObjectAssociationMap) => {
-    seedAssociations(snapshot)
-    setAssociationResetTrigger((prev) => prev + 1)
-  }
-
   const { pendingDraft, restore, discard, clearDraft, editorKey } = useFormDraft<CreateTaskFormData, TObjectAssociationMap>({
     storageKey: TASK_DRAFT_KEY,
     organizationId,
@@ -126,7 +101,7 @@ const CreateTaskForm: React.FC<TProps> = ({ ref, ...props }: TProps) => {
     subscribeStore: subscribeAssociations,
     isStoreDirty: () => hasAssociationChanges(initialAssociations, associations),
     getStoreSnapshot: () => associations,
-    applyStoreSnapshot: (snapshot) => applyAssociationSnapshot(snapshot),
+    applyStoreSnapshot: (snapshot) => setAssociations(splitAssociationFields(snapshot, TASK_ASSOCIATION_KEYS).associations),
   })
 
   const selectedTags = form.watch('tags')
@@ -145,7 +120,6 @@ const CreateTaskForm: React.FC<TProps> = ({ ref, ...props }: TProps) => {
     if (appliedInitialAssociationsRef.current && !hasAssociationChanges(appliedInitialAssociationsRef.current, initialAssociations)) return
 
     appliedInitialAssociationsRef.current = initialAssociations
-    setAssociationSeed(initialAssociations)
     setAssociations(initialAssociations)
   }, [initialAssociations])
 
@@ -207,7 +181,7 @@ const CreateTaskForm: React.FC<TProps> = ({ ref, ...props }: TProps) => {
 
       clearDraft()
       form.reset()
-      resetAssociations()
+      setAssociations(initialAssociations)
       props.onSuccessWithId?.(createdId)
       props.onSuccess()
     } catch (error) {
@@ -266,9 +240,9 @@ const CreateTaskForm: React.FC<TProps> = ({ ref, ...props }: TProps) => {
     <div className={formInput()}>
       {pendingDraft && <DraftRestoreModal open savedAt={pendingDraft.savedAt} entityLabel="task" onResume={handleResumeDraft} onDiscard={discard} />}
       <Grid>
-        <GridRow columns={4}>
-          <GridCell className="col-span-2">
-            <div className={props.hideObjectAssociation ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-2 gap-4'}>
+        <GridRow columns={1}>
+          <GridCell>
+            <div className={props.hideObjectAssociation ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 md:grid-cols-2 gap-4'}>
               <div className="col-span-1">
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit((data) => onSubmitHandler(data, 'save'))} className="grid grid-cols-1 gap-4">
@@ -439,26 +413,19 @@ const CreateTaskForm: React.FC<TProps> = ({ ref, ...props }: TProps) => {
                 </Form>
               </div>
               {!props.hideObjectAssociation && (
-                <div className="col-span-1">
-                  <Panel>
-                    <PanelHeader heading="Object association" noBorder />
-                    <p>Associating objects will allow users with access to the object to see the created task.</p>
-                    {headsUpItems.length > 0 && (
-                      <HeadsUpDisplay
-                        subject="task"
-                        descriptionText="The task you are creating will automatically be linked to the objects below. We pre-selected them for you — remove any you do not need."
-                        items={headsUpItems}
-                        onRemove={handleRemoveAssociationItem}
-                      />
-                    )}
-                    <ObjectAssociation
-                      key={associationResetTrigger}
-                      defaultSelectedObject={props.defaultSelectedObject}
-                      allowedObjectTypes={props.allowedObjectTypes}
-                      initialData={associationSeed}
-                      onIdChange={setAssociations}
-                    />
-                  </Panel>
+                <div className="col-span-1 min-w-0">
+                  <LinkedObjects
+                    selection={associations}
+                    onSelectionChange={setAssociations}
+                    defaultSelectedObject={props.defaultSelectedObject}
+                    sourceName="New task"
+                    description={
+                      hasAssociationChanges({}, initialAssociations)
+                        ? 'We pre-selected related objects for you. Users with access to a linked object will see the created task, so remove any you do not need.'
+                        : 'Users with access to a linked object will see the created task.'
+                    }
+                    successMessage="Objects updated. They are linked when you create the task."
+                  />
                 </div>
               )}
             </div>

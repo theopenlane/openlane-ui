@@ -11,21 +11,19 @@ import useFormSchema, { type EditTaskFormData } from '@/components/pages/protect
 import { Form } from '@theopenlane/ui/form'
 import { useTask, useTaskAssociations, useUpdateTask } from '@/lib/graphql-hooks/task'
 import { CreateTaskDialog } from '../dialog/create-task-dialog'
-import { useQueryClient } from '@tanstack/react-query'
 import CancelDialog from '@/components/shared/cancel-dialog/cancel-dialog.tsx'
 import { ObjectTypeObjects } from '@/components/shared/object-association/object-association-config.ts'
-import ObjectAssociation from '@/components/shared/object-association/object-association'
-import { Panel, PanelHeader } from '@theopenlane/ui/panel'
 import { type TObjectAssociationMap } from '@/components/shared/object-association/types/TObjectAssociationMap'
 import { canEdit } from '@/lib/authz/utils'
 import TitleField from '../form/fields/title-field'
 import DetailsField from '../form/fields/details-field'
 import Properties from '../form/fields/properties'
+import LinkedObjects from '../form/fields/linked-objects'
 import Conversation from '../form/fields/conversation'
 import TasksSheetHeader from '../form/fields/header'
 import { SlideoutFormActions } from '@/components/shared/crud-base/slideout-form-actions'
 import { buildTaskAssociations, generateEvidenceFormData, type TTaskCopyMode } from '../utils'
-import { getAssociationInput } from '@/components/shared/object-association/utils'
+import { getAssociationInput, hasAssociationChanges } from '@/components/shared/object-association/utils'
 import { dateOrClear, orClear, richTextOrClear, useDirtyInput, type TFieldMappers, passthrough } from '@/hooks/useDirtyInput'
 import { useTaskCopyPrefill } from '../../hooks/use-task-copy-prefill'
 import MarkAsComplete from '../form/fields/mark-as-complete'
@@ -41,6 +39,12 @@ import { useSession } from 'next-auth/react'
 import { useOpenObjectSheet } from '@/providers/sheet-navigation-provider'
 import { ObjectAssociationNodeEnum } from '@/components/shared/object-association/types/object-association-types'
 import { type TPersistOptions } from '@/components/shared/crud-base/persist-form-field'
+
+type TStagedAssociations = {
+  taskId: string | null
+  baseline: TObjectAssociationMap
+  selection: TObjectAssociationMap
+}
 
 type TaskDetailsSheetProps = {
   queryParamKey?: string
@@ -73,12 +77,11 @@ const toTaskFormValues = (task: NonNullable<TaskQuery['task']>) => ({
 const TaskDetailsSheet: React.FC<TaskDetailsSheetProps> = ({ queryParamKey = 'id', entityId: entityIdProp, onClose: onCloseProp }) => {
   const [isEditing, setIsEditing] = useState(false)
   const [internalEditing, setInternalEditing] = useState<keyof EditTaskFormData | null>(null)
-  const queryClient = useQueryClient()
   const smartRouter = useSmartRouter()
   const { successNotification, errorNotification } = useNotification()
   const openObjectSheet = useOpenObjectSheet()
   const [isDiscardDialogOpen, setIsDiscardDialogOpen] = useState<boolean>(false)
-  const [associations, setAssociations] = useState<TObjectAssociationMap>({})
+  const [stagedAssociations, setStagedAssociations] = useState<TStagedAssociations | null>(null)
   const { mutateAsync: updateTask, isPending } = useUpdateTask()
   const { data: session } = useSession()
 
@@ -95,18 +98,18 @@ const TaskDetailsSheet: React.FC<TaskDetailsSheetProps> = ({ queryParamKey = 'id
   const buildDirtyInput = useDirtyInput(form)
   const [isSheetOpen, setIsSheetOpen] = useState(false)
 
-  const { data: associationsData, isLoading: associationsLoading } = useTaskAssociations(id as string)
+  const { data: associationsData, isError: isAssociationsError, isPlaceholderData: isAssociationsPlaceholder } = useTaskAssociations(id as string)
   const isTemplate = !!taskData?.isTemplate
   const evidenceFormData = useMemo(() => generateEvidenceFormData(taskData, associationsData), [taskData, associationsData])
   const [createFromTaskMode, setCreateFromTaskMode] = useState<TTaskCopyMode | null>(null)
 
-  const { initialValues: copyValues, initialData: copyAssociations, objectAssociationItems: copyAssociationItems } = useTaskCopyPrefill(taskData, associationsData, createFromTaskMode)
+  const { initialValues: copyValues, initialData: copyAssociations } = useTaskCopyPrefill(taskData, associationsData, createFromTaskMode)
 
   const initialAssociations = useMemo(() => buildTaskAssociations(associationsData, taskData), [associationsData, taskData])
 
-  useEffect(() => {
-    setAssociations(initialAssociations)
-  }, [initialAssociations])
+  const areAssociationsLoading = !associationsData || isAssociationsPlaceholder || taskData?.id !== id
+  const { baseline: associationsBaseline, selection: associations } = stagedAssociations?.taskId === id ? stagedAssociations : { baseline: initialAssociations, selection: initialAssociations }
+  const hasUnsavedEdits = isTaskDirty || hasAssociationChanges(associationsBaseline, associations)
 
   const isEditingRef = useRef(isEditing)
 
@@ -126,9 +129,9 @@ const TaskDetailsSheet: React.FC<TaskDetailsSheetProps> = ({ queryParamKey = 'id
     } else {
       form.reset()
     }
-    setAssociations(initialAssociations)
+    setStagedAssociations(null)
     setIsEditing(false)
-  }, [taskData, form, initialAssociations])
+  }, [taskData, form])
 
   const controlParams: CustomEvidenceControl[] = [
     ...(associationsData?.task?.controls?.edges?.map((edge) => edge?.node).filter(Boolean) ?? []),
@@ -146,14 +149,14 @@ const TaskDetailsSheet: React.FC<TaskDetailsSheetProps> = ({ queryParamKey = 'id
     })
 
   const handleSheetClose = () => {
-    if (isEditing && isTaskDirty) {
+    if (isEditing && hasUnsavedEdits) {
       setIsDiscardDialogOpen(true)
       return
     }
     handleCloseParams()
   }
 
-  const isCreateButtonVisible = !!((associationsData?.task?.controls.edges?.length ?? 0) > 0 || (associationsData?.task?.subcontrols.edges?.length ?? 0) > 0 || taskData?.taskKindName === 'Evidence')
+  const isCreateButtonVisible = !!((associationsData?.task?.controls?.edges?.length ?? 0) > 0 || (associationsData?.task?.subcontrols?.edges?.length ?? 0) > 0 || taskData?.taskKindName === 'Evidence')
 
   const handleCloseParams = () => {
     if (onCloseProp) {
@@ -184,11 +187,10 @@ const TaskDetailsSheet: React.FC<TaskDetailsSheetProps> = ({ queryParamKey = 'id
 
     const changedFields = await buildDirtyInput<UpdateTaskInput>(data, TASK_UPDATE_FIELDS)
 
-    const input: UpdateTaskInput = { ...changedFields, ...getAssociationInput(initialAssociations, associations) }
+    const input: UpdateTaskInput = { ...changedFields, ...getAssociationInput(associationsBaseline, associations) }
 
     if (Object.keys(input).length === 0) {
-      form.reset()
-      setIsEditing(false)
+      discardEdits()
       return
     }
 
@@ -198,8 +200,8 @@ const TaskDetailsSheet: React.FC<TaskDetailsSheetProps> = ({ queryParamKey = 'id
         input,
       })
 
-      queryClient.invalidateQueries({ queryKey: ['tasks'] })
       form.reset(data)
+      setStagedAssociations(null)
       successNotification({
         title: 'Task Updated',
         description: 'The task has been successfully updated.',
@@ -260,7 +262,7 @@ const TaskDetailsSheet: React.FC<TaskDetailsSheetProps> = ({ queryParamKey = 'id
               isEditAllowed={isEditAllowed}
               id={id}
               onDuplicate={() => setCreateFromTaskMode('duplicate')}
-              canDuplicate={!!taskData && !fetching && !associationsLoading}
+              canDuplicate={!!taskData && !fetching && !areAssociationsLoading}
               sharePath={sharePath}
               onDeleted={handleCloseParams}
               isTemplate={isTemplate}
@@ -308,26 +310,17 @@ const TaskDetailsSheet: React.FC<TaskDetailsSheetProps> = ({ queryParamKey = 'id
                     isTemplate={isTemplate}
                   />
                   {isEditing && (
-                    <Panel className="mt-20">
-                      <PanelHeader heading="Object association" noBorder />
-                      <p>Associating objects will allow users with access to the object to see the created task.</p>
-                      <ObjectAssociation
-                        initialData={initialAssociations}
-                        onIdChange={(updatedMap) => setAssociations(updatedMap)}
-                        allowedObjectTypes={[
-                          ObjectTypeObjects.CONTROL,
-                          ObjectTypeObjects.CONTROL_OBJECTIVE,
-                          ObjectTypeObjects.IDENTITY_HOLDER,
-                          ObjectTypeObjects.INTERNAL_POLICY,
-                          ObjectTypeObjects.PROCEDURE,
-                          ObjectTypeObjects.PROGRAM,
-                          ObjectTypeObjects.RISK,
-                          ObjectTypeObjects.SCAN,
-                          ObjectTypeObjects.SUB_CONTROL,
-                          ObjectTypeObjects.TASK,
-                        ]}
+                    <div className="mt-8">
+                      <LinkedObjects
+                        selection={associations}
+                        onSelectionChange={(selection) => setStagedAssociations({ taskId: id, baseline: associationsBaseline, selection })}
+                        sourceName={taskData?.title ?? ''}
+                        description="Users with access to a linked object will see this task."
+                        successMessage="Linked objects updated. Save the task to apply them."
+                        isSeeding={areAssociationsLoading}
+                        isSeedError={isAssociationsError && !associationsData}
                       />
-                    </Panel>
+                    </div>
                   )}
                 </form>
               </Form>
@@ -354,7 +347,6 @@ const TaskDetailsSheet: React.FC<TaskDetailsSheetProps> = ({ queryParamKey = 'id
           }}
           initialValues={copyValues}
           initialData={copyAssociations}
-          objectAssociationItems={copyAssociationItems}
           fromTemplate={createFromTaskMode === 'template'}
           onSuccessWithId={handleTaskCreatedFromTask}
         />
